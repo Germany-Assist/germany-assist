@@ -10,6 +10,28 @@ import { AppError } from "../utils/error.class.js";
 import db from "../database/index.js";
 
 const PROVIDER_ROLES = ["service_provider_root", "service_provider_rep"];
+const VALID_ACCOUNT_ROLES = new Set([
+  "service_provider_root",
+  "service_provider_rep",
+  "employer_root",
+  "employer_rep",
+  "client",
+  "admin",
+  "super_admin",
+]);
+
+function assertAccountRole(user) {
+  const role = user?.UserRole?.role;
+  if (!role || !VALID_ACCOUNT_ROLES.has(role)) {
+    throw new AppError(
+      403,
+      "User role is required",
+      true,
+      "Choose an account role before continuing.",
+    );
+  }
+  return role;
+}
 
 const getBearerToken = (req) => {
   if (
@@ -22,6 +44,7 @@ const getBearerToken = (req) => {
 };
 
 const rejectTwoFactorChallenge = (req, res, next) => {
+  if (!req.auth) return next();
   // A first-factor challenge token proves the password only. It must never be
   // accepted as a normal bearer token by authenticated endpoints.
   if (req.auth?.type === "2fa") {
@@ -31,6 +54,28 @@ const rejectTwoFactorChallenge = (req, res, next) => {
         "two-factor challenge token cannot be used as an access token",
         true,
         "Two-factor authentication required",
+      ),
+    );
+  }
+  // A Google signup ticket proves the Google identity only until a role and
+  // account have been chosen; it is never a platform session token.
+  if (req.auth.type === "google_signup") {
+    return next(
+      new AppError(
+        401,
+        "google signup ticket cannot be used as an access token",
+        true,
+        "Choose an account role to finish signing up.",
+      ),
+    );
+  }
+  if (!req.auth.role) {
+    return next(
+      new AppError(
+        403,
+        "Account role is required",
+        true,
+        "Choose an account role before continuing.",
       ),
     );
   }
@@ -173,6 +218,14 @@ function verifyAccessToken(token) {
         "Two-factor authentication required",
       );
     }
+    if (decode?.type === "google_signup") {
+      throw new AppError(
+        401,
+        "google signup ticket cannot be used as an access token",
+        true,
+        "Choose an account role to finish signing up.",
+      );
+    }
     return decode;
   } catch (error) {
     throw new AppError(401, error.message, true, "invalid token");
@@ -181,14 +234,16 @@ function verifyAccessToken(token) {
 
 function generateAccessToken(user) {
   const { id } = user;
-  const { role, relatedType, relatedId } = user.UserRole;
+  const role = assertAccountRole(user);
+  const { relatedType, relatedId } = user.UserRole;
   return jwt.sign({ id, role, relatedType, relatedId }, ACCESS_TOKEN_SECRET, {
     expiresIn: ACCESS_TOKEN_EXPIRE_DURATION,
   });
 }
 function generateRefreshToken(user) {
   const { id } = user;
-  const { role, relatedType, relatedId } = user.UserRole;
+  const role = assertAccountRole(user);
+  const { relatedType, relatedId } = user.UserRole;
   const tokenVersion = Number(user.tokenVersion ?? 0);
   return jwt.sign(
     { id, role, relatedType, relatedId, tv: tokenVersion },
@@ -227,12 +282,66 @@ function verifyTwoFactorChallengeToken(token) {
   }
 }
 
+function generateGoogleSignupTicket(profile) {
+  if (!profile?.sub || !profile?.email) {
+    throw new AppError(
+      401,
+      "Google account email is not verified",
+      true,
+      "Google sign-in failed",
+    );
+  }
+  return jwt.sign(
+    {
+      type: "google_signup",
+      sub: profile.sub,
+      email: profile.email,
+      firstName: profile.firstName || null,
+      lastName: profile.lastName || null,
+      picture: profile.picture || null,
+    },
+    ACCESS_TOKEN_SECRET,
+    { expiresIn: "15m" },
+  );
+}
+
+function verifyGoogleSignupTicket(token) {
+  try {
+    const decoded = jwt.verify(token, ACCESS_TOKEN_SECRET);
+    if (
+      decoded?.type !== "google_signup" ||
+      typeof decoded.sub !== "string" ||
+      !decoded.sub.trim() ||
+      typeof decoded.email !== "string" ||
+      !decoded.email.trim()
+    ) {
+      throw new AppError(
+        401,
+        "invalid google signup ticket",
+        true,
+        "Google sign-up expired. Continue with Google again.",
+      );
+    }
+    return decoded;
+  } catch (error) {
+    if (error instanceof AppError) throw error;
+    throw new AppError(
+      401,
+      "invalid google signup ticket",
+      true,
+      "Google sign-up expired. Continue with Google again.",
+    );
+  }
+}
+
 const jwtUtils = {
   generateTokens,
   generateRefreshToken,
   generateAccessToken,
   generateTwoFactorChallengeToken,
   verifyTwoFactorChallengeToken,
+  generateGoogleSignupTicket,
+  verifyGoogleSignupTicket,
   verifyAccessToken,
   verifyRefreshToken,
   authenticateJwt,

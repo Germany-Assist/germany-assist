@@ -66,18 +66,18 @@ const processCategoryFiles = (body, files) => {
 };
 
 export const registerFreelancer = async (body, files) => {
+  const googleIdentity = authServices.resolveGoogleSignupIdentity(body);
   const t = await sequelize.transaction();
   try {
     const {
       firstName,
       lastName,
-      email,
       phone,
-      password,
       nationality,
       countryOfResidence,
       about,
     } = body;
+    const email = googleIdentity ? googleIdentity.email : body.email;
 
     const userExists = await userRepository.getUserByEmail(email);
     if (userExists) {
@@ -98,7 +98,9 @@ export const registerFreelancer = async (body, files) => {
     };
 
     const sp = await serviceProviderRepository.createServiceProvider(spData, t);
-    const hashedPassword = await bcryptUtil.hashPasswordAsync(password);
+    const hashedPassword = googleIdentity
+      ? null
+      : await bcryptUtil.hashPasswordAsync(body.password);
     const domain = userDomain.setRoleAndType("serviceProvider");
     const { rootRole, rootRelatedType } = domain;
 
@@ -108,7 +110,8 @@ export const registerFreelancer = async (body, files) => {
         lastName,
         email,
         password: hashedPassword,
-        isVerified: false,
+        googleId: googleIdentity ? googleIdentity.googleId : null,
+        isVerified: Boolean(googleIdentity),
         UserRole: {
           role: rootRole,
           relatedType: rootRelatedType,
@@ -224,7 +227,9 @@ export const registerFreelancer = async (body, files) => {
     const sanitizedUser = await userMapper.sanitizeUser(user);
 
     await t.commit();
-    await authServices.sendVerificationEmail(email, user.id);
+    if (!googleIdentity) {
+      await authServices.sendVerificationEmail(email, user.id);
+    }
 
     return {
       user: sanitizedUser,
@@ -238,19 +243,19 @@ export const registerFreelancer = async (body, files) => {
 };
 
 export const registerCompany = async (body, files) => {
+  const googleIdentity = authServices.resolveGoogleSignupIdentity(body);
   const t = await sequelize.transaction();
   try {
     const {
       firstName,
       lastName,
       companyName,
-      email,
       phone,
-      password,
       nationality,
       countryOfResidence,
       about,
     } = body;
+    const email = googleIdentity ? googleIdentity.email : body.email;
 
     const userExists = await userRepository.getUserByEmail(email);
     if (userExists) {
@@ -271,7 +276,9 @@ export const registerCompany = async (body, files) => {
     };
 
     const sp = await serviceProviderRepository.createServiceProvider(spData, t);
-    const hashedPassword = await bcryptUtil.hashPasswordAsync(password);
+    const hashedPassword = googleIdentity
+      ? null
+      : await bcryptUtil.hashPasswordAsync(body.password);
     // TODO replace with the constants created
     const domain = userDomain.setRoleAndType("serviceProvider");
     const { rootRole, rootRelatedType } = domain;
@@ -282,7 +289,8 @@ export const registerCompany = async (body, files) => {
         lastName,
         email,
         password: hashedPassword,
-        isVerified: false,
+        googleId: googleIdentity ? googleIdentity.googleId : null,
+        isVerified: Boolean(googleIdentity),
         UserRole: {
           role: rootRole,
           relatedType: rootRelatedType,
@@ -411,7 +419,9 @@ export const registerCompany = async (body, files) => {
     const sanitizedUser = await userMapper.sanitizeUser(user);
 
     await t.commit();
-    await authServices.sendVerificationEmail(email, user.id);
+    if (!googleIdentity) {
+      await authServices.sendVerificationEmail(email, user.id);
+    }
 
     return {
       user: sanitizedUser,

@@ -411,7 +411,7 @@ test.describe("signup journey", () => {
     await expect(page.getByLabel(/^first name/i)).toHaveValue("Frida");
   });
 
-  test("Google signup button is labelled as autofill and fails safely when Google is unavailable", async ({
+  test("Google sign-up is offered on the role chooser and fails safely when Google is unavailable", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -419,31 +419,183 @@ test.describe("signup journey", () => {
     await page.route("https://accounts.google.com/**", (route) => route.abort());
     const pageErrors = [];
     page.on("pageerror", (error) => pageErrors.push(error.message));
-    await page.goto("/signup/client");
+    await page.goto("/signup");
 
     await expect(
-      page.getByRole("button", { name: /^autofill with google$/i }),
+      page.getByRole("button", { name: /^continue with google$/i }),
     ).toBeVisible();
-    await expect(page.getByText(/sign up with google/i)).toHaveCount(0);
+    await expect(page.getByText(/sign up with google|autofill with google/i)).toHaveCount(0);
     await expect(
-      page.getByText(/fills your name, email and phone from google/i),
+      page.getByText(/creates your account with google/i),
     ).toBeVisible();
     await expect(page.getByText(/apple|facebook/i)).toHaveCount(0);
     const googleBox = await page
-      .getByRole("button", { name: /^autofill with google$/i })
+      .getByRole("button", { name: /^continue with google$/i })
       .boundingBox();
     expect(googleBox.height).toBeGreaterThanOrEqual(43.5);
 
     await page
-      .getByRole("button", { name: /^autofill with google$/i })
+      .getByRole("button", { name: /^continue with google$/i })
       .click();
     await expect(page.getByRole("alert")).toContainText(
-      /google autofill is unavailable/i,
+      /google sign-in is unavailable/i,
     );
     expect(pageErrors).toEqual([]);
     await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: /how will you use germany assist/i,
+      }),
+    ).toBeVisible();
+  });
+
+  test("Continue with Google opens the role chooser, pre-fills the chosen role and creates a verified account without a password", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const signupLog = [];
+    await installApiMocks(page, { role: "guest", signupLog });
+    await page.addInitScript(() => {
+      window.google = {
+        accounts: {
+          id: {
+            initialize: (config) => {
+              window.__googleCallback = config.callback;
+            },
+            renderButton: (container) => {
+              const button = document.createElement("div");
+              button.setAttribute("role", "button");
+              button.textContent = "Google";
+              button.addEventListener("click", () =>
+                window.__googleCallback({ credential: "google-token" }),
+              );
+              container.appendChild(button);
+            },
+            prompt: () => {},
+          },
+        },
+      };
+    });
+
+    await page.goto("/signup");
+    await page
+      .getByRole("button", { name: /^continue with google$/i })
+      .click();
+
+    await expect(page).toHaveURL(/\/signup$/);
+    await expect(page.getByText(/continuing with google/i)).toBeVisible();
+    await expect(page.getByText("greta.google@example.com")).toBeVisible();
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: /how will you use germany assist/i,
+      }),
+    ).toBeVisible();
+
+    // No session exists yet: a private route returns to the role chooser.
+    await page.goto("/dashboard");
+    await expect(page).toHaveURL(/\/signup$/);
+    await expect(page.getByText(/continuing with google/i)).toBeVisible();
+
+    await page.locator('main a[href="/signup/client"]').click();
+    await expect(page).toHaveURL(/\/signup\/client$/);
+    await expect(
       page.getByRole("heading", { level: 1, name: /create your client account/i }),
     ).toBeVisible();
+    await expect(page.getByText(/google account connected/i)).toBeVisible();
+    await expect(page.getByLabel(/^email/i)).toHaveValue(
+      "greta.google@example.com",
+    );
+    await expect(page.getByLabel(/^email/i)).toHaveAttribute("readonly", "");
+    await expect(page.getByLabel(/^first name/i)).toHaveValue("Greta");
+    await expect(page.getByLabel(/^last name/i)).toHaveValue("Google");
+    await expect(page.getByLabel(/^password/i)).toHaveCount(0);
+
+    await chooseCountry(page, /^nationality/i, "Germany");
+    await chooseCountry(page, /^country of residence/i, "Germany");
+    await page
+      .getByRole("textbox", { name: /^phone number/i })
+      .fill("+4915112345678");
+    const checkbox = page.getByRole("checkbox");
+    if (!(await checkbox.isChecked())) {
+      await page
+        .locator('label:has(input[type="checkbox"])')
+        .click({ position: { x: 20, y: 20 } });
+    }
+    await submitAccount(page);
+
+    await expect(page).toHaveURL(/\/onboarding$/);
+    await expect(
+      page.getByRole("heading", { level: 1, name: /check your email/i }),
+    ).toHaveCount(0);
+    expect(signupLog).toHaveLength(1);
+    expect(signupLog[0].path).toBe("/user/");
+    expect(signupLog[0].raw).toContain("greta.google@example.com");
+    expect(signupLog[0].raw).toContain('name="googleSignupTicket"');
+    expect(signupLog[0].raw).not.toContain('name="password"');
+    expect(
+      await page.evaluate(() =>
+        sessionStorage.getItem("ga:google-signup:v1"),
+      ),
+    ).toBeNull();
+  });
+
+  test("Continue with Google can create a freelancer account after choosing that role", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const signupLog = [];
+    const options = { role: "guest", signupLog };
+    await installApiMocks(page, options);
+    await page.addInitScript(() => {
+      window.google = {
+        accounts: {
+          id: {
+            initialize: (config) => {
+              window.__googleCallback = config.callback;
+            },
+            renderButton: (container) => {
+              const button = document.createElement("div");
+              button.setAttribute("role", "button");
+              button.textContent = "Google";
+              button.addEventListener("click", () =>
+                window.__googleCallback({ credential: "google-token" }),
+              );
+              container.appendChild(button);
+            },
+            prompt: () => {},
+          },
+        },
+      };
+    });
+
+    await page.goto("/signup");
+    await page
+      .getByRole("button", { name: /^continue with google$/i })
+      .click();
+    await page.locator('main a[href="/signup/freelancer"]').click();
+    await expect(page).toHaveURL(/\/signup\/freelancer$/);
+    await expect(page.getByText(/google account connected/i)).toBeVisible();
+    await expect(page.getByLabel(/^password/i)).toHaveCount(0);
+
+    await chooseCountry(page, /^nationality/i, "Germany");
+    await chooseCountry(page, /^country of residence/i, "Germany");
+    await page
+      .getByRole("textbox", { name: /^phone number/i })
+      .fill("+4915112345678");
+    const checkbox = page.getByRole("checkbox");
+    if (!(await checkbox.isChecked())) {
+      await page
+        .locator('label:has(input[type="checkbox"])')
+        .click({ position: { x: 20, y: 20 } });
+    }
+    await submitAccount(page);
+
+    await expect(page).toHaveURL(/\/dashboard$/);
+    expect(signupLog).toHaveLength(1);
+    expect(signupLog[0].path).toBe("/serviceProvider/freelancer/signup");
+    expect(signupLog[0].raw).toContain('name="googleSignupTicket"');
+    expect(signupLog[0].raw).not.toContain('name="password"');
   });
 
   test("client copy shows role-specific truthful trust items", async ({ page }) => {

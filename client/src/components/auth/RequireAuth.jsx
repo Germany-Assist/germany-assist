@@ -6,12 +6,15 @@ import { useProfile } from "../../contexts/ProfileContext";
 import { useT } from "../../i18n";
 
 export default function RequireAuth({ roles, children }) {
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, user, googleSignupIntent } = useAuth();
   const { profile, loading, error } = useProfile();
   const location = useLocation();
   const t = useT();
 
   if (!isAuthenticated) {
+    if (googleSignupIntent) {
+      return <Navigate to="/signup" replace />;
+    }
     const next = encodeURIComponent(`${location.pathname}${location.search}`);
     return <Navigate to={`/signin?next=${next}`} replace />;
   }

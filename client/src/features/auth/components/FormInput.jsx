@@ -19,6 +19,7 @@ const FormInput = ({
   id,
   inputMode,
   disabled = false,
+  readOnly = false,
   hint,
 }) => {
   const generatedId = useId();
@@ -44,7 +45,9 @@ const FormInput = ({
     name: name || inputId,
     required,
     disabled,
+    readOnly,
     "aria-invalid": error ? "true" : "false",
+    "aria-readonly": readOnly ? "true" : undefined,
     "aria-describedby": describedBy,
   };
 
@@ -91,6 +94,8 @@ const FormInput = ({
           autoComplete={autoComplete}
           inputMode={inputMode}
           className={`${inputBaseStyle} ${
+            readOnly ? "cursor-default bg-paper-subtle" : ""
+          } ${
             error
               ? "border-red-500 focus:border-red-500"
               : "border-ink-300 focus:border-brand-700"

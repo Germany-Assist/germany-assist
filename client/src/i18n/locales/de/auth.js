@@ -53,6 +53,7 @@ const messages = {
     "Ich biete Leistungen selbstständig als Fachkraft an.",
   "auth.chooser.companyDesc":
     "Wir bieten Leistungen als eingetragenes Unternehmen, Schule oder Agentur an.",
+  "auth.chooser.orChooseRole": "oder wähle eine Rolle",
 
   // Roles and role context
   "auth.roles.client": "Kunde",
@@ -118,6 +119,10 @@ const messages = {
   "auth.basic.companyPlaceholder": "z. B. Beispiel GmbH",
   "auth.basic.whyWeAsk":
     "Wir fragen diese Angaben ab, um dein Umzugsprofil zu vervollständigen. Du kannst sie später über den Support aktualisieren lassen.",
+  "auth.basic.googleHelper":
+    "Du erstellst dieses Konto mit Google – kein Passwort und keine E-Mail-Bestätigung nötig.",
+  "auth.basic.googleNoPassword":
+    "Du meldest dich mit Google an. Ein Passwort ist nicht nötig.",
   "auth.basic.passwordPlaceholder": "Passwort erstellen",
   "auth.basic.passwordHint":
     "Mindestens 8 Zeichen, mit Groß- und Kleinbuchstaben, einer Zahl und einem Sonderzeichen.",
@@ -177,11 +182,18 @@ const messages = {
   "auth.signin.passwordPlaceholder": "Passwort eingeben",
   "auth.2fa.invalid":
     "Dieser Code wurde nicht akzeptiert. Bitte versuche es erneut.",
-  "auth.signup.google": "Mit Google vorausfüllen",
+  "auth.signup.google": "Mit Google fortfahren",
   "auth.signup.googleHelper":
-    "Füllt Name, E-Mail und Telefon aus Google aus. Du erstellst weiterhin ein Passwort und bestätigst deine E-Mail.",
-  "auth.signup.googleUnavailable":
-    "Die Google-Vorausfüllung ist gerade nicht verfügbar. Gib deine Daten manuell ein.",
+    "Erstellt dein Konto mit Google – ohne Passwort und ohne E-Mail-Bestätigung.",
+  "auth.google.pendingTitle": "Weiter mit Google",
+  "auth.google.pendingBody":
+    "Wähle unten, wie du Germany Assist nutzen möchtest, um dein Konto fertig zu erstellen.",
+  "auth.google.changeAccount": "Google-Konto wechseln",
+  "auth.google.accountSecured": "Google-Konto verbunden",
+  "auth.google.emailLocked": "E-Mail aus deinem Google-Konto",
+  "auth.google.useEmailInstead": "Stattdessen E-Mail und Passwort verwenden",
+  "auth.google.unavailable":
+    "Die Google-Anmeldung ist gerade nicht verfügbar. Gib deine Daten manuell ein.",
   "auth.google.failed": "Google-Anmeldung fehlgeschlagen",
 
   // Forgot password extras

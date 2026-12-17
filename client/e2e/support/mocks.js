@@ -2387,7 +2387,10 @@ export async function installApiMocks(page, options = {}) {
         ACCOUNT_DELETION_ACTIVE_STATUSES.includes(String(request.status || "")),
     );
   const isAdminAccountDeletion = isAdminRole;
-  const isSignedInMockUser = role !== "guest" && options.authenticated !== false;
+  // `authenticated: false` models a logged-out first visit that signs in
+  // through the form; once the mock /auth/login succeeds, role-scoped account
+  // endpoints must behave as signed in, matching the other route mocks.
+  const isSignedInMockUser = role !== "guest";
   const accountDeletionIso = (offsetMs = 0) =>
     new Date(Date.now() + offsetMs).toISOString();
   const normaliseDeletionRequest = (raw, defaults = {}) => {
@@ -2658,6 +2661,7 @@ export async function installApiMocks(page, options = {}) {
       (path === "/user/" ? "client@example.com" : "provider@example.com");
     const firstName = readSignupField(raw, "firstName") || "New";
     const lastName = readSignupField(raw, "lastName") || "User";
+    const hasGoogleTicket = Boolean(readSignupField(raw, "googleSignupTicket"));
     if (path === "/user/") {
       const nextProfile = clone(clientProfile);
       Object.assign(nextProfile, {
@@ -2666,7 +2670,7 @@ export async function installApiMocks(page, options = {}) {
         email,
         role: "client",
         relatedType: "client",
-        isVerified: false,
+        isVerified: hasGoogleTicket,
       });
       return { profile: nextProfile, accessToken: buildMockToken(2) };
     }
@@ -2688,7 +2692,7 @@ export async function installApiMocks(page, options = {}) {
       lastName,
       email,
       name: displayName,
-      isVerified: false,
+      isVerified: hasGoogleTicket,
     });
     return { profile: nextProfile, accessToken: buildMockToken(7) };
   };
@@ -2907,6 +2911,34 @@ export async function installApiMocks(page, options = {}) {
     if (path === "/auth/profile") {
       if (signupSession) return json(route, signupSession.profile);
       return role === "guest" ? json(route, { message: "no session" }, 401) : json(route, profile);
+    }
+    if (path === "/auth/google/signin" && method === "POST") {
+      const body = request.postDataJSON() || {};
+      if (Array.isArray(options.googleLoginLog)) {
+        options.googleLoginLog.push(body);
+      }
+      if (options.googleLoginError) {
+        return json(
+          route,
+          { success: false, message: options.googleLoginError },
+          options.googleLoginErrorStatus || 500,
+        );
+      }
+      if (options.googleExisting) {
+        return json(route, { user: profile, accessToken: sessionToken });
+      }
+      const googleProfile = {
+        email: options.googleEmail || "greta.google@example.com",
+        firstName: options.googleFirstName || "Greta",
+        lastName: options.googleLastName || "Google",
+        profilePicture: { url: null },
+        ...(options.googleProfile || {}),
+      };
+      return json(route, {
+        needsSignup: true,
+        signupTicket: options.googleSignupTicket || "mock-google-signup-ticket",
+        profile: googleProfile,
+      });
     }
     if (path === "/auth/check-email" && method === "POST") {
       if (options.checkEmailError) {

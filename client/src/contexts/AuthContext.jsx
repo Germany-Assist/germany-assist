@@ -24,6 +24,11 @@ import {
   clearSessionHint,
   markSessionHint,
 } from "../utils/sessionHint";
+import {
+  clearGoogleSignupIntent,
+  readGoogleSignupIntent,
+  saveGoogleSignupIntent,
+} from "../features/auth/utils/googleSignup";
 
 const AuthContext = createContext(null);
 
@@ -53,6 +58,9 @@ export const AuthProvider = ({ children }) => {
   const [authLoading, setAuthLoading] = useState(true);
   const [user, setUser] = useState(null);
   const [accessToken, setAccessToken] = useState(null);
+  const [googleSignupIntent, setGoogleSignupIntent] = useState(() =>
+    readGoogleSignupIntent(),
+  );
 
   const isAuthenticated = Boolean(accessToken);
 
@@ -103,13 +111,16 @@ export const AuthProvider = ({ children }) => {
         // Leave the protected route and clear auth in the same transition so
         // RequireAuth cannot race the redirect and bounce sign-out to
         // /signin?next=... before the home navigation commits.
+        clearGoogleSignupIntent();
         if (goHome) {
           React.startTransition(() => {
             clearAuthState();
+            setGoogleSignupIntent(null);
             navigate("/", { replace: true });
           });
         } else {
           clearAuthState();
+          setGoogleSignupIntent(null);
         }
       }
     },
@@ -164,12 +175,25 @@ export const AuthProvider = ({ children }) => {
     return "/";
   };
 
+  const adoptGoogleSignupIntent = useCallback((intent) => {
+    const normalized = saveGoogleSignupIntent(intent);
+    setGoogleSignupIntent(normalized);
+    return normalized;
+  }, []);
+
+  const discardGoogleSignupIntent = useCallback(() => {
+    clearGoogleSignupIntent();
+    setGoogleSignupIntent(null);
+  }, []);
+
   const commitSession = (nextUser, nextToken) => {
     // The private-route guard runs during the same tick as navigate(); commit
     // the session first so it never sees a half-applied login and bounces the
     // user back to /signin.
     markSessionHint();
+    clearGoogleSignupIntent();
     flushSync(() => {
+      setGoogleSignupIntent(null);
       setUser(nextUser);
       setAccessToken(nextToken);
     });
@@ -228,6 +252,21 @@ export const AuthProvider = ({ children }) => {
   const googleLogin = async (payload, options = {}) => {
     const result = await googleLoginRequest(payload);
     if (result?.requires2fa) return result;
+    if (result?.needsSignup) {
+      // Google proves the email, but no session exists until the person
+      // chooses a role and completes the role-specific signup form.
+      const intent = adoptGoogleSignupIntent({
+        signupTicket: result.signupTicket,
+        profile: result.profile,
+      });
+      const onSignupRoute =
+        typeof window !== "undefined" &&
+        window.location.pathname.startsWith("/signup");
+      if (!onSignupRoute) {
+        navigate("/signup", { replace: true });
+      }
+      return { ...result, googleSignupIntent: intent };
+    }
     const { user, accessToken } = result;
     commitSession(user, accessToken);
     scheduleRefresh(accessToken);
@@ -250,6 +289,9 @@ export const AuthProvider = ({ children }) => {
         signUp,
         adoptSession,
         googleLogin,
+        googleSignupIntent,
+        adoptGoogleSignupIntent,
+        discardGoogleSignupIntent,
         logOut,
         refreshAccessToken,
       }}

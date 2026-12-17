@@ -1083,9 +1083,9 @@ const messages = {
   "provider.docs.gettingStarted.title": "Erste Schritte",
   "provider.docs.gettingStarted.summary":
     "Fünf Schritte von der Registrierung bis zu deiner ersten veröffentlichten Leistung.",
-  "provider.docs.gettingStarted.s1Title": "Konto erstellen und E-Mail bestätigen",
+  "provider.docs.gettingStarted.s1Title": "Konto erstellen",
   "provider.docs.gettingStarted.s1Text":
-    "Wähle auf der Registrierungsseite Freelancer oder Unternehmen und erstelle dein Konto mit Name, E-Mail und Passwort. Öffne den Bestätigungslink in der E-Mail oder füge den Link oder Code auf der Bestätigungsseite ein. Falls deine E-Mail noch nicht bestätigt ist, sende die Bestätigungs-E-Mail über Erste Schritte erneut; die Schaltfläche ist nach einer Wartezeit von 180 Sekunden wieder verfügbar.",
+    "Wähle auf der Registrierungsseite Freelancer oder Unternehmen. Du kannst mit Google fortfahren, um ein per E-Mail bestätigtes Konto ohne Passwort zu erstellen, oder ein Konto mit Name, E-Mail und Passwort erstellen. Bei der E-Mail-Registrierung öffnest du den Bestätigungslink in der E-Mail oder fügst den Link oder Code auf der Bestätigungsseite ein. Falls deine E-Mail noch nicht bestätigt ist, sende die Bestätigungs-E-Mail über Erste Schritte erneut; die Schaltfläche ist nach einer Wartezeit von 180 Sekunden wieder verfügbar.",
   "provider.docs.gettingStarted.s2Title":
     "Vervollständige dein öffentliches Profil",
   "provider.docs.gettingStarted.s2Text":

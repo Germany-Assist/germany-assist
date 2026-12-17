@@ -6,6 +6,9 @@ import { body } from "express-validator";
 // in real names (spaces, hyphens, apostrophes, periods and the Arabic tatweel).
 const NAME_PATTERN = /^[\p{L}\p{M}\u0640'’ʼ.\-\s]+$/u;
 
+const passwordRequiredUnlessGoogleSignup = (value, { req }) =>
+  !String(req.body?.googleSignupTicket || "").trim();
+
 const nameChain = (field, label) =>
   body(field)
     .trim()
@@ -43,6 +46,7 @@ export const createFreelancerValidator = [
     .matches(/^\+?[0-9()\-\s]{7,20}$/)
     .withMessage("Phone number contains invalid characters"),
   body("password")
+    .if(passwordRequiredUnlessGoogleSignup)
     .trim()
     .notEmpty()
     .withMessage("Password is required")
@@ -57,6 +61,13 @@ export const createFreelancerValidator = [
     .matches(/[^a-zA-Z0-9]/)
     .withMessage("Password must contain at least one special character")
     .hide(),
+
+  body("googleSignupTicket")
+    .optional({ checkFalsy: true })
+    .isString()
+    .withMessage("Invalid Google sign-up ticket")
+    .isLength({ max: 4096 })
+    .withMessage("Invalid Google sign-up ticket"),
 
   body("nationality").trim().notEmpty().withMessage("Nationality is required"),
 
@@ -101,6 +112,7 @@ export const createCompanyValidator = [
     .withMessage("Invalid phone number"),
 
   body("password")
+    .if(passwordRequiredUnlessGoogleSignup)
     .trim()
     .notEmpty()
     .withMessage("Password is required")
@@ -115,6 +127,13 @@ export const createCompanyValidator = [
     .matches(/[^a-zA-Z0-9]/)
     .withMessage("Password must contain at least one special character")
     .hide(),
+
+  body("googleSignupTicket")
+    .optional({ checkFalsy: true })
+    .isString()
+    .withMessage("Invalid Google sign-up ticket")
+    .isLength({ max: 4096 })
+    .withMessage("Invalid Google sign-up ticket"),
 
   body("nationality").trim().notEmpty().withMessage("Nationality is required"),
 

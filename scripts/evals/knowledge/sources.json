@@ -515,28 +515,16 @@
       "hash": "cceac13766a53407",
       "baseline": false
     },
-    "privacy-consent-and-recorded-call-controls": {
-      "date": "2026-12-17",
-      "type": "feature",
-      "hash": "6e55d03b54f42ef8",
-      "baseline": false
-    },
-    "signup-terms-and-age-evidence": {
-      "date": "2026-12-17",
-      "type": "improvement",
-      "hash": "5348a84a3b9a47a4",
-      "baseline": false
-    },
-    "retention-cleanup-and-privacy-gate": {
-      "date": "2026-12-17",
-      "type": "maintenance",
-      "hash": "765ef339fa8f1bd9",
-      "baseline": false
-    },
     "account-deletion-grace-period": {
       "date": "2026-12-17",
       "type": "feature",
       "hash": "deb9b3384b05c9ca",
+      "baseline": false
+    },
+    "google-signup-role-chooser-verified-account": {
+      "date": "2026-12-17",
+      "type": "fix",
+      "hash": "8907790941000607",
       "baseline": false
     }
   },
@@ -697,6 +685,27 @@
     },
     "docs/adr/security/0002-account-deletion-privacy-review.md": {
       "sha": "f1bc568f32de634f",
+      "title": "Local security record",
+      "date": "2026-12-17",
+      "category": "security",
+      "baseline": false
+    },
+    "docs/adr/design/0008-google-signup-role-chooser.md": {
+      "sha": "b8a53a28e192514e",
+      "title": "Google sign-up on the role chooser",
+      "date": "2026-12-17",
+      "category": "security",
+      "baseline": false
+    },
+    "docs/adr/engineering/0008-google-signup-role-selection.md": {
+      "sha": "d14ee086a54c97f7",
+      "title": "Engineering ADR — Google sign-up requires an explicit role",
+      "date": "2026-12-17",
+      "category": "security",
+      "baseline": false
+    },
+    "docs/adr/security/0003-google-signup-ticket-privacy.md": {
+      "sha": "7d2c4f70a5bc0f0d",
       "title": "Local security record",
       "date": "2026-12-17",
       "category": "security",

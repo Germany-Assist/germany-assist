@@ -159,16 +159,78 @@ function extractVerifiedGoogleProfile(payload) {
   };
 }
 
-export async function googleAuthRetrieveInfo(body) {
+async function verifyGoogleProfileFromBody(body) {
   const credential = validateGoogleCredentialBody(body);
   const ticket = await client.verifyIdToken({
     idToken: credential,
     audience: googleOAuthConfig.clientId,
   });
+  return extractVerifiedGoogleProfile(ticket.getPayload());
+}
+
+function googleProfilePayload(profile) {
+  return {
+    email: profile.email,
+    firstName: profile.firstName,
+    lastName: profile.lastName,
+    profilePicture: {
+      url: profile.picture,
+    },
+  };
+}
+
+async function linkGoogleAccount(user, profile) {
+  if (user.googleId && user.googleId !== profile.sub) {
+    throw new AppError(
+      409,
+      "Google account mismatch",
+      true,
+      "This email is linked to a different Google account.",
+    );
+  }
+  const needsGoogleId = !user.googleId;
+  // Google has proven the email is verified. For a legacy unverified
+  // password signup, clear the unproven password and revoke old sessions so a
+  // previous registrant cannot keep access once Google proves ownership.
+  const needsVerification = !user.isVerified;
+  if (!needsGoogleId && !needsVerification) return user;
+
+  const updates = {};
+  if (needsGoogleId) updates.googleId = profile.sub;
+  if (needsVerification) {
+    updates.isVerified = true;
+    updates.password = null;
+    updates.tokenVersion = Number(user.tokenVersion ?? 0) + 1;
+  }
+  await db.User.update(updates, { where: { id: user.id } });
+  return (await userRepository.getUserByEmail(profile.email)) || user;
+}
+
+export function resolveGoogleSignupIdentity(body = {}) {
+  const ticketValue = body?.googleSignupTicket;
+  const ticket =
+    typeof ticketValue === "string" ? ticketValue.trim() : "";
+  if (!ticket) return null;
+  const payload = jwtUtils.verifyGoogleSignupTicket(ticket);
+  return {
+    googleId: payload.sub,
+    email: String(payload.email).trim(),
+    firstName:
+      typeof payload.firstName === "string" ? payload.firstName.trim() : null,
+    lastName:
+      typeof payload.lastName === "string" ? payload.lastName.trim() : null,
+    picture:
+      typeof payload.picture === "string" && payload.picture.trim()
+        ? payload.picture.trim()
+        : null,
+  };
+}
+
+export async function googleAuthRetrieveInfo(body) {
   // Google has proven ownership of this verified email, so revealing that it
   // already has a Germany Assist account only to the inbox owner is not an
   // arbitrary-email enumeration oracle.
-  const profile = extractVerifiedGoogleProfile(ticket.getPayload());
+  const profile = await verifyGoogleProfileFromBody(body);
   const user = await userRepository.getUserByEmail(profile.email);
   if (user) {
     return {
@@ -179,23 +241,13 @@ export async function googleAuthRetrieveInfo(body) {
   return {
     success: true,
     message: "registration",
-    email: profile.email,
-    firstName: profile.firstName,
-    lastName: profile.lastName,
-    profilePicture: {
-      url: profile.picture,
-    },
+    ...googleProfilePayload(profile),
+    signupTicket: jwtUtils.generateGoogleSignupTicket(profile),
   };
 }
+
 export async function googleAuthSignin(body = {}) {
-  const credential = validateGoogleCredentialBody(body);
-  const ticket = await client.verifyIdToken({
-    idToken: credential,
-    audience: googleOAuthConfig.clientId,
-  });
-  // Account is matched by the verified Google email. Binding payload.sub to
-  // User.googleId is tracked as a follow-up hardening step.
-  const profile = extractVerifiedGoogleProfile(ticket.getPayload());
+  const profile = await verifyGoogleProfileFromBody(body);
   const accountLimit = await consumeFixedWindow({
     key: `auth-google-account:10:900000:${hashRateLimitPart(profile.email)}`,
     limit: 10,
@@ -212,10 +264,18 @@ export async function googleAuthSignin(body = {}) {
     throw error;
   }
 
-  const user = await userRepository.getUserByEmail(profile.email);
-  if (!user) {
-    throw new AppError(404, "User not found", true, "User not found");
+  const existingUser = await userRepository.getUserByEmail(profile.email);
+  if (!existingUser) {
+    // Do not create an account or issue a session before the person has
+    // explicitly chosen a role on the signup role chooser.
+    return {
+      needsSignup: true,
+      signupTicket: jwtUtils.generateGoogleSignupTicket(profile),
+      profile: googleProfilePayload(profile),
+    };
   }
+
+  const user = await linkGoogleAccount(existingUser, profile);
   assertMembershipActive(user);
 
   if (await requiresTwoFactor(user)) {
@@ -761,6 +821,7 @@ export async function passwordResetConfirm({ token, password } = {}) {
 const authServices = {
   sendVerificationEmail,
   googleAuthRetrieveInfo,
+  resolveGoogleSignupIdentity,
   resendVerificationEmail,
   googleAuthSignin,
   loginUser,

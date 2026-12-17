@@ -282,6 +282,18 @@ describe("signup name validation parity (Unicode names)", () => {
       assertHasError(company, path, msg);
     }
   });
+
+  it("allows Google signup without a password when a signup ticket is supplied", async () => {
+    for (const [app, payload] of [
+      [clientApp, clientPayload],
+      [freelancerApp, freelancerPayload],
+      [companyApp, companyPayload],
+    ]) {
+      const body = payload({ password: undefined, googleSignupTicket: "signed-ticket" });
+      const response = await request(app).post("/validate").send(body);
+      assert.equal(response.status, 200, JSON.stringify(response.body));
+    }
+  });
 });
 
 describe("verification email template", () => {

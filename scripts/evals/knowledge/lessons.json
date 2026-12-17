@@ -25,28 +25,6 @@
       ]
     },
     {
-      "id": "adr-engineering-0007-account-deletion-grace-period",
-      "kind": "adr",
-      "category": "product",
-      "statement": "ADR: Account deletion with a 14-day grace period, withdrawal gate and admin review",
-      "details": [
-        "Self-service deletion is available to client and service_provider_rep accounts, and to service_provider_root accounts only after the organisation has no remaining team members, no active published services and no open…",
-        "admin and super_admin accounts cannot use the self-service flow. They are privileged console accounts; removing them stays a manual super_admin/ops procedure with audit logging so nobody can lock the console out.",
-        "Deletion requests are scoped to the authenticated account only. There is no endpoint to request deletion on behalf of another user."
-      ],
-      "status": "linked",
-      "gated": true,
-      "standard": "account-deletion-grace-period",
-      "reason": null,
-      "sources": [
-        {
-          "kind": "local-adr",
-          "ref": "engineering/0007-account-deletion-grace-period.md",
-          "date": "2026-12-17"
-        }
-      ]
-    },
-    {
       "id": "change-admin-changelog",
       "kind": "change",
       "category": "deployment",
@@ -483,6 +461,28 @@
           "kind": "changelog",
           "ref": "exact-course-schedule",
           "date": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "id": "change-google-signup-role-chooser-verified-account",
+      "kind": "change",
+      "category": "security",
+      "statement": "Google sign-up now chooses a role before creating a verified account",
+      "details": [
+        "Continuing with Google proves the Google email first, then opens the role chooser so people explicitly pick Client, Freelancer or Company before any account or session exists.",
+        "Google sign-up no longer pre-fills a password form or assumes a provider account: an unknown Google email receives only a short-lived signup ticket and must choose a role on /signup.",
+        "The role chooser shows the connected Google email, and the chosen role form pre-fills and locks that email, hides the password field, creates an email-verified account bound to the Google account, and skips the…"
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "signup-journey-truthful-and-accessible",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "google-signup-role-chooser-verified-account",
+          "date": "2026-12-17"
         }
       ]
     },
@@ -1880,6 +1880,28 @@
       ]
     },
     {
+      "id": "adr-design-0008-google-signup-role-chooser",
+      "kind": "adr",
+      "category": "security",
+      "statement": "ADR: Google sign-up on the role chooser",
+      "details": [
+        "/signup keeps one <h1> and the three role cards, and adds a chalk outlined \"Continue with Google\" action above an \"or choose a role\" hairline divider. It follows the existing ink/paper/brand tokens, 44px controls and…",
+        "The role account form shows the same identity as a status card, locks the email field with a hint, replaces the password input with one sentence (\"You'll sign in with Google. No password is needed.\") and offers \"Use…",
+        "Copy is localised in EN, DE and AR; the unavailable state is an inline role=\"alert\" and never throws when Google Identity Services is blocked."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "signup-journey-truthful-and-accessible",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "design/0008-google-signup-role-chooser.md",
+          "date": "2026-12-17"
+        }
+      ]
+    },
+    {
       "id": "adr-design-design-adr-guest-homepage",
       "kind": "adr",
       "category": "accessibility",
@@ -2074,6 +2096,109 @@
         {
           "kind": "local-adr",
           "ref": "engineering/0006-staging-email-allowlist.md",
+          "date": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "id": "adr-engineering-0007-account-deletion-grace-period",
+      "kind": "adr",
+      "category": "product",
+      "statement": "ADR: Account deletion with a 14-day grace period, withdrawal gate and admin review",
+      "details": [
+        "Self-service deletion is available to client and service_provider_rep accounts, and to service_provider_root accounts only after the organisation has no remaining team members, no active published services and no open…",
+        "admin and super_admin accounts cannot use the self-service flow. They are privileged console accounts; removing them stays a manual super_admin/ops procedure with audit logging so nobody can lock the console out.",
+        "Deletion requests are scoped to the authenticated account only. There is no endpoint to request deletion on behalf of another user."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "account-deletion-grace-period",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "engineering/0007-account-deletion-grace-period.md",
+          "date": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "id": "adr-engineering-0008-google-signup-role-selection",
+      "kind": "adr",
+      "category": "security",
+      "statement": "ADR: Engineering ADR — Google sign-up requires an explicit role",
+      "details": [
+        "For an unknown email it returns no session, cookie or user row: only a 15-minute signed google_signup ticket plus the public Google profile.",
+        "The three signup endpoints accept a Google ticket instead of a password, create the explicitly chosen role, set googleId, isVerified: true and password: null, skip the verification email and return a real session.…"
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "signup-journey-truthful-and-accessible",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "engineering/0008-google-signup-role-selection.md",
+          "date": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "id": "adr-security-0001-gdpr-compliance-gap-assessment",
+      "kind": "adr",
+      "category": "security",
+      "statement": "Security records stay local and untracked",
+      "details": [
+        "Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "adrs-local-and-categorized",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "security/0001-gdpr-compliance-gap-assessment.md",
+          "date": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "id": "adr-security-0002-account-deletion-privacy-review",
+      "kind": "adr",
+      "category": "security",
+      "statement": "Security records stay local and untracked",
+      "details": [
+        "Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "adrs-local-and-categorized",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "security/0002-account-deletion-privacy-review.md",
+          "date": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "id": "adr-security-0003-google-signup-ticket-privacy",
+      "kind": "adr",
+      "category": "security",
+      "statement": "Security records stay local and untracked",
+      "details": [
+        "Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "signup-journey-truthful-and-accessible",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "security/0003-google-signup-ticket-privacy.md",
           "date": "2026-12-17"
         }
       ]

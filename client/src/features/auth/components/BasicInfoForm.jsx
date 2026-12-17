@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { AlertCircle, ArrowRight, Info } from "lucide-react";
-import GoogleLoginButton from "./GoogleLoginButton";
+import { AlertCircle, ArrowRight, CheckCircle2, Info } from "lucide-react";
 import FormInput from "./FormInput";
 import PasswordInput from "./PasswordInput";
 import TermsCheckbox from "./TermsCheckbox";
@@ -11,6 +10,7 @@ import {
   getErrorDetails,
   getErrorMessage,
 } from "../../../api/errorMessages";
+import { useAuth } from "../../../contexts/AuthContext";
 import { useT } from "../../../i18n";
 import { validateField, validateEmail } from "../utils/validation";
 
@@ -117,6 +117,11 @@ const BasicInfoForm = ({
   onDraftChange,
 }) => {
   const t = useT();
+  const { googleSignupIntent, discardGoogleSignupIntent } = useAuth();
+  const isGoogleSignup = Boolean(
+    googleSignupIntent?.signupTicket && googleSignupIntent?.profile?.email,
+  );
+  const googleProfile = isGoogleSignup ? googleSignupIntent.profile : null;
   const initial = useMemo(
     () => normalizeInitialValues(initialValues),
     [initialValues],
@@ -124,6 +129,14 @@ const BasicInfoForm = ({
   const [formData, setFormData] = useState(() => ({
     ...EMPTY_FORM,
     ...initial.values,
+    ...(googleProfile
+      ? {
+          firstName: googleProfile.firstName || initial.values.firstName || "",
+          lastName: googleProfile.lastName || initial.values.lastName || "",
+          email: googleProfile.email,
+          password: "",
+        }
+      : {}),
   }));
   const [agreedToTerms, setAgreedToTerms] = useState(initial.termsAccepted);
   const [errors, setErrors] = useState(EMPTY_ERRORS);
@@ -138,14 +151,14 @@ const BasicInfoForm = ({
   // tab close would discard a password that was already entered.
   useEffect(() => {
     const handleBeforeUnload = (event) => {
-      if (!formData.password || isSubmitting) return undefined;
+      if (isGoogleSignup || !formData.password || isSubmitting) return undefined;
       event.preventDefault();
       event.returnValue = "";
       return "";
     };
     window.addEventListener("beforeunload", handleBeforeUnload);
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, [formData.password, isSubmitting]);
+  }, [formData.password, isGoogleSignup, isSubmitting]);
 
   const persistValues = (nextValues, nextTerms = agreedToTerms) => {
     onDraftChange?.({
@@ -195,45 +208,12 @@ const BasicInfoForm = ({
     }
   };
 
-  const handleGoogleResponse = (response) => {
-    setSubmitError("");
-    if (!response?.success) {
-      if (response?.message) setSubmitError(response.message);
-      return;
-    }
-
-    const nextValues = {
-      ...formData,
-      firstName: response.firstName || formData.firstName,
-      lastName: response.lastName || formData.lastName,
-      email: response.email || formData.email,
-      phone: response.phone || formData.phone,
-    };
-    setFormData(nextValues);
-    persistValues(nextValues);
-
-    const fieldsToValidate = ["firstName", "lastName", "email", "phone"];
-    setErrors((prev) => {
-      const nextErrors = { ...prev };
-      fieldsToValidate.forEach((field) => {
-        if (nextValues[field]) {
-          nextErrors[field] = validateField(
-            field,
-            nextValues[field],
-            roleConfig,
-          );
-        }
-      });
-      return nextErrors;
-    });
-  };
-
   const validateForm = () => {
     const nextErrors = { ...EMPTY_ERRORS };
     let isValid = true;
-    const fields = isCompany
-      ? VALIDATION_ORDER_WITH_COMPANY
-      : VALIDATION_ORDER;
+    const fields = (
+      isCompany ? VALIDATION_ORDER_WITH_COMPANY : VALIDATION_ORDER
+    ).filter((field) => !isGoogleSignup || field !== "password");
     const invalidFields = [];
 
     fields.forEach((field) => {
@@ -277,17 +257,19 @@ const BasicInfoForm = ({
     if (!validateForm()) return;
 
     const trimmedEmail = formData.email.trim();
-    setCheckingEmail(true);
-    try {
-      const { exists } = await checkEmailExists(trimmedEmail);
-      if (exists) {
-        setErrors((prev) => ({ ...prev, email: EMAIL_EXISTS_ERROR }));
-        return;
+    if (!isGoogleSignup) {
+      setCheckingEmail(true);
+      try {
+        const { exists } = await checkEmailExists(trimmedEmail);
+        if (exists) {
+          setErrors((prev) => ({ ...prev, email: EMAIL_EXISTS_ERROR }));
+          return;
+        }
+      } catch (err) {
+        console.error("Failed to check email:", err);
+      } finally {
+        setCheckingEmail(false);
       }
-    } catch (err) {
-      console.error("Failed to check email:", err);
-    } finally {
-      setCheckingEmail(false);
     }
 
     const payload = {
@@ -297,10 +279,13 @@ const BasicInfoForm = ({
       phone: formData.phone.trim(),
       nationality: formData.nationality,
       countryOfResidence: formData.countryOfResidence,
-      password: formData.password,
+      password: isGoogleSignup ? undefined : formData.password,
       companyName: isCompany ? formData.companyName.trim() : "",
       termsAccepted: true,
     };
+    if (isGoogleSignup) {
+      payload.googleSignupTicket = googleSignupIntent.signupTicket;
+    }
 
     setIsSubmitting(true);
     try {
@@ -339,9 +324,6 @@ const BasicInfoForm = ({
   const inputBaseStyle =
     "min-h-11 w-full rounded-lg border border-ink-300 bg-white px-3.5 text-[14px] text-ink-900 outline-none transition-colors placeholder:text-ink-500 focus:border-brand-700 focus:ring-1 focus:ring-brand-700";
 
-  const googleButtonStyle =
-    "flex min-h-11 w-full cursor-pointer items-center justify-center gap-2.5 rounded-lg border border-ink-300 bg-white text-sm font-medium text-ink-900 transition-colors hover:border-brand-600 hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900";
-
   const pending = checkingEmail || isSubmitting;
 
   return (
@@ -368,24 +350,46 @@ const BasicInfoForm = ({
         </div>
       )}
 
-      <div className="mb-3">
-        <GoogleLoginButton
-          authStyle={googleButtonStyle}
-          handleGoogleResponse={handleGoogleResponse}
-          setError={setSubmitError}
-        />
-        <p className="mt-2 text-[12px] leading-relaxed text-ink-600">
-          {t("auth.signup.googleHelper")}
-        </p>
-      </div>
-
-      <div className="relative mb-6 flex items-center">
-        <div className="flex-grow border-t border-paper-line"></div>
-        <span className="mx-4 flex-shrink text-xs font-medium text-ink-600">
-          {t("auth.basic.orEmail")}
-        </span>
-        <div className="flex-grow border-t border-paper-line"></div>
-      </div>
+      {isGoogleSignup && (
+        <div
+          role="status"
+          className="mb-5 flex items-start gap-3 rounded-xl border border-paper-line bg-paper-subtle p-3.5"
+        >
+          <span className="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-paper-line bg-white text-brand-800">
+            <CheckCircle2
+              className="h-4 w-4"
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[13px] font-medium text-ink-950">
+              {t("auth.google.accountSecured")}
+            </p>
+            <p
+              dir="ltr"
+              className="mt-0.5 break-all text-[13px] text-ink-700"
+            >
+              {googleSignupIntent.profile.email}
+            </p>
+            <p className="mt-1 text-[12px] leading-relaxed text-ink-600">
+              {t("auth.basic.googleHelper")}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                discardGoogleSignupIntent();
+                setSubmitError("");
+                setFormData((current) => ({ ...current, password: "" }));
+                setErrors((current) => ({ ...current, password: "" }));
+              }}
+              className="mt-1 inline-flex min-h-11 items-center px-1 text-[12px] font-medium text-brand-800 underline underline-offset-2 hover:text-brand-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+            >
+              {t("auth.google.useEmailInstead")}
+            </button>
+          </div>
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} noValidate>
         <h2 className="mb-4 border-b border-paper-line pb-2 text-[15px] font-semibold text-ink-900">
@@ -426,9 +430,15 @@ const BasicInfoForm = ({
             type="email"
             value={formData.email}
             onChange={(value) => updateField("email", value)}
-            onBlur={() => handleEmailCheck(formData.email.trim())}
+            onBlur={
+              isGoogleSignup
+                ? undefined
+                : () => handleEmailCheck(formData.email.trim())
+            }
             placeholder={t("auth.basic.emailPlaceholder")}
             required
+            readOnly={isGoogleSignup}
+            hint={isGoogleSignup ? t("auth.google.emailLocked") : undefined}
             error={errors.email ? t(errors.email) : ""}
             inputBaseStyle={inputBaseStyle}
             autoComplete="email"
@@ -501,22 +511,28 @@ const BasicInfoForm = ({
           {t("auth.basic.sectionAccount")}
         </h2>
 
-        <div className="mb-2">
-          <PasswordInput
-            label={t("common.password")}
-            value={formData.password}
-            onChange={(value) => updateField("password", value)}
-            placeholder={t("auth.basic.passwordPlaceholder")}
-            required
-            error={errors.password ? t(errors.password) : ""}
-            showPassword={showPassword}
-            onTogglePassword={() => setShowPassword((value) => !value)}
-            showStrength
-            hint={t("auth.basic.passwordHint")}
-            inputBaseStyle={inputBaseStyle}
-            name="password"
-          />
-        </div>
+        {isGoogleSignup ? (
+          <p className="mb-4 text-[13px] leading-relaxed text-ink-600">
+            {t("auth.basic.googleNoPassword")}
+          </p>
+        ) : (
+          <div className="mb-2">
+            <PasswordInput
+              label={t("common.password")}
+              value={formData.password}
+              onChange={(value) => updateField("password", value)}
+              placeholder={t("auth.basic.passwordPlaceholder")}
+              required
+              error={errors.password ? t(errors.password) : ""}
+              showPassword={showPassword}
+              onTogglePassword={() => setShowPassword((value) => !value)}
+              showStrength
+              hint={t("auth.basic.passwordHint")}
+              inputBaseStyle={inputBaseStyle}
+              name="password"
+            />
+          </div>
+        )}
 
         <TermsCheckbox
           checked={agreedToTerms}

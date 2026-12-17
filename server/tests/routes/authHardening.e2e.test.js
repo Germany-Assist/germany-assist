@@ -257,6 +257,192 @@ describe("SEC-05: Google sign-in 2FA and verified email", () => {
   });
 });
 
+describe("Google signup role selection and account linking", () => {
+  it("returns a signed signup ticket without a session or account until a role is chosen", async () => {
+    sinon
+      .stub(OAuth2Client.prototype, "verifyIdToken")
+      .resolves({
+        getPayload: () => ({
+          email: "google-new@hardening.test",
+          email_verified: true,
+          sub: "google-sub-new",
+          given_name: "Greta",
+          family_name: "Google",
+          picture: "https://example.com/greta.png",
+        }),
+      });
+
+    const start = await request(app)
+      .post("/api/auth/google/signin")
+      .send({ payload: { credential: "google-id-token", rememberMe: true } });
+
+    assert.equal(start.status, 200, JSON.stringify(start.body));
+    assert.equal(start.body.needsSignup, true);
+    assert.ok(start.body.signupTicket);
+    assert.equal(start.body.accessToken, undefined);
+    assert.equal(refreshCookieFrom(start), null);
+    assert.equal(start.body.profile.email, "google-new@hardening.test");
+
+    const createdEarly = await db.User.findOne({
+      where: { email: "google-new@hardening.test" },
+    });
+    assert.equal(createdEarly, null);
+
+    const ticketAsBearer = await request(app)
+      .get("/api/auth/profile")
+      .set("Authorization", `Bearer ${start.body.signupTicket}`);
+    assert.equal(ticketAsBearer.status, 401);
+    assert.match(ticketAsBearer.body.message, /role|Google sign/i);
+
+    const signup = await request(app)
+      .post("/api/user/")
+      .field("firstName", "Greta")
+      .field("lastName", "Google")
+      .field("email", "google-new@hardening.test")
+      .field("phone", "+4915112345678")
+      .field("nationality", "Germany")
+      .field("countryOfResidence", "Germany")
+      .field("googleSignupTicket", start.body.signupTicket);
+
+    assert.equal(signup.status, 201, JSON.stringify(signup.body));
+    assert.equal(signup.body.user.role, "client");
+    assert.equal(signup.body.user.isVerified, true);
+    assert.ok(signup.body.accessToken);
+    assert.ok(refreshCookieFrom(signup));
+    assert.equal(emailStub.callCount, 0);
+
+    const user = await db.User.findOne({
+      where: { email: "google-new@hardening.test" },
+      include: [db.UserRole, db.UserProfile],
+    });
+    assert.equal(user.googleId, "google-sub-new");
+    assert.equal(user.password, null);
+    assert.equal(user.isVerified, true);
+    assert.equal(user.UserRole.role, "client");
+  });
+
+  it("creates a provider with the explicit chosen role and a verified Google email", async () => {
+    const ticket = jwtUtils.generateGoogleSignupTicket({
+      sub: "google-sub-freelancer",
+      email: "google-freelancer@hardening.test",
+      firstName: "Greta",
+      lastName: "Freelance",
+      picture: null,
+    });
+
+    const signup = await request(app)
+      .post("/api/serviceProvider/freelancer/signup")
+      .field("firstName", "Greta")
+      .field("lastName", "Freelance")
+      .field("email", "google-freelancer@hardening.test")
+      .field("phone", "+4915112345678")
+      .field("nationality", "Germany")
+      .field("countryOfResidence", "Germany")
+      .field("googleSignupTicket", ticket);
+
+    assert.equal(signup.status, 201, JSON.stringify(signup.body));
+    assert.equal(signup.body.user.role, "service_provider_root");
+    assert.equal(signup.body.user.isVerified, true);
+    assert.equal(emailStub.callCount, 0);
+
+    const user = await db.User.findOne({
+      where: { email: "google-freelancer@hardening.test" },
+      include: [db.UserRole],
+    });
+    assert.equal(user.googleId, "google-sub-freelancer");
+    assert.equal(user.password, null);
+    assert.equal(user.isVerified, true);
+    assert.equal(user.UserRole.role, "service_provider_root");
+    assert.ok(user.UserRole.relatedId);
+  });
+
+  it("rejects missing or invalid Google signup tickets and still requires passwords otherwise", async () => {
+    const fields = {
+      firstName: "Greta",
+      lastName: "Google",
+      email: "google-invalid@hardening.test",
+      phone: "+4915112345678",
+      nationality: "Germany",
+      countryOfResidence: "Germany",
+    };
+    const requestBuilder = () => {
+      const req = request(app).post("/api/user/");
+      Object.entries(fields).forEach(([key, value]) => req.field(key, value));
+      return req;
+    };
+
+    const missingPassword = await requestBuilder();
+    assert.equal(missingPassword.status, 422);
+
+    const badTicket = await requestBuilder().field(
+      "googleSignupTicket",
+      "not-a-valid-ticket",
+    );
+    assert.equal(badTicket.status, 401);
+    assert.equal(
+      await db.User.findOne({
+        where: { email: "google-invalid@hardening.test" },
+      }),
+      null,
+    );
+  });
+
+  it("links Google to an existing unverified account, verifies it and clears the unproven password", async () => {
+    const client = await createClient({
+      email: "google-link@hardening.test",
+      isVerified: false,
+    });
+    sinon
+      .stub(OAuth2Client.prototype, "verifyIdToken")
+      .resolves({
+        getPayload: () => ({
+          email: client.user.email,
+          email_verified: true,
+          sub: "google-sub-link",
+        }),
+      });
+
+    const login = await request(app)
+      .post("/api/auth/google/signin")
+      .send({ payload: { credential: "google-id-token" } });
+    assert.equal(login.status, 200, JSON.stringify(login.body));
+    assert.ok(login.body.accessToken);
+    assert.equal(login.body.user.isVerified, true);
+
+    await client.user.reload();
+    assert.equal(client.user.googleId, "google-sub-link");
+    assert.equal(client.user.isVerified, true);
+    assert.equal(client.user.password, null);
+    assert.equal(Number(client.user.tokenVersion), 1);
+
+    const passwordLogin = await request(app)
+      .post("/api/auth/login")
+      .send({ email: client.user.email, password: CLIENT_PASSWORD });
+    assert.equal(passwordLogin.status, 401);
+  });
+
+  it("rejects a Google account whose subject conflicts with an existing binding", async () => {
+    const client = await createClient({ email: "google-conflict@hardening.test" });
+    await client.user.update({ googleId: "google-sub-original" });
+    sinon
+      .stub(OAuth2Client.prototype, "verifyIdToken")
+      .resolves({
+        getPayload: () => ({
+          email: client.user.email,
+          email_verified: true,
+          sub: "google-sub-different",
+        }),
+      });
+
+    const res = await request(app)
+      .post("/api/auth/google/signin")
+      .send({ payload: { credential: "google-id-token" } });
+    assert.equal(res.status, 409);
+    await client.user.reload();
+    assert.equal(client.user.googleId, "google-sub-original");
+  });
+});
+
 describe("SEC-11: strong one-time tokens", () => {
   it("generates 128-bit verification and reset tokens from both flows", async () => {
     const first = await createClient({

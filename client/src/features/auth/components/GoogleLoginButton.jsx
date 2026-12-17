@@ -1,13 +1,86 @@
 import { useEffect, useRef } from "react";
 import { useAuth } from "../../../contexts/AuthContext";
 import { GOOGLE_CLIENT_ID } from "../../../config/api";
-import { googleRetrieveInfo } from "../../../api/authService";
 import { getErrorMessage } from "../../../api/errorMessages";
 import { useT } from "../../../i18n";
 
+const GOOGLE_GSI_SCRIPT_SRC = "https://accounts.google.com/gsi/client";
+let googleGsiLoadPromise = null;
+
+function loadGoogleIdentityScript() {
+  if (typeof window === "undefined" || typeof document === "undefined") {
+    return Promise.resolve(null);
+  }
+  if (window.google?.accounts?.id) {
+    return Promise.resolve(window.google);
+  }
+  if (googleGsiLoadPromise) {
+    return googleGsiLoadPromise;
+  }
+
+  googleGsiLoadPromise = new Promise((resolve, reject) => {
+    let existing = document.querySelector(
+      `script[src="${GOOGLE_GSI_SCRIPT_SRC}"]`,
+    );
+    if (existing?.dataset?.gsiLoaded === "true") {
+      existing.remove();
+      existing = null;
+    } else if (existing?.dataset?.gsiLoaded === "error") {
+      existing.remove();
+      existing = null;
+    }
+
+    const script = existing || document.createElement("script");
+    const cleanup = () => {
+      script.removeEventListener("load", handleLoad);
+      script.removeEventListener("error", handleError);
+    };
+    const fail = (message, { removeScript = false } = {}) => {
+      cleanup();
+      if (removeScript && script.parentNode) {
+        script.parentNode.removeChild(script);
+      } else {
+        script.dataset.gsiLoaded = "error";
+      }
+      googleGsiLoadPromise = null;
+      reject(new Error(message));
+    };
+    const handleLoad = () => {
+      cleanup();
+      if (window.google?.accounts?.id) {
+        script.dataset.gsiLoaded = "true";
+        resolve(window.google);
+      } else {
+        fail("Google Identity Services unavailable", { removeScript: true });
+      }
+    };
+    const handleError = () => {
+      fail("Failed to load Google Identity Services", { removeScript: true });
+    };
+
+    script.addEventListener("load", handleLoad);
+    script.addEventListener("error", handleError);
+
+    if (existing) {
+      if (existing.dataset?.gsiLoaded === "true" && window.google?.accounts?.id) {
+        cleanup();
+        resolve(window.google);
+      }
+      return;
+    }
+
+    script.src = GOOGLE_GSI_SCRIPT_SRC;
+    script.async = true;
+    script.defer = true;
+    script.dataset.gsiLoaded = "pending";
+    document.head.appendChild(script);
+  });
+
+  return googleGsiLoadPromise;
+}
+
 export default function GoogleLoginButton({
   authStyle,
-  handleGoogleResponse,
   onRequires2fa,
   signin = false,
   setError,
@@ -16,104 +89,86 @@ export default function GoogleLoginButton({
 }) {
   const t = useT();
   const { googleLogin } = useAuth();
-  const callbackRef = useRef(handleGoogleResponse);
   const requires2faRef = useRef(onRequires2fa);
 
-  // Keep the callback refs up to date
   useEffect(() => {
-    callbackRef.current = handleGoogleResponse;
     requires2faRef.current = onRequires2fa;
-  }, [handleGoogleResponse, onRequires2fa]);
+  }, [onRequires2fa]);
 
   useEffect(() => {
-    // Initialize the Google client in the background
+    let cancelled = false;
+
+    const handleCredentialResponse = async (response) => {
+      try {
+        const result = await googleLogin(
+          {
+            credential: response.credential,
+            rememberMe,
+          },
+          { returnTo },
+        );
+        if (result?.requires2fa) {
+          requires2faRef.current?.(result);
+        }
+      } catch (err) {
+        setError?.(getErrorMessage(err, t("common.error")));
+      }
+    };
+
     const initializeGoogle = () => {
-      if (!window.google?.accounts?.id) return;
+      if (cancelled || !window.google?.accounts?.id) return;
 
       window.google.accounts.id.initialize({
         client_id: GOOGLE_CLIENT_ID,
         callback: handleCredentialResponse,
-        // Using 'none' for auto_select ensures the popup only shows on click
         auto_select: false,
         context: signin ? "signin" : "signup",
       });
     };
 
-    const handleCredentialResponse = async (response) => {
-      try {
-        if (signin) {
-          const payload = {
-            credential: response.credential,
-            rememberMe, // This will now correctly pull the fresh prop value
-          };
-          const result = await googleLogin(payload, { returnTo });
-          if (result?.requires2fa) {
-            requires2faRef.current?.(result);
-          }
-        } else {
-          const resp = await googleRetrieveInfo(response.credential);
-          if (callbackRef.current) {
-            callbackRef.current(resp);
-          }
-        }
-      } catch (err) {
-        setError(getErrorMessage(err, t("common.error")));
-        if (callbackRef.current) {
-          callbackRef.current({
-            success: false,
-            message: err.message || t("auth.google.failed"),
-          });
-        }
-      }
-    };
-
-    // Load check
-    if (window.google) {
-      initializeGoogle();
-    } else {
-      const script = document.querySelector(
-        'script[src="https://accounts.google.com/gsi/client"]',
-      );
-      script?.addEventListener("load", initializeGoogle);
-    }
-
-    // Adding rememberMe here ensures the effect re-runs and captures the new state
-  }, [signin, googleLogin, rememberMe, returnTo, setError, t]);
-
-  /**
-   * This function triggers the actual Google Account Picker.
-   * Because it's called via a user click, it bypasses popup blockers.
-   * If Google Identity Services is unavailable (ad blocker, offline, CSP),
-   * report a local error instead of dereferencing `window.google`.
-   */
-  const handleCustomClick = () => {
-    const googleId = window.google?.accounts?.id;
-    if (!googleId || typeof googleId.renderButton !== "function") {
-      const message = t("auth.signup.googleUnavailable");
-      setError?.(message);
-      callbackRef.current?.({ success: false, message });
-      return;
-    }
-    try {
-      // We create a one-time hidden container
-      const hiddenDiv = document.createElement("div");
-
-      googleId.renderButton(hiddenDiv, {
-        type: "standard",
+    loadGoogleIdentityScript()
+      .then(initializeGoogle)
+      .catch(() => {
+        // Ad blockers, offline or CSP can block GIS. The click handler shows
+        // the localized unavailable message instead of throwing.
       });
 
-      // Find the actual button inside Google's generated HTML and click it
+    return () => {
+      cancelled = true;
+    };
+  }, [signin, googleLogin, rememberMe, returnTo, setError, t]);
+
+  const handleCustomClick = async () => {
+    if (!window.google?.accounts?.id) {
+      try {
+        await loadGoogleIdentityScript();
+      } catch {
+        // Reported as unavailable below.
+      }
+    }
+    const googleId = window.google?.accounts?.id;
+    if (!googleId || typeof googleId.renderButton !== "function") {
+      setError?.(t("auth.google.unavailable"));
+      return;
+    }
+    const hiddenDiv = document.createElement("div");
+    hiddenDiv.setAttribute("aria-hidden", "true");
+    hiddenDiv.style.position = "fixed";
+    hiddenDiv.style.left = "-9999px";
+    hiddenDiv.style.top = "0";
+    document.body.appendChild(hiddenDiv);
+    try {
+      googleId.renderButton(hiddenDiv, { type: "standard" });
       const actualBtn = hiddenDiv.querySelector('div[role="button"]');
       if (actualBtn) {
         actualBtn.click();
       } else if (typeof googleId.prompt === "function") {
-        // If the button didn't render (rare), fallback to prompt
         googleId.prompt();
       }
     } catch {
-      const message = t("auth.signup.googleUnavailable");
-      setError?.(message);
-      callbackRef.current?.({ success: false, message });
+      setError?.(t("auth.google.unavailable"));
+    } finally {
+      hiddenDiv.remove();
     }
   };
 
@@ -131,11 +186,11 @@ export default function GoogleLoginButton({
         transition: "background-color 0.2s ease",
       }}
     >
-      {/* Standard Google "G" Icon */}
       <svg
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 48 48"
         style={{ width: "20px", height: "20px" }}
+        aria-hidden="true"
       >
         <path
           fill="#FFC107"
@@ -154,9 +209,7 @@ export default function GoogleLoginButton({
           d="M43.611 20.083H42V20H24v8h11.303a12.04 12.04 0 0 1-4.087 5.571l.003-.002 6.19 5.238C36.971 39.205 44 34 44 24c0-1.341-.138-2.65-.389-3.917z"
         />
       </svg>
-      <span>
-        {signin ? t("auth.signin.google") : t("auth.signup.google")}
-      </span>
+      <span>{signin ? t("auth.signin.google") : t("auth.signup.google")}</span>
     </button>
   );
 }

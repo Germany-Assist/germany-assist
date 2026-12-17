@@ -44,12 +44,12 @@ const processCategoryFiles = (body, files) => {
 };
 
 export const registerClient = async (body, files) => {
+  const googleIdentity = authServices.resolveGoogleSignupIdentity(body);
   const t = await sequelize.transaction();
   try {
     const {
       firstName,
       lastName,
-      email,
       dob,
       image,
       phone,
@@ -57,14 +57,18 @@ export const registerClient = async (body, files) => {
       countryOfResidence,
       bio,
     } = body;
-    const password = await bcryptUtil.hashPasswordAsync(body.password);
+    const email = googleIdentity ? googleIdentity.email : body.email;
+    const password = googleIdentity
+      ? null
+      : await bcryptUtil.hashPasswordAsync(body.password);
     const userData = {
       firstName,
       lastName,
       email,
       password,
+      googleId: googleIdentity ? googleIdentity.googleId : null,
       dob,
-      isVerified: false,
+      isVerified: Boolean(googleIdentity),
       UserRole: {
         role: "client",
         relatedType: "client",
@@ -133,7 +137,9 @@ export const registerClient = async (body, files) => {
       });
     }
     await t.commit();
-    await authServices.sendVerificationEmail(email, user.id);
+    if (!googleIdentity) {
+      await authServices.sendVerificationEmail(email, user.id);
+    }
     return {
       user: sanitizedUser,
       accessToken,

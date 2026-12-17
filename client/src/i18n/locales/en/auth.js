@@ -53,6 +53,7 @@ const messages = {
     "I offer services on my own as a professional.",
   "auth.chooser.companyDesc":
     "We offer services as a registered business, school or agency.",
+  "auth.chooser.orChooseRole": "or choose a role",
 
   // Roles and role context
   "auth.roles.client": "Client",
@@ -117,6 +118,10 @@ const messages = {
   "auth.basic.companyPlaceholder": "e.g. Example GmbH",
   "auth.basic.whyWeAsk":
     "We ask for these details to complete your relocation profile. You can contact support to update them later.",
+  "auth.basic.googleHelper":
+    "You'll create this account with Google, so no password or email verification is needed.",
+  "auth.basic.googleNoPassword":
+    "You'll sign in with Google. No password is needed.",
   "auth.basic.passwordPlaceholder": "Create a password",
   "auth.basic.passwordHint":
     "At least 8 characters, with uppercase, lowercase, a number and a symbol.",
@@ -171,11 +176,18 @@ const messages = {
   "auth.signin.passwordRequired": "Please enter your password.",
   "auth.signin.passwordPlaceholder": "Enter your password",
   "auth.2fa.invalid": "That code wasn't accepted. Please try again.",
-  "auth.signup.google": "Autofill with Google",
+  "auth.signup.google": "Continue with Google",
   "auth.signup.googleHelper":
-    "Fills your name, email and phone from Google. You still create a password and verify your email.",
-  "auth.signup.googleUnavailable":
-    "Google autofill is unavailable right now. Enter your details manually.",
+    "Creates your account with Google, so you won't need a password or email verification.",
+  "auth.google.pendingTitle": "Continuing with Google",
+  "auth.google.pendingBody":
+    "Choose how you'll use Germany Assist below to finish creating your account.",
+  "auth.google.changeAccount": "Change Google account",
+  "auth.google.accountSecured": "Google account connected",
+  "auth.google.emailLocked": "Email from your Google account",
+  "auth.google.useEmailInstead": "Use email and password instead",
+  "auth.google.unavailable":
+    "Google sign-in is unavailable right now. Enter your details manually.",
   "auth.google.failed": "Google authentication failed",
 
   // Forgot password extras

@@ -2,6 +2,92 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "google-signup-role-chooser-verified-account",
+      "date": "2026-12-17",
+      "type": "fix",
+      "title": "Google sign-up now chooses a role before creating a verified account",
+      "summary": "Continuing with Google proves the Google email first, then opens the role chooser so people explicitly pick Client, Freelancer or Company before any account or session exists.",
+      "highlights": [
+        "Google sign-up no longer pre-fills a password form or assumes a provider account: an unknown Google email receives only a short-lived signup ticket and must choose a role on /signup.",
+        "The role chooser shows the connected Google email, and the chosen role form pre-fills and locks that email, hides the password field, creates an email-verified account bound to the Google account, and skips the verification screen.",
+        "Signing in with Google for an existing unverified account verifies it, links the Google account, clears the unproven password and revokes old sessions; a different Google account on the same email is rejected.",
+        "Platform tokens cannot be generated or accepted without a role, and a pending Google signup attempting a private route is returned to the role chooser instead of entering the app.",
+        "The provider Getting started guide explains Google signup and email signup truthfully in English, German and Arabic."
+      ],
+      "where": [
+        {
+          "label": "Sign up",
+          "to": "/signup"
+        },
+        {
+          "label": "Client sign up",
+          "to": "/signup/client"
+        },
+        {
+          "label": "Freelancer sign up",
+          "to": "/signup/freelancer"
+        },
+        {
+          "label": "Company sign up",
+          "to": "/signup/company"
+        },
+        {
+          "label": "Sign in",
+          "to": "/signin"
+        },
+        {
+          "label": "Provider guide",
+          "to": "/dashboard/guide"
+        }
+      ],
+      "actors": [
+        "guest",
+        "client",
+        "service_provider_root",
+        "service_provider_rep"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Role chooser with Google sign-up",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/auth/components/SignupRoleChooser.jsx"
+        },
+        {
+          "label": "Account form with Google identity",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/auth/components/BasicInfoForm.jsx"
+        },
+        {
+          "label": "Pending Google signup storage",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/auth/utils/googleSignup.js"
+        },
+        {
+          "label": "Auth context Google flow",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/contexts/AuthContext.jsx"
+        },
+        {
+          "label": "Google signup ticket service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/auth/auth.service.js"
+        },
+        {
+          "label": "Role requirement in JWTs",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/middlewares/jwt.middleware.js"
+        },
+        {
+          "label": "Client Google account creation",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/user/user.services.js"
+        },
+        {
+          "label": "Provider Google account creation",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/serviceProvider/serviceProvider.services.js"
+        }
+      ]
+    },
+    {
       "id": "account-deletion-grace-period",
       "date": "2026-12-17",
       "type": "feature",

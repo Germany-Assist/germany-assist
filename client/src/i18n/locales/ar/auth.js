@@ -50,6 +50,7 @@ const messages = {
   "auth.chooser.freelancerDesc": "أقدّم الخدمات بشكل مستقل كمحترف.",
   "auth.chooser.companyDesc":
     "نقدّم الخدمات كشركة مسجّلة أو مدرسة أو وكالة.",
+  "auth.chooser.orChooseRole": "أو اختر دورًا",
 
   // Roles and role context
   "auth.roles.client": "عميل",
@@ -111,6 +112,10 @@ const messages = {
   "auth.basic.companyPlaceholder": "مثال: Beispiel GmbH",
   "auth.basic.whyWeAsk":
     "نطلب هذه البيانات لإكمال ملف الانتقال الخاص بك. يمكنك التواصل مع الدعم لتحديثها لاحقًا.",
+  "auth.basic.googleHelper":
+    "سيتم إنشاء حسابك عبر Google، لذا لن تحتاج إلى كلمة مرور أو تأكيد البريد الإلكتروني.",
+  "auth.basic.googleNoPassword":
+    "ستسجّل الدخول عبر Google. لا حاجة إلى كلمة مرور.",
   "auth.basic.passwordPlaceholder": "أنشئ كلمة مرور",
   "auth.basic.passwordHint":
     "8 أحرف على الأقل، مع حرف كبير وحرف صغير ورقم ورمز خاص.",
@@ -166,11 +171,19 @@ const messages = {
   "auth.signin.passwordRequired": "يرجى إدخال كلمة المرور.",
   "auth.signin.passwordPlaceholder": "أدخل كلمة المرور",
   "auth.2fa.invalid": "لم يتم قبول هذا الرمز. يرجى المحاولة مرة أخرى.",
-  "auth.signup.google": "الملء التلقائي عبر Google",
+  "auth.signup.google": "المتابعة عبر Google",
   "auth.signup.googleHelper":
-    "يملأ الاسم والبريد الإلكتروني والهاتف من Google. ما زلت تنشئ كلمة مرور وتؤكّد بريدك الإلكتروني.",
-  "auth.signup.googleUnavailable":
-    "الملء التلقائي عبر Google غير متاح الآن. أدخل بياناتك يدويًا.",
+    "ينشئ حسابك عبر Google، لذا لن تحتاج إلى كلمة مرور أو تأكيد البريد الإلكتروني.",
+  "auth.google.pendingTitle": "المتابعة عبر Google",
+  "auth.google.pendingBody":
+    "اختر أدناه كيف ستستخدم Germany Assist لإكمال إنشاء حسابك.",
+  "auth.google.changeAccount": "تغيير حساب Google",
+  "auth.google.accountSecured": "تم ربط حساب Google",
+  "auth.google.emailLocked": "البريد الإلكتروني من حساب Google",
+  "auth.google.useEmailInstead":
+    "استخدام البريد الإلكتروني وكلمة المرور بدلًا من ذلك",
+  "auth.google.unavailable":
+    "تسجيل الدخول عبر Google غير متاح الآن. أدخل بياناتك يدويًا.",
   "auth.google.failed": "فشل التحقق عبر Google",
 
   // Forgot password extras

@@ -110,4 +110,39 @@ test.describe("jwt.middleware", () => {
       refreshToken: "refreshX",
     });
   });
+
+  test("rejects token generation when the user has not chosen a role", () => {
+    assert.throws(
+      () => jwtUtil.generateAccessToken({ id: 123 }),
+      (err) => err instanceof AppError && err.httpCode === 403,
+    );
+    assert.throws(
+      () => jwtUtil.generateRefreshToken({ id: 123, UserRole: {} }),
+      (err) => err instanceof AppError && err.httpCode === 403,
+    );
+  });
+
+  test("Google signup tickets are typed and cannot be normal access tokens", () => {
+    const signStub = sinon.stub(jwt, "sign").returns("signup-ticket");
+    const ticket = jwtUtil.generateGoogleSignupTicket({
+      sub: "google-sub",
+      email: "person@example.com",
+      firstName: "Greta",
+      lastName: "Google",
+      picture: null,
+    });
+    assert.equal(ticket, "signup-ticket");
+    assert.equal(signStub.firstCall.args[0].type, "google_signup");
+    assert.equal(signStub.firstCall.args[0].sub, "google-sub");
+
+    sinon.restore();
+    sinon.stub(jwt, "verify").returns({ type: "google_signup" });
+    assert.throws(
+      () => jwtUtil.verifyAccessToken("signup-ticket"),
+      (err) =>
+        err instanceof AppError &&
+        err.httpCode === 401 &&
+        /google signup ticket/i.test(err.message),
+    );
+  });
 });

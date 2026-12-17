@@ -1522,15 +1522,15 @@
       "date": "2026-12-17",
       "updatedDate": "2026-12-17",
       "topic": "Google signup role selection bug",
-      "fingerprint": "bfb5166daeb82b636f9b",
+      "fingerprint": "4605470a557936237cdd",
       "categories": [
         "security",
-        "deployment"
+        "documentation"
       ],
       "requirements": [
         "Make sure users cannot use the platfrom until they have chosen a certain role"
       ],
-      "outcome": "I investigated staging (deployed at 3d4fba1) and the account [email removed].",
+      "outcome": "The Google sign-up flow, role enforcement, provider guide copy, changelog, and staging account fix are implemented.",
       "userMessages": 2
     },
     {
@@ -1556,11 +1556,11 @@
       "date": "2026-12-17",
       "updatedDate": "2026-12-17",
       "topic": "Act on ADR 0002-account-deletion-privacy-review",
-      "fingerprint": "dab0f78bd3bad3f71130",
+      "fingerprint": "4a6b75c5bf81302c47d7",
       "categories": [
         "deployment",
-        "truthfulness",
-        "verification"
+        "quality",
+        "truthfulness"
       ],
       "requirements": [
         "Reconcile their work, run the required checks, and",
@@ -1568,7 +1568,7 @@
         "If you cannot complete it, mark it failed with a short reason:",
         "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
       ],
-      "outcome": "Local verification so far:",
+      "outcome": "I fixed the Playwright regressions found in the full run:",
       "userMessages": 1
     },
     {
@@ -1576,10 +1576,10 @@
       "date": "2026-12-17",
       "updatedDate": "2026-12-17",
       "topic": "Act on ADR 0001-gdpr-compliance-gap-assessment",
-      "fingerprint": "1af5b8014971d578a3a1",
+      "fingerprint": "86b0d060f99bcfa5ba79",
       "categories": [
         "deployment",
-        "events"
+        "quality"
       ],
       "requirements": [
         "Reconcile their work, run the required checks, and",
@@ -1587,7 +1587,7 @@
         "If you cannot complete it, mark it failed with a short reason:",
         "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
       ],
-      "outcome": "Analytics/consent slice is complete: query strings/fragments stripped in client and server paths, stored-path audit/purge helper, server events gated on active consent, consent rows linked to userId with purpose/version, no IDs before consent, withdrawal clears identifiers,…",
+      "outcome": "All code slices are reconciled and verified outside the browser suite: static node --check across 67 changed JS files, server unit tests 48/48, server route/API e2e tests 74/74, client unit tests 77/77, i18n parity, eslint, secret scan, build, and npm run eval all pass.",
       "userMessages": 1
     },
     {
@@ -1595,11 +1595,11 @@
       "date": "2026-12-17",
       "updatedDate": "2026-12-17",
       "topic": "Act on ADR 0007-account-deletion-grace-period",
-      "fingerprint": "7235aea655bb6ebb7da1",
+      "fingerprint": "d2c0b46856bf14fa91e1",
       "categories": [
         "deployment",
-        "profile",
-        "verification"
+        "paths",
+        "profile"
       ],
       "requirements": [
         "Reconcile their work, run the required checks, and",
@@ -1607,7 +1607,7 @@
         "If you cannot complete it, mark it failed with a short reason:",
         "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
       ],
-      "outcome": "Full verification results so far:",
+      "outcome": "The independent review found several real gaps.",
       "userMessages": 1
     },
     {

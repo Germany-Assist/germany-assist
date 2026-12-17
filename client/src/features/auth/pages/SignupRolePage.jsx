@@ -27,7 +27,11 @@ const SignupRolePage = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { adoptSession, isAuthenticated } = useAuth();
+  const {
+    adoptSession,
+    discardGoogleSignupIntent,
+    isAuthenticated,
+  } = useAuth();
   const { sidebarOpen, setSidebarOpen, resendCooldown, startResendCooldown } =
     useSignup();
 
@@ -113,10 +117,20 @@ const SignupRolePage = () => {
       }
       formData.append("role", roleConfig.apiRole);
       formData.append("subRole", roleConfig.subRole || "");
+      if (payload.googleSignupTicket) {
+        formData.append("googleSignupTicket", payload.googleSignupTicket);
+      }
 
       const result = await roleConfig.signup(formData);
       if (result?.accessToken) {
         adoptSession(result.user, result.accessToken);
+      }
+
+      if (payload.googleSignupTicket) {
+        clearSignupDraft();
+        discardGoogleSignupIntent();
+        navigate(roleConfig.postVerifyPath, { replace: true });
+        return;
       }
 
       const email = payload.email;
@@ -132,6 +146,7 @@ const SignupRolePage = () => {
     },
     [
       adoptSession,
+      discardGoogleSignupIntent,
       navigate,
       roleConfig,
       roleId,

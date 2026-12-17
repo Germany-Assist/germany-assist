@@ -52,9 +52,9 @@ async function googleAuthSignin(req, res, next) {
       );
     }
     const result = await authServices.googleAuthSignin(payload);
-    if (result.requires2fa) {
-      // Same contract as password login: no access token or refresh cookie
-      // until the provider completes the second factor.
+    if (result.requires2fa || result.needsSignup) {
+      // No access token or refresh cookie until 2FA completes or the person
+      // chooses a role and finishes signup.
       res.status(200).json(result);
       return;
     }

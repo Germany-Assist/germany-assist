@@ -169,6 +169,48 @@ test("Google sign-in completes provider 2FA without creating a session early", a
   });
 });
 
+test("Google sign-in for a new account opens the role chooser without a session", async ({
+  page,
+}) => {
+  await installApiMocks(page, { role: "guest", authenticated: false });
+  await page.addInitScript(() => {
+    window.google = {
+      accounts: {
+        id: {
+          initialize: (config) => {
+            window.__googleCallback = config.callback;
+          },
+          renderButton: (container) => {
+            const button = document.createElement("div");
+            button.setAttribute("role", "button");
+            button.textContent = "Google";
+            button.addEventListener("click", () =>
+              window.__googleCallback({ credential: "google-token" }),
+            );
+            container.appendChild(button);
+          },
+          prompt: () => {},
+        },
+      },
+    };
+  });
+
+  await page.goto("/signin");
+  await page
+    .getByRole("button", { name: /sign in with google/i })
+    .click();
+
+  await expect(page).toHaveURL(/\/signup$/);
+  await expect(page.getByText(/continuing with google/i)).toBeVisible();
+  await expect(page.getByText("greta.google@example.com")).toBeVisible();
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: /how will you use germany assist/i,
+    }),
+  ).toBeVisible();
+});
+
 test("a verified email link lands on sign-in with a confirmation", async ({
   page,
 }) => {

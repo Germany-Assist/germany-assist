@@ -138,6 +138,16 @@
           "kind": "session",
           "ref": "ses_d81e1da54ffe2eBdyTAx3V77lv",
           "date": "2026-12-16"
+        },
+        {
+          "kind": "adr",
+          "ref": "security/0001-gdpr-compliance-gap-assessment.md",
+          "date": "2026-12-17"
+        },
+        {
+          "kind": "adr",
+          "ref": "security/0002-account-deletion-privacy-review.md",
+          "date": "2026-12-17"
         }
       ],
       "since": "2026-12-16"
@@ -1107,8 +1117,8 @@
       "category": "product",
       "severity": "error",
       "status": "active",
-      "statement": "/signup is a one-screen role chooser that routes to client, freelancer or company accounts; account submission creates the session, verification accepts a pasted link or 32-character code and continues to /onboarding or /dashboard, sensitive documents move to the dashboard, non-sensitive draft fields survive refresh/back without passwords, role-specific signup copy carries no escrow/ranking/legacy claims, the verification email is brand green with a readable code, and name validation is Unicode-aware across UI, API and models.",
-      "rationale": "The signup journey review found a four-screen interview and interstitial, documents collected before email verification, a forced re-login, escrow and ranking claims, wrong role copy, an RTL drawer leak, low-contrast/undersized text and Arabic names rejected by the API. The source contract check plus client/e2e/signup.spec.js and signup-verification.spec.js keep the collapsed flow, truthful copy, draft security, RTL/accessibility and validation parity from regressing.",
+      "statement": "/signup is a one-screen role chooser that routes to client, freelancer or company accounts; Google sign-up verifies the Google email server-side, returns only a short-lived signup ticket and requires an explicit role choice before creating an email-verified account without a password; platform tokens require a role and signup tickets are rejected as bearer tokens; account submission creates the session, verification accepts a pasted link or 32-character code and continues to /onboarding or /dashboard, sensitive documents move to the dashboard, non-sensitive draft fields survive refresh/back without passwords, role-specific signup copy carries no escrow/ranking/legacy claims, the verification email is brand green with a readable code, and name validation is Unicode-aware across UI, API and models.",
+      "rationale": "The signup journey review found a four-screen interview and interstitial, documents collected before email verification, a forced re-login, escrow and ranking claims, wrong role copy, an RTL drawer leak, low-contrast/undersized text and Arabic names rejected by the API; later the Google button only pre-filled the form while unknown Google sign-ins returned 404 and unverified accounts reached a broken session. The source contract check plus client/e2e/signup.spec.js and signup-verification.spec.js keep the collapsed role-first flow, explicit Google role selection, truthful copy, draft security, RTL/accessibility and validation parity from regressing.",
       "enforcement": {
         "type": "automated",
         "check": "signup-journey-contract"
@@ -1120,9 +1130,29 @@
           "date": "2026-12-16"
         },
         {
+          "kind": "changelog",
+          "ref": "google-signup-role-chooser-verified-account",
+          "date": "2026-12-17"
+        },
+        {
           "kind": "adr",
           "ref": "design/0002-signup-journey-ux-review.md",
           "date": "2026-12-16"
+        },
+        {
+          "kind": "adr",
+          "ref": "design/0008-google-signup-role-chooser.md",
+          "date": "2026-12-17"
+        },
+        {
+          "kind": "adr",
+          "ref": "engineering/0008-google-signup-role-selection.md",
+          "date": "2026-12-17"
+        },
+        {
+          "kind": "adr",
+          "ref": "security/0003-google-signup-ticket-privacy.md",
+          "date": "2026-12-17"
         }
       ],
       "since": "2026-12-16"

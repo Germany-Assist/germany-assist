@@ -97,6 +97,8 @@ export const signupChecks = {
     );
     assert.match(roleChooser, /SIGNUP_ROLES/);
     assert.match(roleChooser, /role\.path/);
+    assert.match(roleChooser, /auth\.signup\.google/);
+    assert.match(roleChooser, /googleSignupIntent/);
 
     const account = readText(
       repoRoot,
@@ -107,7 +109,37 @@ export const signupChecks = {
       "signup account form must not ask for a duplicate confirm-password field",
     );
     assert.match(account, /beforeunload/);
-    assert.match(account, /Autofill|auth\.signup\.google/);
+    assert.match(account, /googleSignupTicket/);
+    assert.match(account, /googleSignupIntent/);
+
+    const googleSignupIntent = readText(
+      repoRoot,
+      "client/src/features/auth/utils/googleSignup.js",
+    );
+    assert.match(googleSignupIntent, /signupTicket/);
+    assert.match(googleSignupIntent, /sessionStorage/);
+
+    const googleService = readText(
+      repoRoot,
+      "server/src/modules/auth/auth.service.js",
+    );
+    assert.match(googleService, /needsSignup/);
+    assert.match(googleService, /generateGoogleSignupTicket/);
+    assert.match(googleService, /resolveGoogleSignupIdentity/);
+
+    const userServices = readText(
+      repoRoot,
+      "server/src/modules/user/user.services.js",
+    );
+    assert.match(userServices, /resolveGoogleSignupIdentity/);
+    assert.match(userServices, /isVerified: Boolean\(googleIdentity\)/);
+
+    const jwtMiddleware = readText(
+      repoRoot,
+      "server/src/middlewares/jwt.middleware.js",
+    );
+    assert.match(jwtMiddleware, /google_signup/);
+    assert.match(jwtMiddleware, /User role is required/);
 
     const draft = readText(
       repoRoot,

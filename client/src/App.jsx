@@ -71,7 +71,7 @@ function RouteFallback() {
 
 function App() {
   const { profile } = useProfile();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, googleSignupIntent } = useAuth();
   const location = useLocation();
   const t = useT();
   const role = profile?.role;
@@ -203,7 +203,12 @@ function App() {
   const next = encodeURIComponent(`${location.pathname}${location.search}`);
 
   if (!isAuthenticated && isPrivatePath(location.pathname)) {
-    return <Navigate to={`/signin?next=${next}`} replace />;
+    return (
+      <Navigate
+        to={googleSignupIntent ? "/signup" : `/signin?next=${next}`}
+        replace
+      />
+    );
   }
 
   return (
