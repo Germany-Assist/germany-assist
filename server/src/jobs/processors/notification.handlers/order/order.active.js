@@ -39,6 +39,8 @@ async function handleOrderActive(data) {
   }
 
   const relatedHashId = hashIdUtil.hashIdEncode(relatedId);
+  const orderRef = orderId ? hashIdUtil.hashIdEncode(orderId) : relatedHashId;
+  const templateParams = { orderRef, serviceTitle: service.title };
 
   const providerMessage = `Successful payment from user ${user.email} for ${relatedType} ${relatedHashId} of service ${service.title}`;
 
@@ -60,6 +62,8 @@ async function handleOrderActive(data) {
           serviceProviderId,
           serviceId: service.id,
           relatedId,
+          templateKey: "order.paymentConfirmed",
+          templateParams,
         },
       },
       { transaction },
@@ -79,6 +83,8 @@ async function handleOrderActive(data) {
               serviceProviderId,
               serviceId: service.id,
               relatedId,
+              templateKey: "order.paymentConfirmed",
+              templateParams,
             },
           },
           { transaction },

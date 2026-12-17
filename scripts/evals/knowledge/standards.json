@@ -691,6 +691,31 @@
           "kind": "adr",
           "ref": "design/0002-provider-onboarding-ux.md",
           "date": "2026-12-16"
+        },
+        {
+          "kind": "adr",
+          "ref": "design/0004-provider-finance-ux-review.md",
+          "date": "2026-12-17"
+        },
+        {
+          "kind": "adr",
+          "ref": "design/0005-events-dashboard-ux-review.md",
+          "date": "2026-12-17"
+        },
+        {
+          "kind": "adr",
+          "ref": "design/0005-provider-dashboard-ux-review.md",
+          "date": "2026-12-17"
+        },
+        {
+          "kind": "adr",
+          "ref": "design/0006-notifications-centre-ux-review.md",
+          "date": "2026-12-17"
+        },
+        {
+          "kind": "adr",
+          "ref": "design/0007-dashboard-orders-ux-review.md",
+          "date": "2026-12-17"
         }
       ],
       "since": "2026-12-16"
@@ -846,6 +871,11 @@
           "kind": "session",
           "ref": "ses_d81e1da54ffe2eBdyTAx3V77lv",
           "date": "2026-12-16"
+        },
+        {
+          "kind": "changelog",
+          "ref": "notifications-centre-role-aware-localized",
+          "date": "2026-12-17"
         }
       ],
       "since": "2026-12-16"
@@ -903,6 +933,11 @@
           "kind": "adr",
           "ref": "design/design-adr-guest-homepage.md",
           "date": "2026-12-16"
+        },
+        {
+          "kind": "adr",
+          "ref": "design/0005-report-problem-support-ux-review.md",
+          "date": "2026-12-17"
         }
       ],
       "since": "2026-12-16"

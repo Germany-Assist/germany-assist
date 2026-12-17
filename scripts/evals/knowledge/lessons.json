@@ -377,6 +377,28 @@
       ]
     },
     {
+      "id": "change-events-dashboard-ux-clarity-and-restore",
+      "kind": "change",
+      "category": "product",
+      "statement": "Events dashboards now show the next session, host oversight and working seat restore",
+      "details": [
+        "Clients see their next session and seat status, providers get labelled filters and truthful lifecycle copy, admins can find provider-hosted and needs-attention events, and the shared event detail sheet works on phones…",
+        "Clients get a Next session card, URL-backed Upcoming / My registrations / Past & recordings tabs, registration-aware event cards with Registered, Manage registration and Register again actions, safe cancelled-event…",
+        "Providers get one labelled filter row (View, Search, Show and Status), a single muted summary line instead of stat strips and a banner, lifecycle labels such as Ended — needs completion, a safe Cancel event…"
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "provider-portal-accessibility-guards",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "events-dashboard-ux-clarity-and-restore",
+          "date": "2026-12-17"
+        }
+      ]
+    },
+    {
       "id": "change-events-unified-hub-and-lifecycle",
       "kind": "change",
       "category": "events",
@@ -531,6 +553,28 @@
       ]
     },
     {
+      "id": "change-notifications-centre-role-aware-localized",
+      "kind": "change",
+      "category": "product",
+      "statement": "Notifications are now one shared, role-aware and localized centre",
+      "details": [
+        "Clients, admins and service providers now use the same notification centre with truthful counts, URL-backed filters, typed cards, complete undo and localized notification content.",
+        "One notification centre serves clients, admins, super admins and provider owners/reps with Unread, All and Read tabs plus category, time-period and Urgent filters that stay in the page URL, and 20 items per page.",
+        "Counts come from the notification API so the header badge, Unread tab and topbar bell agree; Mark all as read returns every changed item so Undo restores all of them, and every role can mark an item read or unread."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "translations-en-de-ar-parity",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "notifications-centre-role-aware-localized",
+          "date": "2026-12-17"
+        }
+      ]
+    },
+    {
       "id": "change-one-time-service-creation-fix",
       "kind": "change",
       "category": "services",
@@ -593,6 +637,28 @@
           "kind": "changelog",
           "ref": "order-deadline-visibility-and-reminders",
           "date": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "change-orders-dashboard-one-truth-role-lenses",
+      "kind": "change",
+      "category": "orders",
+      "statement": "Orders now tell one truth for clients, providers and admins",
+      "details": [
+        "Client, provider and admin Orders screen each keep their own job — priority queue, action queue and investigation console — while sharing one canonical status vocabulary, server-backed filters, sorting and totals, and…",
+        "Clients keep the priority-grouped queue with global group counts across pages, canonical status labels and Message provider alongside View details and Book again on closed orders.",
+        "Providers get five server-counted views (All, Needs action, In progress, Completed, Closed), server-side search, type, sort and pagination kept in the URL, legacy ?status= links shown as a removable status chip,…"
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "provider-portal-accessibility-guards",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "orders-dashboard-one-truth-role-lenses",
+          "date": "2026-12-17"
         }
       ]
     },
@@ -747,6 +813,28 @@
           "kind": "changelog",
           "ref": "provider-client-chat-fixes",
           "date": "2026-12-15"
+        }
+      ]
+    },
+    {
+      "id": "change-provider-dashboard-action-first-ux",
+      "kind": "change",
+      "category": "orders",
+      "statement": "Provider dashboard puts orders that need action first and shows truthful money",
+      "details": [
+        "Service providers now land on their action-needed orders instead of passive statistics, see one page title, keep the active sidebar item in view, and get type-aware service wording and honest financial figures.",
+        "The provider dashboard orders the setup card, Action needed queue, compact metrics, services and events; each queue row explains why it needs action and the empty state says all caught up.",
+        "The top bar shows the provider or organisation identity instead of repeating the page heading, the sidebar auto-scrolls the active row into view with a visible scrollbar, and the duplicate guide row is gone."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "provider-portal-accessibility-guards",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "provider-dashboard-action-first-ux",
+          "date": "2026-12-17"
         }
       ]
     },
@@ -1477,6 +1565,28 @@
       ]
     },
     {
+      "id": "change-support-reports-all-actors-ticket-loop",
+      "kind": "change",
+      "category": "product",
+      "statement": "Support reports now give every role a reference, history and an admin queue",
+      "details": [
+        "Clients, service providers, admins and super admins can report a problem from their own dashboard, get a saved ticket with a reference number, and follow its status; admins can triage, note and resolve reports in a new…",
+        "Admins and super admins now reach Report a problem inside their dashboard, and the provider Settings report tab was removed and redirects to the single Report a problem page.",
+        "Reports capture the page the reporter came from, an optional related order or service from their own records, and technical diagnostics shown before sending; abuse reports show emergency guidance and are flagged for…"
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "product-claims-match-backend",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "support-reports-all-actors-ticket-loop",
+          "date": "2026-12-17"
+        }
+      ]
+    },
+    {
       "id": "change-versioned-migrations-security-hardening-and-staging-ops",
       "kind": "change",
       "category": "deployment",
@@ -1584,6 +1694,144 @@
           "kind": "local-adr",
           "ref": "design/0003-consistent-account-menu.md",
           "date": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "adr-design-0004-provider-finance-ux-review",
+      "kind": "adr",
+      "category": "accessibility",
+      "statement": "ADR: Service Provider Finance: payout-first workspace review",
+      "details": [
+        "payment-protection-copy-truthful and product-claims-match-backend — no escrow/custody/wallet claims; no invented timelines such as \"1–3 business days\"; no metrics or actions the backend does not perform. Canonical…",
+        "provider-team-access-boundaries — only service_provider_root (owner) requests/cancels withdrawals or edits payout details; finance-authorized reps (canAccessFinance: true, isOwner: false) may view balances,…",
+        "provider-portal-accessibility-guards — type floor (meta ≥ 12px, badges ≥ 11px), 44px interactive targets, no horizontal scroll at 320px, one <h1>, visible focus, semantic labels/roles.",
+        "multilingual-theme-accessibility-review — verify EN/DE/AR (RTL), light/dark, 1440×900, 390×844, 320×720, keyboard-only and reduced motion before shipping."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "provider-portal-accessibility-guards",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "design/0004-provider-finance-ux-review.md",
+          "date": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "id": "adr-design-0005-events-dashboard-ux-review",
+      "kind": "adr",
+      "category": "accessibility",
+      "statement": "ADR: Events dashboard review (Client · Provider · Admin)",
+      "details": [
+        "payment-protection-copy-truthful, product-claims-match-backend — no escrow/wallet claims; no invented metrics, timelines or statuses; UI copy must match what the event service actually enforces.",
+        "provider-team-access-boundaries — decide and document whether provider reps may create/edit/cancel org events (today the backend allows both service_provider_root and service_provider_rep; do not silently tighten…",
+        "provider-portal-accessibility-guards — type floor (meta ≥12px, badges ≥11px), 44px interactive targets, no horizontal page scroll at 320px, one <h1>, visible focus, semantic labels/roles/tables.",
+        "multilingual-theme-accessibility-review — verify EN/DE/AR (RTL), light/dark, 1440×900, 390×844, 320×720, keyboard-only and reduced motion before shipping."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "provider-portal-accessibility-guards",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "design/0005-events-dashboard-ux-review.md",
+          "date": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "id": "adr-design-0005-provider-dashboard-ux-review",
+      "kind": "adr",
+      "category": "design",
+      "statement": "ADR: Service Provider Dashboard UX/UI Review (Add · Improve · Delete)",
+      "details": [
+        "Stage/commit policy (AGENTS.md): only this local ADR was authored. Implementers: verify → Conventional Commit → push main (staging only) → watch verify + deploy-staging green → verify staging routes/health → add…",
+        "Target floor: buttons, icon buttons, chips, tabs, standalone links and card CTAs need ≥44×44px effective hit area. Inline links inside prose sentences are exempt, but every card/header action link (\"All services\",…",
+        "Do not touch unrelated settled decisions: payment-protection wording (ADR-DESIGN-PROVIDER-01 D1), canonical provider onboarding model (ADR-DESIGN-PROVIDER-ONBOARDING-01), shared AccountMenu (0003), light tokens/type…",
+        "Tests: existing Playwright specs assert current provider DOM. Update intentionally in the owning WP; never delete assertions silently. Add focused coverage per WP (see §3). Keep server tests green when touching…"
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "provider-portal-accessibility-guards",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "design/0005-provider-dashboard-ux-review.md",
+          "date": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "id": "adr-design-0005-report-problem-support-ux-review",
+      "kind": "adr",
+      "category": "accessibility",
+      "statement": "ADR: Report a Problem: all-actor support intake review",
+      "details": [
+        "product-claims-match-backend and payment-protection-copy-truthful — remove the unenforced one-business-day reply promise; no invented statuses, response times or confirmation claims; every action must exist for the…",
+        "provider-portal-accessibility-guards — type floor (meta ≥ 12px, badges ≥ 11px), 44px interactive targets, no horizontal scroll at 320px, one <h1>, visible focus, semantic labels/roles/aria-live.",
+        "multilingual-theme-accessibility-review — verify EN/DE/AR (RTL), light/dark, 1440×900, 390×844, 320×720, keyboard-only and reduced motion before shipping.",
+        "light-mode-surface-and-type-contract — reuse design tokens and existing primitives; no raw hex values, gradients, coloured shadows or glass."
+      ],
+      "status": "dismissed",
+      "gated": true,
+      "standard": null,
+      "reason": "Owned by the concurrent support-report ADR session; this events-dashboard delivery did not change support reporting.",
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "design/0005-report-problem-support-ux-review.md",
+          "date": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "id": "adr-design-0006-notifications-centre-ux-review",
+      "kind": "adr",
+      "category": "product",
+      "statement": "ADR: Notifications Centre: one role-aware centre for clients, admins and providers",
+      "details": [
+        "payment-protection-copy-truthful and product-claims-match-backend — no “escrow”, “Treuhand”, “الضمان”, “GA Wallet”, invented payout timelines (“3–5 business days”), or channels/statuses/reminders the backend does not…",
+        "provider-team-access-boundaries — reps keep access to their provider feed and notification settings, but role scope and shared team state must be stated honestly; do not expose owner-only payout/security controls here.",
+        "provider-portal-accessibility-guards, multilingual-theme-accessibility-review, light-mode-surface-and-type-contract — type floor (meta ≥12px, badges ≥11px), 44px targets (height and icon/compact width), one <h1>,…",
+        "dashboard-guides-stay-current — update the provider guide Notifications section and add an admin guide Notifications section in the same change; describe only behaviour the code enforces."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "provider-portal-accessibility-guards",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "design/0006-notifications-centre-ux-review.md",
+          "date": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "id": "adr-design-0007-dashboard-orders-ux-review",
+      "kind": "adr",
+      "category": "accessibility",
+      "statement": "ADR: Dashboard Orders for all actors: one order truth, three role lenses",
+      "details": [
+        "payment-protection-copy-truthful and product-claims-match-backend — no segregated escrow/custody/wallet claims; no invented timelines, response promises or metrics; display backend status enums literally (localised)…",
+        "provider-team-access-boundaries — reps share order operations; never render finance/payout fields in the Orders list; controller payout-stripping for non-finance users stays intact.",
+        "provider-portal-accessibility-guards — type floor (body ≥ 13px, meta/table headers ≥ 12px, badges ≥ 11px), 44px interactive targets, no horizontal scroll at 320px, one <h1>, visible focus, semantic…",
+        "multilingual-theme-accessibility-review — verify EN/DE/AR (RTL), light/dark, 1440×900, 390×844, 320×720, keyboard-only, reduced motion before shipping."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "provider-portal-accessibility-guards",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "design/0007-dashboard-orders-ux-review.md",
+          "date": "2026-12-17"
         }
       ]
     },
@@ -1772,8 +2020,7 @@
       "category": "deployment",
       "statement": "ADR: Staging email delivery with an allowlist",
       "details": [
-        "Add EMAIL_ALLOWLIST as a comma-separated list of approved recipients. When it is non-empty, emailService.sendEmail filters every recipient case-insensitively against the allowlist and skips the email (logging only the…",
-        "Staging keeps SEND_EMAILS=false by default. To test auth emails, the staging GitHub environment gets a dedicated staging RESEND_API_KEY secret (never the production key), EMAIL_ALLOWLIST set to the approved owner/test…"
+        "Add EMAIL_ALLOWLIST as a comma-separated list of approved recipients. When it is non-empty, emailService.sendEmail filters every recipient case-insensitively against the allowlist and skips the email (logging only the…"
       ],
       "status": "linked",
       "gated": true,

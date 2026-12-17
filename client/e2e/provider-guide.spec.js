@@ -61,6 +61,28 @@ test.describe("provider guide", () => {
         page.getByRole("heading", { level: 2, name: heading }),
       ).toBeVisible();
     }
+
+    const settings = page.locator("#settings");
+    await expect(settings).toBeVisible();
+    await expect(settings.getByRole("heading", { level: 2 })).toBeVisible();
+    await expect(settings.locator("ol > li")).toHaveCount(4);
+    await expect(settings).not.toContainText(/report a problem/i);
+
+    const report = page.locator("#report");
+    await expect(
+      report.getByRole("heading", { level: 2, name: /report a problem/i }),
+    ).toBeVisible();
+    await expect(
+      report.getByRole("link", { name: /go to this page/i }),
+    ).toHaveAttribute("href", "/dashboard/report");
+    await expect(report).toContainText(/select send report/i);
+    await expect(report).toContainText(/your reports/i);
+    await expect(report).not.toContainText(/submit report/i);
+
+    const notifications = page.locator("#notifications");
+    await expect(
+      notifications.getByRole("link", { name: /go to this page/i }),
+    ).toHaveAttribute("href", "/dashboard/notifications");
   });
 
   test("guide fits a 320px screen", async ({ page }) => {

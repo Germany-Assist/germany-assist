@@ -35,6 +35,10 @@ async function handleOrderRejected({ orderId }) {
   const providerMessage = `Successfully declined order #${hashedOrderId} of service "${order.Service.title}".`;
 
   const userMessage = `The service provider ${order.ServiceProvider.name} rejected your order "${order.Service.title}". please be patient while we process the request and handle the financial situation`;
+  const templateParams = {
+    orderRef: hashedOrderId,
+    serviceTitle: order.Service.title,
+  };
 
   const transaction = await sequelize.transaction();
 
@@ -66,6 +70,8 @@ async function handleOrderRejected({ orderId }) {
           serviceProviderId: order.ServiceProvider.id,
           serviceId: order.Service.id,
           orderId,
+          templateKey: "order.rejected",
+          templateParams,
         },
       },
       { transaction },
@@ -82,6 +88,8 @@ async function handleOrderRejected({ orderId }) {
               serviceProviderId: order.ServiceProvider.id,
               serviceId: order.Service.id,
               orderId,
+              templateKey: "order.rejected",
+              templateParams,
             },
           },
           { transaction },

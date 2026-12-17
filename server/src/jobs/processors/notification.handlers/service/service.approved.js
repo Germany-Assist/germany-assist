@@ -31,6 +31,10 @@ async function handleServiceApproved({ serviceId }) {
     serviceTitle: service.title,
     status: "Approved",
   });
+  const templateParams = {
+    serviceTitle: service.title,
+    serviceId: hashedServiceId,
+  };
 
   const transaction = await sequelize.transaction();
 
@@ -48,6 +52,8 @@ async function handleServiceApproved({ serviceId }) {
           metadata: {
             serviceProviderId: service.ServiceProvider.id,
             serviceId: service.id,
+            templateKey: "service.approved",
+            templateParams,
           },
         },
         { transaction },
@@ -63,6 +69,8 @@ async function handleServiceApproved({ serviceId }) {
           metadata: {
             serviceProviderId: service.ServiceProvider.id,
             serviceId: service.id,
+            templateKey: "service.approved",
+            templateParams,
           },
         },
         { transaction },

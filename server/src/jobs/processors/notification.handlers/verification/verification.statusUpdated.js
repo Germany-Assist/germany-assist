@@ -107,6 +107,16 @@ async function handleVerificationStatusUpdated({ requestId }) {
       verificationRequestId: request.id,
       verificationType: request.type,
       verificationStatus: request.status,
+      templateKey: "verification.updated",
+      templateParams: {
+        status:
+          request.status === "approved"
+            ? "approved"
+            : request.status === "rejected"
+              ? "declined"
+              : "more_info",
+        ...(note ? { note } : {}),
+      },
     },
   };
 

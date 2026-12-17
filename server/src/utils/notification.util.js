@@ -15,6 +15,112 @@ export const NOTIFICATION_CATEGORIES = [
 
 export const NOTIFICATION_TYPES = ["info", "warning", "alert", "system"];
 
+// Analytics alerts/digests share the admin inbox rows but only super admins can
+// open the analytics route or act on them. Plain admins never receive these
+// rows from the notification API or the profile unread count.
+export const ANALYTICS_NOTIFICATION_TAGS = [
+  "analytics_alert",
+  "analytics_digest",
+];
+
+const MAX_TEMPLATE_KEY_LENGTH = 100;
+const MAX_TEMPLATE_PARAMS = 20;
+const MAX_TEMPLATE_PARAM_KEY_LENGTH = 40;
+const MAX_TEMPLATE_PARAM_STRING_LENGTH = 500;
+
+/**
+ * Parse the query filters used by GET /notification. `category` accepts normal
+ * categories and the legacy `urgent` token; `urgent` (true|false) is its own
+ * flag and combines with normal categories as an AND/intersection filter.
+ */
+export function parseNotificationCategoryQuery(categoryQuery, urgentQuery) {
+  let wantsUrgent;
+  if (typeof urgentQuery === "string") {
+    const normalized = urgentQuery.trim().toLowerCase();
+    if (normalized === "true") wantsUrgent = true;
+    else if (normalized === "false") wantsUrgent = false;
+  } else if (typeof urgentQuery === "boolean") {
+    wantsUrgent = urgentQuery;
+  }
+
+  const categories = [];
+  if (typeof categoryQuery === "string" && categoryQuery.trim()) {
+    for (const raw of categoryQuery.split(",")) {
+      const token = raw.trim().toLowerCase();
+      if (!token) continue;
+      if (token === "urgent") {
+        // Legacy `category=urgent` filter is treated as the urgent flag.
+        wantsUrgent = true;
+        continue;
+      }
+      if (
+        NOTIFICATION_CATEGORIES.includes(token) &&
+        !categories.includes(token)
+      ) {
+        categories.push(token);
+      }
+    }
+  }
+
+  return {
+    categories,
+    isUrgent: wantsUrgent === undefined ? null : wantsUrgent,
+  };
+}
+
+/**
+ * Expose the stable i18n template key stored in metadata. Unknown/invalid
+ * values return null so the client uses the stored English fallback copy.
+ */
+export function normalizeTemplateKey(metadata = {}) {
+  if (!metadata || typeof metadata !== "object") return null;
+  const raw = metadata.templateKey;
+  if (typeof raw !== "string") return null;
+  const key = raw.trim();
+  if (!key || key.length > MAX_TEMPLATE_KEY_LENGTH) return null;
+  if (!/^[a-zA-Z0-9_.:-]+$/.test(key)) return null;
+  return key;
+}
+
+/**
+ * Expose only bounded primitive template params. Nested objects, arrays and
+ * non-finite numbers are dropped so arbitrary metadata never leaks through the
+ * top-level `params` field.
+ */
+export function normalizeTemplateParams(metadata = {}) {
+  if (!metadata || typeof metadata !== "object") return {};
+  const raw = metadata.templateParams;
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+
+  const params = {};
+  let count = 0;
+  for (const [rawKey, value] of Object.entries(raw)) {
+    if (count >= MAX_TEMPLATE_PARAMS) break;
+    const key = String(rawKey);
+    if (
+      !key ||
+      key.length > MAX_TEMPLATE_PARAM_KEY_LENGTH ||
+      !/^[a-zA-Z0-9_]+$/.test(key)
+    ) {
+      continue;
+    }
+    let safeValue;
+    if (typeof value === "string") {
+      safeValue = value.slice(0, MAX_TEMPLATE_PARAM_STRING_LENGTH);
+    } else if (typeof value === "number") {
+      if (!Number.isFinite(value)) continue;
+      safeValue = value;
+    } else if (typeof value === "boolean") {
+      safeValue = value;
+    } else {
+      continue;
+    }
+    params[key] = safeValue;
+    count += 1;
+  }
+  return params;
+}
+
 const URGENT_PATTERN =
   /(dispute|urgent|overdue|late delivery|deadline|security|new login|wants to work)/;
 

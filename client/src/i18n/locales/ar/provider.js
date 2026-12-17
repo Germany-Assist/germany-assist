@@ -117,11 +117,11 @@ const messages = {
   "provider.ui.genericError": "حدث خطأ ما",
 
   // Dashboard
-  "provider.dashboard.welcome": "مرحبًا بعودتك، {name} 👋",
-  "provider.dashboard.welcomeAnonymous": "مرحبًا بعودتك 👋",
+  "provider.dashboard.welcome": "مرحبًا بعودتك، {name}",
+  "provider.dashboard.welcomeAnonymous": "مرحبًا بعودتك",
   "provider.dashboard.loading": "جارٍ تحميل لوحة التحكم…",
-  "provider.dashboard.subtitle":
-    "إليك لمحة مباشرة عن أرباحك وطلباتك وخدماتك.",
+  "provider.dashboard.subtitleFinance": "إليك لمحة مباشرة عن أرباحك وطلباتك وخدماتك.",
+  "provider.dashboard.subtitleOperations": "إليك لمحة مباشرة عن طلباتك وخدماتك ونشاط عملائك.",
   "provider.dashboard.addService": "إضافة خدمة",
   "provider.stat.pendingEarnings": "الأرباح المعلّقة",
   "provider.stat.inEscrowUntilDelivery": "محمية حتى التسليم",
@@ -136,27 +136,33 @@ const messages = {
   "provider.dashboard.actionNeededTip":
     "يعرض الطلبات التي تنتظر موافقتك، والطلبات النشطة التي ما زلت بحاجة إلى تسليمها، والطلبات التي لديها نزاع مفتوح.",
   "provider.dashboard.actionNeededTipAria": "ما يظهر في «يلزم إجراء»",
-  "provider.dashboard.allOrders": "كل الطلبات →",
+  "provider.dashboard.allOrders": "كل الطلبات",
   "provider.dashboard.servicesPanelTitle": "خدماتك",
   "provider.dashboard.servicesPanelHint":
-    "الخدمات المتاحة والتقييمات والطلاب الذين يتعلمون معك حاليًا",
-  "provider.dashboard.activeStudents": "{count} طالب نشط",
+    "الخدمات المتاحة والتقييمات والعملاء النشطون",
+  "provider.dashboard.activeClients": "{count} عميل نشط",
+
+  // Dashboard action queue and role-aware KPI copy
+  "provider.dashboard.actionReasonDisputeUnderReview": "نزاع قيد المراجعة",
+  "provider.dashboard.activeOrdersHint": "طلبات ما زلت بحاجة إلى تسليمها",
   "provider.dashboard.activeCount": "{count} نشط",
-  "provider.dashboard.allServices": "كل الخدمات →",
-  "provider.dashboard.viewAllServices": "عرض كل الخدمات ({count}) →",
+  "provider.dashboard.allServices": "كل الخدمات",
+  "provider.dashboard.viewAllServices": "عرض كل الخدمات ({count})",
   "provider.dashboard.noServices": "لا توجد خدمات بعد",
   "provider.dashboard.noServicesText":
-    "أنشئ أول خدمة لك لتبدأ في استقبال الطلاب.",
+    "أنشئ أول خدمة لك لتبدأ في استقبال العملاء.",
   "provider.dashboard.ratingAria": "التقييم {rating} · التقييمات: {count}",
   "provider.dashboard.noPendingOrders":
     "لا توجد طلبات معلّقة أو نشطة الآن. ستظهر الطلبات الجديدة هنا.",
   "provider.dashboard.yourListings": "خدماتك",
   "provider.dashboard.yourListingsHint": "خدمات متاحة ومعلّقة",
-  "provider.dashboard.ratedListings": "خدمات مقيّمة: {count}",
-  "provider.dashboard.noListings": "لا توجد خدمات بعد",
   "provider.dashboard.eventsHint":
-    "جلسات مباشرة مجانية من فريق Germany Assist",
-  "provider.dashboard.browse": "تصفح →",
+    "جلسات مباشرة مجانية من Germany Assist وفعالياتك",
+
+  // Dashboard next event
+  "provider.dashboard.eventNext": "الفعالية التالية",
+  "provider.dashboard.noUpcomingEvents": "لا توجد فعاليات قادمة",
+  "provider.dashboard.browse": "تصفح",
   "provider.stat.activeEvents": "الفعاليات النشطة",
   "provider.stat.totalRegistrations": "إجمالي التسجيلات",
   "provider.dashboard.disputesUnderReview":
@@ -180,7 +186,7 @@ const messages = {
   "provider.messages.conversations": "المحادثات",
   "provider.messages.total": "الإجمالي: {count}",
   "provider.messages.unreadSuffix": " · غير مقروء: {count}",
-  "provider.messages.searchPlaceholder": "البحث عن عملاء…",
+  "provider.messages.searchPlaceholder": "ابحث في المحادثات…",
   "provider.messages.loading": "جارٍ تحميل المحادثات…",
   "provider.messages.emptyTitle": "لا توجد محادثات",
   "provider.messages.emptyText":
@@ -188,7 +194,7 @@ const messages = {
   "provider.messages.noMessages": "لا توجد رسائل بعد",
   "provider.messages.selectTitle": "اختر محادثة",
   "provider.messages.selectText":
-    "اختر عميلًا من القائمة لقراءة المحادثة كاملة والرد.",
+    "اختر محادثة من اليسار لقراءة المحادثة كاملة والرد.",
   "provider.messages.conversation": "محادثة",
   "provider.messages.loadingThread": "جارٍ تحميل الرسائل…",
   "provider.messages.emptyThread":
@@ -221,16 +227,16 @@ const messages = {
 
   // Notifications
   "provider.notifications.subtitle":
-    "تابع كل تحديث للطلب ورسالة من العميل وحدث دفع.",
+    "تحديثات الطلبات والنزاعات والدفع والتحقق لفريقك.",
+  "provider.notifications.teamScope":
+    "تنطبق حالة القراءة وإعدادات الإشعارات على فريقك بالكامل.",
   "provider.notifications.markAll": "تحديد الكل كمقروء",
   "provider.notifications.allRead":
     "تم تحديد جميع الإشعارات كمقروءة.",
   "provider.notifications.feed": "موجز الإشعارات",
-  "provider.notifications.feedHint":
-    "غير مقروء: {unread} · الإجمالي: {total}",
   "provider.notifications.loading": "جارٍ تحميل الإشعارات…",
   "provider.notifications.emptyText":
-    "ستظهر هنا تحديثات الطلبات والنزاعات وأحداث الدفع.",
+    "ستظهر هنا التحديثات الجديدة للطلبات والنزاعات والدفع والتحقق.",
   "provider.notifications.open": "فتح",
   "provider.notifications.openOrder": "فتح الطلب",
   "provider.notifications.openService": "فتح الخدمة",
@@ -241,59 +247,50 @@ const messages = {
   "provider.notifications.markRead": "تحديد كمقروء",
   "provider.notifications.markUnread": "تحديد كغير مقروء",
   "provider.notifications.unreadCount": "{count} غير مقروء",
+  "provider.notifications.preferences": "التفضيلات",
+  "provider.notifications.preferencesHint": "اختر أنواع التنبيهات المفعّلة أو المتوقفة لفريقك.",
   "provider.notifications.filter": "تصفية",
-  "provider.notifications.filtersTitle": "تصفية الإشعارات",
-  "provider.notifications.filtersHint":
-    "ضيّق الموجز حسب حالة القراءة والفئة والفترة الزمنية.",
-  "provider.notifications.readStatus": "حالة القراءة",
   "provider.notifications.categoryLabel": "الفئة",
   "provider.notifications.periodLabel": "الفترة الزمنية",
   "provider.notifications.allTime": "كل الأوقات",
   "provider.notifications.today": "اليوم",
   "provider.notifications.yesterday": "أمس",
   "provider.notifications.earlier": "سابقًا",
-  "provider.notifications.readOnly": "المقروء فقط",
-  "provider.notifications.applyFilters": "تطبيق التصفية",
-  "provider.notifications.resetFilters": "إعادة تعيين الكل",
   "provider.notifications.clearFilters": "مسح التصفية",
   "provider.notifications.activeFilters": "التصفية النشطة",
-  "provider.notifications.preferences": "التفضيلات",
-  "provider.notifications.hidePreferences": "إخفاء التفضيلات",
   "provider.notifications.details": "التفاصيل",
   "provider.notifications.hideDetails": "إخفاء التفاصيل",
   "provider.notifications.emptyFiltered": "لا توجد إشعارات تطابق هذه التصفية",
   "provider.notifications.emptyFilteredText":
-    "جرّب توسيع فلاتر الفئة أو الفترة الزمنية.",
+    "جرّب حالة أو فئة أو فترة زمنية مختلفة.",
   "provider.notifications.emptyTitle": "لا يوجد جديد",
   "provider.notifications.filteredCount": "{count} معروض",
-  "provider.notifications.markReadError": "تعذر تحديث هذا الإشعار.",
-  "provider.notifications.preferencesHint":
-    "اختر أنواع التنبيهات التي تظهر في موجزك.",
-  "provider.notifications.channelsLabel": "القنوات",
   "provider.pref.title": "تفضيلات الإشعارات",
   "provider.pref.subtitle": "اختر أنواع التنبيهات التي تكون مفعّلة أو متوقفة.",
   "provider.pref.subtitleShort":
     "اختر أنواع التنبيهات التي تكون مفعّلة أو متوقفة",
   "provider.pref.toggle": "تبديل {label}",
-  "provider.pref.on": "مفعّل",
-  "provider.pref.off": "متوقف",
   "provider.pref.behaviour":
-    "يعرض كل مفتاح حالته المحفوظة: مفعّل يعني أن نوع التنبيه مُشغّل، ومتوقف يعني أنه مُعطّل. إيقاف نوع لا يحذف الإشعارات التي استلمتها بالفعل.",
+    "إيقاف نوع ما يوقف الإشعارات ورسائل البريد الجديدة من ذلك النوع. وتبقى التنبيهات الحالية في موجزك.",
   "provider.pref.enabledSummary": "{enabled} من {total} أنواع تنبيهات مفعّلة",
   "provider.pref.footer":
-    "تُحفظ التغييرات تلقائيًا. يمكنك مراجعة كل إشعار استلمته في الموجز.",
+    "تُحفظ التغييرات تلقائيًا لحساب المزوّد بالكامل.",
+  "provider.pref.scope":
+    "تنطبق هذه الإعدادات على كل من في حساب المزوّد.",
+  "provider.pref.saving": "جارٍ الحفظ…",
+  "provider.pref.saved": "تم الحفظ",
+  "provider.pref.saveError": "تعذر حفظ هذا الإعداد.",
   "provider.pref.disputeAlerts": "تنبيهات النزاعات",
-  "provider.pref.disputeAlertsHint":
-    "احصل على إشعار فوري عند فتح نزاع.",
+  "provider.pref.disputeAlertsHint": "عند فتح نزاع أو تحديثه.",
   "provider.pref.orderUpdates": "تحديثات الطلبات",
   "provider.pref.orderUpdatesHint":
-    "طلبات جديدة وموافقات وتغييرات في الحالة.",
+    "عند قبول طلب أو إكماله أو إلغائه أو استرداد مبلغه.",
   "provider.pref.payoutNotifications": "إشعارات السحب",
   "provider.pref.payoutNotificationsHint":
-    "عند معالجة الدفعات أو جدولتها.",
-  "provider.pref.verificationReminders": "تذكيرات التحقق",
+    "عند الموافقة على طلب سحب أو دفعه أو رفضه.",
+  "provider.pref.verificationReminders": "تحديثات التحقق",
   "provider.pref.verificationRemindersHint":
-    "انتهاء صلاحية المستندات وطلبات إعادة الرفع.",
+    "عند الموافقة على التحقق أو رفضه أو الحاجة إلى مزيد من المعلومات.",
   "provider.pref.clientMessages": "رسائل العملاء",
   "provider.pref.clientMessagesHint": "رسائل جديدة من عملائك.",
   "provider.pref.performanceReports": "تحديثات الشارات",
@@ -303,17 +300,32 @@ const messages = {
   // Orders
   "provider.orders.subtitle":
     "تابع كل طلب من لحظة إنشائه حتى التسليم والإفراج عن الدفع.",
-  "provider.orders.count": "الطلبات: {count}",
-  "provider.orders.escrowHint":
-    "ابحث حسب العميل أو الخدمة أو رقم الطلب. تبقى الدفعة محمية حتى يؤكد العميل التسليم. وإذا لم يُفتح نزاع، تُفرج عنها بعد فترة المراجعة البالغة 14 يومًا.",
+  "provider.orders.count": "{count} طلبات",
+  "provider.orders.countOne": "طلب واحد",
+  "provider.orders.protectionNote":
+    "تبقى الدفعة محمية حتى يؤكد العميل التسليم. وإذا لم يُفتح نزاع، تُفرج عنها بعد فترة المراجعة البالغة 14 يومًا.",
+  "provider.orders.view.all": "الكل",
+  "provider.orders.view.needsAction": "يلزم إجراء",
+  "provider.orders.view.inProgress": "قيد التنفيذ",
+  "provider.orders.view.completed": "مكتمل",
+  "provider.orders.view.closed": "مغلقة",
   "provider.orders.searchPlaceholder": "ابحث عن عميل أو خدمة أو طلب…",
   "provider.orders.searchAria": "البحث في الطلبات",
+  "provider.orders.typeLabel": "نوع الخدمة",
+  "provider.orders.typeAll": "كل الأنواع",
+  "provider.orders.statusChip": "الحالة: {status}",
+  "provider.orders.disputeResolved": "تم حل النزاع · {outcome}",
   "provider.orders.loading": "جارٍ تحميل الطلبات…",
+  "provider.orders.updating": "جارٍ تحديث الطلبات…",
+  "provider.orders.refreshing": "جارٍ التحديث…",
   "provider.orders.emptyTitle": "لا توجد طلبات في هذا العرض",
   "provider.orders.emptySearch":
     "لا توجد طلبات تطابق هذا البحث. جرّب عميلًا أو خدمة أو رقم طلب آخر.",
+  "provider.orders.emptyFiltered":
+    "لا توجد طلبات تطابق عوامل التصفية هذه. أزل أحد عوامل التصفية لرؤية المزيد.",
   "provider.orders.emptyText":
     "عندما يقدّم العميل طلبًا، سيظهر هنا مع حالة حماية الدفع.",
+  "provider.orders.clearFilters": "مسح عوامل التصفية",
   "provider.orders.deliver": "تسليم",
   "provider.orders.deliverTitle": "إرسال التسليم",
   "provider.orders.deliverSubtitle":
@@ -466,6 +478,40 @@ const messages = {
   "provider.workspace.noReviewsText":
     "تظهر التقييمات هنا بعد أن يؤكد العملاء التسليم.",
 
+  // Type-aware service workspace copy (service = bookings/clients, course = enrolments/students)
+  "provider.workspace.service.metricBookings": "الحجوزات",
+  "provider.workspace.service.metricBookingsHint": "{active} نشط · {completed} مكتمل",
+  "provider.workspace.service.metricRevenueHint": "إجمالي قيمة الحجوزات",
+  "provider.workspace.service.participantsCount": "{count} محجوز",
+  "provider.workspace.service.participantsHint": "كل من حجز هذه الخدمة. راسلهم أو افتح طلبهم.",
+  "provider.workspace.service.searchAria": "البحث عن العملاء",
+  "provider.workspace.service.emptyTitle": "لا توجد حجوزات بعد",
+  "provider.workspace.service.emptyText": "شارك الخدمة لجذب أول العملاء.",
+  "provider.workspace.service.offeringHint": "الحجوزات لكل خيار",
+  "provider.workspace.service.tableHeader": "تم الحجز",
+  "provider.workspace.course.metricEnrollments": "التسجيلات",
+  "provider.workspace.course.metricEnrollmentsHint": "{active} نشط · {completed} مكتمل",
+  "provider.workspace.course.metricRevenueHint": "القيمة الإجمالية للتسجيلات",
+  "provider.workspace.course.participantsCount": "{count} مسجّل",
+  "provider.workspace.course.participantsHint": "كل من انضم إلى هذه الخدمة. راسلهم أو افتح طلبهم.",
+  "provider.workspace.course.searchAria": "البحث بين المسجّلين",
+  "provider.workspace.course.emptyTitle": "لم يسجّل أحد بعد",
+  "provider.workspace.course.emptyText": "شارك الخدمة لجذب أول المشاركين.",
+  "provider.workspace.course.offeringHint": "التسجيلات لكل خيار",
+  "provider.workspace.course.tableHeader": "مسجّل",
+
+  // Type-aware workspace copy additions
+  "provider.workspace.service.emptySearch": "لا توجد حجوزات تطابق هذا البحث.",
+  "provider.workspace.service.emptyFilteredTitle": "لا توجد حجوزات في هذا العرض",
+  "provider.workspace.service.emptyFilteredText": "لا توجد حجوزات تطابق الحالة المحددة حاليًا.",
+  "provider.workspace.service.bookedOn": "تم الحجز",
+  "provider.workspace.service.enrolled": "{count} محجوز",
+  "provider.workspace.service.enrolledOf": "{count} / {capacity} محجوز",
+  "provider.workspace.service.filterAria": "تصفية الحجوزات",
+  "provider.workspace.service.noOptionsText": "أضف خيارًا أو جدولًا زمنيًا ليتمكن العملاء من الحجز.",
+  "provider.workspace.service.pausedNotice": "هذا الإدراج موقوف ومخفي من الكتالوج. يحتفظ العملاء الحاليون بطلباتهم.",
+  "provider.workspace.course.bookedOn": "مسجّل",
+
   // Service editor
   "provider.serviceEditor.editSubtitle":
     "حدّث خدمتك. الحفظ يُبقي الخدمة المنشورة متاحة؛ والإرسال للمراجعة يوقف نشرها مؤقتًا أثناء فحص الفريق لها.",
@@ -489,8 +535,6 @@ const messages = {
   "provider.finance.disputedEarningsHint": "طلبات لديها نزاع مفتوح أو قيد المراجعة",
   "provider.finance.totalEarnings": "إجمالي الأرباح",
   "provider.finance.totalEarningsHint": "محرّرة من الطلبات المكتملة، صافية بعد الرسوم",
-  "provider.finance.otherOrders": "حالات أخرى",
-  "provider.finance.otherStatesHint": "بانتظار القبول أو ملغاة أو مستردة",
   "provider.finance.breakdownTitle": "الطلبات حسب الحالة",
   "provider.finance.breakdownHint": "أعداد الطلبات ومبالغها لكل حالة. الأرباح معروضة صافية بعد عمولة Germany Assist البالغة {percent}%.",
   "provider.finance.commissionBadge": "العمولة {percent}%",
@@ -501,6 +545,10 @@ const messages = {
   "provider.finance.ordersColumn": "الطلبات",
   "provider.finance.grossColumn": "الإجمالي",
   "provider.finance.netColumn": "الصافي لك",
+
+  // Finance net truth notes
+  "provider.finance.nonEarningNote": "لا تُدفع الطلبات الملغاة أو المستردة أبدًا.",
+  "provider.finance.pendingEstimateNote": "تعرض الحالات المعلّقة تقديرات صافية متوقعة حتى إكمال الطلب.",
   "provider.finance.state.pending_acceptance": "بانتظار القبول",
   "provider.finance.state.active": "قيد التنفيذ",
   "provider.finance.state.pending_completion": "تم التسليم — بانتظار المراجعة",
@@ -575,10 +623,10 @@ const messages = {
   "provider.finance.processingFee": "رسوم المعالجة",
   "provider.finance.youReceive": "ستستلم",
   "provider.finance.processingNote":
-    "تستغرق المعالجة 1–3 أيام عمل. يمكنك الإلغاء ما دام الطلب قيد الانتظار.",
+    "تُراجع عمليات السحب وتُدفع يدويًا من فريق Germany Assist. يمكنك الإلغاء ما دام الطلب مفتوحًا.",
   "provider.finance.confirm": "تأكيد السحب",
   "provider.finance.withdrawRequested":
-    "تم طلب السحب. تستغرق المعالجة 1–3 أيام عمل.",
+    "تم طلب السحب. سيراجعه فريق Germany Assist.",
   "provider.finance.withdrawalCancelled": "تم إلغاء السحب.",
   "provider.finance.noExportData": "لا توجد معاملات للتصدير بعد.",
   "provider.finance.exported": "تم تصدير المعاملات بصيغة CSV.",
@@ -607,7 +655,7 @@ const messages = {
   "provider.disputes.orderLabel": "الطلب:",
   "provider.disputes.clientLabel": "العميل:",
   "provider.disputes.clientUnavailable":
-    "غير متاح عبر خدمة النزاعات بعد.",
+    "بيانات العميل غير متاحة",
   "provider.disputes.serviceLabel": "الخدمة:",
   "provider.disputes.resolutionLabel": "الحل:",
   "provider.disputes.yourResponse": "ردّك:",
@@ -639,15 +687,14 @@ const messages = {
   // Events
   "provider.events.subtitle":
     "جلسات مباشرة مجانية من Germany Assist وفعالياتك الخاصة. أدِر الجداول والتسجيلات والتسجيلات المنشورة في مكان واحد.",
-  "provider.events.library": "الجلسات السابقة",
   "provider.events.created": "تم نشر الفعالية بنجاح.",
   "provider.events.create": "إنشاء فعالية",
   "provider.events.createSubtitle": "انشر جلسة مباشرة مجانية. يسجّل الحضور عبر Germany Assist.",
   "provider.events.titleLabel": "العنوان",
   "provider.events.descriptionLabel": "الوصف",
-  "provider.events.descriptionHint": "١٠٠ حرف على الأقل ليعرف الحضور ما يتوقعونه.",
+  "provider.events.descriptionHint": "{count}/2000 · 100 حرف على الأقل",
   "provider.events.thumbnailLabel": "صورة الفعالية",
-  "provider.events.thumbnailHint": "JPG أو PNG أو WebP · بحد أقصى 5 ميغابايت. تظهر في كتالوج الفعاليات وفي المعاينات الاجتماعية.",
+  "provider.events.thumbnailHint": "اختياري · ارفع صورة JPG أو PNG أو WebP (بحد أقصى 5 ميغابايت، ونسبة 4:3 هي الأفضل).",
   "provider.events.thumbnailUpload": "رفع صورة",
   "provider.events.thumbnailChange": "استبدال الصورة",
   "provider.events.thumbnailRemove": "إزالة الصورة",
@@ -662,7 +709,7 @@ const messages = {
   "provider.events.deadlineLabel": "آخر موعد للتسجيل",
   "provider.events.capacityLabel": "السعة",
   "provider.events.linkLabel": "رابط الانضمام",
-  "provider.events.linkHint": "يُرسل الرابط فقط إلى المسجّلين.",
+  "provider.events.linkHint": "رابط Zoom أو Teams أو رابط جلسة آخر. يُرسل الرابط فقط إلى المسجّلين المؤكدين.",
   "provider.events.timezoneLabel": "المنطقة الزمنية",
   "provider.events.notesLabel": "ملاحظات للحضور",
   "provider.events.publish": "نشر الفعالية",
@@ -674,23 +721,15 @@ const messages = {
   "provider.myServices.categoryPendingNotice":
     "التحقق من الفئة الخاص بك قيد المراجعة. يمكنك إضافة الخدمات بمجرد اعتماده.",
   "provider.myServices.categoryActionNotice":
-    "يحتاج المراجع إلى تحديث في التحقق الخاص بك. راجع مركز التوثيق قبل إضافة خدمة.",
+    "يحتاج المراجع إلى تحديث في التحقق الخاص بك. راجع مركز التحقق قبل إضافة خدمة.",
   "provider.myServices.priceLocked": "السعر مقفل بعد الشراء",
   "provider.verification.fileTooLargeNamed": "{name} أكبر من ٥ ميغابايت.",
   "provider.verification.selectedCount": "المستندات الجاهزة للرفع: {count}",
-  "provider.events.info":
-    "تُدار جلسات المنصة من قِبل Germany Assist. الفعاليات المعلّمة بـ «فعاليتك» يمكنك تعديلها وإدارتها بنفسك.",
-  "provider.events.openRegistration": "مفتوح للتسجيل",
-  "provider.events.recordingsAvailable": "الجلسات المكتملة",
   "provider.events.loading": "جارٍ تحميل الفعاليات…",
   "provider.events.emptyTitle": "لا توجد فعاليات في هذا العرض",
   "provider.events.emptyText":
     "ستظهر فعاليات المنصة والمزوّد الجديدة هنا بمجرد نشرها.",
-  "provider.events.freeBadge": "مجاني",
   "provider.events.liveSoon": "مباشر قريبًا",
-  "provider.events.closed": "مغلق",
-  "provider.events.register": "تسجيل",
-  "provider.events.alwaysRecorded": "يتضمن تسجيلًا",
   "provider.events.host": "المضيف",
   "provider.events.deadline": "الموعد النهائي للتسجيل",
   "provider.events.capacity": "السعة",
@@ -775,7 +814,7 @@ const messages = {
 
   // Verification
   "provider.verification.subtitle":
-    "ارفع هنا مستندات الهوية والفئة. يراجع شخص كل طلب يدويًا.",
+    "راجع طلبات التحقق الخاصة بك وقدّم مستندات الهوية أو الفئة.",
   "provider.verification.requested": "طُلب مستند جديد",
   "provider.verification.typeIdentity": "التحقق من الهوية",
   "provider.verification.typeCategory": "التحقق من الفئة",
@@ -793,7 +832,7 @@ const messages = {
     "يحتاج المراجع إلى تحديث: {notes}",
   "provider.verification.reviewerGeneric":
     "يحتاج المراجع إلى مستند محدّث لأحد طلبات التحقق الخاصة بك.",
-  "provider.verification.uploadNow": "ارفع الآن →",
+  "provider.verification.uploadNow": "ارفع الآن",
   "provider.verification.loading": "جارٍ تحميل طلبات التحقق…",
   "provider.verification.noDocuments": "لا توجد مستندات محفوظة",
   "provider.verification.requestsOnRecord": "الطلبات المسجلة: {count}",
@@ -889,7 +928,7 @@ const messages = {
     "يُستخدم لتسجيل الدخول والإشعارات والفواتير",
   "provider.settings.changePassword": "تغيير كلمة المرور",
   "provider.settings.passwordHint":
-    "استخدم 8 أحرف على الأقل مع أحرف كبيرة وأرقام ورموز.",
+    "استخدم 8 أحرف على الأقل مع حرف كبير وصغير ورقم ورمز خاص.",
   "provider.settings.currentPassword": "كلمة المرور الحالية",
   "provider.settings.confirmNew": "تأكيد كلمة المرور الجديدة",
   "provider.settings.togglePassword":
@@ -911,7 +950,7 @@ const messages = {
     "يُخزَّن بأمان ويُستخدم لعمليات السحب فقط.",
   "provider.settings.savePayout": "حفظ بيانات السحب",
   "provider.settings.payoutNote":
-    "الحد الأدنى للسحب €50. تستغرق المعالجة 1–3 أيام عمل وعمليات السحب مجانية.",
+    "الحد الأدنى للسحب €50. تُراجع عمليات السحب وتُدفع يدويًا من فريق Germany Assist وهي مجانية.",
   "provider.settings.regionTitle": "اللغة والمنطقة",
   "provider.settings.regionHint":
     "تُستخدم للتواريخ والمواعيد النهائية والجدولة",
@@ -1008,7 +1047,7 @@ const messages = {
   "provider.docs.group.account": "الحساب",
   "provider.docs.help.title": "ما زلت تواجه مشكلة؟",
   "provider.docs.help.text":
-    "أرسل إلى فريق الدعم الصفحة وما كنت تحاول فعله؛ يتضمن التقرير الرابط الحالي.",
+    "أرسل إلى فريق الدعم ما حدث والصفحة أو الطلب أو الخدمة التي ترفقها بالبلاغ. تظهر البلاغات ضمن «بلاغاتك» مع رقم مرجعي وحالة.",
   "provider.docs.help.label": "الإبلاغ عن مشكلة",
 
   "provider.docs.gettingStarted.title": "البداية",
@@ -1022,52 +1061,52 @@ const messages = {
     "أضف صورة ونبذة من 10 إلى 600 حرف. يمكن لحساب المالك فقط تعديل الملف الشخصي؛ ويراه ممثلو الفريق للقراءة فقط. يمكنك أيضًا إضافة هذه التفاصيل لاحقًا من الملف الشخصي.",
   "provider.docs.gettingStarted.s3Title": "تحقّق من هويتك",
   "provider.docs.gettingStarted.s3Text":
-    "في مركز التوثيق، ارفع ملفات PDF أو JPG أو PNG بحد أقصى 5 ميغابايت لكل ملف، وحتى 10 ملفات لكل طلب. ترفق حسابات الشركات تسجيل النشاط التجاري مع مستند الهوية. يراجع شخص كل طلب يدويًا؛ وتظهر الحالة الحالية وأي ملاحظة من المراجع في مركز التوثيق. يجب اعتماد هويتك قبل اعتماد مؤهل الفئة.",
+    "في مركز التحقق، ارفع ملفات PDF أو JPG أو PNG بحجم أقصى 5 MB لكل ملف، مع ما يصل إلى 10 ملفات لكل طلب. تضيف حسابات الشركات سجلها التجاري مع مستند الهوية. يراجع شخص كل طلب يدويًا؛ وتظهر الحالة الحالية وأي ملاحظة من المراجع في مركز التحقق. يجب اعتماد هويتك قبل اعتماد مستند الفئة.",
   "provider.docs.gettingStarted.s4Title": "تحقّق من مؤهل الفئة",
   "provider.docs.gettingStarted.s4Text":
     "اختر الفئة التي تريد بيعها ومؤهلًا مقبولًا. لا يمكن نشر إلا الفئات المعتمدة. تُمنح الشارات المطابقة تلقائيًا عند اعتماد المؤهل. يمكنك تقديم طلبي الهوية والفئة في الزيارة نفسها.",
   "provider.docs.gettingStarted.s5Title": "انشر خدمتك الأولى",
   "provider.docs.gettingStarted.s5Text":
-    "بعد اعتماد هويتك وفئتك، أنشئ خدمة وأرسلها للمراجعة. تظهر حالتها في خدماتي. إعلان معتمد ومنشور يكمل الإعداد.",
+    "بعد اعتماد هويتك وفئتك، أنشئ خدمة وأرسلها للمراجعة. تظهر حالتها في خدماتي. إدراج مباشر ومعتمد يكمل الإعداد.",
   "provider.docs.gettingStarted.note":
-    "مهام موصى بها وليست مطلوبة لإكمال الإعداد: أضف بيانات الدفع في الإعدادات ← الدفع والفوترة (تُدفع السحوبات بتحويل مصرفي يدوي بمجرد وصول رصيدك إلى الحد الأدنى 50 يورو)، وفعّل المصادقة الثنائية في الإعدادات، وادعُ فريقك إذا كنت تملك حساب شركة أو مدرسة. تُراجع عمليات التحقق يدويًا؛ ولا توجد مدة مراجعة محددة.",
+    "مهام موصى بها وليست مطلوبة لإكمال الإعداد: أضف بيانات الدفع في الدفع والفوترة ضمن الإعدادات (تُدفع السحوبات بتحويل مصرفي يدوي بمجرد وصول رصيدك إلى الحد الأدنى 50 يورو)، وفعّل المصادقة الثنائية في الإعدادات، وادعُ فريقك إذا كنت تملك حساب شركة أو مدرسة. تُراجع عمليات التحقق يدويًا؛ ولا توجد مدة مراجعة محددة.",
 
   "provider.docs.dashboard.title": "ابدأ من لوحتك",
   "provider.docs.dashboard.summary":
     "تحوّل الصفحة الرئيسية الطلبات والخدمات والرصيد إلى الخطوة التالية.",
-  "provider.docs.dashboard.s1Title": "اقرأ «إجراء مطلوب».",
+  "provider.docs.dashboard.s1Title": "ابدأ بخطوتك التالية.",
   "provider.docs.dashboard.s1Text":
-    "يرى المزوّدون الجدد بطاقة إعداد تتضمن خطوتهم التالية ورابطًا لدليل الإعداد. تظهر الطلبات المنتظرة للقبول والطلبات النشطة والنزاعات المفتوحة ضمن «إجراء مطلوب». افتح صف الطلب أو استخدم رابط النزاع لمراجعة الحالات قيد المراجعة.",
-  "provider.docs.dashboard.s2Title": "راجع بطاقات النظرة العامة.",
-  "provider.docs.dashboard.s2Text": "يرى المالك وأعضاء الفريق الذين لديهم صلاحية مالية الرصيد المتاح والمدفوعات المحمية والإيراد الشهري. ويرى الأعضاء الذين يديرون العمليات فقط الطلبات النشطة والطلبات التي يجب قبولها وأعداد الخدمات بدلًا من ذلك.",
-  "provider.docs.dashboard.s3Title": "استخدم إجراءات الصفحة.",
-  "provider.docs.dashboard.s3Text": "افتح خدماتك وفعالياتك من أقسامها، أو افتح المالية من الشريط الجانبي إذا كانت صلاحيتك تسمح بذلك. تظهر «إضافة خدمة» بعد اعتماد هويتك وفئتك؛ وإلى ذلك الحين تعرض لوحة التحكم خطوتك التالية بدلًا منها.",
+    "يرى المزوّدون الجدد بطاقة إعداد تتضمن الخطوة التالية المطلوبة ورابطًا لدليل الإعداد، ولا يراها ممثلو الفريق. تظهر البطاقة قبل بقية لوحة التحكم.",
+  "provider.docs.dashboard.s2Title": "اقرأ «يلزم إجراء».",
+  "provider.docs.dashboard.s2Text": "يظهر «يلزم إجراء» مباشرة تحت بطاقة الإعداد. يوضح كل صف سبب وجوده: قبول معلّق مع عدّاد القبول، أو عمل نشط يقترب موعده أو متأخر، أو نزاع مفتوح قيد المراجعة، أو طلب إلغاء من العميل. اختر صفًا لفتح الطلب؛ وإذا لم يكن هناك ما يحتاجك تعرض البطاقة «لا يوجد شيء معلّق.»",
+  "provider.docs.dashboard.s3Title": "راجع النظرة العامة والخدمات والفعاليات.",
+  "provider.docs.dashboard.s3Text": "أسفل قائمة الانتظار، يرى المالك وأعضاء الفريق الذين لديهم صلاحية مالية لمحة الأرباح والعنوان الفرعي الخاص بالأرباح والطلبات والخدمات؛ ويرى الأعضاء الذين يديرون العمليات فقط اللمحة الخاصة بالطلبات والخدمات ونشاط العملاء. تعرض لوحة الخدمات الخدمات المتاحة والتقييمات والعملاء النشطين، وتعرض بطاقة الفعاليات الفعالية التالية أو لا توجد فعاليات قادمة. تظهر الشارات فقط عندما تكون لديك شارات نشطة؛ ولا توجد بطاقة شارات فارغة.",
   "provider.docs.dashboard.s4Title": "افتح قائمة الحساب من صورتك الرمزية.",
   "provider.docs.dashboard.s4Text": "اختر الصورة الرمزية في الشريط العلوي للوحة التحكم أو في ترويسة الموقع الرئيسي لفتح قائمة الحساب نفسها. تضم روابط الملف الشخصي ولوحة التحكم والرئيسية، وخيار تسجيل الخروج.",
   "provider.docs.dashboard.note":
-    "تظهر شارة مركز التوثيق عندما يحتاج مستند أو فئة إلى انتباه.",
+    "تظهر شارة مركز التحقق عندما يحتاج مستند أو فئة إلى انتباه.",
 
-  "provider.docs.verification.title": "احصل على التوثيق",
+  "provider.docs.verification.title": "احصل على التحقق",
   "provider.docs.verification.summary":
-    "تفتح مستندات الهوية والفئة شارة التوثيق والفئات التي يمكنك بيعها.",
+    "تفتح مستندات الهوية والفئة شارة التحقق والفئات التي يمكنك بيعها.",
   "provider.docs.verification.s1Title": "اختر النوع.",
   "provider.docs.verification.s1Text":
-    "في مركز التوثيق، يعرض التنبيه أعلى الصفحة خطوة التحقق التالية. ارفع مستندات الهوية، أو اختر فئة ومؤهلًا مقبولًا، بصيغة PDF أو JPG أو PNG بحد أقصى 5 ميغابايت لكل ملف. يقبل كل طلب حتى 10 ملفات، وترفق حسابات الشركات تسجيل النشاط التجاري مع مستند الهوية.",
+    "يعرض مركز التحقق طلبات التحقق فوق النموذج ويبيّن خطوتك التالية. ارفع مستندات الهوية، أو اختر فئة ومستندًا مقبولًا بصيغة PDF أو JPG أو PNG بحجم أقصى 5 MB لكل ملف. يقبل كل طلب حتى 10 ملفات، وتضيف حسابات الشركات سجلها التجاري مع مستند الهوية.",
   "provider.docs.verification.s2Title": "اختر المؤهل.",
   "provider.docs.verification.s2Text":
     "يمكنك تقديم طلب فئة قبل اعتماد هويتك — ويمكن إرسالهما في الزيارة نفسها. للفئة، اختر الفئة والمؤهل الذي تقدّمه. يعتمد المراجع طلب هويتك أولًا، لذا ينتظر طلب الفئة في المراجعة. كل طلب فئة هو فئة رئيسية؛ لا توجد فئة ثانوية.",
   "provider.docs.verification.s3Title": "أرسل وتابع.",
   "provider.docs.verification.s3Text":
-    "أرسل للمراجعة. لا يمكن إعادة إرسال الطلب وهو قيد الانتظار أو معتمد؛ بعد الرفض يعبئ إعادة الإرسال طلبًا جديدًا لنفس المستند، وعند طلب مستند جديد يحدّث رفع بديل ذلك الطلب. عند اعتماد التحقق تظهر خلاصة الاعتماد بدل نموذج إعادة الإرسال. يظهر كل مستند بحالته ومرفقاته وملاحظة المراجع، وتجد الطلبات السابقة تحت قسم الطلبات السابقة.",
+    "أرسل للمراجعة. لا يمكن إعادة إرسال الطلب وهو قيد الانتظار أو معتمد؛ بعد الرفض يعبئ «أعد الإرسال» طلبًا جديدًا لنفس المستند، وعند طلب مستند جديد يحدّث «ارفع بديلاً» ذلك الطلب. عندما تكون جميع الأنواع الحالية معتمدة تعرض الصفحة خلاصة اعتماد واحدة مع أعداد المستندات والطلبات بدل نموذج إعادة الإرسال؛ وإذا أمكن تقديم مستند آخر فاستخدم «إرسال مستند آخر». يظهر كل مستند بحالته ومرفقاته وملاحظة المراجع، وتجد الطلبات السابقة تحت «الطلبات السابقة».",
   "provider.docs.verification.note":
-    "تُمنح الشارات تلقائيًا عند اعتماد المؤهل المطابق؛ لا يمكن طلب شارة منفصلة.",
+    "تُمنح الشارات تلقائيًا عند اعتماد المؤهل المطابق؛ لا يمكن طلب شارة منفصلة. في الملف الشخصي، يعرض التحقق المعتمد ملاحظة الشارات التلقائية نفسها مع «فتح مركز التحقق» بدل «ابدأ التحقق».",
 
   "provider.docs.services.title": "انشر خدمة وأدرها",
   "provider.docs.services.summary":
     "تنتقل الخدمة من مسودة إلى مراجعة إلى منشورة، ويمكنك إيقافها متى شئت.",
   "provider.docs.services.s1Title": "أنشئ الخدمة.",
   "provider.docs.services.s1Text":
-    "اختر «إضافة خدمة» ثم «خدمة» لعرض لمرة واحدة أو «دورة» لمجموعات بمواعيد.",
+    "اختر «إضافة خدمة» ثم «خدمة» لعرض لمرة واحدة أو «دورة» لمجموعات بمواعيد. تحتفظ صفحة «إنشاء خدمة جديدة» بعنوان صفحة واحد وتستخدم بطاقة واحدة بفواصل بدل الألواح المتداخلة مع «معاينة مباشرة» بجانب النموذج.",
   "provider.docs.services.s2Title": "صِف العرض.",
   "provider.docs.services.s2Text":
     "أضف الوسائط والعنوان والفئة والسعر والنطاق ومدة التسليم. صورة الغلاف مطلوبة، ويمكنك إضافة ما يصل إلى خمس صور للمعرض وفيديو قصير واحد. لا يمكن اختيار إلا الفئات التي تم التحقق منها والموافقة عليها. في الخدمة لمرة واحدة، تحتاج كل باقة إلى اسم من 3 إلى 100 حرف وفريد ضمن الخدمة، وإلى سعر ومهلة تسليم. تعرض خطوة التسعير نسبة عمولة Germany Assist والمبلغ الصافي الذي تستلمه لكل باقة أو دفعة.",
@@ -1086,26 +1125,27 @@ const messages = {
   "provider.docs.orders.title": "اقبل الطلب وسلّمه",
   "provider.docs.orders.summary":
     "لك قراران في كل طلب: القبول ثم التسليم.",
-  "provider.docs.orders.s1Title": "اقبل أو ارفض.",
+  "provider.docs.orders.s1Title": "اختر العرض المناسب.",
   "provider.docs.orders.s1Text":
-    "تظهر الطلبات الجديدة تحت قيد الانتظار مع عدّاد للقبول. قبول الطلب يبدأ العمل، أما الرفض فيوجد في قائمة إجراءات أخرى للصف ويحتاج سببًا ويعيد دفعة العميل. بعد انتهاء المهلة يتعذر القبول والرفض ويرفض الخادم الردود المتأخرة. تبقى المواعيد والمهلات ظاهرة في كل عرض للطلب بما في ذلك الدردشة، وتصل رسالة بريد أو تنبيه في مركز الإشعارات قبل كل مهلة بـ24 ساعة.",
-  "provider.docs.orders.s2Title": "سلّم مع السياق.",
+    "تعرض الطلبات خمسة عروض مع أعداد من الخادم: «الكل» يعرض كل الحالات بما فيها الطلبات الملغاة والمستردة؛ و«يلزم إجراء» يعرض الطلبات بانتظار القبول والطلبات التي طلب العميل إلغاءها والطلبات ذات النزاع النشط؛ و«قيد التنفيذ» يعرض الطلبات النشطة والطلبات بانتظار التأكيد؛ و«مكتمل» يعرض الطلبات المكتملة؛ و«مغلقة» يعرض الطلبات الملغاة والمستردة. يعمل البحث ونوع الخدمة والترتيب على الخادم على كامل مجموعة النتائج، وتبقى العرض والبحث والنوع والترتيب والصفحة في عنوان الصفحة، لذا يحافظ إعادة التحميل والرجوع/التقدم والروابط المشتركة عليها.",
+  "provider.docs.orders.s2Title": "اقبل أو ارفض.",
   "provider.docs.orders.s2Text":
-    "في طلب نشط اختر «تسليم»، أضف ملاحظة تسليم وأكّد. تُنشر الملاحظة في محادثة الطلب.",
-  "provider.docs.orders.s3Title": "تعامل مع الإلغاء.",
-  "provider.docs.orders.s3Text": "إذا طلب العميل الإلغاء، وافق على الإلغاء من قائمة إجراءات أخرى أو أبقِ الطلب مع ملاحظة اختيارية. في الطلب النشط يمكنك أيضًا إلغاؤه من إجراءات أخرى، لكن السبب مطلوب ويُشارك مع العميل. يُمنع الإلغاء أثناء نزاع مفتوح؛ وعند النجاح يُخطَر العميل وتُعاد الدفعة ويُغلق الطلب.",
-  "provider.docs.orders.s4Title": "تابع الطلبات المكتملة.",
+    "تنتظر الطلبات الجديدة في «يلزم إجراء» مع عدّاد للقبول. «قبول الطلب» يبدأ العمل، أما «رفض» فيوجد في قائمة «إجراءات أخرى» للصف ويحتاج سببًا ويعيد دفعة العميل. بعد انتهاء المهلة يتعذر القبول والرفض ويرفض الخادم الردود المتأخرة. تبقى مواعيد القبول والإكمال ظاهرة ما دامت سارية، بما في ذلك في الدردشة، وتصل رسالة بريد أو تنبيه في مركز الإشعارات قبل كل مهلة بـ24 ساعة.",
+  "provider.docs.orders.s3Title": "سلّم مع السياق.",
+  "provider.docs.orders.s3Text":
+    "في الطلب النشط يكون «تسليم» الإجراء الأساسي في الصف. أضف ملاحظة تسليم وأكّد؛ تُنشر الملاحظة في محادثة الطلب. تتبع المواعيد النهائية حالة الطلب: يعرض بانتظار القبول عدّاد القبول و«القبول قبل»، وتعرض الطلبات النشطة «أكمل بحلول» مع «متأخر» أو «قريب الاستحقاق» عند الاقتضاء، ويعرض بانتظار التأكيد تاريخ انتهاء المراجعة، ولا تعرض الطلبات المكتملة أو الملغاة أو المستردة أي موعد نهائي.",
+  "provider.docs.orders.s4Title": "تعامل مع الإلغاءات والنزاعات.",
   "provider.docs.orders.s4Text":
-    "يحتفظ الطلب المكتمل بعنوانه وحالة «مكتمل» في هذه القائمة. تأكيد العميل يحرّر صافي الدفعة الذي يظهر في المالية.",
+    "إذا طلب العميل الإلغاء، وافق على الإلغاء أو أبقِ الطلب من «إجراءات أخرى» مع ملاحظة اختيارية. في الطلب النشط يمكنك أيضًا الإلغاء من «إجراءات أخرى»؛ السبب مطلوب ويُشارك مع العميل. يُمنع الإلغاء أثناء نزاع مفتوح؛ وعند النجاح يُخطَر العميل وتُعاد الدفعة ويُغلق الطلب. تظهر الطلبات ذات النزاع النشط في «يلزم إجراء» مع شارة «متنازع عليه». عند حل النزاع، يبقى الطلب في العرض المطابق لحالته مع ملاحظة «تم حل النزاع»؛ افتح «النزاعات» من الشريط الجانبي لرؤية القضية كاملة.",
   "provider.docs.orders.note":
-    "تطابق تبويبات الطلبات عنوان الصفحة (?status=…) وتعرض أعدادًا محدثة من الخادم، لذا يحافظ إعادة التحميل والرجوع/التقدم والروابط المشتركة على العرض المحدد. المواعيد النهائية والعدّادات والإجراءات متطابقة على سطح المكتب والهاتف. طلبات الجداول الزمنية تربط مباشرة بمساحة عمل المجموعة من الصف نفسه.",
+    "تبقى العروض وعوامل التصفية في عنوان الصفحة: يعيد إعادة التحميل والرجوع/التقدم والروابط المشتركة العرض المحدد والبحث والنوع والترتيب والصفحة. تأتي الأعداد من الخادم لكامل مجموعة النتائج. تفتح روابط ?status= القديمة العرض المطابق مع شارة «الحالة» القابلة للإزالة التي تحافظ على عامل تصفية الحالة نفسه؛ ويعرض ?status=disputed النزاعات النشطة فقط. تحتفظ الطلبات المكتملة بعنوانها وحالة «مكتمل» في هذه القائمة؛ ويحرّر تأكيد العميل صافي الدفعة الذي يظهر في المالية.",
 
   "provider.docs.messages.title": "تحدث مع العملاء",
   "provider.docs.messages.summary":
     "سياق الطلب أو الخدمة والملفات والمكالمات تبقى في محادثة واحدة.",
   "provider.docs.messages.s1Title": "افتح المحادثة الصحيحة.",
   "provider.docs.messages.s1Text":
-    "ابحث عن العملاء أو افتح محادثة من طلب أو جدول زمني أو صفحة خدمة. شارة الطلب أو الخدمة وبطاقتها يبقيان السياق ظاهرًا، بما فيه موعد الطلب؛ اختر رقم الطلب المرتبط أو عرض الطلب لفتح ذلك الطلب.",
+    "ابحث في المحادثات أو افتح محادثة من طلب أو جدول زمني أو صفحة خدمة. تبقي شارة الطلب أو الخدمة وبطاقتها السياق ظاهرًا، بما فيه موعد الطلب؛ اختر رقم الطلب المرتبط أو «عرض الطلب» لفتح ذلك الطلب. على سطح المكتب، تُحدَّد أحدث محادثة تلقائيًا فقط إذا كانت مقروءة بالفعل؛ وتبقى المحادثات غير المقروءة غير مقروءة حتى تفتحها.",
   "provider.docs.messages.s2Title": "رد مع ملفات.",
   "provider.docs.messages.s2Text":
     "اكتب حتى 1000 حرف، وأرفق حتى خمسة ملفات، ثم أرسل. Enter يرسل الرسالة. تُنزَّل المرفقات من فقاعة الرسالة، وتعرض رسائلك «تم الإرسال» حتى يقرأها المشارك الآخر ثم «تمت القراءة».",
@@ -1116,13 +1156,13 @@ const messages = {
   "provider.docs.messages.s4Text":
     "استفسار الخدمة يسبق الشراء: يمكن للعميل السؤال عن خدمة واحدة معتمدة وغير موقوفة قبل الشراء، ولا يقرأها إلا ذلك العميل وحسابك الرئيسي والمشاركون. محادثات الطلب تتطلب الشراء، ومحادثات الجدول الزمني تتطلب التسجيل، وكلتاهما مقصورتان على المشتري أو الأعضاء المسجّلين وفريقك. عندما يطلب العميل الخدمة، تربط بطاقة الخدمة بمحادثة الطلب بدل محادثة ما قبل البيع.",
   "provider.docs.messages.note":
-    "لا يمكن للمزوّدين بدء الاستفسارات، ولا يمكن للعميل ربط استفسار بخدمة مزوّد آخر.",
+    "لا يمكن للمزوّدين بدء الاستفسارات، ولا يمكن للعميل ربط استفسار بخدمة مزوّد آخر. على سطح المكتب، تُفتح أحدث محادثة تلقائيًا فقط إذا كانت مقروءة بالفعل؛ وتبقى المحادثات غير المقروءة دون تغيير حتى تفتحها.",
 
   "provider.docs.disputes.title": "الرد على نزاع",
   "provider.docs.disputes.summary":
     "يراجع مسؤول الإدارة ردك وأدلتك قبل اتخاذ قرار بشأن الطلب.",
   "provider.docs.disputes.s1Title": "اقرأ الشكوى.",
-  "provider.docs.disputes.s1Text": "افتح النزاعات واقرأ السبب المترجم ووصف العميل ومرفقاته والطلب المرتبط به. تعرض البطاقة مبلغ الطلب وبيانات العميل وموعد الرد النهائي.",
+  "provider.docs.disputes.s1Text": "افتح النزاعات واقرأ السبب المترجم ووصف العميل ومرفقاته والطلب المرتبط به. تعرض البطاقة حالة الطلب كشارة مترجمة ومبلغ الطلب وبيانات العميل عند توفرها وموعد الرد النهائي.",
   "provider.docs.disputes.s2Title": "اكتب ردًا واقعيًا.",
   "provider.docs.disputes.s2Text": "من 2 إلى 2000 حرف: ما الذي سُلّم ومتى وما الذي استلمه العميل. يُحفظ كل رد في سجل القضية حتى لا يضيع السجل السابق عند إعادة فتح النزاع.",
   "provider.docs.disputes.s3Title": "أرفق الأدلة.",
@@ -1135,10 +1175,10 @@ const messages = {
     "تُضاف الدفعات المُفرج عنها إلى رصيدك المتاح، وتبدأ عمليات السحب من هنا.",
   "provider.docs.finance.s1Title": "أعدّ حساب الدفع.",
   "provider.docs.finance.s1Text":
-    "أضف اسم صاحب الحساب واسم البنك وIBAN في الإعدادات ← الدفع والفواتير قبل أول سحب.",
+    "أضف اسم صاحب الحساب واسم البنك وIBAN في الدفع والفواتير ضمن الإعدادات قبل أول سحب.",
   "provider.docs.finance.s2Title": "اطلب سحبًا.",
   "provider.docs.finance.s2Text":
-    "اختر طلب سحب وأدخل مبلغًا حتى رصيدك المتاح ثم أكّد. الحد الأدنى 50 € ولا تُضاف رسوم. عند تعطيل الزر يوضح النص المجاور السبب ويربط بقواعد السحب. يعرض كل سحب مرجعه، وبعد معالجته من المشرف يعرض أيضًا مرجع الصرف وملاحظة المشرف على الحاسوب والهاتف.",
+    "اختر سحب الأموال وأدخل مبلغًا حتى رصيدك المتاح ثم أكّد. الحد الأدنى 50 € ولا تُضاف رسوم. تُراجع عمليات السحب وتُدفع يدويًا من فريق Germany Assist. يمكنك الإلغاء ما دام الطلب مفتوحًا. عند تعطيل الزر يوضح النص المجاور السبب ويربط بقواعد السحب. يعرض كل سحب مرجعه، وبعد معالجته من المشرف يعرض أيضًا مرجع الصرف وملاحظة المشرف على الحاسوب والهاتف.",
   "provider.docs.finance.s3Title": "احتفظ بالسجل.",
   "provider.docs.finance.s3Text":
     "يمكن تصفية المعاملات أعلى جدول السجل حسب الحالة ونطاق التاريخ؛ تغيير التصفية يعيد إلى الصفحة 1 ومسح التصفية يعيد العرض. تعرض المعاملات المبلغ الإجمالي والصافي مع تنقل الصفحات للسجلات الطويلة. على الشاشات الصغيرة يتحول تفصيل الطلبات حسب الحالة إلى صفوف مكدسة. اطبع إيصالًا لكل صف أو صدّر المعاملات المصفاة بصيغة CSV.",
@@ -1154,7 +1194,7 @@ const messages = {
   "provider.docs.profile.s2Text": "أضف البريد التجاري والهاتف وأكمل البيانات القانونية الخاصة: الاسم القانوني المسجل ورقم التسجيل والرقم الضريبي والعنوان المسجل. البريد التجاري والهاتف خاصان ولا يظهران في الملف العام. البريد التجاري منفصل عن بريد تسجيل الدخول؛ ويمكن لحساب المالك فقط حفظ التغييرات.",
   "provider.docs.profile.s3Title": "عاين وشارك وتحقّق من الإعداد.",
   "provider.docs.profile.s3Text": "استخدم عرض الملف العام أو مشاركة الملف أو نسخ الرابط لمعاينة صفحتك العامة ومشاركتها. يرتبط الملف الشخصي بصفحة البداية، دليل الإعداد الوحيد لتقدّمك وخطواتك المتبقية. يرى ممثلو الفريق الملف نفسه مع إشعار للقراءة فقط ودون زر التعديل.",
-  "provider.docs.profile.note": "لا تظهر البيانات القانونية الخاصة في ملفك العام. تُشارك المنطقة الزمنية مع الإعدادات → اللغة والمنطقة؛ والحفظ في أي منهما يحدّث الآخر. يُدار بريد تسجيل الدخول وكلمة المرور والمصادقة الثنائية والإشعارات في الإعدادات وليس في الملف الشخصي. أُزيل تبويب الخدمات — أدِر إعلاناتك من خدماتي.",
+  "provider.docs.profile.note": "لا تظهر البيانات القانونية الخاصة في ملفك العام. تُشارك المنطقة الزمنية مع اللغة والمنطقة في الإعدادات؛ والحفظ في أي منهما يحدّث الآخر. يُدار بريد تسجيل الدخول وكلمة المرور والمصادقة الثنائية والإشعارات في الإعدادات وليس في الملف الشخصي. أُزيل تبويب الخدمات — أدِر إعلاناتك من خدماتي.",
 
   "provider.docs.settings.title": "أمّن حسابك واضبطه",
   "provider.docs.settings.summary":
@@ -1280,7 +1320,6 @@ const messages = {
   "provider.orders.acceptWithinMinutes": "اقبل خلال {minutes} دقيقة",
   "provider.orders.acceptHint":
     "اقبل لبدء العمل. إذا رفضت، يُسترد مبلغ العميل ويُغلق الطلب.",
-  "provider.orders.completeBy": "أكمل بحلول {date}",
   "provider.orders.reviewEnds": "تنتهي مراجعة العميل في {date}",
   "provider.orders.cancellationRequested": "طلب العميل الإلغاء",
   "provider.orders.cancellationBannerTitle": "طلب العميل إلغاء هذا الطلب",
@@ -1312,7 +1351,6 @@ const messages = {
   "provider.orderDetail.deliveredAt": "تم التسليم",
   "provider.orderDetail.completionDeadline": "موعد الإكمال",
   "provider.orderDetail.acceptanceDeadline": "اقبل بحلول",
-  "provider.dashboard.noBadges": "لا توجد شارات مؤهلات بعد. أضف المستندات في مركز التحقق للحصول على شارات المؤهلات.",
   "provider.profile.badgesTitle": "الشارات",
   "provider.profile.badgesHint":
     "تبقى شارات المؤهل نشطة ما دام المستند صالحًا؛ وتُعاد تقييم شارات الأداء بانتظام.",
@@ -1405,9 +1443,7 @@ const messages = {
   "provider.events.editTitle": "تعديل الفعالية",
   "provider.events.editSubtitle": "حدّث تفاصيل الجلسة وانشر التسجيل عندما يكون جاهزًا.",
   "provider.events.recordingUrlLabel": "رابط التسجيل",
-  "provider.events.recordingUrlHint":
-    "انشر رابط التسجيل بعد الجلسة. لا يراه المشاركون إلا بعد تعيينه.",
-  "provider.events.recordingLocked": "تُسجَّل الجلسات. انشر رابط التسجيل بعد الجلسة لإتاحته.",
+  "provider.events.recordingUrlHint": "اختياري · انشر تسجيل الجلسة للمشاركين بعد انتهائها.",
   "provider.events.recordingRequired": "لا يوجد تسجيل بعد. أضف رابط التسجيل من تعديل لتتمكن من مشاهدة الجلسة.",
   "provider.events.updated": "تم تحديث الفعالية.",
   "provider.eventLibrary.recordingPendingBadge": "التسجيل قيد الانتظار",
@@ -1445,20 +1481,18 @@ const messages = {
   "provider.events.markCompleted": "وضع علامة مكتملة",
   "provider.events.cancelEvent": "إلغاء الفعالية",
   "provider.events.archiveEvent": "أرشفة",
-  "provider.events.reactivate": "إعادة التفعيل",
   "provider.events.statusUpdated": "تم تحديث حالة الفعالية.",
   "provider.events.statusConfirmTitle": "{action}؟",
-  "provider.events.statusConfirmBody": "تحديث حالة {title}؟ يمكنك تغييرها مرة أخرى لاحقًا.",
   "provider.events.statusConfirmAction": "تأكيد",
   "provider.docs.events.title": "إنشاء الفعاليات وإدارتها",
-  "provider.docs.events.summary": "انشر جلسات مباشرة مجانية وأدر الفعاليات التي أنشأها نشاطك.",
+  "provider.docs.events.summary": "انشر جلسات مباشرة مجانية وأدِر التسجيلات والتسجيلات المرئية والتعليقات. يمكن لمالك المزوّد ولمندوبيه على حد سواء إدارة فعاليات مؤسستهم.",
   "provider.docs.events.s1Title": "إنشاء فعالية.",
-  "provider.docs.events.s1Text": "اختر إنشاء فعالية، وأضف العنوان والوصف والتاريخ ووقت البدء والانتهاء والمنطقة الزمنية وموعد إغلاق التسجيل والسعة (1–500) وصورة الفعالية الاختيارية ورابط الانضمام ثم اختر نشر الفعالية. يجب أن يكون وقت الانتهاء بعد وقت البدء في اليوم نفسه، ويتوقف التسجيل عند بلوغ 500 مسجّل.",
-  "provider.docs.events.s2Title": "تعديل فعالياتك.",
-  "provider.docs.events.s2Text": "جلسات المنصة للقراءة فقط. في الفعاليات الموسومة فعاليتك يتيح لك تعديل تحديث رابط الانضمام وصورة الفعالية المرفوعة والملاحظات ورابط التسجيل وتفاصيل الجدول. تغيير الجدول أو الرابط يرسل بريدًا إلكترونيًا للمسجّلين المؤكدين، ونشر رابط التسجيل يرسل لهم بريدًا عند توفره. صفِّ القائمة حسب كل المضيفين أو فعالياتي أو المنصة.",
-  "provider.docs.events.s3Title": "إدارة الحالة.",
-  "provider.docs.events.s3Text": "يمكن وضع الفعاليات النشطة كمكتملة أو إلغاؤها. الإلغاء يخفي الفعالية ويرسل بريدًا إلكترونيًا للمسجّلين المؤكدين. يمكن أرشفة الفعاليات المكتملة والملغاة. الفعاليات المؤرشفة للقراءة فقط لدى المزوّدين، ولا يمكن إعادة تنشيطها إلا بواسطة المشرفين. تُرسل تذكيرات بالبريد قبل 24 ساعة وقبل ساعة من البدء.",
-  "provider.docs.events.note": "افتح التفاصيل في فعاليتك لعرض المسجّلين وإلغاء مقعد وتصدير CSV والإشراف على التعليقات. توجد الجلسات السابقة في تبويب الجلسات السابقة داخل الفعاليات وليس في قسم منفصل.",
+  "provider.docs.events.s1Text": "اختر إنشاء فعالية واملأ النموذج المشترك: العنوان والوصف وصورة الفعالية والتاريخ ووقت البدء والانتهاء والمنطقة الزمنية وموعد إغلاق التسجيل والسعة ورابط الانضمام. يتحقق النموذج من كل الحقول قبل النشر ويبدأ بقيم افتراضية مناسبة (التاريخ بعد 14 يومًا، والموعد النهائي قبله بيومين، 18:00–19:00 Europe/Berlin، السعة 50، والمسموح 1–500). كل فعالية مجانية — لا يوجد حقل سعر. يظهر رابط التسجيل فقط في تعديل بعد الجلسة؛ ونشره يرسل بريدًا إلكترونيًا للمسجّلين المؤكدين. يجب أن يكون وقت الانتهاء بعد وقت البدء في اليوم نفسه، ويُرسل رابط الانضمام فقط إلى المسجّلين المؤكدين.",
+  "provider.docs.events.s2Title": "العثور على الفعاليات وتصفيتها.",
+  "provider.docs.events.s2Text": "استخدم مبدّل العرض الواحد الفعاليات | الجلسات السابقة في الأعلى. في عرض الفعاليات يبحث حقل البحث المسمّى في العنوان والوصف والمضيف، ويفلتر إظهار بين كل المضيفين وفعالياتك والمنصة، ويفلتر الحالة بين الكل والنشطة والمكتملة والملغاة والمؤرشفة مع الأعداد. تُرتَّب الفعاليات القادمة بالأقرب أولًا والفعاليات السابقة بالأحدث أولًا. يعرض سطر ملخص واحد هادئ أسفل المرشحات أعداد فعالياتك وفعاليات المنصة عندما لا تكون صفرًا — بلا لافتة أو شريط إحصاءات. يعيد تحديث تحميل المرشحات والصفحة الحالية. اختر دليل الفعاليات في الرأس لفتح هذا الدليل.",
+  "provider.docs.events.s3Title": "متابعة دورة الحياة والحالة.",
+  "provider.docs.events.s3Text": "تعرض كل بطاقة الملكية (فعاليتك أو المنصة) ودورة حياتها: قادمة، مباشر قريبًا، انتهت — بانتظار الإكمال، مكتملة، التسجيل قيد الانتظار، التسجيل متاح، ملغاة أو مؤرشفة. تبقى الفعاليات النشطة السابقة نشطة حتى تضع عليها علامة مكتملة؛ ولا تتغير الحالة تلقائيًا أبدًا. يتوفر وضع علامة مكتملة للفعاليات النشطة المملوكة على البطاقة وفي تذييل التفاصيل. يوجد إلغاء الفعالية في قائمة إجراءات أخرى أو في تذييل التفاصيل ويطلب تأكيدًا؛ الإلغاء يخفي الفعالية من القوائم العامة ويرسل بريدًا إلكترونيًا للمسجّلين المؤكدين. يمكن أرشفة الفعاليات المكتملة والملغاة؛ الفعاليات المؤرشفة للقراءة فقط لدى المزوّدين ولا يمكن إعادة تنشيطها إلا بواسطة المشرفين. فعاليات المنصة تديرها Germany Assist وهي للقراءة فقط لدى المزوّدين. تُرسل تذكيرات بالبريد قبل 24 ساعة وقبل ساعة من البدء. يمكن لمالك المزوّد ولمندوبيه إنشاء فعاليات مؤسستهم وتعديلها وإدارتها. وتعرض البطاقات أيضًا نسبة المقاعد المحجوزة لاكتشاف الجلسات شبه الممتلئة والممتلئة بسرعة.",
+  "provider.docs.events.note": "رابط التسجيل قابل للتعديل فقط من تعديل بعد الجلسة. كل فعالية مجانية — لا يُعرض سعر. توجد الجلسات السابقة في عرض الجلسات السابقة من صفحة الفعاليات نفسها. اختر دليل الفعاليات في رأس الفعاليات للعودة إلى هذا الدليل.",
   "provider.docs.timeline.title": "إدارة الجداول الزمنية للدورات",
   "provider.docs.timeline.summary": "أنشئ دفعات وافتح مساحة الأعضاء وأرشف الجداول المنتهية.",
   "provider.docs.timeline.s1Title": "إنشاء جدول زمني.",
@@ -1522,31 +1556,31 @@ const messages = {
     "يجمع موجز الإشعارات تنبيهات الطلبات والنزاعات والمالية والتحقق والمنصة في مكان واحد.",
   "provider.docs.notifications.s1Title": "قراءة الموجز غير المقروء.",
   "provider.docs.notifications.s1Text":
-    "تفتح الإشعارات على غير المقروء. استخدم تبويبات غير المقروء والكل والمقروء مع محددي الفئة والفترة الزمنية في شريط تصفية واحد لتضييق القائمة.",
+    "تُفتح الإشعارات على تبويب غير مقروء. صفِّ حسب غير مقروء أو الكل أو مقروء، أو الفئة، أو الفترة الزمنية، أو العاجل فقط؛ تبقى التصفية النشطة في رابط الصفحة ويمكن مسحها.",
   "provider.docs.notifications.s2Title": "فتح السجل المرتبط.",
   "provider.docs.notifications.s2Text":
-    "اختر إشعارًا لتمييزه كمقروء والانتقال إلى الطلب أو الخدمة أو النزاع أو المحادثة أو المالية أو صفحة التحقق المرتبطة به. وسّع التفاصيل عندما يتضمن التنبيه حقولًا إضافية.",
+    "اختر عنوان إشعار أو إجراءً لتحديده كمقروء والانتقال إلى صفحة الطلب أو الخدمة أو النزاع أو الرسالة أو المالية أو التحقق الخاصة به. وسّع التفاصيل عندما يتضمن التنبيه حقولًا إضافية.",
   "provider.docs.notifications.s3Title": "التحكم في حالة القراءة.",
   "provider.docs.notifications.s3Text":
-    "استخدم زر البريد على البطاقة لتبديل إشعار واحد بين المقروء وغير المقروء، أو استخدام تعليم الكل كمقروء لمسح كل التنبيهات غير المقروءة. بعد ذلك يعيد التراجع الإشعارات التي عُلّمت للتو خلال وقت قصير.",
+    "استخدم مفتاح القراءة على البطاقة لتبديل إشعار واحد بين مقروء وغير مقروء، أو تحديد الكل كمقروء لمسح كل التنبيهات غير المقروءة. يستعيد التراجع كل ما غيّرته عملية تحديد الكل كمقروء.",
   "provider.docs.notifications.s4Title": "اختر التنبيهات التي تتلقاها.",
   "provider.docs.notifications.s4Text":
-    "يفتح التفضيلات مربع حوار بالمفاتيح الستة نفسها الموجودة في الإعدادات: النزاعات والطلبات والمدفوعات والتحقق ورسائل العملاء وتحديثات الشارات. إيقاف نوع يمنع التنبيهات الجديدة من هذا النوع ويبقي الحالية.",
+    "افتح إعدادات الإشعارات لإدارة أنواع التنبيهات التي يتلقاها فريقك في تبويب الإشعارات ضمن الإعدادات. إيقاف نوع يوقف الإشعارات ورسائل البريد الجديدة من ذلك النوع؛ وتبقى التنبيهات الحالية في موجزك.",
   "provider.docs.notifications.note":
-    "الشارة على جرس الشريط العلوي تعد التنبيهات غير المقروءة؛ فتح الإشعار يجعله مقروءًا.",
+    "تنطبق حالة القراءة وإعدادات الإشعارات على فريق المزوّد بالكامل. يعد جرس الشريط العلوي التنبيهات غير المقروءة؛ وفتح الإشعار يجعله مقروءًا.",
 
   "provider.docs.serviceConsole.title": "استخدام مساحة عمل الخدمة",
   "provider.docs.serviceConsole.summary":
-    "لكل عرض لوحة تضم مؤشراته وعملاءه المسجلين وخياراته وجداوله الزمنية وتقييماته.",
+    "لكل خدمة مساحة عمل تضم مؤشراتها وعملاءها أو طلابها وخياراتها وجداولها الزمنية وتقييماتها.",
   "provider.docs.serviceConsole.s1Title": "فتح لوحة العرض.",
   "provider.docs.serviceConsole.s1Text":
-    "من خدماتي اختر عرض على أحد العروض. تعرض اللوحة الحالة والصورة المصغرة والتسجيلات والعملاء النشطين والإيرادات والتقييم.",
-  "provider.docs.serviceConsole.s2Title": "العمل مع العملاء المسجلين.",
+    "من خدماتي اختر «عرض» على إحدى الخدمات. تعرض مساحة العمل الحالة والصورة المصغرة ومؤشرات مناسبة للنوع: تعرض الخدمات لمرة واحدة الحجوزات وإجمالي قيمة الحجوزات، بينما تعرض الدورات التسجيلات والقيمة الإجمالية للتسجيلات. تبقى «نشط الآن» و«الإيرادات» و«التقييم» ظاهرة لكل خدمة.",
+  "provider.docs.serviceConsole.s2Title": "العمل مع العملاء أو الطلاب المسجّلين.",
   "provider.docs.serviceConsole.s2Text":
-    "ابحث عن المشاركين بالاسم أو البريد أو الطلب، وصفِّ بحسب حالة الطلب وتنقّل بين الصفحات. تفتح رسالة محادثة الطلب، ويفتح طلب تفاصيل الطلب.",
+    "في الخدمات لمرة واحدة يعرض الجدول العملاء والطلبات المحجوزة؛ وفي الدورات يعرض الطلاب المسجّلين. ابحث بالاسم أو البريد أو الطلب، وصفِّ بحسب حالة الطلب وتنقّل بين الصفحات. تفتح «رسالة» محادثة الطلب، ويفتح «طلب» تفاصيل الطلب.",
   "provider.docs.serviceConsole.s3Title": "إدارة العروض والجداول الزمنية.",
   "provider.docs.serviceConsole.s3Text":
-    "تعرض اللوحة الجانبية كل حزمة أو دفعة مع عدد المسجلين. تعرض خدمات الدورات أيضًا الجداول الحالية والسابقة وتتيح إنشاء جدول زمني وفتح مساحة عمله أو بدء تحديث جديد.",
+    "تعرض اللوحة الجانبية كل حزمة أو دفعة مع عدد حجوزاتها أو تسجيلاتها: الحجوزات لكل خيار للخدمات لمرة واحدة، والتسجيلات لكل خيار للدورات. تعرض الدورات فقط الجداول الحالية والسابقة وتتيح إنشاء جدول زمني وفتح مساحة عمله أو بدء تحديث جديد.",
   "provider.docs.serviceConsole.s4Title": "استخدام إجراءات العرض.",
   "provider.docs.serviceConsole.s4Text":
     "يحدّث تعديل العرض، وينسخ مشاركة رابطه العام، ويرسل إرسال للمراجعة العروض المسودة أو المرفوضة للمراجعة، ويمكن لحساب المالك إيقاف أو استئناف عرض معتمد. يفتح عرض الصفحة العامة الصفحة الحية عندما تكون متاحة. وأثناء تسجيل دخولك كمقدّم خدمة، تعرض تلك الصفحة شريط المالك مع العودة إلى مساحة العمل، وعندما يسمح حسابك بتحديث العرض يظهر تعديل الخدمة بدلًا من إجراءات العميل للحجز والاستفسار والمفضلة.",
@@ -1554,17 +1588,13 @@ const messages = {
     "العروض الموقوفة أو المؤرشفة غير ظاهرة للعملاء؛ والعروض المؤرشفة للقراءة فقط في المحرر.",
 
   "provider.docs.eventLibrary.title": "تصفّح الجلسات السابقة",
-  "provider.docs.eventLibrary.summary":
-    "اعثر على الجلسات المنتهية والتسجيلات المنشورة من صفحة الفعاليات نفسها.",
+  "provider.docs.eventLibrary.summary": "اعثر على الجلسات المنتهية والتسجيلات المنشورة من صفحة الفعاليات نفسها. يرى مالك المزوّد ومندوبوه فعاليات مؤسستهم نفسها.",
   "provider.docs.eventLibrary.s1Title": "افتح الجلسات السابقة.",
-  "provider.docs.eventLibrary.s1Text":
-    "افتح الفعاليات واختر تبويب الجلسات السابقة. استخدم مربع البحث والمرشحات حسب حالة التسجيل والمضيف لتضييق القائمة.",
+  "provider.docs.eventLibrary.s1Text": "افتح الفعاليات واختر الجلسات السابقة في مبدّل العرض. يبقى عنوان الصفحة الفعاليات؛ وتملك لوحة الجلسات السابقة مرشحات البحث وحالة التسجيل (كل التسجيلات، مسجّلة، قيد الانتظار) والمضيف (كل المضيفين، فعالياتك، المنصة)، وتعرض الإجمالي بصياغة محايدة (الجلسات: {count}).",
   "provider.docs.eventLibrary.s2Title": "شاهد تسجيلًا منشورًا.",
-  "provider.docs.eventLibrary.s2Text":
-    "تعني شارة التسجيل متاح أن المضيف نشر تسجيلًا؛ اختر شاهد التسجيل لفتحه. تعني التسجيل معلّق أنه لم يُنشر أي رابط بعد.",
+  "provider.docs.eventLibrary.s2Text": "تعني شارة التسجيل متاح أن المضيف نشر تسجيلًا؛ اختر شاهد التسجيل لفتحه. تعني التسجيل قيد الانتظار أنه لم يُنشر أي رابط بعد. تُرتَّب الجلسات السابقة بالأحدث أولًا. تبقى الفعالية النشطة السابقة في عرض الفعاليات بوسم انتهت — بانتظار الإكمال حتى يضع مالكها عليها علامة مكتملة.",
   "provider.docs.eventLibrary.s3Title": "العودة إلى الفعاليات المُدارة.",
-  "provider.docs.eventLibrary.s3Text":
-    "اختر فعالياتي بجانب الجلسات السابقة للعودة إلى الفعاليات القادمة والمديرَة. يقع العرضان تحت عنصر التنقل نفسه الفعاليات.",
+  "provider.docs.eventLibrary.s3Text": "اختر الفعاليات بجانب الجلسات السابقة للعودة إلى الفعاليات القادمة والمديرَة. يقع العرضان تحت عنصر التنقل نفسه الفعاليات، ويعيد تحديث في لوحة الجلسات السابقة تحميل البحث والمرشحات الحالية.",
   "provider.docs.eventLibrary.note":
     "تُستبعد الجلسات الملغاة والمؤرشفة من الجلسات السابقة. تظهر التسجيلات المنشورة أيضًا في صفحات الفعاليات العامة.",
 
@@ -1573,19 +1603,19 @@ const messages = {
     "استخدم نموذج الدعم عندما لا يعمل شيء بشكل صحيح أو تحتاج مساعدة من فريق Germany Assist.",
   "provider.docs.report.s1Title": "وصف المشكلة.",
   "provider.docs.report.s1Text":
-    "افتح الإبلاغ عن مشكلة أو الإعدادات ← الإبلاغ عن مشكلة، واختر فئة وأضف عنوانًا قصيرًا واشرح ما حدث.",
+    "افتح «الإبلاغ عن مشكلة» واختر موضوعًا وأضف عنوانًا قصيرًا واشرح ما حدث. تُرفق الصفحة التي أتيت منها تلقائيًا عند توفرها، ويمكنك اختيار طلب أو خدمة ذات صلة أو إزالة السياق المرفق من النموذج.",
   "provider.docs.report.s2Title": "إرسال البلاغ.",
   "provider.docs.report.s2Text":
-    "يتضمن البلاغ عنوان الصفحة تلقائيًا ليتمكن الدعم من العثور على الشاشة التي كنت عليها. اختر إرسال البلاغ واحتفظ بالتأكيد.",
-  "provider.docs.report.s3Title": "التواصل مع الدعم بالبريد الإلكتروني.",
+    "اختر «إرسال البلاغ». تعرض رسالة التأكيد رقمك المرجعي، ويظهر البلاغ ضمن «بلاغاتك» بحالته الحالية.",
+  "provider.docs.report.s3Title": "راجع بلاغك أو راسل الدعم بالبريد الإلكتروني.",
   "provider.docs.report.s3Text":
-    "إذا تعذّر استخدام النموذج، تعرض الصفحة عناوين بريد الدعم التي يمكنك الكتابة إليها مباشرة.",
+    "تسرد «بلاغاتك» كل بلاغ أرسلته مع حالته وتاريخ إرساله. إذا تعذّر عليك استخدام النموذج، راسل عنوان بريد الدعم المعروض في الصفحة.",
   "provider.docs.report.note":
     "لا تُدرج كلمات المرور أو أرقام البطاقات أو بيانات البنك الكاملة في بلاغ الدعم أبدًا.",
 
-  "provider.docs.orders.s5Title": "استخدام صفحة تفاصيل الطلب.",
+  "provider.docs.orders.s5Title": "استخدم إجراءات الصف وصفحة التفاصيل.",
   "provider.docs.orders.s5Text":
-    "افتح تفاصيل على طلب لرؤية العميل والحزمة أو الدفعة والمبلغ والمواعيد النهائية وجدول الجلسات ورابط الاجتماع وحالة النزاع. تتضمن طلبات الدورات رابطًا لمساحة الدفعة؛ وتفتح رسالة محادثة الطلب. يُبرَز موعد الإكمال مع حالة «متأخر» أو «قريب الاستحقاق».",
+    "يحتوي كل صف أو بطاقة على ثلاثة إجراءات كحد أقصى: الإجراء الأساسي («قبول الطلب» أو «تسليم»)، و«التفاصيل»، و«إجراءات أخرى». تضم «إجراءات أخرى» «رفض» و«الموافقة على الإلغاء» أو «إلغاء الطلب» و«مراسلة العميل» و«فتح الجدول الزمني» لطلبات الجداول الزمنية. اختر «التفاصيل» لفتح صفحة تفاصيل الطلب مع العميل والحزمة أو الدفعة والمبلغ والمواعيد النهائية وجدول الجلسات ورابط الاجتماع وحالة النزاع. في صفحة تفاصيل الطلب يظهر زر «تسليم الطلب» أو «قبول الطلب» في رأس الصفحة، وتبقى «مراسلة العميل» في بطاقة العميل، ويوجد «إلغاء الطلب» أو «رفض» ضمن قائمة «إجراءات أخرى» في الرأس مع تأكيد. يعرض سطح المكتب والهاتف الإجراءات والمواعيد النهائية والأعداد نفسها.",
 
   "provider.docs.timeline.s4Title": "عرض الأعضاء وفتح محادثة الدفعة.",
   "provider.docs.timeline.s4Text":
@@ -1596,18 +1626,15 @@ const messages = {
 
   "provider.docs.finance.s5Title": "اعرف موقع كل طلب.",
   "provider.docs.finance.s5Text":
-    "يعرض «الطلبات حسب الحالة» العدد والمبالغ للأرباح المعلّقة والأرباح المتنازع عليها وإجمالي الأرباح وكل حالة طلب أخرى. تُعرض الأرباح المعلّقة صافية بعد عمولة Germany Assist، ونسبة العمولة الظاهرة عند إنشاء الخدمة هي نفسها المطبقة هنا.",
+    "يعرض «الطلبات حسب الحالة» عدد الطلبات والمبلغ الإجمالي وصافي المبلغ لك لكل حالة طلب. تعرض الصفوف الملغاة والمستردة — تحت صافي لك ولا تُدفع أبدًا. تعرض الحالات المعلّقة تقديرات صافية متوقعة حتى إكمال الطلب؛ ولا تُحتسب إلا الطلبات المكتملة ضمن إجمالي الأرباح المُفرج عنها صافيًا بعد رسوم Germany Assist. نسبة العمولة الظاهرة عند إنشاء الخدمة هي نفسها المطبقة هنا.",
   "provider.docs.profile.s4Title": "تحقّق من الشارات والفئات الموثّقة.",
-  "provider.docs.profile.s4Text": "يعرض قسم التحقق والشارات حالة التحقق من الهوية وفئات التحقق المعتمدة وشارات المؤهلات أو الأداء النشطة. تُخفى طلبات الفئات التي لا يمكن مطابقتها بدلًا من عرض تسميات مؤقتة. تُمنح شارات المؤهلات تلقائيًا عند اعتماد المستند المطابق؛ أضف المستندات في مركز التحقق.",
+  "provider.docs.profile.s4Text": "يعرض قسم التحقق والشارات حالة التحقق من الهوية وفئات التحقق المعتمدة وشارات المؤهلات أو الأداء النشطة. تُخفى طلبات الفئات التي لا يمكن مطابقتها بدلًا من عرض تسميات مؤقتة. تُمنح شارات المؤهلات تلقائيًا عند اعتماد المستند المطابق. عندما يكون التحقق معتمدًا لكن لا تظهر شارة بعد، يعرض الملف الملاحظة نفسها للشارات التلقائية مع «فتح مركز التحقق»؛ أما «ابدأ التحقق» فيظهر فقط عندما يكون التحقق ناقصًا.",
 
   "provider.docs.settings.s4Title": "تغيير كلمة المرور.",
   "provider.docs.settings.s4Text":
-    "في الحساب والأمان أدخل كلمة المرور الحالية ثم اختر كلمة جديدة من 8 أحرف على الأقل تتضمن حرفًا كبيرًا وصغيرًا ورقمًا ورمزًا خاصًا وأكّدها. تظهر أخطاء التحقق بجانب الحقل وتبقى حتى التصحيح وينتقل التركيز إلى أول حقل غير صالح.",
-  "provider.docs.settings.s5Title": "الإبلاغ عن مشكلة من الإعدادات.",
-  "provider.docs.settings.s5Text":
-    "يفتح قسم الإبلاغ عن مشكلة نموذج الدعم نفسه الموجود في رابط الشريط الجانبي ويضيف عنوان الصفحة الحالية إلى البلاغ.",
+    "في الحساب والأمان أدخل كلمة المرور الحالية ثم اختر كلمة مرور جديدة. استخدم 8 أحرف على الأقل مع حرف كبير وصغير ورقم ورمز خاص. تظهر أخطاء التحقق بجانب الحقل وتبقى حتى التصحيح وينتقل التركيز إلى أول حقل غير صالح.",
   "provider.docs.settings.note":
-    "حساب المالك فقط يمكنه إعداد أو تعطيل المصادقة الثنائية وعرض بيانات الأرباح أو تغييرها؛ ويرى أعضاء الفريق إشعارات للقراءة فقط. لا يمكن تعديل بريد تسجيل الدخول من الإعدادات.",
+    "حساب المالك فقط يمكنه إعداد أو تعطيل المصادقة الثنائية وعرض بيانات الأرباح أو تغييرها؛ ويرى أعضاء الفريق إشعارات للقراءة فقط. لا يمكن تعديل بريد تسجيل الدخول من الإعدادات. تضم الإعدادات أربعة تبويبات: الحساب والأمان، والإشعارات، والدفع والفوترة، واللغة والمنطقة.",
 
 
   // Portal improvements
@@ -1648,12 +1675,12 @@ const messages = {
   "provider.settings.loginEmail": "بريد تسجيل الدخول",
   "provider.settings.loginEmailHint": "استخدم هذا البريد لتسجيل الدخول. يديره حسابك ولا يمكن تعديله هنا؛ أما بريد العمل العام فتعديله من صفحة الملف الشخصي.",
   "provider.settings.timezoneHint": "يُستخدم للجداول والمواعيد النهائية. يتشارك الملف الشخصي والإعدادات هذه المنطقة الزمنية المحفوظة.",
-  "provider.docs.events.s4Title": "اقرأ إحصاءات فعالياتك.",
-  "provider.docs.events.s4Text": "تفصل صفحة الفعاليات فعالياتك عن فعاليات المنصة في شريط مدمج، ولا تعرض إلا الأعداد غير الصفرية. افتح التفاصيل لرؤية الجدول والتسجيلات والتعليقات وإجراءات التسجيل.",
+  "provider.docs.events.s4Title": "فتح التفاصيل وإدارة التسجيلات.",
+  "provider.docs.events.s4Text": "اختر التفاصيل لفتح ورقة الفعالية ذات التبويبات: نظرة عامة والتسجيلات والتعليقات. تعرض نظرة عامة الصورة والوصف والمضيف والموعد النهائي والسعة والملاحظات ورابط الانضمام ورابط التسجيل، وعرض الصفحة العامة فقط عندما تكون الفعالية ظاهرة علنًا. تتضمن التسجيلات (في فعالياتك) بحثًا ومرشحات للحالة وبطاقات على الجوال وجدولًا على سطح المكتب وتصدير CSV وإلغاء التسجيل واستعادة التسجيل مع حالة بريد التأكيد لكل مسجّل. يمكن الإشراف على التعليقات للفعاليات النشطة والفعاليات المكتملة التي لها تسجيل منشور.",
 
   // Portal core improvements
   "provider.verification.statusCount": "{status}: {count}",
-  "provider.verification.credentialsOnRecord": "المستندات المسجلة: {count} ({requests} طلبات)",
+  "provider.verification.credentialsOnRecord": "المستندات المسجلة: {count} · الطلبات المسجلة: {requests}",
   "provider.verification.earlierRequests": "الطلبات السابقة ({count})",
   "provider.verification.replaceThis": "ارفع بديلاً",
   "provider.verification.resubmitThis": "أعد الإرسال",
@@ -1780,11 +1807,10 @@ const messages = {
   "provider.events.tabPast": "الجلسات السابقة",
   "provider.events.scopeLabel": "عرض",
   "provider.events.scopeAll": "كل المضيفين",
-  "provider.events.scopeOwn": "فعالياتي",
+  "provider.events.scopeOwn": "فعالياتك",
   "provider.events.scopePlatform": "المنصة",
   "provider.events.upcomingBadge": "قادمة",
   "provider.events.soldOut": "مكتملة العدد",
-  "provider.events.completedSessions": "الجلسات المكتملة",
   "provider.events.statusConfirmCancelBody": "إلغاء {title}؟ ستختفي من القوائم العامة وسيُبلّغ المسجّلون المؤكدون بالبريد الإلكتروني.",
   "provider.events.statusConfirmCompleteBody": "وضع {title} كمكتملة؟ سيُغلق التسجيل ويمكنك نشر التسجيل بعد ذلك.",
   "provider.events.statusConfirmArchiveBody": "أرشفة {title}؟ ستصبح للقراءة فقط.",
@@ -1794,7 +1820,6 @@ const messages = {
   "provider.events.viewPublicPage": "عرض الصفحة العامة",
   "provider.events.titleHint": "{count}/80 حرفًا",
   "provider.events.thumbnailPreview": "معاينة صورة الفعالية",
-  "provider.events.recordingOptionalHint": "اختياري · أضف رابط التسجيل بعد الجلسة.",
   "provider.events.endLabel": "وقت الانتهاء",
   "provider.eventLibrary.title": "الجلسات السابقة",
   "provider.eventLibrary.totalCount": "الجلسات: {count}",
@@ -1806,7 +1831,7 @@ const messages = {
   "provider.eventLibrary.filterRecorded": "مسجّلة",
   "provider.eventLibrary.filterPending": "معلّقة",
   "provider.eventLibrary.scopeAll": "كل المضيفين",
-  "provider.eventLibrary.scopeOwn": "فعالياتي",
+  "provider.eventLibrary.scopeOwn": "فعالياتك",
   "provider.eventLibrary.scopePlatform": "المنصة",
   "provider.eventLibrary.noMatchTitle": "لا توجد جلسات تطابق هذه المرشحات",
   "provider.eventLibrary.noMatchText": "جرّب كلمة أخرى أو امسح المرشحات لعرض كل الجلسات السابقة.",
@@ -1841,8 +1866,10 @@ const messages = {
   "provider.profile.identityNotVerifiedHint": "أكمل التحقق لتُظهر للعملاء أن هوية نشاطك التجاري مؤكدة.",
   "provider.profile.completeVerification": "أكمل التحقق",
   "provider.profile.openVerificationCentre": "فتح مركز التحقق",
-  "provider.profile.openVerification": "فتح مركز التحقق",
   "provider.profile.noBadgesCta": "لا توجد شارات مؤهلات بعد. أضف المستندات في مركز التحقق للحصول على شارات المؤهلات.",
+
+  // Approved verification badge note
+  "provider.profile.badgesAfterApproval": "تُمنح شارات المؤهلات تلقائيًا عند الموافقة على مستند مطابق.",
   "provider.profile.badgesHintShort": "تتبع شارات المؤهلات المستندات المعتمدة؛ وتُعاد تقييم شارات الأداء بانتظام.",
   "provider.profile.badgesLoadError": "تعذّر تحميل شاراتك الآن.",
   "provider.profile.verificationLoadError": "تعذّر تحميل فئات التحقق الآن.",
@@ -1885,7 +1912,7 @@ const messages = {
   "provider.orders.cancelReasonHint": "يُشارك مع العميل ويُسجّل على الطلب.",
   "provider.finance.withdrawReason": "\u0627\u0644\u062d\u062f \u0627\u0644\u0623\u062f\u0646\u0649 \u0644\u0644\u0633\u062d\u0628 50 \u20ac \u2014 \u064a\u062a\u0628\u0642\u0649 {remaining}",
   "provider.finance.withdrawReasonNoBalance": "\u0644\u0627 \u064a\u0648\u062c\u062f \u0631\u0635\u064a\u062f \u0645\u062a\u0627\u062d \u0644\u0644\u0633\u062d\u0628 \u0628\u0639\u062f.",
-  "provider.finance.withdrawReasonPayout": "\u0623\u0636\u0641 \u062d\u0633\u0627\u0628 \u0635\u0631\u0641 \u0641\u064a \u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u2192 \u0627\u0644\u062f\u0641\u0639 \u0648\u0627\u0644\u0641\u0648\u062a\u0631\u0629 \u0623\u0648\u0644\u064b\u0627.",
+  "provider.finance.withdrawReasonPayout": "أضف حساب صرف في الدفع والفوترة ضمن الإعدادات أولًا.",
   "provider.finance.withdrawReasonLoading": "\u062c\u0627\u0631\u064d \u062a\u062d\u0645\u064a\u0644 \u062a\u0641\u0627\u0635\u064a\u0644 \u0627\u0644\u0635\u0631\u0641\u2026",
   "provider.finance.withdrawReasonSummaryError": "\u062a\u0639\u0630\u0631 \u062a\u062d\u0645\u064a\u0644 \u0627\u0644\u0631\u0635\u064a\u062f \u0627\u0644\u0645\u062a\u0627\u062d.",
   "provider.finance.withdrawReasonSettingsError": "\u062a\u0639\u0630\u0631 \u062a\u062d\u0645\u064a\u0644 \u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u0635\u0631\u0641.",
@@ -1896,20 +1923,63 @@ const messages = {
   "provider.orders.sortOldest": "\u0627\u0644\u0623\u0642\u062f\u0645 \u0623\u0648\u0644\u064b\u0627",
   "provider.orders.sortAmountHigh": "\u0627\u0644\u0645\u0628\u0644\u063a: \u0645\u0646 \u0627\u0644\u0623\u0639\u0644\u0649 \u0625\u0644\u0649 \u0627\u0644\u0623\u062f\u0646\u0649",
   "provider.orders.sortAmountLow": "\u0627\u0644\u0645\u0628\u0644\u063a: \u0645\u0646 \u0627\u0644\u0623\u062f\u0646\u0649 \u0625\u0644\u0649 \u0627\u0644\u0623\u0639\u0644\u0649",
-  "provider.orders.sortStatus": "\u0627\u0644\u062d\u0627\u0644\u0629",
   "provider.notifications.markAllDone": "\u062a\u0645 \u0648\u0636\u0639 \u0625\u0634\u0627\u0631\u0629 \u0645\u0642\u0631\u0648\u0621 \u0639\u0644\u0649 \u0627\u0644\u0625\u0634\u0639\u0627\u0631\u0627\u062a.",
   "provider.notifications.allReadUndone": "\u062a\u0645\u062a \u0627\u0633\u062a\u0639\u0627\u062f\u0629 \u0627\u0644\u0625\u0634\u0639\u0627\u0631\u0627\u062a \u063a\u064a\u0631 \u0627\u0644\u0645\u0642\u0631\u0648\u0621\u0629.",
   "provider.notifications.markAllUndo": "\u062a\u0631\u0627\u062c\u0639",
+  "provider.events.validation.title": "أدخل عنوانًا يتراوح طوله بين 3 و80 حرفًا.",
+  "provider.events.validation.description": "يجب أن يتراوح طول الوصف بين 100 و2000 حرف.",
+  "provider.events.validation.date": "اختر تاريخ الفعالية.",
+  "provider.events.validation.datePast": "اختر تاريخ اليوم أو تاريخًا لاحقًا لفعالية جديدة.",
+  "provider.events.validation.startTime": "اختر وقت البداية.",
+  "provider.events.validation.deadline": "اختر موعد إغلاق التسجيل.",
+  "provider.events.validation.deadlineAfterDate": "يجب أن يكون الموعد النهائي في تاريخ الفعالية أو قبله.",
+  "provider.events.validation.link": "أدخل رابط فعالية صالحًا (https://…).",
+  "provider.events.validation.thumbnail": "ارفع صورة JPG أو PNG أو WebP (بحد أقصى 5 ميغابايت).",
+  "provider.events.validation.recording": "يجب أن يكون رابط التسجيل رابط http:// أو https:// صالحًا.",
+  "provider.events.endedNeedsCompletion": "انتهت — بانتظار الإكمال",
+  "provider.events.recordingPendingBadge": "التسجيل قيد الانتظار",
+  "provider.events.endedNeedsCompletionCue": "انتهت هذه الجلسة. ضع عليها علامة مكتملة لإغلاق التسجيل ثم انشر التسجيل.",
+  "provider.events.recordingPendingPlatform": "التسجيل قيد الانتظار — تديره Germany Assist.",
+  "provider.events.managedByPlatform": "تديرها Germany Assist",
+  "provider.events.searchLabel": "بحث",
+  "provider.events.searchPlaceholder": "ابحث بالعنوان أو الوصف أو المضيف",
+  "provider.events.statusLabel": "الحالة",
+  "provider.events.viewLabel": "العرض",
+  "provider.events.eventGuide": "دليل الفعاليات",
+  "provider.events.detail.tabsLabel": "تفاصيل الفعالية",
+  "provider.events.detail.overview": "نظرة عامة",
+  "provider.events.detail.registrations": "التسجيلات",
+  "provider.events.detail.comments": "التعليقات",
+  "provider.events.registrations.restoreRegistration": "استعادة التسجيل",
+  "provider.events.registrations.confirmRestore": "تأكيد الاستعادة",
+  "provider.events.registrations.restoring": "جارٍ الاستعادة…",
+  "provider.events.registrations.restoreConfirm": "هل تريد استعادة مقعد {name}؟ سيُحجز المقعد مجددًا وتُحدَّث السعة.",
+  "provider.events.registrations.restoredNotice": "تمت استعادة التسجيل وحُجز المقعد مجددًا.",
+  "provider.events.registrations.confirmationSent": "أُرسل التأكيد في {date}",
+  "provider.events.registrations.confirmationPending": "التأكيد قيد الانتظار",
+  "provider.events.registrations.tableCaption": "تسجيلات الفعالية",
+  "provider.events.registrations.statusFilterLabel": "حالة التسجيل",
+  "provider.docs.events.s5Title": "استعادة تسجيل ملغى.",
+  "provider.docs.events.s5Text": "في التفاصيل ← التسجيلات، صفِّ حسب الملغاة واختر استعادة التسجيل ثم أكّد. يُحجز المقعد مجددًا وتُحدَّث السعة؛ وإذا كانت الفعالية ممتلئة تُرفض الاستعادة برسالة خطأ. الاستعادة مخفية في الفعاليات الملغاة والمؤرشفة. يستخدم تصدير CSV مرشحات البحث والحالة الحالية.",
+  "provider.events.titlePlaceholder": "مثال: كيفية التقديم على تأشيرة طالب ألمانية",
+  "provider.events.descriptionPlaceholder": "جدول الأعمال والجمهور المستهدف والنتيجة",
+  "provider.events.notesHint": "{count}/500 حرفًا",
+  "provider.events.notesPlaceholder": "أي شيء على المشاركين تجهيزه",
+  "provider.events.form.sectionBasics": "الأساسيات",
+  "provider.events.form.sectionSchedule": "الجدول",
+  "provider.events.form.sectionJoin": "رابط الانضمام والملاحظات",
+  "provider.events.form.sectionRecording": "التسجيل",
+  "provider.events.moreActions": "مزيد من الإجراءات",
+  "provider.events.filterGroupAria": "تصفية حسب: {label}",
   "provider.events.filterAria": "\u062a\u0635\u0641\u064a\u0629 \u0627\u0644\u0641\u0639\u0627\u0644\u064a\u0627\u062a",
   "provider.settings.passwordCurrentRequired": "\u0623\u062f\u062e\u0644 \u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0627\u0644\u062d\u0627\u0644\u064a\u0629.",
   "provider.settings.passwordNewRequired": "\u0623\u062f\u062e\u0644 \u0643\u0644\u0645\u0629 \u0645\u0631\u0648\u0631 \u062c\u062f\u064a\u062f\u0629.",
-  "provider.settings.passwordRequirements": "\u0627\u0633\u062a\u062e\u062f\u0645 8 \u0623\u062d\u0631\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644 \u0645\u0639 \u062d\u0631\u0641 \u0643\u0628\u064a\u0631 \u0648\u0635\u063a\u064a\u0631 \u0648\u0631\u0642\u0645 \u0648\u0631\u0645\u0632 \u062e\u0627\u0635.",
+  "provider.settings.passwordRequirements": "استخدم 8 أحرف على الأقل مع حرف كبير وصغير ورقم ورمز خاص.",
   "provider.verification.approvedSummary": "\u062a\u0645\u062a \u0627\u0644\u0645\u0648\u0627\u0641\u0642\u0629 \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u062a\u062d\u0642\u0642 \u0648\u062d\u0641\u0638\u0647. \u0644\u0627 \u062d\u0627\u062c\u0629 \u0644\u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u0625\u0631\u0633\u0627\u0644.",
   "provider.verification.noFurtherTypes": "\u062c\u0645\u064a\u0639 \u0623\u0646\u0648\u0627\u0639 \u0627\u0644\u062a\u062d\u0642\u0642 \u0627\u0644\u0645\u062a\u0627\u062d\u0629 \u0645\u0639\u062a\u0645\u062f\u0629 \u0623\u0648 \u0642\u064a\u062f \u0627\u0644\u0645\u0631\u0627\u062c\u0639\u0629.",
   "provider.verification.uploadCta": "\u0627\u062e\u062a\u0631 \u0645\u0644\u0641\u0627\u062a PDF \u0623\u0648 JPG \u0623\u0648 PNG",
   "provider.verification.uploadDropHint": "\u062d\u062a\u0649 10 \u0645\u0644\u0641\u0627\u062a \u00b7 \u0628\u062d\u062f \u0623\u0642\u0635\u0649 5 \u0645\u064a\u062c\u0627\u0628\u0627\u064a\u062a \u0644\u0643\u0644 \u0645\u0644\u0641",
   "provider.verification.submitAnother": "\u0625\u0631\u0633\u0627\u0644 \u0645\u0633\u062a\u0646\u062f \u0622\u062e\u0631",
-  "provider.verification.nextStep": "\u062a\u0627\u0628\u0639 \u0625\u0644\u0649 \u0637\u0644\u0628\u0627\u062a\u0643 \u0623\u062f\u0646\u0627\u0647.",
   "provider.verification.requestTitle": "\u062d\u0627\u0644\u0629 \u0627\u0644\u062a\u062d\u0642\u0642",
   "provider.orders.filterAria": "\u062a\u0635\u0641\u064a\u0629 \u0627\u0644\u0637\u0644\u0628\u0627\u062a",
   "provider.myServices.filterAria": "\u062a\u0635\u0641\u064a\u0629 \u0627\u0644\u062e\u062f\u0645\u0627\u062a",
@@ -1966,7 +2036,7 @@ const messages = {
     "ارفع مستند هوية وتسجيلات النشاط التجاري. لا يمكن لحسابات الشركات إنشاء خدمات حتى يتم اعتماد التحقق من الهوية.",
   "provider.onboarding.identity.whyFreelancer":
     "ارفع مستند هوية. يجب اعتماد هويتك قبل اعتماد مؤهل الفئة.",
-  "provider.onboarding.identity.cta": "فتح مركز التوثيق",
+  "provider.onboarding.identity.cta": "فتح مركز التحقق",
   "provider.onboarding.identity.waiting": "مستندات هويتك قيد المراجعة.",
   "provider.onboarding.identity.actionRequested":
     "طلب المراجع مستندًا جديدًا.",
@@ -2002,10 +2072,10 @@ const messages = {
   "provider.onboarding.how.title": "كيف يعمل التحقق",
   "provider.onboarding.how.step1Title": "أرسل المستندات",
   "provider.onboarding.how.step1Text":
-    "استخدم مركز التوثيق لرفع مستندات الهوية والفئة بصيغة PDF أو JPG أو PNG، بحد أقصى 5 ميغابايت لكل ملف.",
+    "استخدم مركز التحقق لرفع مستندات الهوية والفئة بصيغة PDF أو JPG أو PNG، بحد أقصى 5 ميغابايت لكل ملف.",
   "provider.onboarding.how.step2Title": "مراجعة يدوية",
   "provider.onboarding.how.step2Text":
-    "يراجع شخص طلبًا واحدًا في كل مرة. يعرض مركز التوثيق الحالة الحالية وأي ملاحظة من المراجع.",
+    "يراجع شخص طلبًا واحدًا في كل مرة. يعرض مركز التحقق الحالة الحالية وأي ملاحظة من المراجع.",
   "provider.onboarding.how.step3Title": "ترتيب الاعتماد",
   "provider.onboarding.how.step3Text":
     "تُعتمد هويتك قبل مؤهل الفئة. يمكنك تقديم الاثنين في الزيارة نفسها، ولا يمكن نشر إلا الفئات المعتمدة.",
@@ -2033,8 +2103,8 @@ const messages = {
   "provider.onboarding.blocked.categoryPending":
     "طلب التحقق الخاص بك قيد المراجعة. يمكنك إنشاء خدمة بعد اعتماد هويتك وفئتك.",
   "provider.onboarding.blocked.categoryAction":
-    "يحتاج المراجع إلى تحديث في التحقق الخاص بك. راجع مركز التوثيق قبل إنشاء خدمة.",
-  "provider.onboarding.blocked.openVerification": "فتح مركز التوثيق",
+    "يحتاج المراجع إلى تحديث في التحقق الخاص بك. راجع مركز التحقق قبل إنشاء خدمة.",
+  "provider.onboarding.blocked.openVerification": "فتح مركز التحقق",
   "provider.onboarding.blocked.backToServices": "العودة إلى الخدمات",
 };
 

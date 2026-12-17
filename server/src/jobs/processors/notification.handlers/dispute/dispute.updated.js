@@ -97,11 +97,16 @@ export default async function handleDisputeUpdated({
       metadata: {
         disputeId: dispute.id,
         orderId: dispute.Order.id,
+        templateKey: "dispute.updated",
+        templateParams: {
+          orderRef: hashedOrderId,
+          disputeRef: hashedDisputeId,
+          status: String(resolvedStatus),
+        },
         chips: [
           { label: `Dispute #${hashedDisputeId}` },
           { label: `Order #${hashedOrderId}` },
         ],
-        channels: ["platform", "email"],
         actions: [
           {
             id: "viewDispute",

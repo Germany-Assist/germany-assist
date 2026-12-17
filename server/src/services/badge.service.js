@@ -161,6 +161,10 @@ async function notifyBadgeAward({
           badgeId: badge.id,
           badgeKey: badge.key,
           kind,
+          templateKey: "badge.awarded",
+          templateParams: {
+            ...(badge.name ? { badgeName: String(badge.name) } : {}),
+          },
         },
       },
       { transaction },

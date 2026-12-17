@@ -72,6 +72,8 @@ function serializeBucket(bucket) {
  * Aggregates provider orders into finance buckets. Legacy fixtures store
  * order amounts in euros while real Stripe orders store cents, so every row
  * goes through orderAmountCents() and splitPayout() instead of SQL SUM().
+ * Cancelled and refunded orders keep their gross value for context but yield
+ * no provider fee or net because the client payment is returned.
  */
 function buildOrderBreakdown(orders) {
   const byStateRaw = Object.fromEntries(
@@ -97,7 +99,11 @@ function buildOrderBreakdown(orders) {
 
   for (const order of orders) {
     const grossCents = orderAmountCents(order);
-    const { fee, net } = splitPayout(grossCents);
+    const nonEarning =
+      order.status === "cancelled" || order.status === "refunded";
+    const { fee, net } = nonEarning
+      ? { fee: 0, net: 0 }
+      : splitPayout(grossCents);
 
     addToBucket(all, 1, grossCents, fee, net);
 
@@ -564,6 +570,13 @@ async function notifyWithdrawalUpdated(withdrawal, status) {
       },
     }[status];
     if (!copy) return;
+    const amount = Number(withdrawal.amount);
+    const templateStatus =
+      status === "processing"
+        ? "approved"
+        : status === "paid"
+          ? "paid"
+          : "rejected";
     const notification = await db.Notification.create({
       serviceProviderId: withdrawal.serviceProviderId,
       title: copy.title,
@@ -575,6 +588,12 @@ async function notifyWithdrawalUpdated(withdrawal, status) {
       metadata: {
         withdrawalId: hashIdUtil.hashIdEncode(withdrawal.id),
         status,
+        templateKey: "payout.updated",
+        templateParams: {
+          ...(Number.isFinite(amount) ? { amount } : {}),
+          currency: String(withdrawal.currency || "eur").toLowerCase(),
+          status: templateStatus,
+        },
       },
     });
     socketNotificationServices.sendSocketNotificationToProvider(

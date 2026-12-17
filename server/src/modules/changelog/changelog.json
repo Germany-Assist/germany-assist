@@ -2,6 +2,85 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "notifications-centre-role-aware-localized",
+      "date": "2026-12-17",
+      "type": "feature",
+      "title": "Notifications are now one shared, role-aware and localized centre",
+      "summary": "Clients, admins and service providers now use the same notification centre with truthful counts, URL-backed filters, typed cards, complete undo and localized notification content.",
+      "highlights": [
+        "One notification centre serves clients, admins, super admins and provider owners/reps with Unread, All and Read tabs plus category, time-period and Urgent filters that stay in the page URL, and 20 items per page.",
+        "Counts come from the notification API so the header badge, Unread tab and topbar bell agree; Mark all as read returns every changed item so Undo restores all of them, and every role can mark an item read or unread.",
+        "Cards show typed category icons, tags, urgency, chips, actions and expandable details with real links; notification text renders in English, German and Arabic templates with a safe fallback for older rows.",
+        "Provider notification settings live only in Settings with shared 44px switches, truthful alert descriptions and a note that settings apply to the whole provider team.",
+        "Plain admins no longer receive analytics alerts or links that only super admins can open, and the admin and provider guides document the shared inbox/team scope and new workflow."
+      ],
+      "where": [
+        {
+          "label": "Notifications",
+          "to": "/dashboard/notifications"
+        },
+        {
+          "label": "Settings",
+          "to": "/dashboard/settings"
+        },
+        {
+          "label": "Admin documentation",
+          "to": "/dashboard/documentation"
+        },
+        {
+          "label": "Provider guide",
+          "to": "/dashboard/guide"
+        }
+      ],
+      "actors": [
+        "client",
+        "admin",
+        "super_admin",
+        "service_provider_root",
+        "service_provider_rep"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Notification centre",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/notifications/NotificationsCentre.jsx"
+        },
+        {
+          "label": "Notification card",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/notifications/NotificationCard.jsx"
+        },
+        {
+          "label": "Notification view model",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/notifications/notificationViewModel.js"
+        },
+        {
+          "label": "Notification API service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/notification/notification.services.js"
+        },
+        {
+          "label": "Notification context",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/contexts/NotificationContext.jsx"
+        },
+        {
+          "label": "Provider settings",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/Settings.jsx"
+        },
+        {
+          "label": "Admin guide",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/documentation/adminDocs.js"
+        },
+        {
+          "label": "Provider guide",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/documentation/providerDocs.js"
+        }
+      ]
+    },
+    {
       "id": "staging-email-delivery-allowlist",
       "date": "2026-12-17",
       "type": "improvement",

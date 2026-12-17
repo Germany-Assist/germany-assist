@@ -15,8 +15,8 @@
 ## Summary
 
 - Active standards: **37** (33 automated, 4 manual)
-- Captured lessons: **82** (0 awaiting triage)
-- Session notes: **93**
+- Captured lessons: **93** (0 awaiting triage)
+- Session notes: **105**
 
 ## Active standards
 
@@ -170,7 +170,7 @@
 - **Severity:** error
 - **Enforced by:** manual review — Compare new copy against backend behavior and PRODUCT.md; reject any claim the code does not enforce and remove actions the role cannot perform.
 - **Why:** Truthfulness is binding across PRODUCT.md, the design ADRs and repeated owner corrections; automated checks only cover the guest/provider copy surfaces, so reviewers must apply this broader rule to every change.
-- **Evidence:** changelog:guest-homepage-hardening 2026-12-16, adr:design/design-adr-guest-homepage.md 2026-12-16
+- **Evidence:** changelog:guest-homepage-hardening 2026-12-16, adr:design/design-adr-guest-homepage.md 2026-12-16, changelog:support-reports-all-actors-ticket-loop 2026-12-17, adr:design/0005-report-problem-support-ux-review.md 2026-12-17
 
 #### `service-profile-guards` — The public service profile stays role-honest, truthful and accessible with browser guards
 
@@ -196,7 +196,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `provider-a11y-guards`
 - **Why:** The provider portal design ADR found 9-10px text and sub-44px targets; the hardening release added automated rendered-page audits.
-- **Evidence:** changelog:provider-portal-ux-hardening 2026-12-16, commit:084d1ac, adr:design/design-adr-provider-portal.md 2026-12-16, session:ses_d817c8c6cffe0jiVJQRJ1uWQrX 2026-12-16, changelog:provider-onboarding-setup-guide-and-simplified-signup 2026-12-16, adr:design/0002-provider-onboarding-ux.md 2026-12-16
+- **Evidence:** changelog:provider-portal-ux-hardening 2026-12-16, commit:084d1ac, adr:design/design-adr-provider-portal.md 2026-12-16, session:ses_d817c8c6cffe0jiVJQRJ1uWQrX 2026-12-16, changelog:provider-onboarding-setup-guide-and-simplified-signup 2026-12-16, adr:design/0002-provider-onboarding-ux.md 2026-12-16, changelog:provider-dashboard-action-first-ux 2026-12-17, adr:design/0004-provider-finance-ux-review.md 2026-12-17, adr:design/0005-events-dashboard-ux-review.md 2026-12-17, adr:design/0005-provider-dashboard-ux-review.md 2026-12-17, adr:design/0006-notifications-centre-ux-review.md 2026-12-17, adr:design/0007-dashboard-orders-ux-review.md 2026-12-17, changelog:events-dashboard-ux-clarity-and-restore 2026-12-17, changelog:orders-dashboard-one-truth-role-lenses 2026-12-17
 
 #### `multilingual-theme-accessibility-review` — UI changes are checked in EN/DE/AR, light/dark and at 320px
 
@@ -222,7 +222,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `i18n-parity`
 - **Why:** The product supports EN/DE/AR with RTL; missing translations or keys are release blockers.
-- **Evidence:** changelog:security-audit-remediation 2026-12-16, session:ses_d81e1da54ffe2eBdyTAx3V77lv 2026-12-16
+- **Evidence:** changelog:security-audit-remediation 2026-12-16, session:ses_d81e1da54ffe2eBdyTAx3V77lv 2026-12-16, changelog:notifications-centre-role-aware-localized 2026-12-17
 
 ### documentation
 
@@ -402,7 +402,6 @@
   - There is no separate production branch that routine work merges into. main is not treated as a production branch; production promotion is the explicit manual action.
 - [linked] → `staging-email-delivery-allowlist` **adr-engineering-0006-staging-email-allowlist** — ADR: Staging email delivery with an allowlist
   - Add EMAIL_ALLOWLIST as a comma-separated list of approved recipients. When it is non-empty, emailService.sendEmail filters every recipient case-insensitively against the allowlist and skips the email (logging only the…
-  - Staging keeps SEND_EMAILS=false by default. To test auth emails, the staging GitHub environment gets a dedicated staging RESEND_API_KEY secret (never the production key), EMAIL_ALLOWLIST set to the approved owner/test…
 
 ### security
 
@@ -456,6 +455,26 @@
   - provider-team-access-boundaries — owner vs rep boundaries; only owners manage organisation setup, team, payout details and 2FA; reps never see setup tasks they cannot complete.
   - platform-changelog-required, evals-run-before-deploy, eval-knowledge-evolves — changelog entry + eval evolution/triage before push.
   - deploy-staging-first, production-requires-explicit-request, no-destructive-production-actions — a push to main deploys staging only; never trigger production promotion or mutate production data without an explicit…
+- [linked] → `provider-portal-accessibility-guards` **adr-design-0004-provider-finance-ux-review** — ADR: Service Provider Finance: payout-first workspace review
+  - payment-protection-copy-truthful and product-claims-match-backend — no escrow/custody/wallet claims; no invented timelines such as "1–3 business days"; no metrics or actions the backend does not perform. Canonical…
+  - provider-team-access-boundaries — only service_provider_root (owner) requests/cancels withdrawals or edits payout details; finance-authorized reps (canAccessFinance: true, isOwner: false) may view balances,…
+  - provider-portal-accessibility-guards — type floor (meta ≥ 12px, badges ≥ 11px), 44px interactive targets, no horizontal scroll at 320px, one <h1>, visible focus, semantic labels/roles.
+  - multilingual-theme-accessibility-review — verify EN/DE/AR (RTL), light/dark, 1440×900, 390×844, 320×720, keyboard-only and reduced motion before shipping.
+- [linked] → `provider-portal-accessibility-guards` **adr-design-0005-events-dashboard-ux-review** — ADR: Events dashboard review (Client · Provider · Admin)
+  - payment-protection-copy-truthful, product-claims-match-backend — no escrow/wallet claims; no invented metrics, timelines or statuses; UI copy must match what the event service actually enforces.
+  - provider-team-access-boundaries — decide and document whether provider reps may create/edit/cancel org events (today the backend allows both service_provider_root and service_provider_rep; do not silently tighten…
+  - provider-portal-accessibility-guards — type floor (meta ≥12px, badges ≥11px), 44px interactive targets, no horizontal page scroll at 320px, one <h1>, visible focus, semantic labels/roles/tables.
+  - multilingual-theme-accessibility-review — verify EN/DE/AR (RTL), light/dark, 1440×900, 390×844, 320×720, keyboard-only and reduced motion before shipping.
+- [dismissed] **adr-design-0005-report-problem-support-ux-review** — ADR: Report a Problem: all-actor support intake review — Owned by the concurrent support-report ADR session; this events-dashboard delivery did not change support reporting.
+  - product-claims-match-backend and payment-protection-copy-truthful — remove the unenforced one-business-day reply promise; no invented statuses, response times or confirmation claims; every action must exist for the…
+  - provider-portal-accessibility-guards — type floor (meta ≥ 12px, badges ≥ 11px), 44px interactive targets, no horizontal scroll at 320px, one <h1>, visible focus, semantic labels/roles/aria-live.
+  - multilingual-theme-accessibility-review — verify EN/DE/AR (RTL), light/dark, 1440×900, 390×844, 320×720, keyboard-only and reduced motion before shipping.
+  - light-mode-surface-and-type-contract — reuse design tokens and existing primitives; no raw hex values, gradients, coloured shadows or glass.
+- [linked] → `provider-portal-accessibility-guards` **adr-design-0007-dashboard-orders-ux-review** — ADR: Dashboard Orders for all actors: one order truth, three role lenses
+  - payment-protection-copy-truthful and product-claims-match-backend — no segregated escrow/custody/wallet claims; no invented timelines, response promises or metrics; display backend status enums literally (localised)…
+  - provider-team-access-boundaries — reps share order operations; never render finance/payout fields in the Orders list; controller payout-stripping for non-finance users stays intact.
+  - provider-portal-accessibility-guards — type floor (body ≥ 13px, meta/table headers ≥ 12px, badges ≥ 11px), 44px interactive targets, no horizontal scroll at 320px, one <h1>, visible focus, semantic…
+  - multilingual-theme-accessibility-review — verify EN/DE/AR (RTL), light/dark, 1440×900, 390×844, 320×720, keyboard-only, reduced motion before shipping.
 - [dismissed] **adr-design-design-adr-guest-homepage** — ADR: Guest Homepage UX/UI Critique & Hardening Pass — Cross-reference note only: ADR-DESIGN-LIGHT-01 amends shared tokens/type; guest-home findings and guards are unchanged.
   - Stack: React 19 + Vite, Tailwind v3 mapped to CSS variables in client/src/theme-tokens.css. Never hard-code hex values; no gradients except the existing functional image scrim and masked dot grid; no coloured shadows,…
   - Truthfulness binding (PRODUCT.md): funds settle to the platform Stripe balance; provider payouts are an internal ledger plus manual admin transfer. Never claim segregated escrow, Stripe Connect custody, guaranteed…
@@ -560,6 +579,10 @@
   - Cancelling an order now requires a reason, is blocked while a dispute is open, and always notifies the affected sides. Clients see cancellation and refund details, get a reminder before escrow auto-releases, and…
   - A provider can no longer cancel or decline an order while a dispute is open, and proactively cancelling an active order requires a reason that is shared with the client and recorded on the order.
   - Accepting, declining, cancelling, expiring and refunding orders now queue notifications and emails to the affected sides, including whether the refund went to the original card or became account credit.
+- [linked] → `provider-portal-accessibility-guards` **change-orders-dashboard-one-truth-role-lenses** — Orders now tell one truth for clients, providers and admins
+  - Client, provider and admin Orders screen each keep their own job — priority queue, action queue and investigation console — while sharing one canonical status vocabulary, server-backed filters, sorting and totals, and…
+  - Clients keep the priority-grouped queue with global group counts across pages, canonical status labels and Message provider alongside View details and Book again on closed orders.
+  - Providers get five server-counted views (All, Needs action, In progress, Completed, Closed), server-side search, type, sort and pagination kept in the URL, legacy ?status= links shown as a removable status chip,…
 - [captured] **change-portal-scoping-and-refunds** — Portal data is scoped correctly and partial-credit refunds are accurate
   - Provider and client APIs now enforce recipient, team, invite and upload boundaries, and refunds return both the card charge and the account credit used at checkout.
   - Notifications are scoped per client, provider team or admin inbox so marking all read cannot touch other accounts; provider team members share order and enquiry conversations while departed members lose cohort chat…
@@ -572,6 +595,10 @@
   - Service provider chats now separate your own messages from client replies like the client dashboard, show delivery state, download attachments reliably and open the linked order.
   - Your own chat messages align on the right and client replies on the left in provider order conversations.
   - Outgoing messages show Sent until the other participant reads them, then Seen.
+- [linked] → `provider-portal-accessibility-guards` **change-provider-dashboard-action-first-ux** — Provider dashboard puts orders that need action first and shows truthful money
+  - Service providers now land on their action-needed orders instead of passive statistics, see one page title, keep the active sidebar item in view, and get type-aware service wording and honest financial figures.
+  - The provider dashboard orders the setup card, Action needed queue, compact metrics, services and events; each queue row explains why it needs action and the empty state says all caught up.
+  - The top bar shows the provider or organisation identity instead of repeating the page heading, the sidebar auto-scrolls the active row into view with a visible scrollbar, and the duplicate guide row is gone.
 - [captured] **change-provider-finance-order-breakdown-and-net-pending** — Provider Finance breaks down orders by state and shows net pending earnings
   - The provider Finance centre now shows order counts and amounts for pending earnings, disputed earnings, total earnings and other states. Pending earnings are displayed net of the Germany Assist commission, and the…
   - A new Orders by state section shows four summary tiles for pending earnings, disputed earnings, total earnings and other states, each with its order count.
@@ -680,6 +707,11 @@
   - Token source of truth: client/src/theme-tokens.css uses space-separated RGB channels (--paper: 220 230 215;). Tailwind maps every colour through CSS custom properties in client/tailwind.config.cjs. Never hard-code hex…
   - Light-only palette changes: edit light values in :root only. Do not alter existing .dark values; add .dark values only for newly introduced tokens (--accent-warm, --accent-warm-soft, --font-* if defined as CSS…
   - No gradients, glassmorphism, coloured shadows or 2px hover lifts. The only allowed gradients remain the functional image scrim and the masked hero dot grid. Remove the translucent/blurred public header glass.
+- [linked] → `provider-portal-accessibility-guards` **adr-design-0005-provider-dashboard-ux-review** — ADR: Service Provider Dashboard UX/UI Review (Add · Improve · Delete)
+  - Stage/commit policy (AGENTS.md): only this local ADR was authored. Implementers: verify → Conventional Commit → push main (staging only) → watch verify + deploy-staging green → verify staging routes/health → add…
+  - Target floor: buttons, icon buttons, chips, tabs, standalone links and card CTAs need ≥44×44px effective hit area. Inline links inside prose sentences are exempt, but every card/header action link ("All services",…
+  - Do not touch unrelated settled decisions: payment-protection wording (ADR-DESIGN-PROVIDER-01 D1), canonical provider onboarding model (ADR-DESIGN-PROVIDER-ONBOARDING-01), shared AccountMenu (0003), light tokens/type…
+  - Tests: existing Playwright specs assert current provider DOM. Update intentionally in the owning WP; never delete assertions silently. Add focused coverage per WP (see §3). Keep server tests green when touching…
 
 ### quality
 
@@ -704,14 +736,31 @@
   - Admins and providers can now upload a JPG, PNG or WebP event cover from the event form. The image is resized and stored in the platform media bucket, then replaces the old thumbnail URL field.
   - The event creation and edit forms now offer Upload image, Replace image and Remove image controls with an inline preview instead of a Thumbnail URL input.
   - Uploads are limited to JPG, PNG or WebP images up to 5 MB and are stored under the public events media path.
+- [linked] → `provider-portal-accessibility-guards` **change-events-dashboard-ux-clarity-and-restore** — Events dashboards now show the next session, host oversight and working seat restore
+  - Clients see their next session and seat status, providers get labelled filters and truthful lifecycle copy, admins can find provider-hosted and needs-attention events, and the shared event detail sheet works on phones…
+  - Clients get a Next session card, URL-backed Upcoming / My registrations / Past & recordings tabs, registration-aware event cards with Registered, Manage registration and Register again actions, safe cancelled-event…
+  - Providers get one labelled filter row (View, Search, Show and Status), a single muted summary line instead of stat strips and a banner, lifecycle labels such as Ended — needs completion, a safe Cancel event…
 - [captured] **change-home-navigation-and-account-menu** — Clearer Home navigation and an explicit account menu
   - Dashboard exits now call the signed-in home Home, the public header has a proper account menu, and returning to the page you came from takes one click.
   - The provider, client and admin dashboard topbars and sidebars label the destination Home, matching the signed-in home header; duplicate Messages and Help topbar buttons were removed and toolbar controls now follow the…
   - The signed-in public header avatar opens an accessible account menu with Profile, Dashboard, Home and Sign out, supporting keyboard arrows, Escape, outside click and a 320px viewport.
+- [linked] → `translations-en-de-ar-parity` **change-notifications-centre-role-aware-localized** — Notifications are now one shared, role-aware and localized centre
+  - Clients, admins and service providers now use the same notification centre with truthful counts, URL-backed filters, typed cards, complete undo and localized notification content.
+  - One notification centre serves clients, admins, super admins and provider owners/reps with Unread, All and Read tabs plus category, time-period and Urgent filters that stay in the page URL, and 20 items per page.
+  - Counts come from the notification API so the header badge, Unread tab and topbar bell agree; Mark all as read returns every changed item so Undo restores all of them, and every role can mark an item read or unread.
 - [linked] → `service-profile-guards` **change-service-profile-edge-case-hardening** — Service profile edge cases: restricted roles, retries and review counters
   - Follow-up hardening keeps the public service page honest for every account type, recovers from account or review loading failures, and prevents service rating counters from drifting.
   - Employer and other non-client accounts see a read-only service page instead of booking, enquiry and favourite buttons that returned 403 errors.
   - When account details fail to load, the page shows a localized retry action instead of leaving the booking panel stuck on Checking your access; toggling a favourite no longer re-runs the order access check.
+- [linked] → `product-claims-match-backend` **change-support-reports-all-actors-ticket-loop** — Support reports now give every role a reference, history and an admin queue
+  - Clients, service providers, admins and super admins can report a problem from their own dashboard, get a saved ticket with a reference number, and follow its status; admins can triage, note and resolve reports in a new…
+  - Admins and super admins now reach Report a problem inside their dashboard, and the provider Settings report tab was removed and redirects to the single Report a problem page.
+  - Reports capture the page the reporter came from, an optional related order or service from their own records, and technical diagnostics shown before sending; abuse reports show emergency guidance and are flagged for…
+- [linked] → `provider-portal-accessibility-guards` **adr-design-0006-notifications-centre-ux-review** — ADR: Notifications Centre: one role-aware centre for clients, admins and providers
+  - payment-protection-copy-truthful and product-claims-match-backend — no “escrow”, “Treuhand”, “الضمان”, “GA Wallet”, invented payout timelines (“3–5 business days”), or channels/statuses/reminders the backend does not…
+  - provider-team-access-boundaries — reps keep access to their provider feed and notification settings, but role scope and shared team state must be stated honestly; do not expose owner-only payout/security controls here.
+  - provider-portal-accessibility-guards, multilingual-theme-accessibility-review, light-mode-surface-and-type-contract — type floor (meta ≥12px, badges ≥11px), 44px targets (height and icon/compact width), one <h1>,…
+  - dashboard-guides-stay-current — update the provider guide Notifications section and add an admin guide Notifications section in the same change; describe only behaviour the code enforces.
 - [dismissed] **adr-design-design-adr-service-profile** — ADR: Public Service Profile UX/UI Review (Guest · Client · Provider) — Cross-reference note only: ADR-DESIGN-LIGHT-01 amends shared tokens/type; service profile findings and guards are unchanged.
   - payment-protection-copy-truthful and product-claims-match-backend — no escrow/Treuhand/الضمان custody claims; no invented counts/reviews/actions the role cannot perform; public copy says payment is protected until…
   - platform-changelog-required, evals-run-before-deploy, eval-knowledge-evolves — changelog entry + eval evolution/triage before push.
@@ -720,6 +769,18 @@
 
 ## Session notes
 
+- **2026-12-17** · Act on ADR 0007-dashboard-orders-ux-review · _deployment, orders_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
+- **2026-12-17** · Act on ADR 0005-events-dashboard-ux-review · _deployment, events_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
+- **2026-12-17** · Act on ADR 0005-report-problem-support-ux-review · _deployment, design, quality_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
+- **2026-12-17** · Act on ADR 0006-notifications-centre-ux-review · _deployment, notifications, truthfulness_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
+- **2026-12-17** · Act on ADR 0005-provider-dashboard-ux-review · _deployment, accessibility, analytics_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
+- **2026-12-17** · Session 3423ce7fcd · _events_
+- **2026-12-17** · Session e52ea88f07 · _design_
+- **2026-12-17** · Session 66016b97ee · _orders_
+- **2026-12-17** · Session 150e4fd0c6 · _notifications_
+- **2026-12-17** · OpenCode ADR agent swarm automation · _design, product_ — Create the automation for me, It should work only on new ADRs that are not been acted upon yet.; Does this automation require me to have at least opencode open in a terminal or just my computer?
+- **2026-12-17** · Session 308bb5c8c3 · _design_
+- **2026-12-17** · Session 09f01e0cfd · _analytics_
 - **2026-12-16** · Google sign-up troubleshooting · _deployment_ — Help me figure it out and what the next steps I need to do to make it work
 - **2026-12-16** · When I click on the profile logo top right in the main site… · _profile_
 - **2026-12-16** · Review the reset password flow and make sure it is working.… · _deployment, security_
@@ -816,7 +877,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 68
-- Local ADRs indexed: 14
-- Lessons: 82
-- Session notes: 93
+- Changelog entries indexed: 73
+- Local ADRs indexed: 20
+- Lessons: 93
+- Session notes: 105

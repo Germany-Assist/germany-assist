@@ -981,12 +981,19 @@ unless the route is public. Provider routes accept both
 | Events | `/events` | public upcoming/past list, event detail, calendar `.ics`, register/cancel, comments, registrants and provider/admin CRUD |
 | Chat | `/chat` | conversations, messages, seen, general/order/timeline start |
 | Verification | `/verification-requests` | provider and client submissions, admin review |
-| Notifications | `/notification` | list, read, preferences |
+| Notifications | `/notification` | list with filters, read/unread, mark all |
 | Settings | `/settings` | provider region, notifications, payout, 2FA |
 | Clients | `/clients` | retired; returns `410` for legacy client referral requests |
 | Analytics | `/analytics` | super-admin dashboards and path progress |
 | Media | `/media` | signed, ranged media streaming |
 | Reports | `/reports` | support reports |
+
+The notification list accepts `isRead`, `category`, `urgent`,
+`from`, `to`, `page` and `limit` (default `20`), and returns
+`meta.unread`, `meta.total`, `meta.pages` and `meta.categories`. New rows
+include a top-level `templateKey` and `params` for localized rendering.
+`PUT /notification/markAllAsRead` returns `markedReadCount` and
+`markedReadIds`; `PUT /notification/updateRead` returns `updated`.
 
 Schema changes are applied at startup by
 [`server/src/database/migrations/specMigrations.js`](server/src/database/migrations/specMigrations.js)

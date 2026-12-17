@@ -70,6 +70,7 @@ async function handleOrderCanceled({
   const providerMessage = `Order #${hashedOrderId} for "${serviceTitle}" was cancelled ${
     who === "provider" ? "by you" : who === "system" ? "automatically" : "after the client's request"
   }. Reason: ${reason}`;
+  const templateParams = { orderRef: hashedOrderId, serviceTitle };
 
   const transaction = await sequelize.transaction();
   try {
@@ -88,7 +89,8 @@ async function handleOrderCanceled({
           refundMethod: method,
           reason,
           cancelledBy: who,
-          channels: ["platform", "email"],
+          templateKey: "order.cancelled",
+          templateParams,
           actions: [
             {
               id: "viewOrder",
@@ -117,7 +119,8 @@ async function handleOrderCanceled({
               orderId,
               reason,
               cancelledBy: who,
-              channels: ["platform", "email"],
+              templateKey: "order.cancelled",
+              templateParams,
               actions: [
                 {
                   id: "viewOrder",

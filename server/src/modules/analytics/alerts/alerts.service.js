@@ -11,6 +11,12 @@ import { STRIPE_EVENTS } from "../../../configs/constants.js";
  * trailing 7-day baseline. Both the nightly rollup cron and the 08:00 digest
  * call it, so every write is deduped per alert key + day through
  * `Notification.metadata.analyticsAlertKey` / `analyticsAlertDate`.
+ *
+ * Alerts are stored in the shared admin inbox (`isAdmin: true`) for dedupe and
+ * audit, but they are super-admin-only product content: the notification API
+ * hides `analytics_alert`/`analytics_digest` rows from plain `admin` accounts
+ * (listing, counts, unread mutations and profile unread count) while
+ * `super_admin` sees them. `metadata.audience: "super_admin"` records intent.
  */
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -321,6 +327,7 @@ async function persistAlerts(alerts, day) {
         message: `${alert.title}: ${alert.detail}`,
         url: ALERT_URL,
         metadata: {
+          audience: "super_admin",
           analyticsAlertKey: alert.id,
           analyticsAlertDate: day,
           severity: alert.severity,

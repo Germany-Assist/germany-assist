@@ -34,6 +34,11 @@ async function handleServiceRejection({ serviceId, reason }) {
     serviceTitle: service.title,
     status: "Rejected",
   });
+  const templateParams = {
+    serviceTitle: service.title,
+    serviceId: hashedServiceId,
+    ...(reason ? { note: String(reason) } : {}),
+  };
 
   const transaction = await sequelize.transaction();
 
@@ -51,6 +56,8 @@ async function handleServiceRejection({ serviceId, reason }) {
           metadata: {
             serviceProviderId: service.ServiceProvider.id,
             serviceId: service.id,
+            templateKey: "service.rejected",
+            templateParams,
           },
         },
         { transaction },
@@ -66,6 +73,8 @@ async function handleServiceRejection({ serviceId, reason }) {
           metadata: {
             serviceProviderId: service.ServiceProvider.id,
             serviceId: service.id,
+            templateKey: "service.rejected",
+            templateParams,
           },
         },
         { transaction },

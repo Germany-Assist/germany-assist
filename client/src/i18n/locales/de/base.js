@@ -20,6 +20,16 @@ const messages = {
   "order.deadline.review": "Prüfung endet {date}",
   "order.deadline.overdue": "Überfällig",
   "order.deadline.soon": "Bald fällig",
+  "order.status.pendingAcceptance": "Wartet auf Annahme",
+  "order.status.active": "In Bearbeitung",
+  "order.status.pendingCompletion": "Wartet auf Bestätigung",
+  "order.status.completed": "Abgeschlossen",
+  "order.status.cancelled": "Storniert",
+  "order.status.refunded": "Erstattet",
+  "order.status.disputed": "Strittig",
+  "order.status.disputeResolved": "Streitfall geklärt",
+  "order.type.oneTime": "Einmalige Leistung",
+  "order.type.timeline": "Laufender Plan",
   "common.email": "E-Mail-Adresse",
   "common.password": "Passwort",
   "common.continue": "Weiter",
@@ -85,18 +95,18 @@ const messages = {
   "home.platformRevenue": "Plattformumsatz",
   "home.availableBalance": "Verfügbares Guthaben",
   "home.readyToWithdraw": "Zur Auszahlung bereit",
-  "home.inEscrow": "Im Treuhandkonto",
+  "home.inEscrow": "Geschützt",
   "home.heldUntilDelivery": "Bis zur Lieferung gehalten",
   "home.activeOrders": "Aktive Bestellungen",
   "home.listedServices": "Gelistete Leistungen",
   "home.openDisputes": "Offene Streitfälle",
   "home.savedServices": "Gespeicherte Leistungen",
   "home.unreadNotifications": "Ungelesene Benachrichtigungen",
-  "home.servicesAwaitingReview": "Leistung(en) warten auf Prüfung",
+  "home.servicesAwaitingReview": "zur Prüfung",
   "home.approveOrReject":
     "Genehmige oder lehne Einreichungen ab, damit Anbieter veröffentlichen können.",
   "home.reviewServices": "Leistungen prüfen",
-  "home.verificationRequests": "Verifizierungsanfrage(n)",
+  "home.verificationRequests": "zur Verifizierung",
   "home.reviewDocuments":
     "Prüfe hochgeladene Identitäts- und Geschäftsdokumente.",
   "home.reviewApprovals": "Freigaben prüfen",
@@ -104,7 +114,7 @@ const messages = {
   "home.orderNeedsAcceptance":
     "Ein Kunde wartet darauf, dass du diese Bestellung annimmst.",
   "home.reviewOrder": "Bestellung prüfen",
-  "home.servicesNeedAttention": "Leistung(en) brauchen Aufmerksamkeit",
+  "home.servicesNeedAttention": "mit Handlungsbedarf",
   "home.finishOrFix":
     "Vervollständige Entwürfe, reiche abgelehnte Inserate erneut ein oder prüfe den Status.",
   "home.withdrawFunds": "Verfügbares Guthaben auszahlen",
@@ -119,7 +129,7 @@ const messages = {
   "home.disputeWaiting":
     "Der Anbieter oder unser Team wartet möglicherweise auf deine Rückmeldung.",
   "home.openDispute": "Streitfall öffnen",
-  "home.unreadNotificationsLower": "ungelesene Benachrichtigung(en)",
+  "home.unreadNotificationsLower": "ungelesen",
   "home.catchUp": "Sieh, was sich seit deinem letzten Besuch geändert hat.",
   "home.viewNotifications": "Benachrichtigungen ansehen",
   "home.upcomingEvent": "Kommende Veranstaltung",
@@ -128,7 +138,7 @@ const messages = {
   "home.users": "Benutzer",
   "home.verification": "Verifizierung",
   "home.finance": "Finanzen",
-  "home.myServices": "Meine Leistungen",
+  "home.myServices": "Deine Leistungen",
   "home.messages": "Nachrichten",
   "home.events": "Veranstaltungen",
   "home.nextSteps": "Nächste Schritte",
@@ -288,8 +298,8 @@ const messages = {
   "route.manage-timelines": "Zeitpläne verwalten",
   "route.manage-variants": "Varianten verwalten",
   "route.messages": "Nachrichten",
-  "route.my-events": "Meine Veranstaltungen",
-  "route.my-services": "Meine Leistungen",
+  "route.my-events": "Deine Veranstaltungen",
+  "route.my-services": "Deine Leistungen",
   "route.new-service": "Neue Leistung",
   "route.new-service-provider": "Neuer Dienstleister",
   "route.not-found": "Nicht gefunden",
@@ -310,6 +320,7 @@ const messages = {
   "route.service-providers": "Dienstleister",
   "route.services": "Leistungen",
   "route.settings": "Einstellungen",
+  "route.support-reports": "Supportberichte",
   "route.sign-in": "Anmelden",
   "route.sign-up": "Registrieren",
   "route.terms-of-service": "Nutzungsbedingungen",
@@ -362,10 +373,7 @@ const messages = {
   "common.notif.tag.system": "System",
   "common.notif.tag.analytics_alert": "Warnung",
   "common.notif.tag.analytics_digest": "Zusammenfassung",
-  "common.notif.channel.platform": "Plattform",
-  "common.notif.channel.email": "E-Mail",
-  "common.notif.channel.whatsapp": "WhatsApp",
-  "common.notif.channel.sms": "SMS",
+  "common.notif.tag.overdue": "Überfällig",
   "common.notif.action.viewOrder": "Bestellung ansehen",
   "common.notif.action.viewDispute": "Schlichtungsstelle",
   "common.notif.action.viewService": "Leistung ansehen",
@@ -374,7 +382,162 @@ const messages = {
   "common.notif.action.viewProfile": "Profil ansehen",
   "common.notif.action.viewMessage": "Nachricht öffnen",
   "common.notif.action.viewReview": "Bewertung ansehen",
+  "common.notif.action.leaveReview": "Eine Bewertung abgeben",
   "common.notif.action.secureAccount": "Konto sichern",
+  "common.notif.title": "Benachrichtigungen",
+  "common.notif.filterAria": "Benachrichtigungen filtern",
+  "common.notif.status.unread": "Ungelesen",
+  "common.notif.status.all": "Alle",
+  "common.notif.status.read": "Gelesen",
+  "common.notif.filters.category": "Kategorie",
+  "common.notif.filters.categoryTotals": "Kategorie (Summen aller Zeiten)",
+  "common.notif.filters.period": "Zeitraum",
+  "common.notif.filters.allCategories": "Alle Kategorien",
+  "common.notif.filters.allTime": "Gesamter Zeitraum",
+  "common.notif.filters.today": "Heute",
+  "common.notif.filters.yesterday": "Gestern",
+  "common.notif.filters.earlier": "Früher",
+  "common.notif.filters.urgentOnly": "Nur dringend",
+  "common.notif.filters.active": "Aktive Filter",
+  "common.notif.filters.clear": "Filter löschen",
+  "common.notif.filters.remove": "Filter {label} entfernen",
+  "common.notif.filters.shown": "{count} angezeigt",
+  "common.notif.actions.markAll": "Alle als gelesen markieren",
+  "common.notif.actions.markRead": "Als gelesen markieren",
+  "common.notif.actions.markUnread": "Als ungelesen markieren",
+  "common.notif.actions.details": "Details",
+  "common.notif.actions.hideDetails": "Details ausblenden",
+  "common.notif.actions.undo": "Rückgängig",
+  "common.notif.actions.undoMarkAll": "Alle als gelesen markieren rückgängig machen",
+  "common.notif.actions.refresh": "Aktualisieren",
+  "common.notif.actions.notificationSettings":
+    "Benachrichtigungseinstellungen",
+  "common.notif.actions.markingAll": "Alle werden als gelesen markiert…",
+  "common.notif.counts.unread": "{count} ungelesen",
+  "common.notif.states.loading": "Benachrichtigungen werden geladen…",
+  "common.notif.states.updating": "Wird aktualisiert…",
+  "common.notif.empty.filteredTitle":
+    "Keine Benachrichtigungen entsprechen diesen Filtern",
+  "common.notif.empty.filteredBody":
+    "Versuche einen anderen Status, eine andere Kategorie oder einen anderen Zeitraum.",
+  "common.notif.empty.unreadTitle": "Alles erledigt",
+  "common.notif.empty.unreadBody":
+    "Es gibt gerade keine ungelesenen Benachrichtigungen.",
+  "common.notif.empty.allTitle": "Noch keine Benachrichtigungen",
+  "common.notif.empty.allBody":
+    "Wenn etwas in deinem Konto passiert, erscheint es hier.",
+  "common.notif.undo.done":
+    "Alle Benachrichtigungen wurden als gelesen markiert.",
+  "common.notif.undo.undone": "Ungelesene Benachrichtigungen wiederhergestellt.",
+  "common.notif.live.newNotification": "Neue Benachrichtigung eingegangen",
+  "common.notif.live.refresh": "Neue Benachrichtigungen — Aktualisieren",
+  "common.notif.status.markedRead": "Benachrichtigung als gelesen markiert.",
+  "common.notif.status.markedUnread": "Benachrichtigung als ungelesen markiert.",
+  "common.notif.errors.load": "Benachrichtigungen konnten nicht geladen werden.",
+  "common.notif.errors.markRead":
+    "Diese Benachrichtigung konnte nicht aktualisiert werden.",
+  "common.notif.errors.markAll":
+    "Benachrichtigungen konnten nicht als gelesen markiert werden.",
+  "common.notif.errors.toggle":
+    "Die Benachrichtigung konnte nicht aktualisiert werden.",
+  "common.notif.pagination": "Seitennavigation der Benachrichtigungen",
+  "common.notif.verificationStatus.approved": "Genehmigt",
+  "common.notif.verificationStatus.declined": "Abgelehnt",
+  "common.notif.verificationStatus.more_info":
+    "Weitere Informationen erforderlich",
+  "common.notif.payoutStatus.approved": "genehmigt",
+  "common.notif.payoutStatus.paid": "bezahlt",
+  "common.notif.payoutStatus.rejected": "abgelehnt",
+  "common.notif.disputeStatus.open": "offen",
+  "common.notif.disputeStatus.in_review": "in Prüfung",
+  "common.notif.disputeStatus.resolved": "gelöst",
+  "common.notif.disputeStatus.closed": "geschlossen",
+  "common.notif.disputeStatus.cancelled": "abgebrochen",
+  "common.notif.disputeStatus.reopened": "wiedereröffnet",
+  "common.notif.disputeStatus.disputed": "strittig",
+  "common.notif.disputeStatus.under_review": "unter Prüfung",
+  "common.notif.event.note": "Hinweis des Prüfers: {note}",
+  "common.notif.event.order.accepted.title": "Bestellung angenommen",
+  "common.notif.event.order.accepted.body":
+    "Die Bestellung {orderRef} für {serviceTitle} wurde angenommen.",
+  "common.notif.event.order.paymentConfirmed.title": "Zahlung bestätigt",
+  "common.notif.event.order.paymentConfirmed.body":
+    "Die Zahlung für die Bestellung {orderRef} für {serviceTitle} wurde bestätigt.",
+  "common.notif.event.order.completed.title": "Bestellung erledigt",
+  "common.notif.event.order.completed.body":
+    "Die Bestellung {orderRef} für {serviceTitle} ist abgeschlossen.",
+  "common.notif.event.order.closed.title": "Bestellung abgeschlossen",
+  "common.notif.event.order.closed.body":
+    "Die Bestellung {orderRef} für {serviceTitle} wurde abgeschlossen.",
+  "common.notif.event.order.cancelled.title": "Bestellung storniert",
+  "common.notif.event.order.cancelled.body":
+    "Die Bestellung {orderRef} für {serviceTitle} wurde storniert.",
+  "common.notif.event.order.cancellationRequested.title":
+    "Stornierung angefragt",
+  "common.notif.event.order.cancellationRequested.body":
+    "Für die Bestellung {orderRef} für {serviceTitle} wurde eine Stornierung angefragt. Öffne die Bestellung, um zu antworten.",
+  "common.notif.event.order.rejected.title": "Bestellung abgelehnt",
+  "common.notif.event.order.rejected.body":
+    "Die Bestellung {orderRef} für {serviceTitle} wurde abgelehnt.",
+  "common.notif.event.order.refunded.title": "Bestellung erstattet",
+  "common.notif.event.order.refunded.body":
+    "Die Bestellung {orderRef} für {serviceTitle} wurde erstattet.",
+  "common.notif.event.order.deadline.overdue.title": "Bestellung überfällig",
+  "common.notif.event.order.deadline.overdue.body":
+    "Die Frist für die Bestellung {orderRef} für {serviceTitle} ist abgelaufen.",
+  "common.notif.event.order.acceptance.reminder.title":
+    "Annahmefrist der Bestellung läuft bald ab",
+  "common.notif.event.order.acceptance.reminder.body":
+    "Die Bestellung {orderRef} für {serviceTitle} muss bis {date} angenommen werden.",
+  "common.notif.event.order.delivery.reminder.title":
+    "Frist der Bestellung läuft bald ab",
+  "common.notif.event.order.delivery.reminder.body":
+    "Die Bestellung {orderRef} für {serviceTitle} ist bis {date} fällig.",
+  "common.notif.event.order.review.closing.title":
+    "Bewertungsfenster endet bald",
+  "common.notif.event.order.review.closing.body":
+    "Dein Bewertungsfenster für die Bestellung {orderRef} für {serviceTitle} endet am {date}. Bestätige die Lieferung oder eröffne vorher einen Streitfall; wird kein Streitfall eröffnet, wird die Zahlung nach dem Bewertungsfenster freigegeben.",
+  "common.notif.event.dispute.raised.title": "Streitfall eröffnet",
+  "common.notif.event.dispute.raised.body":
+    "Für die Bestellung {orderRef} wurde ein Streitfall eröffnet.",
+  "common.notif.event.dispute.updated.title": "Streitfall aktualisiert",
+  "common.notif.event.dispute.updated.body":
+    "Der Streitfall {disputeRef} zur Bestellung {orderRef} ist jetzt {statusLabel}.",
+  "common.notif.event.verification.updated.title":
+    "Verifizierung aktualisiert",
+  "common.notif.event.verification.updated.body":
+    "Verifizierungsstatus: {statusLabel}. {note}",
+  "common.notif.event.payout.updated.title": "Auszahlung aktualisiert",
+  "common.notif.event.payout.updated.body":
+    "Deine Auszahlung von {amount} ist {statusLabel}.",
+  "common.notif.event.service.approved.title": "Leistung genehmigt",
+  "common.notif.event.service.approved.body":
+    "Deine Leistung {serviceTitle} wurde genehmigt.",
+  "common.notif.event.service.rejected.title": "Leistung braucht Änderungen",
+  "common.notif.event.service.rejected.body":
+    "Deine Leistung {serviceTitle} braucht Änderungen. {note}",
+  "common.notif.event.service.created.title":
+    "Leistung zur Prüfung eingereicht",
+  "common.notif.event.service.created.body":
+    "Deine Leistung {serviceTitle} wurde zur Prüfung eingereicht.",
+  "common.notif.event.service.reviewRequested.title":
+    "Leistungsprüfung angefordert",
+  "common.notif.event.service.reviewRequested.body":
+    "Für die Leistung {serviceTitle} wurde eine Prüfung angefordert.",
+  "common.notif.event.service.paused.title": "Leistung pausiert",
+  "common.notif.event.service.paused.body":
+    "Deine Leistung {serviceTitle} wurde pausiert.",
+  "common.notif.event.service.resumed.title": "Leistung fortgesetzt",
+  "common.notif.event.service.resumed.body":
+    "Deine Leistung {serviceTitle} ist wieder online.",
+  "common.notif.event.message.new.title": "Neue Nachricht",
+  "common.notif.event.message.new.body": "Du hast eine neue Nachricht erhalten.",
+  "common.notif.event.badge.awarded.title": "Qualitätsabzeichen erhalten",
+  "common.notif.event.badge.awarded.body":
+    "Dein Profil hat ein Qualitätsabzeichen erhalten.",
+  "common.notif.event.security.login.title": "Neue Anmeldung erkannt",
+  "common.notif.event.security.login.body":
+    "Eine Anmeldung in deinem Konto von einem neuen Gerät oder Ort wurde erkannt. Wenn du das nicht warst, sichere dein Konto sofort.",
   "common.checkingAccount": "Konto wird geprüft…",
   "common.openActions": "Aktionsmenü öffnen",
   "common.loadingApplication": "Anwendung wird geladen…",

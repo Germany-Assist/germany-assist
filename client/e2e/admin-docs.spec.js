@@ -29,6 +29,25 @@ test.describe("platform documentation", () => {
     await expect(
       page.getByRole("link", { name: /go to this page/i }).first(),
     ).toBeVisible();
+
+    const notifications = page.locator("#notifications");
+    await expect(
+      notifications.getByRole("heading", { level: 2, name: /notifications/i }),
+    ).toBeVisible();
+    await expect(
+      notifications.getByRole("link", { name: /go to this page/i }),
+    ).toHaveAttribute("href", "/dashboard/notifications");
+
+    const support = page.locator("#support");
+    await expect(
+      support.getByRole("heading", { level: 2, name: /support reports/i }),
+    ).toBeVisible();
+    await expect(
+      support.getByRole("link", { name: /go to this page/i }),
+    ).toHaveAttribute("href", "/dashboard/support-reports");
+
+    const profile = page.locator("#profile");
+    await expect(profile.getByText(/Use Report a problem if something is wrong/)).toBeVisible();
   });
 
   test("search narrows the manual to matching guides", async ({ page }) => {
@@ -47,7 +66,7 @@ test.describe("platform documentation", () => {
       }),
     ).toHaveCount(0);
     await expect(
-      page.getByRole("status").filter({ hasText: /1 of 11 guides match/i }),
+      page.getByRole("status").filter({ hasText: /1 of 13 guides match/i }),
     ).toBeVisible();
 
     await page.getByLabel(/search the guide/i).fill("no-such-action");

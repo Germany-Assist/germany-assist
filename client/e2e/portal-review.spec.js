@@ -319,8 +319,11 @@ test("provider notifications mark all updates the global unread badge", async ({
       request.url().endsWith("/notification/markAllAsRead") &&
       request.method() === "PUT",
   );
-  await page.getByRole("button", { name: /mark all read/i }).click();
+  await page.getByRole("button", { name: /mark all as read/i }).click();
   await markAllRequest;
+  await expect(
+    page.getByRole("button", { name: /^undo mark all as read$/i }),
+  ).toBeVisible();
 
   await expect(page.getByText(/0 unread/i).first()).toBeVisible();
   await expect(bell).not.toContainText("1");
@@ -489,7 +492,12 @@ test("review notification opens the service review section and enables reviewing
   await expect(
     page.getByText("Leave a review for Relocation package"),
   ).toBeVisible();
-  await page.getByRole("link", { name: /^open$/i }).click();
+  await expect(page.getByRole("link", { name: /^open$/i })).toHaveCount(0);
+  const titleLink = page.getByRole("link", {
+    name: /leave a review for relocation package/i,
+  });
+  await expect(titleLink).toHaveAttribute("href", "/service/srv_1#reviews");
+  await titleLink.click();
 
   await expect(page).toHaveURL(/\/service\/srv_1#reviews$/);
   await expect(

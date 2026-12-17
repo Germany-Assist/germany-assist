@@ -2,9 +2,9 @@ import { body } from "express-validator";
 export const validateUpdateRead = [
   //cant be empty array or less than one length
   body("notificationIds")
-    .isArray({ min: 1 })
+    .isArray({ min: 1, max: 500 })
     .withMessage(
-      "notificationIds must be an array and must have at least one id",
+      "notificationIds must be an array with between 1 and 500 ids",
     ),
   body("markAs")
     .optional()

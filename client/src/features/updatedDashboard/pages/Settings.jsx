@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   UserCog,
   Bell,
@@ -15,7 +15,6 @@ import {
   Copy,
   Check,
   KeyRound,
-  Flag,
 } from "lucide-react";
 import { useProfile } from "../../../contexts/ProfileContext";
 import { useLanguage, useT } from "../../../i18n";
@@ -28,7 +27,6 @@ import {
   disableProvider2fa,
   changePassword,
 } from "../../../api/providerPortalApi";
-import { ReportProblemForm } from "../../support/ReportProblem";
 import {
   PageHeader,
   Card,
@@ -46,6 +44,10 @@ import {
   isUnavailableError,
   C,
 } from "../ui";
+import NotificationPreferences, {
+  PREFERENCE_ROWS,
+  mergeNotificationPreferences,
+} from "../../notifications/NotificationPreferences";
 
 const SECTIONS = [
   { value: "account", labelKey: "provider.settings.account", icon: UserCog },
@@ -56,42 +58,8 @@ const SECTIONS = [
   },
   { value: "billing", labelKey: "provider.settings.billing", icon: CreditCard },
   { value: "region", labelKey: "provider.settings.region", icon: Globe2 },
-  { value: "report", labelKey: "support.report.title", icon: Flag },
 ];
 const SECTION_VALUES = new Set(SECTIONS.map((item) => item.value));
-
-const PREFERENCE_ROWS = [
-  {
-    key: "disputeAlerts",
-    labelKey: "provider.pref.disputeAlerts",
-    hintKey: "provider.pref.disputeAlertsHint",
-  },
-  {
-    key: "orderUpdates",
-    labelKey: "provider.pref.orderUpdates",
-    hintKey: "provider.pref.orderUpdatesHint",
-  },
-  {
-    key: "payoutNotifications",
-    labelKey: "provider.pref.payoutNotifications",
-    hintKey: "provider.pref.payoutNotificationsHint",
-  },
-  {
-    key: "verificationReminders",
-    labelKey: "provider.pref.verificationReminders",
-    hintKey: "provider.pref.verificationRemindersHint",
-  },
-  {
-    key: "clientMessages",
-    labelKey: "provider.pref.clientMessages",
-    hintKey: "provider.pref.clientMessagesHint",
-  },
-  {
-    key: "performanceReports",
-    labelKey: "provider.pref.performanceReports",
-    hintKey: "provider.pref.performanceReportsHint",
-  },
-];
 
 const TIMEZONES = [
   "Europe/Berlin",
@@ -108,11 +76,20 @@ export default function Settings() {
   const { language, setLanguage } = useLanguage();
   const { snack, showSnack } = useSnack();
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
   const requestedSection =
     searchParams.get("section") || searchParams.get("tab");
   const section = SECTION_VALUES.has(requestedSection)
     ? requestedSection
     : "account";
+
+  // Reporting is not a setting. Old bookmarks and guide links that still point
+  // at ?section=report land on the canonical report page.
+  useEffect(() => {
+    if (requestedSection === "report") {
+      navigate("/dashboard/report", { replace: true });
+    }
+  }, [requestedSection, navigate]);
   const setSection = (nextSection) => {
     const nextParams = new URLSearchParams(searchParams);
     nextParams.delete("tab");
@@ -132,9 +109,31 @@ export default function Settings() {
   const [showPassword, setShowPassword] = useState(false);
   const [passwordErrors, setPasswordErrors] = useState({});
   const [payout, setPayout] = useState({ bank: "", iban: "", holder: "" });
+  const [savingKeys, setSavingKeys] = useState(() => new Set());
+  const [prefFeedbackByKey, setPrefFeedbackByKey] = useState({});
+  const settingsRef = useRef(null);
+  const savingKeysRef = useRef(new Set());
+  const prefSaveSeqRef = useRef(0);
+  const prefTimersRef = useRef({});
+  const mountedRef = useRef(true);
   const loadRequestRef = useRef(0);
   const hydratedLanguageRef = useRef(null);
   const explicitLanguageRef = useRef(false);
+
+  useEffect(() => {
+    settingsRef.current = settings;
+  }, [settings]);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      Object.values(prefTimersRef.current).forEach((timer) =>
+        window.clearTimeout(timer),
+      );
+      prefTimersRef.current = {};
+    };
+  }, []);
 
   const load = useCallback(async () => {
     const requestId = ++loadRequestRef.current;
@@ -170,18 +169,101 @@ export default function Settings() {
     reconcileProviderLanguage(saved, language, setLanguage);
   }, [settings, language, setLanguage]);
 
-  const savePrefs = async (nextPrefs) => {
-    setSaving(true);
+  const clearPrefTimer = (key) => {
+    const timer = prefTimersRef.current[key];
+    if (timer) {
+      window.clearTimeout(timer);
+      delete prefTimersRef.current[key];
+    }
+  };
+
+  const setPrefSaving = (key, isSaving) => {
+    const next = new Set(savingKeysRef.current);
+    if (isSaving) next.add(key);
+    else next.delete(key);
+    savingKeysRef.current = next;
+    if (mountedRef.current) setSavingKeys(next);
+  };
+
+  const setPrefFeedbackForKey = (key, value) => {
+    if (!mountedRef.current) return;
+    setPrefFeedbackByKey((current) => {
+      const next = { ...current };
+      if (value === null) delete next[key];
+      else next[key] = value;
+      return next;
+    });
+  };
+
+  const savePrefs = async (key, nextValue) => {
+    const currentSettings = settingsRef.current || settings;
+    const previousPrefs = mergeNotificationPreferences(
+      currentSettings?.notificationPreferences,
+    );
+    const previousValue = Boolean(previousPrefs[key]);
+    const nextPrefs = { ...previousPrefs, [key]: Boolean(nextValue) };
+    const saveSeq = ++prefSaveSeqRef.current;
+
+    clearPrefTimer(key);
+    setPrefFeedbackForKey(key, null);
+
+    if (currentSettings) {
+      const optimistic = {
+        ...currentSettings,
+        notificationPreferences: nextPrefs,
+      };
+      settingsRef.current = optimistic;
+      setSettings(optimistic);
+    }
+    setPrefSaving(key, true);
+
     try {
       const data = await updateProviderSettings({
         notificationPreferences: nextPrefs,
       });
-      setSettings(data);
-      showSnack(t("provider.settings.prefsSaved"));
+      if (!mountedRef.current) return;
+      if (saveSeq === prefSaveSeqRef.current) {
+        const savedPrefs = mergeNotificationPreferences(
+          data?.notificationPreferences || nextPrefs,
+        );
+        const latest = settingsRef.current || currentSettings || {};
+        const nextSettings = {
+          ...latest,
+          ...(data && typeof data === "object" ? data : {}),
+          notificationPreferences: savedPrefs,
+        };
+        settingsRef.current = nextSettings;
+        setSettings(nextSettings);
+      }
+      setPrefFeedbackForKey(key, { tone: "saved" });
+      clearPrefTimer(key);
+      const timer = window.setTimeout(() => {
+        delete prefTimersRef.current[key];
+        setPrefFeedbackForKey(key, null);
+      }, 2500);
+      prefTimersRef.current[key] = timer;
     } catch (err) {
-      showSnack(errorText(err, t), "error");
+      if (!mountedRef.current) return;
+      const latest = settingsRef.current || currentSettings;
+      if (latest) {
+        const currentPrefs = mergeNotificationPreferences(
+          latest.notificationPreferences,
+        );
+        const reverted = {
+          ...latest,
+          notificationPreferences: {
+            ...currentPrefs,
+            [key]: previousValue,
+          },
+        };
+        settingsRef.current = reverted;
+        setSettings(reverted);
+      }
+      const message = errorText(err, t);
+      setPrefFeedbackForKey(key, { tone: "error", message });
+      showSnack(message, "error");
     } finally {
-      setSaving(false);
+      setPrefSaving(key, false);
     }
   };
 
@@ -259,7 +341,7 @@ export default function Settings() {
     ) {
       errors.newPassword = t(
         "provider.settings.passwordRequirements",
-        "Use 8+ characters with uppercase, lowercase, a number and a special character.",
+        "Use at least 8 characters with uppercase and lowercase letters, a number and a special character.",
       );
     }
     if (passwordForm.newPassword !== passwordForm.confirm) {
@@ -300,8 +382,11 @@ export default function Settings() {
     }
   };
 
+  const mergedPreferences = mergeNotificationPreferences(
+    settings?.notificationPreferences,
+  );
   const enabledPrefCount = PREFERENCE_ROWS.filter((row) =>
-    Boolean(settings?.notificationPreferences?.[row.key]),
+    Boolean(mergedPreferences[row.key]),
   ).length;
 
   if (loading) return <Loading label={t("provider.settings.loading")} />;
@@ -313,11 +398,6 @@ export default function Settings() {
         <PageHeader
           title={t("provider.nav.settings")}
           subtitle={t("provider.settings.subtitle")}
-          actions={
-            <Button variant="secondary" icon={RefreshCw} onClick={load}>
-              {t("provider.common.refresh")}
-            </Button>
-          }
         />
         <Card>
           <EmptyState
@@ -340,11 +420,6 @@ export default function Settings() {
       <PageHeader
         title={t("provider.nav.settings")}
         subtitle={t("provider.settings.subtitle")}
-        actions={
-          <Button variant="secondary" icon={RefreshCw} onClick={load}>
-            {t("provider.common.refresh")}
-          </Button>
-        }
       />
 
       <ErrorBox>{error}</ErrorBox>
@@ -366,6 +441,7 @@ export default function Settings() {
                 key={item.value}
                 type="button"
                 onClick={() => setSection(item.value)}
+                aria-pressed={section === item.value}
                 className="ga-btn ga-btn-ghost"
                 style={{
                   width: "100%",
@@ -428,7 +504,10 @@ export default function Settings() {
               <Card>
                 <CardHeader
                   title={t("provider.settings.changePassword")}
-                  subtitle={t("provider.settings.passwordHint")}
+                  subtitle={t(
+                    "provider.settings.passwordRequirements",
+                    "Use at least 8 characters with uppercase and lowercase letters, a number and a special character.",
+                  )}
                 />
                 <div
                   style={{
@@ -507,18 +586,6 @@ export default function Settings() {
                       </div>
                     </Field>
                   ))}
-                  <div
-                    style={{
-                      fontSize: "12px",
-                      color: C.muted,
-                      lineHeight: 1.5,
-                    }}
-                  >
-                    {t(
-                      "provider.settings.passwordRequirements",
-                      "Use 8+ characters with uppercase, lowercase, a number and a special character.",
-                    )}
-                  </div>
                   <div>
                     <Button
                       icon={Lock}
@@ -576,128 +643,13 @@ export default function Settings() {
                   </Badge>
                 }
               />
-              <div
-                style={{ padding: "14px 16px", display: "grid", gap: "12px" }}
-              >
-                <div
-                  style={{
-                    display: "flex",
-                    gap: "9px",
-                    alignItems: "flex-start",
-                    background: C.light,
-                    border: `1px solid ${C.border}`,
-                    borderRadius: "8px",
-                    padding: "10px 12px",
-                    fontSize: "12px",
-                    color: C.muted,
-                    lineHeight: 1.55,
-                  }}
-                >
-                  <Bell
-                    size={14}
-                    color={C.blue}
-                    style={{ flexShrink: 0, marginTop: "1px" }}
-                  />
-                  <span>{t("provider.pref.behaviour")}</span>
-                </div>
-                {PREFERENCE_ROWS.map((row) => {
-                  const enabled = Boolean(
-                    settings?.notificationPreferences?.[row.key],
-                  );
-                  return (
-                    <div
-                      key={row.key}
-                      style={{
-                        display: "flex",
-                        alignItems: "flex-start",
-                        justifyContent: "space-between",
-                        gap: "12px",
-                      }}
-                    >
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: "12.5px", fontWeight: 600 }}>
-                          {t(row.labelKey)}
-                        </div>
-                        <div
-                          style={{
-                            fontSize: "12px",
-                            color: C.muted,
-                            lineHeight: 1.45,
-                            marginTop: "2px",
-                          }}
-                        >
-                          {t(row.hintKey)}
-                        </div>
-                      </div>
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: "8px",
-                          flexShrink: 0,
-                          paddingTop: "1px",
-                        }}
-                      >
-                        <Badge tone={enabled ? "green" : "gray"}>
-                          {t(
-                            enabled ? "provider.pref.on" : "provider.pref.off",
-                          )}
-                        </Badge>
-                        <button
-                          type="button"
-                          role="switch"
-                          aria-checked={enabled}
-                          aria-label={t("provider.pref.toggle", {
-                            label: t(row.labelKey),
-                          })}
-                          disabled={saving}
-                          onClick={() =>
-                            savePrefs({
-                              ...(settings?.notificationPreferences || {}),
-                              [row.key]: !enabled,
-                            })
-                          }
-                          style={{
-                            width: "34px",
-                            height: "19px",
-                            borderRadius: "99px",
-                            border: "none",
-                            background: enabled
-                              ? C.green
-                              : "rgb(var(--ink-500))",
-                            cursor: saving ? "not-allowed" : "pointer",
-                            position: "relative",
-                            flexShrink: 0,
-                            transition: "background 0.15s",
-                          }}
-                        >
-                          <span
-                            style={{
-                              position: "absolute",
-                              top: "2px",
-                              left: enabled ? "17px" : "2px",
-                              width: "15px",
-                              height: "15px",
-                              borderRadius: "50%",
-                              background: "rgb(var(--white))",
-                              transition: "left 0.15s",
-                            }}
-                          />
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-                <div
-                  style={{
-                    fontSize: "12px",
-                    color: C.muted,
-                    lineHeight: 1.5,
-                  }}
-                >
-                  {t("provider.pref.footer")}
-                </div>
-              </div>
+              <NotificationPreferences
+                preferences={settings?.notificationPreferences}
+                onToggle={(key, nextValue) => savePrefs(key, nextValue)}
+                savingKeys={savingKeys}
+                feedback={prefFeedbackByKey}
+                t={t}
+              />
             </Card>
           )}
 
@@ -839,17 +791,6 @@ export default function Settings() {
             </Card>
           )}
 
-          {section === "report" && (
-            <Card>
-              <CardHeader
-                title={t("support.report.title")}
-                subtitle={t("support.report.subtitle")}
-              />
-              <div style={{ padding: "14px 16px" }}>
-                <ReportProblemForm />
-              </div>
-            </Card>
-          )}
         </div>
       </div>
     </div>

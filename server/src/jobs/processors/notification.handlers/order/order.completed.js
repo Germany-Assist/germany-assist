@@ -46,6 +46,10 @@ async function handleOrderCompleted({ orderId }) {
   const providerMessage = `Successfully completed order #${hashedOrderId} of service "${order.Service.title}". Your earnings are available in your provider balance after the review window.`;
 
   const userMessage = `Your order #${hashedOrderId} for service "${order.Service.title}" is complete. Leave a review and share your experience with other clients.`;
+  const templateParams = {
+    orderRef: hashedOrderId,
+    serviceTitle: order.Service.title,
+  };
 
   const transaction = await sequelize.transaction();
 
@@ -83,6 +87,8 @@ async function handleOrderCompleted({ orderId }) {
           serviceId: order.Service.id,
           orderId,
           reviewUrl: reviewPath,
+          templateKey: "order.completed",
+          templateParams,
           actions: [
             {
               id: "leaveReview",
@@ -109,6 +115,8 @@ async function handleOrderCompleted({ orderId }) {
               serviceProviderId: order.ServiceProvider.id,
               serviceId: order.Service.id,
               orderId,
+              templateKey: "order.completed",
+              templateParams,
             },
           },
           { transaction },

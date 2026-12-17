@@ -117,11 +117,11 @@ const messages = {
   "provider.ui.genericError": "Etwas ist schiefgelaufen",
 
   // Dashboard
-  "provider.dashboard.welcome": "Willkommen zurück, {name} 👋",
-  "provider.dashboard.welcomeAnonymous": "Willkommen zurück 👋",
+  "provider.dashboard.welcome": "Willkommen zurück, {name}",
+  "provider.dashboard.welcomeAnonymous": "Willkommen zurück",
   "provider.dashboard.loading": "Dein Dashboard wird geladen…",
-  "provider.dashboard.subtitle":
-    "Hier ist ein aktueller Überblick über deine Einnahmen, Bestellungen und Leistungen.",
+  "provider.dashboard.subtitleFinance": "Hier ist ein aktueller Überblick über deine Einnahmen, Bestellungen und Leistungen.",
+  "provider.dashboard.subtitleOperations": "Hier ist ein aktueller Überblick über deine Bestellungen, Leistungen und Kundenaktivität.",
   "provider.dashboard.addService": "Leistung hinzufügen",
   "provider.stat.pendingEarnings": "Ausstehende Einnahmen",
   "provider.stat.inEscrowUntilDelivery": "Geschützt bis zur Lieferung",
@@ -137,28 +137,34 @@ const messages = {
     "Zeigt Bestellungen, die auf deine Annahme warten, aktive Bestellungen, die du noch liefern musst, und Bestellungen mit einem offenen Streitfall.",
   "provider.dashboard.actionNeededTipAria":
     "Was unter Handlungsbedarf erscheint",
-  "provider.dashboard.allOrders": "Alle Bestellungen →",
+  "provider.dashboard.allOrders": "Alle Bestellungen",
   "provider.dashboard.servicesPanelTitle": "Deine Leistungen",
   "provider.dashboard.servicesPanelHint":
-    "Aktive Angebote, Bewertungen und die Studierenden, die gerade bei dir lernen",
-  "provider.dashboard.activeStudents": "{count} aktive Studierende",
+    "Aktive Angebote, Bewertungen und aktive Kunden",
+  "provider.dashboard.activeClients": "{count} aktive Kunden",
+
+  // Dashboard action queue and role-aware KPI copy
+  "provider.dashboard.actionReasonDisputeUnderReview": "Streitfall in Prüfung",
+  "provider.dashboard.activeOrdersHint": "Bestellungen, die du noch liefern musst",
   "provider.dashboard.activeCount": "{count} aktiv",
-  "provider.dashboard.allServices": "Alle Leistungen →",
-  "provider.dashboard.viewAllServices": "Alle {count} Leistungen ansehen →",
+  "provider.dashboard.allServices": "Alle Leistungen",
+  "provider.dashboard.viewAllServices": "Alle {count} Leistungen ansehen",
   "provider.dashboard.noServices": "Noch keine Leistungen",
   "provider.dashboard.noServicesText":
-    "Erstelle dein erstes Angebot, um Studierende zu gewinnen.",
+    "Erstelle dein erstes Angebot, um Kunden zu gewinnen.",
   "provider.dashboard.ratingAria":
     "Bewertung {rating} · Bewertungen: {count}",
   "provider.dashboard.noPendingOrders":
     "Derzeit keine ausstehenden oder aktiven Bestellungen. Neue Bestellungen erscheinen hier.",
   "provider.dashboard.yourListings": "Deine Leistungen",
   "provider.dashboard.yourListingsHint": "Aktive und ausstehende Leistungen",
-  "provider.dashboard.ratedListings": "Bewertete Leistungen: {count}",
-  "provider.dashboard.noListings": "Noch keine Leistungen",
   "provider.dashboard.eventsHint":
-    "Kostenlose Live-Sitzungen des Germany-Assist-Teams",
-  "provider.dashboard.browse": "Durchsuchen →",
+    "Kostenlose Live-Sitzungen von Germany Assist und deine eigenen Veranstaltungen",
+
+  // Dashboard next event
+  "provider.dashboard.eventNext": "Nächste Veranstaltung",
+  "provider.dashboard.noUpcomingEvents": "Keine kommenden Veranstaltungen",
+  "provider.dashboard.browse": "Durchsuchen",
   "provider.stat.activeEvents": "Aktive Veranstaltungen",
   "provider.stat.totalRegistrations": "Anmeldungen insgesamt",
   "provider.dashboard.disputesUnderReview":
@@ -184,7 +190,7 @@ const messages = {
   "provider.messages.conversations": "Unterhaltungen",
   "provider.messages.total": "{count} insgesamt",
   "provider.messages.unreadSuffix": " · {count} ungelesen",
-  "provider.messages.searchPlaceholder": "Kunden suchen…",
+  "provider.messages.searchPlaceholder": "Unterhaltungen durchsuchen…",
   "provider.messages.loading": "Unterhaltungen werden geladen…",
   "provider.messages.emptyTitle": "Keine Unterhaltungen",
   "provider.messages.emptyText":
@@ -192,7 +198,7 @@ const messages = {
   "provider.messages.noMessages": "Noch keine Nachrichten",
   "provider.messages.selectTitle": "Unterhaltung auswählen",
   "provider.messages.selectText":
-    "Wähle einen Kunden aus der Liste, um den gesamten Thread zu lesen und zu antworten.",
+    "Wähle links eine Unterhaltung aus, um den gesamten Thread zu lesen und zu antworten.",
   "provider.messages.conversation": "Unterhaltung",
   "provider.messages.loadingThread": "Nachrichten werden geladen…",
   "provider.messages.emptyThread":
@@ -227,15 +233,16 @@ const messages = {
 
   // Notifications
   "provider.notifications.subtitle":
-    "Bleib bei jeder Bestellaktualisierung, Kundennachricht und Zahlung auf dem Laufenden.",
+    "Bestell-, Streitfall-, Zahlungs- und Verifizierungs-Updates für dein Team.",
+  "provider.notifications.teamScope":
+    "Lesestatus und Benachrichtigungseinstellungen gelten für dein gesamtes Team.",
   "provider.notifications.markAll": "Alle als gelesen markieren",
   "provider.notifications.allRead":
     "Alle Benachrichtigungen wurden als gelesen markiert.",
   "provider.notifications.feed": "Benachrichtigungsfeed",
-  "provider.notifications.feedHint": "{unread} ungelesen · {total} insgesamt",
   "provider.notifications.loading": "Benachrichtigungen werden geladen…",
   "provider.notifications.emptyText":
-    "Bestellaktualisierungen, Streitfälle und Zahlungen erscheinen hier.",
+    "Neue Updates zu Bestellungen, Streitfällen, Zahlungen und Verifizierungen erscheinen hier.",
   "provider.notifications.open": "Öffnen",
   "provider.notifications.openOrder": "Bestellung öffnen",
   "provider.notifications.openService": "Leistung öffnen",
@@ -246,82 +253,88 @@ const messages = {
   "provider.notifications.markRead": "Als gelesen markieren",
   "provider.notifications.markUnread": "Als ungelesen markieren",
   "provider.notifications.unreadCount": "{count} ungelesen",
+  "provider.notifications.preferences": "Einstellungen",
+  "provider.notifications.preferencesHint": "Wähle, welche Benachrichtigungsarten für dein Team an oder aus sind.",
   "provider.notifications.filter": "Filter",
-  "provider.notifications.filtersTitle": "Benachrichtigungen filtern",
-  "provider.notifications.filtersHint":
-    "Grenze den Feed nach Lesestatus, Kategorie und Zeitraum ein.",
-  "provider.notifications.readStatus": "Lesestatus",
   "provider.notifications.categoryLabel": "Kategorie",
   "provider.notifications.periodLabel": "Zeitraum",
   "provider.notifications.allTime": "Gesamter Zeitraum",
   "provider.notifications.today": "Heute",
   "provider.notifications.yesterday": "Gestern",
   "provider.notifications.earlier": "Früher",
-  "provider.notifications.readOnly": "Nur gelesen",
-  "provider.notifications.applyFilters": "Filter anwenden",
-  "provider.notifications.resetFilters": "Alles zurücksetzen",
   "provider.notifications.clearFilters": "Filter löschen",
   "provider.notifications.activeFilters": "Aktive Filter",
-  "provider.notifications.preferences": "Einstellungen",
-  "provider.notifications.hidePreferences": "Einstellungen ausblenden",
   "provider.notifications.details": "Details",
   "provider.notifications.hideDetails": "Details ausblenden",
   "provider.notifications.emptyFiltered":
     "Keine Benachrichtigungen entsprechen diesen Filtern",
   "provider.notifications.emptyFilteredText":
-    "Erweitere die Kategorie- oder Zeitraumfilter.",
+    "Versuche einen anderen Status, eine andere Kategorie oder einen anderen Zeitraum.",
   "provider.notifications.emptyTitle": "Alles erledigt",
   "provider.notifications.filteredCount": "{count} angezeigt",
-  "provider.notifications.markReadError":
-    "Diese Benachrichtigung konnte nicht aktualisiert werden.",
-  "provider.notifications.preferencesHint":
-    "Wähle, welche Benachrichtigungsarten in deinem Feed erscheinen.",
-  "provider.notifications.channelsLabel": "Kanäle",
   "provider.pref.title": "Benachrichtigungseinstellungen",
   "provider.pref.subtitle": "Wähle, welche Benachrichtigungsarten an oder aus sind.",
   "provider.pref.subtitleShort":
     "Wähle, welche Benachrichtigungsarten an oder aus sind",
   "provider.pref.toggle": "{label} umschalten",
-  "provider.pref.on": "An",
-  "provider.pref.off": "Aus",
   "provider.pref.behaviour":
-    "Jeder Schalter zeigt den gespeicherten Zustand: An bedeutet, die Benachrichtigungsart ist aktiviert, Aus bedeutet, sie ist deaktiviert. Das Ausschalten entfernt keine bereits erhaltenen Benachrichtigungen.",
+    "Das Ausschalten einer Art stoppt neue Benachrichtigungen und E-Mails dieser Art. Vorhandene Hinweise bleiben in deinem Feed.",
   "provider.pref.enabledSummary":
     "{enabled} von {total} Benachrichtigungsarten an",
   "provider.pref.footer":
-    "Änderungen werden automatisch gespeichert. Alle bereits erhaltenen Benachrichtigungen kannst du im Feed ansehen.",
+    "Änderungen werden automatisch für dein gesamtes Anbieterkonto gespeichert.",
+  "provider.pref.scope":
+    "Diese Einstellungen gelten für alle in deinem Anbieterkonto.",
+  "provider.pref.saving": "Wird gespeichert…",
+  "provider.pref.saved": "Gespeichert",
+  "provider.pref.saveError": "Diese Einstellung konnte nicht gespeichert werden.",
   "provider.pref.disputeAlerts": "Streitfall-Warnungen",
   "provider.pref.disputeAlertsHint":
-    "Sofort benachrichtigt werden, wenn ein Streitfall eröffnet wird.",
+    "Wenn ein Streitfall eröffnet oder aktualisiert wird.",
   "provider.pref.orderUpdates": "Bestellaktualisierungen",
   "provider.pref.orderUpdatesHint":
-    "Neue Bestellungen, Genehmigungen und Statusänderungen.",
+    "Wenn eine Bestellung angenommen, erledigt, storniert oder erstattet wird.",
   "provider.pref.payoutNotifications": "Auszahlungsbenachrichtigungen",
   "provider.pref.payoutNotificationsHint":
-    "Wenn Auszahlungen bearbeitet oder geplant werden.",
-  "provider.pref.verificationReminders": "Verifizierungserinnerungen",
+    "Wenn eine Auszahlung genehmigt, bezahlt oder abgelehnt wird.",
+  "provider.pref.verificationReminders": "Verifizierungs-Updates",
   "provider.pref.verificationRemindersHint":
-    "Ablauf von Dokumenten und Aufforderungen zum erneuten Hochladen.",
+    "Wenn eine Verifizierung genehmigt, abgelehnt wird oder weitere Informationen benötigt.",
   "provider.pref.clientMessages": "Kundennachrichten",
   "provider.pref.clientMessagesHint": "Neue Nachrichten von deinen Kunden.",
-  "provider.pref.performanceReports": "Badge-Updates",
+  "provider.pref.performanceReports": "Abzeichen-Updates",
   "provider.pref.performanceReportsHint":
-    "Wenn dein Profil ein Qualitäts-Badge erhält.",
+    "Wenn dein Profil ein Qualitätsabzeichen erhält.",
 
   // Orders
   "provider.orders.subtitle":
     "Verfolge jede Bestellung von der Aufgabe bis zur Lieferung und Zahlungsfreigabe.",
-  "provider.orders.count": "Bestellungen: {count}",
-  "provider.orders.escrowHint":
-    "Suche nach Kunde, Leistung oder Bestellnummer. Die Zahlung ist bis zur Bestätigung der Lieferung geschützt. Wird kein Streitfall eröffnet, wird sie nach der 14-tägigen Prüfungsfrist freigegeben.",
+  "provider.orders.count": "{count} Bestellungen",
+  "provider.orders.countOne": "1 Bestellung",
+  "provider.orders.protectionNote":
+    "Die Zahlung ist bis zur Bestätigung der Lieferung durch den Kunden geschützt. Wird kein Streitfall eröffnet, wird sie nach der 14-tägigen Prüfungsfrist freigegeben.",
+  "provider.orders.view.all": "Alle",
+  "provider.orders.view.needsAction": "Handlungsbedarf",
+  "provider.orders.view.inProgress": "In Bearbeitung",
+  "provider.orders.view.completed": "Abgeschlossen",
+  "provider.orders.view.closed": "Geschlossen",
   "provider.orders.searchPlaceholder": "Kunde, Leistung oder Bestellung suchen…",
   "provider.orders.searchAria": "Bestellungen suchen",
+  "provider.orders.typeLabel": "Leistungsart",
+  "provider.orders.typeAll": "Alle Arten",
+  "provider.orders.statusChip": "Status: {status}",
+  "provider.orders.disputeResolved": "Streitfall geklärt · {outcome}",
   "provider.orders.loading": "Bestellungen werden geladen…",
+  "provider.orders.updating": "Bestellungen werden aktualisiert…",
+  "provider.orders.refreshing": "Wird aktualisiert…",
   "provider.orders.emptyTitle": "Keine Bestellungen in dieser Ansicht",
   "provider.orders.emptySearch":
     "Keine Bestellungen passen zu dieser Suche. Versuche einen anderen Kunden, eine andere Leistung oder Bestellnummer.",
+  "provider.orders.emptyFiltered":
+    "Keine Bestellungen passen zu diesen Filtern. Setze einen Filter zurück, um mehr zu sehen.",
   "provider.orders.emptyText":
     "Wenn ein Kunde eine Bestellung aufgibt, erscheint sie hier mit ihrem Zahlungsschutzstatus.",
+  "provider.orders.clearFilters": "Filter zurücksetzen",
   "provider.orders.deliver": "Liefern",
   "provider.orders.deliverTitle": "Lieferung übermitteln",
   "provider.orders.deliverSubtitle":
@@ -365,7 +378,7 @@ const messages = {
   "provider.orderDetail.loading": "Bestelldetails werden geladen…",
 
   // My services
-  "provider.myServices.title": "Meine Leistungen",
+  "provider.myServices.title": "Deine Leistungen",
   "provider.myServices.subtitle":
     "Dein Schaufenster auf Germany Assist. Halte deine Leistungen gepflegt und aktuell.",
   "provider.myServices.add": "Leistung hinzufügen",
@@ -401,7 +414,7 @@ const messages = {
 
   // Service console (single listing view)
   "provider.workspace.back": "Zurück zu den Leistungen",
-  "provider.workspace.backToServices": "Zurück zu Meine Leistungen",
+  "provider.workspace.backToServices": "Zurück zu deinen Leistungen",
   "provider.workspace.loading": "Leistung wird geladen…",
   "provider.workspace.loadError": "Diese Leistung konnte nicht geladen werden.",
   "provider.workspace.notFoundTitle": "Leistung nicht verfügbar",
@@ -480,6 +493,40 @@ const messages = {
   "provider.workspace.noReviewsText":
     "Bewertungen erscheinen hier, sobald Kunden die Lieferung bestätigen.",
 
+  // Type-aware service workspace copy (service = bookings/clients, course = enrolments/students)
+  "provider.workspace.service.metricBookings": "Buchungen",
+  "provider.workspace.service.metricBookingsHint": "{active} aktiv · {completed} abgeschlossen",
+  "provider.workspace.service.metricRevenueHint": "Brutto-Buchungswert",
+  "provider.workspace.service.participantsCount": "{count} gebucht",
+  "provider.workspace.service.participantsHint": "Alle, die diese Leistung gebucht haben. Schreibe ihnen oder öffne ihre Bestellung.",
+  "provider.workspace.service.searchAria": "Kunden durchsuchen",
+  "provider.workspace.service.emptyTitle": "Noch keine Buchungen",
+  "provider.workspace.service.emptyText": "Teile die Leistung, um die ersten Kunden zu gewinnen.",
+  "provider.workspace.service.offeringHint": "Buchungen pro Option",
+  "provider.workspace.service.tableHeader": "Gebucht",
+  "provider.workspace.course.metricEnrollments": "Anmeldungen",
+  "provider.workspace.course.metricEnrollmentsHint": "{active} aktiv · {completed} abgeschlossen",
+  "provider.workspace.course.metricRevenueHint": "Bruttowert der Anmeldungen",
+  "provider.workspace.course.participantsCount": "{count} angemeldet",
+  "provider.workspace.course.participantsHint": "Alle, die dieser Leistung beigetreten sind. Schreibe ihnen oder öffne ihre Bestellung.",
+  "provider.workspace.course.searchAria": "Angemeldete Personen durchsuchen",
+  "provider.workspace.course.emptyTitle": "Noch niemand angemeldet",
+  "provider.workspace.course.emptyText": "Teile die Leistung, um die ersten Teilnehmenden zu gewinnen.",
+  "provider.workspace.course.offeringHint": "Anmeldungen pro Option",
+  "provider.workspace.course.tableHeader": "Angemeldet",
+
+  // Type-aware workspace copy additions
+  "provider.workspace.service.emptySearch": "Keine Buchungen passen zu dieser Suche.",
+  "provider.workspace.service.emptyFilteredTitle": "Keine Buchungen in dieser Ansicht",
+  "provider.workspace.service.emptyFilteredText": "Derzeit passt keine Buchung zum gewählten Status.",
+  "provider.workspace.service.bookedOn": "Gebucht",
+  "provider.workspace.service.enrolled": "{count} gebucht",
+  "provider.workspace.service.enrolledOf": "{count} / {capacity} gebucht",
+  "provider.workspace.service.filterAria": "Buchungen filtern",
+  "provider.workspace.service.noOptionsText": "Füge eine Variante oder einen Zeitplan hinzu, damit Kunden buchen können.",
+  "provider.workspace.service.pausedNotice": "Dieses Angebot ist pausiert und im Katalog ausgeblendet. Bestehende Kunden behalten ihre Bestellungen.",
+  "provider.workspace.course.bookedOn": "Angemeldet",
+
   // Service editor
   "provider.serviceEditor.editSubtitle":
     "Aktualisiere deine Leistung. Speichern lässt eine aktive Leistung online; das Einreichen zur Prüfung nimmt sie offline, während das Team sie prüft.",
@@ -503,8 +550,6 @@ const messages = {
   "provider.finance.disputedEarningsHint": "Bestellungen mit offenem oder geprüftem Streitfall",
   "provider.finance.totalEarnings": "Gesamteinnahmen",
   "provider.finance.totalEarningsHint": "Aus abgeschlossenen Bestellungen freigegeben, netto nach Gebühren",
-  "provider.finance.otherOrders": "Weitere Status",
-  "provider.finance.otherStatesHint": "Wartet auf Annahme, storniert oder erstattet",
   "provider.finance.breakdownTitle": "Bestellungen nach Status",
   "provider.finance.breakdownHint": "Bestellzahlen und Beträge je Status. Einnahmen sind netto nach {percent} % Germany-Assist-Provision.",
   "provider.finance.commissionBadge": "Provision {percent} %",
@@ -515,6 +560,10 @@ const messages = {
   "provider.finance.ordersColumn": "Bestellungen",
   "provider.finance.grossColumn": "Brutto",
   "provider.finance.netColumn": "Netto für dich",
+
+  // Finance net truth notes
+  "provider.finance.nonEarningNote": "Stornierte und erstattete Bestellungen werden niemals ausgezahlt.",
+  "provider.finance.pendingEstimateNote": "Ausstehende Status zeigen geschätzte Netto-Beträge, bis die Bestellung abgeschlossen ist.",
   "provider.finance.state.pending_acceptance": "Wartet auf Annahme",
   "provider.finance.state.active": "In Bearbeitung",
   "provider.finance.state.pending_completion": "Geliefert — wartet auf Prüfung",
@@ -592,10 +641,10 @@ const messages = {
   "provider.finance.processingFee": "Bearbeitungsgebühr",
   "provider.finance.youReceive": "Du erhältst",
   "provider.finance.processingNote":
-    "Die Bearbeitung dauert 1–3 Werktage. Du kannst stornieren, solange die Anfrage aussteht.",
+    "Auszahlungen werden vom Germany-Assist-Team manuell geprüft und ausgezahlt. Du kannst stornieren, solange die Anfrage noch offen ist.",
   "provider.finance.confirm": "Auszahlung bestätigen",
   "provider.finance.withdrawRequested":
-    "Auszahlung angefordert. Die Bearbeitung dauert 1–3 Werktage.",
+    "Auszahlung angefordert. Sie wird vom Germany-Assist-Team geprüft.",
   "provider.finance.withdrawalCancelled": "Auszahlung storniert.",
   "provider.finance.noExportData":
     "Es gibt noch keine Transaktionen zum Exportieren.",
@@ -625,7 +674,7 @@ const messages = {
   "provider.disputes.orderLabel": "Bestellung:",
   "provider.disputes.clientLabel": "Kunde:",
   "provider.disputes.clientUnavailable":
-    "Noch nicht über den Streitfallservice verfügbar.",
+    "Kundendaten nicht verfügbar",
   "provider.disputes.serviceLabel": "Leistung:",
   "provider.disputes.resolutionLabel": "Lösung:",
   "provider.disputes.yourResponse": "Deine Antwort:",
@@ -658,15 +707,14 @@ const messages = {
   // Events
   "provider.events.subtitle":
     "Kostenlose Live-Sitzungen von Germany Assist und deine eigenen Veranstaltungen. Verwalte Zeitpläne, Anmeldungen und veröffentlichte Aufzeichnungen an einem Ort.",
-  "provider.events.library": "Vergangene Sitzungen",
   "provider.events.created": "Veranstaltung erfolgreich veröffentlicht.",
   "provider.events.create": "Veranstaltung erstellen",
   "provider.events.createSubtitle": "Veröffentliche eine kostenlose Live-Sitzung. Teilnehmende registrieren sich über Germany Assist.",
   "provider.events.titleLabel": "Titel",
   "provider.events.descriptionLabel": "Beschreibung",
-  "provider.events.descriptionHint": "Mindestens 100 Zeichen, damit Teilnehmende wissen, was sie erwartet.",
+  "provider.events.descriptionHint": "{count}/2000 · mindestens 100 Zeichen",
   "provider.events.thumbnailLabel": "Veranstaltungsbild",
-  "provider.events.thumbnailHint": "JPG, PNG oder WebP · max. 5 MB. Wird im Veranstaltungskatalog und in sozialen Vorschauen angezeigt.",
+  "provider.events.thumbnailHint": "Optional · lade ein JPG-, PNG- oder WebP-Bild hoch (max. 5 MB, 4:3 wirkt am besten).",
   "provider.events.thumbnailUpload": "Bild hochladen",
   "provider.events.thumbnailChange": "Bild ersetzen",
   "provider.events.thumbnailRemove": "Bild entfernen",
@@ -681,7 +729,7 @@ const messages = {
   "provider.events.deadlineLabel": "Anmeldeschluss",
   "provider.events.capacityLabel": "Kapazität",
   "provider.events.linkLabel": "Teilnahmelink",
-  "provider.events.linkHint": "Der Link wird nur an registrierte Teilnehmende gesendet.",
+  "provider.events.linkHint": "Zoom-, Teams- oder anderer Sitzungslink. Der Link wird nur an bestätigte Teilnehmende gesendet.",
   "provider.events.timezoneLabel": "Zeitzone",
   "provider.events.notesLabel": "Hinweise für Teilnehmende",
   "provider.events.publish": "Veranstaltung veröffentlichen",
@@ -694,23 +742,15 @@ const messages = {
   "provider.myServices.categoryPendingNotice":
     "Deine Kategorieverifizierung wird geprüft. Du kannst Leistungen hinzufügen, sobald sie genehmigt ist.",
   "provider.myServices.categoryActionNotice":
-    "Eine Prüfperson benötigt eine Aktualisierung deiner Verifizierung. Prüfe das Verifizierungszentrum, bevor du eine Leistung hinzufügst.",
+    "Eine Prüfperson braucht eine Aktualisierung deiner Verifizierung. Prüfe das Verifizierungszentrum, bevor du eine Leistung hinzufügst.",
   "provider.myServices.priceLocked": "Preis nach Kauf gesperrt",
   "provider.verification.fileTooLargeNamed": "{name} ist größer als 5 MB.",
   "provider.verification.selectedCount": "Dokumente zum Hochladen: {count}",
-  "provider.events.info":
-    "Plattform-Sitzungen werden von Germany Assist verwaltet. Mit „Deine Veranstaltung“ markierte Events kannst du selbst bearbeiten und verwalten.",
-  "provider.events.openRegistration": "Offen für Anmeldungen",
-  "provider.events.recordingsAvailable": "Abgeschlossene Sitzungen",
   "provider.events.loading": "Veranstaltungen werden geladen…",
   "provider.events.emptyTitle": "Keine Veranstaltungen in dieser Ansicht",
   "provider.events.emptyText":
     "Neue Plattform- und Anbieter-Veranstaltungen erscheinen hier, sobald sie veröffentlicht sind.",
-  "provider.events.freeBadge": "KOSTENLOS",
   "provider.events.liveSoon": "Live in Kürze",
-  "provider.events.closed": "Geschlossen",
-  "provider.events.register": "Anmelden",
-  "provider.events.alwaysRecorded": "Aufzeichnung inklusive",
   "provider.events.host": "Gastgeber",
   "provider.events.deadline": "Anmeldeschluss",
   "provider.events.capacity": "Kapazität",
@@ -735,7 +775,7 @@ const messages = {
     "Die Aufzeichnung erscheint hier, sobald sie veröffentlicht ist.",
 
   // Profile
-  "provider.profile.title": "Mein Profil",
+  "provider.profile.title": "Dein Profil",
   "provider.profile.subtitle": "Dein öffentliches Geschäftsprofil und die privaten Angaben, die Germany Assist für Rechnungen und Auszahlungen nutzt. Konto, Passwort und Benachrichtigungen liegen in den Einstellungen.",
   "provider.profile.viewPublic": "Öffentliches Profil ansehen",
   "provider.profile.privateDetails":
@@ -796,17 +836,17 @@ const messages = {
 
   // Verification
   "provider.verification.subtitle":
-    "Lade hier deine Identitäts- und Kategoriedokumente hoch. Eine Prüfperson prüft jede Anfrage manuell.",
+    "Prüfe deine Verifizierungsanfragen und reiche Identitäts- oder Kategoriedokumente ein.",
   "provider.verification.requested": "Neues Dokument angefordert",
   "provider.verification.typeIdentity": "Identitätsverifizierung",
   "provider.verification.typeCategory": "Kategorieverifizierung",
-  "provider.verification.typeBadge": "Badge-Verifizierung",
-  "provider.verification.badgesCardTitle": "Badges",
+  "provider.verification.typeBadge": "Abzeichen-Verifizierung",
+  "provider.verification.badgesCardTitle": "Abzeichen",
   "provider.verification.badgesAutomatic": "Automatisch",
   "provider.verification.badgesCardHint":
     "Wird automatisch vergeben, sobald ein Nachweis genehmigt ist.",
   "provider.verification.badgesAutomaticNote":
-    "Du musst keinen separaten Badge-Antrag stellen. Passende Badges werden automatisch vergeben, sobald ein Nachweis genehmigt ist.",
+    "Du musst keinen separaten Abzeichen-Antrag stellen. Passende Abzeichen werden automatisch vergeben, sobald ein Nachweis genehmigt ist.",
   "provider.verification.noneSubmitted":
     "Du hast noch keine Verifizierungsdokumente eingereicht.",
   "provider.verification.identityMissing":
@@ -815,7 +855,7 @@ const messages = {
     "Eine Prüfperson benötigt eine Aktualisierung: {notes}",
   "provider.verification.reviewerGeneric":
     "Eine Prüfperson benötigt ein aktualisiertes Dokument für eine deiner Verifizierungsanfragen.",
-  "provider.verification.uploadNow": "Jetzt hochladen →",
+  "provider.verification.uploadNow": "Jetzt hochladen",
   "provider.verification.loading":
     "Verifizierungsanfragen werden geladen…",
   "provider.verification.noDocuments": "Keine Dokumente hinterlegt",
@@ -916,7 +956,7 @@ const messages = {
     "Wird für Login, Benachrichtigungen und Rechnungen verwendet",
   "provider.settings.changePassword": "Passwort ändern",
   "provider.settings.passwordHint":
-    "Verwende mindestens 8 Zeichen mit Großbuchstaben, Zahlen und Sonderzeichen.",
+    "Verwende mindestens 8 Zeichen mit Groß- und Kleinbuchstaben, einer Zahl und einem Sonderzeichen.",
   "provider.settings.currentPassword": "Aktuelles Passwort",
   "provider.settings.confirmNew": "Neues Passwort bestätigen",
   "provider.settings.togglePassword": "Passwortsichtbarkeit umschalten",
@@ -937,7 +977,7 @@ const messages = {
     "Sicher gespeichert und nur für Auszahlungen verwendet.",
   "provider.settings.savePayout": "Auszahlungsdaten speichern",
   "provider.settings.payoutNote":
-    "Die Mindestauszahlung beträgt 50 €. Die Bearbeitung dauert 1–3 Werktage und Auszahlungen sind kostenlos.",
+    "Die Mindestauszahlung beträgt 50 €. Auszahlungen werden vom Germany-Assist-Team manuell geprüft und ausgezahlt und sind kostenlos.",
   "provider.settings.regionTitle": "Sprache & Region",
   "provider.settings.regionHint":
     "Wird für Datumsangaben, Fristen und Planung verwendet",
@@ -1005,7 +1045,7 @@ const messages = {
   "provider.verification.hubSubtitle": "Verwalte deine beruflichen Nachweise und deine Identität",
   "provider.verification.core": "Kernverifizierung",
   "provider.verification.identityShort": "Identität",
-  "provider.verification.categoryBadges": "Kategorie-Badges",
+  "provider.verification.categoryBadges": "Kategorieabzeichen",
   "provider.verification.fullyVerified": "Vollständig verifiziert: {label}",
   "provider.verification.reviewing": "Prüfung läuft",
   "provider.verification.reviewingText": "Unser Team prüft deine Dokumente.",
@@ -1036,7 +1076,7 @@ const messages = {
   "provider.docs.group.account": "Konto",
   "provider.docs.help.title": "Noch nicht weitergekommen?",
   "provider.docs.help.text":
-    "Schicke dem Support die Seite und was du tun wolltest; der Bericht enthält die aktuelle URL.",
+    "Schicke dem Support, was passiert ist, und die Seite, Bestellung oder Leistung, die du dem Bericht hinzufügst. Berichte erscheinen unter Deine Berichte mit einer Referenznummer und einem Status.",
   "provider.docs.help.label": "Problem melden",
 
   "provider.docs.gettingStarted.title": "Erste Schritte",
@@ -1055,50 +1095,50 @@ const messages = {
   "provider.docs.gettingStarted.s4Title":
     "Verifiziere einen Kategorienachweis",
   "provider.docs.gettingStarted.s4Text":
-    "Wähle die Kategorie, die du anbieten möchtest, und einen akzeptierten Nachweis. Nur genehmigte Kategorien können angeboten werden. Passende Badges werden automatisch vergeben, sobald ein Nachweis genehmigt ist. Du kannst Identitäts- und Kategorieanfragen im selben Durchgang einreichen.",
+    "Wähle die Kategorie, die du anbieten möchtest, und einen akzeptierten Nachweis. Nur genehmigte Kategorien können angeboten werden. Passende Abzeichen werden automatisch vergeben, sobald ein Nachweis genehmigt ist. Du kannst Identitäts- und Kategorieanfragen im selben Durchgang einreichen.",
   "provider.docs.gettingStarted.s5Title":
     "Veröffentliche deine erste Leistung",
   "provider.docs.gettingStarted.s5Text":
-    "Sobald deine Identität und Kategorie genehmigt sind, erstelle eine Leistung und reiche sie zur Prüfung ein. Ihr Status erscheint unter Meine Leistungen. Ein genehmigtes, veröffentlichtes Angebot schließt die Einrichtung ab.",
+    "Sobald deine Identität und Kategorie genehmigt sind, erstelle eine Leistung und reiche sie zur Prüfung ein. Ihr Status erscheint unter „Deine Leistungen“. Ein genehmigtes, veröffentlichtes Angebot schließt die Einrichtung ab.",
   "provider.docs.gettingStarted.note":
-    "Empfohlene Aufgaben, die nicht zum Abschluss der Einrichtung erforderlich sind: Hinterlege Auszahlungsdaten unter Einstellungen → Zahlung & Abrechnung (Auszahlungen erfolgen per manueller Überweisung, sobald dein Guthaben den Mindestbetrag von €50 erreicht), aktiviere die Zwei-Faktor-Authentifizierung in den Einstellungen und lade dein Team ein, wenn du ein Unternehmens- oder Schulkonto besitzt. Verifizierungen werden manuell geprüft; eine feste Prüfdauer gibt es nicht.",
+    "Empfohlene Aufgaben, die nicht zum Abschluss der Einrichtung erforderlich sind: Hinterlege Auszahlungsdaten unter Zahlung & Abrechnung in den Einstellungen (Auszahlungen erfolgen per manueller Überweisung, sobald dein Guthaben den Mindestbetrag von €50 erreicht), aktiviere die Zwei-Faktor-Authentifizierung in den Einstellungen und lade dein Team ein, wenn du ein Unternehmens- oder Schulkonto besitzt. Verifizierungen werden manuell geprüft; eine feste Prüfdauer gibt es nicht.",
 
   "provider.docs.dashboard.title": "Starte mit deinem Dashboard",
   "provider.docs.dashboard.summary":
     "Die Startseite macht aus Bestellungen, Leistungen und Guthaben die nächste Aufgabe.",
-  "provider.docs.dashboard.s1Title": "Lies Handlungsbedarf.",
+  "provider.docs.dashboard.s1Title": "Mit deinem nächsten Schritt starten.",
   "provider.docs.dashboard.s1Text":
-    "Neue Dienstleister sehen eine Einrichtungs-Karte mit ihrem nächsten Schritt und einem Link zum Einrichtungsleitfaden. Anzunehmende Bestellungen, aktive Bestellungen und offene Streitfälle stehen unter Handlungsbedarf. Öffne eine Bestellzeile oder folge dem Streitlink, um Fälle in Prüfung anzusehen.",
-  "provider.docs.dashboard.s2Title": "Prüfe die Übersichtskarten.",
-  "provider.docs.dashboard.s2Text": "Inhaber und Teammitglieder mit Finanzzugriff sehen verfügbares Guthaben, geschützte Zahlungen und Monatsumsatz. Mitglieder ohne Finanzzugriff sehen stattdessen aktive Bestellungen, anzunehmende Bestellungen und Leistungszahlen.",
-  "provider.docs.dashboard.s3Title": "Nutze die Aktionen der Seite.",
-  "provider.docs.dashboard.s3Text": "Öffne Leistungen und Events über ihre Bereiche oder öffne Finanzen in der Seitenleiste, wenn deine Rolle Finanzzugriff hat. Leistung hinzufügen erscheint, sobald deine Identität und Kategorie genehmigt sind; bis dahin zeigt das Dashboard stattdessen deinen nächsten Schritt.",
+    "Neue Dienstleister sehen eine Einrichtungs-Karte mit dem nächsten erforderlichen Schritt und einem Link zum Einrichtungsleitfaden; Teammitglieder sehen sie nicht. Die Karte erscheint vor dem übrigen Dashboard.",
+  "provider.docs.dashboard.s2Title": "Lies Handlungsbedarf.",
+  "provider.docs.dashboard.s2Text": "Handlungsbedarf steht direkt unter der Einrichtungs-Karte. Jede Zeile erklärt, warum sie dort steht: ausstehende Annahme mit Annahme-Countdown, aktive Arbeit, die bald fällig oder überfällig ist, ein offener Streitfall in Prüfung oder eine vom Kunden angefragte Stornierung. Wähle eine Zeile, um die Bestellung zu öffnen; wenn nichts auf dich wartet, zeigt die Karte Du bist auf dem neuesten Stand.",
+  "provider.docs.dashboard.s3Title": "Überblick, Leistungen und Veranstaltungen prüfen.",
+  "provider.docs.dashboard.s3Text": "Unter der Warteschlange sehen Inhaber und Teammitglieder mit Finanzzugriff die Einnahmenübersicht und den Untertitel zu Einnahmen, Bestellungen und Leistungen; Mitglieder nur für den Betrieb sehen den Überblick zu Bestellungen, Leistungen und Kundenaktivität. Das Leistungs-Panel zeigt aktive Angebote, Bewertungen und aktive Kunden, und die Veranstaltungs-Karte zeigt die nächste Veranstaltung oder Keine kommenden Veranstaltungen. Abzeichen erscheinen nur, wenn du aktive Abzeichen hast; eine leere Abzeichen-Karte gibt es nicht.",
   "provider.docs.dashboard.s4Title": "Öffne das Kontomenü über dein Profilbild.",
   "provider.docs.dashboard.s4Text": "Wähle das Profilbild in der oberen Leiste des Dashboards oder im Header der Hauptseite, um dasselbe Kontomenü zu öffnen. Es führt zu Profil, Dashboard und Startseite und enthält Abmelden.",
   "provider.docs.dashboard.note":
-    "Das Badge im Verifizierungszentrum erscheint, wenn ein Dokument oder eine Kategorie Aufmerksamkeit braucht.",
+    "Das Abzeichen im Verifizierungszentrum erscheint, wenn ein Dokument oder eine Kategorie Aufmerksamkeit braucht.",
 
   "provider.docs.verification.title": "Lass dich verifizieren",
   "provider.docs.verification.summary":
-    "Identitäts- und Kategoriedokumente schalten das Verifiziert-Badge und die Kategorien frei, die du verkaufen kannst.",
+    "Identitäts- und Kategoriedokumente schalten das Verifizierungsabzeichen und die Kategorien frei, die du verkaufen kannst.",
   "provider.docs.verification.s1Title": "Wähle den Typ.",
   "provider.docs.verification.s1Text":
-    "Im Verifizierungszentrum zeigt der Hinweis oben deinen nächsten Verifizierungsschritt. Lade Identitätsdokumente hoch oder wähle eine Kategorie und einen akzeptierten Nachweis – als PDF, JPG oder PNG mit jeweils maximal 5 MB. Pro Anfrage kannst du bis zu 10 Dateien hochladen, und Unternehmenskonten fügen ihre Gewerbeanmeldung zusammen mit dem Ausweisdokument bei.",
+    "Im Verifizierungszentrum stehen deine Verifizierungsanfragen über dem Formular und zeigen deinen nächsten Schritt. Lade Identitätsdokumente hoch oder wähle eine Kategorie und einen akzeptierten Nachweis als PDF, JPG oder PNG mit bis zu 5 MB pro Datei. Jede Anfrage akzeptiert bis zu 10 Dateien, und Unternehmenskonten fügen ihre Gewerbeanmeldung neben dem Ausweisdokument bei.",
   "provider.docs.verification.s2Title": "Wähle den Nachweis.",
   "provider.docs.verification.s2Text":
     "Du kannst eine Kategorieanfrage einreichen, bevor deine Identität genehmigt ist – beides kann im selben Durchgang gesendet werden. Wähle für die Kategorie die Kategorie und den Nachweis, den du einreichst. Eine Prüfperson genehmigt zuerst deine Identitätsanfrage, daher wartet die Kategorie in der Prüfung. Jede Kategorieanfrage ist eine Hauptkategorie; eine Nebenkategorie gibt es nicht.",
   "provider.docs.verification.s3Title": "Einreichen und verfolgen.",
   "provider.docs.verification.s3Text":
-    "Reiche zur Prüfung ein. Solange ein Antrag läuft oder genehmigt ist, kann er nicht erneut eingereicht werden; nach einer Ablehnung füllt Erneut einreichen einen neuen Antrag für genau diesen Nachweis vor, und bei einer Nachforderung aktualisiert Ersatz hochladen diesen Nachweis. Bei genehmigter Verifizierung erscheint eine Genehmigungsübersicht statt eines aktiven Formulars. Jeder Nachweis zeigt Status, Dokumente und Prüfernotiz; frühere Anträge findest du unter Frühere Anträge.",
+    "Reiche zur Prüfung ein. Solange ein Antrag läuft oder genehmigt ist, kann er nicht erneut eingereicht werden; nach einer Ablehnung füllt Erneut einreichen einen neuen Antrag für genau diesen Nachweis vor, und bei einer Nachforderung aktualisiert Ersatz hochladen diesen Nachweis. Sind alle aktuellen Typen genehmigt, zeigt die Seite eine Genehmigungsübersicht mit Nachweis- und Antragszahlen statt eines aktiven Formulars; wenn du ein weiteres Dokument einreichen kannst, nutze Weiteres Dokument einreichen. Jeder Nachweis zeigt Status, Dokumente und Prüfernotiz; frühere Anträge findest du unter Frühere Anträge.",
   "provider.docs.verification.note":
-    "Badges werden automatisch vergeben, wenn der passende Nachweis freigegeben ist; du kannst kein Badge separat beantragen.",
+    "Abzeichen werden automatisch vergeben, wenn der passende Nachweis freigegeben ist; du kannst kein Abzeichen separat beantragen. Im Profil zeigt eine genehmigte Verifizierung denselben Hinweis zu automatischen Abzeichen mit Verifizierungszentrum öffnen statt Verifizierung starten.",
 
   "provider.docs.services.title": "Leistung veröffentlichen und verwalten",
   "provider.docs.services.summary":
     "Eine Leistung geht von Entwurf über Prüfung zu live – und du kannst sie jederzeit pausieren.",
   "provider.docs.services.s1Title": "Erstelle die Leistung.",
   "provider.docs.services.s1Text":
-    "Wähle Leistung hinzufügen und dann Leistung für ein einmaliges Angebot oder Kurs für Termin-Kohorten.",
+    "Wähle Leistung hinzufügen und dann Leistung für ein einmaliges Angebot oder Kurs für Termin-Kohorten. Die Seite Neue Leistung behält eine Seitenüberschrift, nutzt eine einzelne Karte mit Trennlinien statt verschachtelter Panels und hält Live-Vorschau neben dem Formular.",
   "provider.docs.services.s2Title": "Beschreibe das Angebot.",
   "provider.docs.services.s2Text":
     "Füge Medien, Titel, Kategorie, Preis, Umfang und Lieferzeit hinzu. Ein Titelbild ist erforderlich; zusätzlich sind bis zu fünf Galeriebilder und ein kurzes Video möglich. Wählbar sind nur Kategorien mit freigegebener Verifizierung. Bei einer einmaligen Leistung braucht jedes Paket einen Namen mit 3–100 Zeichen, der innerhalb der Leistung eindeutig ist, sowie einen Preis und eine Lieferfrist. Der Preisschritt zeigt den Prozentsatz der Germany-Assist-Provision und den Nettobetrag, den du für jedes Paket oder jede Kohorte erhältst.",
@@ -1110,33 +1150,34 @@ const messages = {
     "Sende die Leistung im letzten Schritt zur Prüfung. Das Germany-Assist-Team prüft sie, bevor sie in der Suche erscheint. Schlägt die Validierung fehl, listet der Prüfschritt jeden Punkt auf, den du korrigieren musst, damit du zurückgehen und ihn beheben kannst.",
   "provider.docs.services.s5Title": "Verwalte sie im Alltag.",
   "provider.docs.services.s5Text":
-    "In Meine Services kannst du Leistungen durchsuchen und seitenweise anzeigen, bearbeiten und teilen; nur das Inhaberkonto kann sie pausieren und fortsetzen. Archivierte Leistungen sind schreibgeschützt, und bei einer abgelehnten Leistung wird der Grund zur Korrektur angezeigt.",
+    "Unter „Deine Leistungen“ kannst du Leistungen durchsuchen und seitenweise anzeigen, bearbeiten und teilen; nur das Inhaberkonto kann sie pausieren und fortsetzen. Archivierte Leistungen sind schreibgeschützt, und bei einer abgelehnten Leistung wird der Grund zur Korrektur angezeigt.",
   "provider.docs.services.note":
     "Das erste Bild ist das Titelbild, und Medienänderungen werden beim Absenden gespeichert. Sitzungskalender gelten nur für Kursdurchgänge; einmalige Leistungen basieren auf Paketen.",
 
   "provider.docs.orders.title": "Bestellung annehmen und liefern",
   "provider.docs.orders.summary":
     "Bei jeder Bestellung liegen zwei Entscheidungen bei dir: annehmen und dann liefern.",
-  "provider.docs.orders.s1Title": "Annehmen oder ablehnen.",
+  "provider.docs.orders.s1Title": "Wähle die richtige Ansicht.",
   "provider.docs.orders.s1Text":
-    "Neue Bestellungen stehen unter Ausstehend mit einem Annahme-Countdown. Auftrag annehmen startet die Arbeit. Ablehnen findest du im Menü Weitere Aktionen der Zeile, braucht einen Grund und gibt die Zahlung an den Kunden zurück. Nach Ablauf der Frist sind Annehmen und Ablehnen nicht mehr verfügbar; der Server weist späte Antworten ab. Fristen und Countdowns bleiben in jeder Bestellansicht sichtbar, auch im Chat, und E-Mails oder Hinweise im Benachrichtigungszentrum kommen 24 Stunden vor beiden Fristen.",
-  "provider.docs.orders.s2Title": "Mit Kontext liefern.",
+    "Bestellungen hat fünf Ansichten mit Zahlen vom Server: Alle zeigt jeden Status einschließlich stornierter und erstatteter Bestellungen; Handlungsbedarf zeigt Bestellungen, die auf die Annahme warten, Bestellungen mit Stornierungsanfrage des Kunden und Bestellungen mit aktivem Streitfall; In Bearbeitung zeigt aktive Bestellungen und Bestellungen, die auf die Bestätigung warten; Abgeschlossen zeigt abgeschlossene Bestellungen; Geschlossen zeigt stornierte und erstattete Bestellungen. Suche, Leistungsart und Sortierung laufen auf dem Server über die gesamte Treffermenge, und Ansicht, Suche, Art, Sortierung und Seite bleiben in der Seitenadresse, sodass Neuladen, Zurück/Vor und geteilte Links sie behalten.",
+  "provider.docs.orders.s2Title": "Annehmen oder ablehnen.",
   "provider.docs.orders.s2Text":
-    "Wähle bei einer aktiven Bestellung Liefern, ergänze eine Liefernotiz und bestätige. Die Notiz wird im Bestellchat gepostet.",
-  "provider.docs.orders.s3Title": "Stornierung bearbeiten.",
-  "provider.docs.orders.s3Text": "Wenn der Kunde storniert, stimme der Stornierung im Menü Weitere Aktionen zu oder behalte die Bestellung mit optionaler Notiz. Bei einer aktiven Bestellung kannst du sie auch über Weitere Aktionen selbst stornieren; ein Grund ist erforderlich und wird mit dem Kunden geteilt. Bei einem offenen Streitfall ist Stornieren gesperrt; nach Erfolg wird der Kunde benachrichtigt, die Zahlung zurückgegeben und die Bestellung geschlossen.",
-  "provider.docs.orders.s4Title": "Abgeschlossene Bestellungen verfolgen.",
+    "Neue Bestellungen warten unter Handlungsbedarf mit einem Annahme-Countdown. Bestellung annehmen startet die Arbeit. Ablehnen findest du im Menü Weitere Aktionen der Zeile, braucht einen Grund und gibt die Zahlung an den Kunden zurück. Nach Ablauf der Frist sind Annehmen und Ablehnen nicht mehr verfügbar; der Server weist späte Antworten ab. Annahme- und Abschlussfristen bleiben sichtbar, solange sie gelten, auch im Chat, und E-Mails oder Hinweise im Benachrichtigungszentrum kommen 24 Stunden vor beiden Fristen.",
+  "provider.docs.orders.s3Title": "Mit Kontext liefern.",
+  "provider.docs.orders.s3Text":
+    "Bei einer aktiven Bestellung ist Liefern die Hauptaktion in der Zeile. Ergänze eine Liefernotiz und bestätige; die Notiz wird im Bestellchat gepostet. Fristen folgen dem Bestellstatus: Wartet auf Annahme zeigt Annahme-Countdown und Annehmen bis, aktive Bestellungen zeigen Fertig bis mit Überfällig oder Bald fällig, wenn zutreffend, Wartet auf Bestätigung zeigt das Ende der Prüfung, und abgeschlossene, stornierte und erstattete Bestellungen zeigen keine Frist.",
+  "provider.docs.orders.s4Title": "Stornierungen und Streitfälle bearbeiten.",
   "provider.docs.orders.s4Text":
-    "Eine abgeschlossene Bestellung behält Titel und Status Abgeschlossen in dieser Liste. Die Bestätigung des Kunden gibt die Netto-Auszahlung frei, die in Finanzen erscheint.",
+    "Wenn der Kunde storniert, stimme der Stornierung zu oder behalte die Bestellung über Weitere Aktionen, mit optionaler Notiz. Bei einer aktiven Bestellung kannst du sie auch über Weitere Aktionen stornieren; ein Grund ist erforderlich und wird mit dem Kunden geteilt. Bei einem offenen Streitfall ist Stornieren gesperrt; nach Erfolg wird der Kunde benachrichtigt, die Zahlung zurückgegeben und die Bestellung geschlossen. Bestellungen mit aktivem Streitfall erscheinen unter Handlungsbedarf mit der Kennzeichnung Strittig. Nach Klärung des Streitfalls bleibt die Bestellung in ihrer Statusansicht mit dem Hinweis Streitfall geklärt; öffne Streitfälle in der Seitenleiste für den vollständigen Fall.",
   "provider.docs.orders.note":
-    "Die Bestell-Tabs spiegeln die Seitenadresse (?status=…) und zeigen Live-Zahlen vom Server, sodass Neuladen, Zurück/Vor und geteilte Links die gewählte Ansicht behalten. Fristen, Countdowns und Aktionen sind auf Desktop und Mobil gleich. Zeitplan-Bestellungen verlinken aus derselben Zeile direkt in den Kohorten-Arbeitsbereich.",
+    "Ansichten und Filter bleiben in der Seitenadresse: Neuladen, Zurück/Vor und geteilte Links stellen die gewählte Ansicht, Suche, Art, Sortierung und Seite wieder her. Die Zahlen kommen für die gesamte Treffermenge vom Server. Alte ?status=-Links öffnen die passende Ansicht mit einer entfernbaren Kennzeichnung Status, die den exakten Statusfilter beibehält; ?status=disputed zeigt nur aktive Streitfälle. Abgeschlossene Bestellungen behalten Titel und Status Abgeschlossen in dieser Liste; die Bestätigung des Kunden gibt die Netto-Auszahlung frei, die in Finanzen erscheint.",
 
   "provider.docs.messages.title": "Mit Kunden sprechen",
   "provider.docs.messages.summary":
     "Bestell- und Servicekontext, Dateien und Anrufe bleiben in einem Gespräch.",
   "provider.docs.messages.s1Title": "Öffne den richtigen Thread.",
   "provider.docs.messages.s1Text":
-    "Suche Kunden oder öffne ein Gespräch aus einer Bestellung, einem Zeitplan oder einer Leistungsseite. Bestell- oder Service-Badge und die zugehörige Karte halten den Kontext sichtbar, inklusive Bestellfrist; wähle die verknüpfte Bestellnummer oder Bestellung ansehen, um die Bestellung zu öffnen.",
+    "Suche in Unterhaltungen oder öffne ein Gespräch aus einer Bestellung, einem Zeitplan oder einer Leistungsseite. Bestell- oder Service-Kennzeichnung und die zugehörige Karte halten den Kontext sichtbar, inklusive Bestellfrist; wähle die verknüpfte Bestellnummer oder Bestellung ansehen, um die Bestellung zu öffnen. Auf dem Desktop wird die neueste Unterhaltung nur dann automatisch ausgewählt, wenn sie bereits gelesen ist; ungelesene Unterhaltungen bleiben ungelesen, bis du sie öffnest.",
   "provider.docs.messages.s2Title": "Antworte mit Dateien.",
   "provider.docs.messages.s2Text":
     "Schreibe bis zu 1000 Zeichen, hänge bis zu fünf Dateien an und sende. Enter sendet die Nachricht. Anhänge lassen sich aus der Nachricht herunterladen, und deine Nachrichten zeigen Gesendet, bis der andere Teilnehmer sie liest, danach Gesehen.",
@@ -1147,13 +1188,13 @@ const messages = {
   "provider.docs.messages.s4Text":
     "Eine Service-Anfrage ist Vorverkauf: Ein Kunde kann zu genau einer freigegebenen, nicht pausierten Leistung vor dem Kauf fragen; lesen können sie nur dieser Kunde, dein Root-Konto und die Teilnehmenden. Bestell-Threads setzen einen Kauf voraus, Zeitplan-Threads eine Buchung, und beide sind auf Käufer bzw. gebuchte Mitglieder und dein Team beschränkt. Hat der Kunde die Leistung bestellt, verlinkt die Service-Karte auf den Bestell-Thread statt auf die Vorverkaufs-Anfrage.",
   "provider.docs.messages.note":
-    "Anbieter können keine Anfragen starten, und ein Kunde kann eine Anfrage nicht an die Leistung eines anderen Anbieters hängen.",
+    "Anbieter können keine Anfragen starten, und ein Kunde kann eine Anfrage nicht an die Leistung eines anderen Anbieters hängen. Auf dem Desktop öffnet sich die neueste Unterhaltung automatisch nur, wenn sie bereits gelesen ist; ungelesene Unterhaltungen bleiben ungelesen, bis du sie öffnest.",
 
   "provider.docs.disputes.title": "Auf einen Streitfall antworten",
   "provider.docs.disputes.summary":
     "Deine Antwort und Belege prüft ein Admin, bevor über die Bestellung entschieden wird.",
   "provider.docs.disputes.s1Title": "Lies die Forderung.",
-  "provider.docs.disputes.s1Text": "Öffne Streitfälle und lies den übersetzten Grund, die Beschreibung des Kunden, seine Anhänge und die zugehörige Bestellung. Die Karte zeigt Bestellbetrag, Kundendaten und deine Antwortfrist.",
+  "provider.docs.disputes.s1Text": "Öffne Streitfälle und lies den übersetzten Grund, die Beschreibung des Kunden, seine Anhänge und die zugehörige Bestellung. Die Karte zeigt den Bestellstatus als übersetztes Abzeichen, den Bestellbetrag, Kundendaten sofern verfügbar und deine Antwortfrist.",
   "provider.docs.disputes.s2Title": "Schreibe sachlich.",
   "provider.docs.disputes.s2Text": "Zwischen 2 und 2000 Zeichen: was wann geliefert wurde und was der Kunde erhalten hat. Jede Antwort wird im Fallverlauf gespeichert, sodass frühere Einträge beim Wiedereröffnen eines Streitfalls nicht verloren gehen.",
   "provider.docs.disputes.s3Title": "Füge Belege an.",
@@ -1166,10 +1207,10 @@ const messages = {
     "Freigegebene Zahlungen gelangen in dein verfügbares Guthaben, und Auszahlungen starten hier.",
   "provider.docs.finance.s1Title": "Richte das Auszahlungskonto ein.",
   "provider.docs.finance.s1Text":
-    "Trage Kontoinhaber, Bankname und IBAN vor der ersten Auszahlung unter Einstellungen → Zahlung & Abrechnung ein.",
+    "Trage Kontoinhaber, Bankname und IBAN vor der ersten Auszahlung unter Zahlung & Abrechnung in den Einstellungen ein.",
   "provider.docs.finance.s2Title": "Beantrage eine Auszahlung.",
   "provider.docs.finance.s2Text":
-    "Wähle Geld abheben, gib einen Betrag bis zu deinem verfügbaren Guthaben ein und bestätige. Der Mindestbetrag ist 50 € und es fallen keine Gebühren an. Ist die Schaltfläche deaktiviert, erklärt der Text daneben den Grund und verlinkt die Auszahlungsregeln. Jede Auszahlung zeigt ihre Referenz, nach Bearbeitung durch einen Admin auch Auszahlungsreferenz und Admin-Notiz auf Desktop und Mobil.",
+    "Wähle Guthaben auszahlen, gib einen Betrag bis zu deinem verfügbaren Guthaben ein und bestätige. Der Mindestbetrag ist 50 € und es fallen keine Gebühren an. Auszahlungen werden vom Germany-Assist-Team manuell geprüft und ausgezahlt. Du kannst stornieren, solange die Anfrage noch offen ist. Ist die Schaltfläche deaktiviert, erklärt der Text daneben den Grund und verlinkt die Auszahlungsregeln. Jede Auszahlung zeigt ihre Referenz, nach Bearbeitung durch einen Admin auch Auszahlungsreferenz und Admin-Notiz auf Desktop und Mobil.",
   "provider.docs.finance.s3Title": "Behalte den Nachweis.",
   "provider.docs.finance.s3Text":
     "Transaktionen lassen sich über der Verlaufstabelle nach Status und Von-/Bis-Datum filtern; ein Filterwechsel springt auf Seite 1 und Filter löschen setzt die Ansicht zurück. Transaktionen zeigen Brutto- und Nettobeträge mit Seitensteuerung für längere Verläufe. Auf kleinen Bildschirmen wird die Aufschlüsselung Bestellungen nach Status zu gestapelten Zeilen. Drucke eine Quittung pro Zeile oder exportiere die gefilterten Transaktionen als CSV.",
@@ -1185,7 +1226,7 @@ const messages = {
   "provider.docs.profile.s2Text": "Füge geschäftliche E-Mail und Telefon hinzu und vervollständige die privaten rechtlichen Angaben: eingetragener Firmenname, Registernummer, USt-IdNr. und eingetragene Adresse. Geschäftliche E-Mail und Telefon sind privat und nicht im öffentlichen Profil sichtbar. Die geschäftliche E-Mail ist unabhängig von deiner Anmelde-E-Mail; nur das Inhaberkonto kann Änderungen speichern.",
   "provider.docs.profile.s3Title": "Vorschau, Teilen und Einrichtung prüfen.",
   "provider.docs.profile.s3Text": "Nutze Öffentliches Profil ansehen, Profil teilen oder Link kopieren, um deine öffentliche Seite zu prüfen und zu teilen. Das Profil verlinkt auf Erste Schritte, den einzigen Einrichtungsleitfaden für deinen Fortschritt und die offenen Schritte. Teamvertretungen sehen dasselbe Profil mit einem Hinweis auf Nur-Lesen und ohne Bearbeiten-Aktion.",
-  "provider.docs.profile.note": "Private rechtliche Angaben werden nie in deinem öffentlichen Profil angezeigt. Die Zeitzone wird mit Einstellungen → Sprache & Region geteilt; Speichern auf einer Seite aktualisiert beide. Anmelde-E-Mail, Passwort, Zwei-Faktor-Authentifizierung und Benachrichtigungen werden in den Einstellungen verwaltet, nicht im Profil. Der Leistungen-Tab wurde entfernt — verwalte Angebote unter Meine Leistungen.",
+  "provider.docs.profile.note": "Private rechtliche Angaben werden nie in deinem öffentlichen Profil angezeigt. Die Zeitzone wird mit Sprache & Region in den Einstellungen geteilt; Speichern auf einer Seite aktualisiert beide. Anmelde-E-Mail, Passwort, Zwei-Faktor-Authentifizierung und Benachrichtigungen werden in den Einstellungen verwaltet, nicht im Profil. Der Leistungen-Tab wurde entfernt — verwalte Angebote unter „Deine Leistungen“.",
 
   "provider.docs.settings.title": "Konto sichern und einrichten",
   "provider.docs.settings.summary":
@@ -1195,7 +1236,7 @@ const messages = {
     "Richte die Authenticator-App ein, gib den sechsstelligen Code ein und verwahre die Wiederherstellungscodes.",
   "provider.docs.settings.s2Title": "Wähle deine Hinweise.",
   "provider.docs.settings.s2Text":
-    "Sechs Schalter filtern deine Anbieter-Hinweise: Streitfälle, Bestellungen, Auszahlungen, Verifizierung, Kundennachrichten und Badge-Updates. Ist ein Typ aus, erhältst du dazu keine neuen Hinweise und E-Mails; bereits erhaltene bleiben im Feed.",
+    "Sechs Schalter filtern deine Anbieter-Hinweise: Streitfälle, Bestellungen, Auszahlungen, Verifizierung, Kundennachrichten und Abzeichen-Updates. Ist ein Typ aus, erhältst du dazu keine neuen Hinweise und E-Mails; bereits erhaltene bleiben im Feed.",
   "provider.docs.settings.s3Title": "Setze Auszahlung und Region.",
   "provider.docs.settings.s3Text":
     "Speichere Kontoinhaber, Bank und IBAN unter Zahlung & Abrechnung; stelle Sprache und Zeitzone unter Sprache & Region ein. Die Zeitzone wird mit deinem Profil geteilt. Auf einem Gerät ohne gespeicherte Sprachwahl wird beim Anmelden die in den Einstellungen gespeicherte Sprache übernommen; eine bewusst im Umschalter gewählte Sprache bleibt erhalten, und Speichern des Regionsformulars speichert die aktuelle Sprache im Konto. Deine Anmelde-E-Mail ist hier schreibgeschützt; die geschäftliche E-Mail bearbeitest du im Profil.",
@@ -1231,7 +1272,7 @@ const messages = {
     "{count} angemeldet · {capacity} Plätze",
   "provider.timeline.redirectFailed":
     "Diese Timeline konnte nicht geöffnet werden. Sie wurde möglicherweise archiviert.",
-  "provider.timeline.backToServices": "Zurück zu meinen Services",
+  "provider.timeline.backToServices": "Zurück zu deinen Leistungen",
   "provider.timeline.loading": "Timeline wird geöffnet…",
   "provider.timeline.loadingComments": "Kommentare werden geladen…",
   "provider.timeline.noComments":
@@ -1313,7 +1354,6 @@ const messages = {
   "provider.orders.acceptWithinMinutes": "Annehmen innerhalb von {minutes} Min.",
   "provider.orders.acceptHint":
     "Nimm an, um zu starten. Wenn du ablehnst, wird der Kunde erstattet und die Bestellung geschlossen.",
-  "provider.orders.completeBy": "Fertig bis {date}",
   "provider.orders.reviewEnds": "Kundenprüfung endet {date}",
   "provider.orders.cancellationRequested": "Kunde hat Stornierung angefragt",
   "provider.orders.cancellationBannerTitle":
@@ -1346,10 +1386,9 @@ const messages = {
   "provider.orderDetail.deliveredAt": "Geliefert",
   "provider.orderDetail.completionDeadline": "Fertigstellungsfrist",
   "provider.orderDetail.acceptanceDeadline": "Annehmen bis",
-  "provider.dashboard.noBadges": "Noch keine Qualifikations-Badges. Füge Nachweise im Verifizierungszentrum hinzu, um Qualifikations-Badges zu erhalten.",
-  "provider.profile.badgesTitle": "Badges",
+  "provider.profile.badgesTitle": "Abzeichen",
   "provider.profile.badgesHint":
-    "Qualifikations-Badges bleiben aktiv, solange der Nachweis gültig ist; Leistungs-Badges werden regelmäßig neu bewertet.",
+    "Qualifikationsabzeichen bleiben aktiv, solange der Nachweis gültig ist; Leistungsabzeichen werden regelmäßig neu bewertet.",
   "provider.profile.qualificationBadge": "Qualifikation",
   "provider.profile.performanceBadge": "Leistung",
   "provider.profile.badgeAwarded": "Verliehen am {date}",
@@ -1431,7 +1470,7 @@ const messages = {
   "provider.verification.credentialLabel": "Nachweis, den du einreichst",
   "provider.verification.credentialHint": "Für diese Kategorie akzeptiert: {credentials}",
   "provider.verification.credentialBadgeHint":
-    "Wähle den Nachweis, auf dem dieser Badge-Antrag basiert.",
+    "Wähle den Nachweis, auf dem dieser Abzeichen-Antrag basiert.",
   "provider.verification.credentialRequired":
     "Wähle, welchen Nachweis du für diese Kategorie einreichst.",
   "provider.verification.selectCredential": "Nachweis auswählen",
@@ -1440,10 +1479,7 @@ const messages = {
   "provider.events.editSubtitle":
     "Aktualisiere die Details und veröffentliche die Aufzeichnung, sobald sie bereit ist.",
   "provider.events.recordingUrlLabel": "Aufzeichnungs-URL",
-  "provider.events.recordingUrlHint":
-    "Veröffentliche den Link nach der Session. Teilnehmende sehen ihn erst, wenn er gesetzt ist.",
-  "provider.events.recordingLocked":
-    "Sitzungen werden aufgezeichnet. Veröffentliche die Aufzeichnungs-URL nach der Sitzung, um sie verfügbar zu machen.",
+  "provider.events.recordingUrlHint": "Optional · veröffentliche die Aufnahme der Session für Teilnehmende nach dem Ende.",
   "provider.events.recordingRequired": "Noch keine Aufzeichnung. Füge die Aufzeichnungs-URL unter Bearbeiten hinzu, damit Teilnehmende sie ansehen können.",
   "provider.events.updated": "Event aktualisiert.",
   "provider.eventLibrary.recordingPendingBadge": "Aufzeichnung ausstehend",
@@ -1481,29 +1517,27 @@ const messages = {
   "provider.events.markCompleted": "Als abgeschlossen markieren",
   "provider.events.cancelEvent": "Veranstaltung absagen",
   "provider.events.archiveEvent": "Archivieren",
-  "provider.events.reactivate": "Reaktivieren",
   "provider.events.statusUpdated": "Veranstaltungsstatus aktualisiert.",
   "provider.events.statusConfirmTitle": "{action}?",
-  "provider.events.statusConfirmBody": "Status von {title} aktualisieren? Du kannst ihn später erneut ändern.",
   "provider.events.statusConfirmAction": "Bestätigen",
   "provider.docs.events.title": "Veranstaltungen erstellen und verwalten",
-  "provider.docs.events.summary": "Veröffentliche kostenlose Live-Sitzungen und verwalte die, die deine Praxis erstellt hat.",
+  "provider.docs.events.summary": "Veröffentliche kostenlose Live-Sitzungen und verwalte Anmeldungen, Aufzeichnungen und Kommentare. Inhaber und Vertretungen des Anbieters können die Veranstaltungen ihrer Organisation gleichermaßen verwalten.",
   "provider.docs.events.s1Title": "Veranstaltung erstellen.",
-  "provider.docs.events.s1Text": "Wähle Veranstaltung erstellen, gib Titel, Beschreibung, Datum, Start- und Endzeit, Zeitzone, Anmeldefrist, Kapazität (1–500), optional ein Veranstaltungsbild und den Teilnahme-Link ein und wähle Veranstaltung veröffentlichen. Die Endzeit muss am selben Tag nach der Startzeit liegen, und die Anmeldung stoppt bei 500 Teilnehmenden.",
-  "provider.docs.events.s2Title": "Eigene Veranstaltungen bearbeiten.",
-  "provider.docs.events.s2Text": "Plattform-Sitzungen sind schreibgeschützt. Bei Veranstaltungen mit der Kennzeichnung Deine Veranstaltung kannst du unter Bearbeiten Teilnahme-Link, hochgeladenes Veranstaltungsbild, Notizen, Aufzeichnungs-URL und Zeitplan ändern. Änderungen an Zeitplan oder Link benachrichtigen bestätigte Teilnehmende per E-Mail; das Veröffentlichen einer Aufzeichnungs-URL sendet ihnen eine E-Mail, sobald die Aufzeichnung verfügbar ist. Filtere die Liste nach Alle Gastgeber, Meine Veranstaltungen oder Plattform.",
-  "provider.docs.events.s3Title": "Status verwalten.",
-  "provider.docs.events.s3Text": "Aktive Veranstaltungen können als abgeschlossen markiert oder abgesagt werden. Eine Absage blendet die Veranstaltung aus und benachrichtigt bestätigte Teilnehmende per E-Mail. Abgeschlossene und abgesagte Veranstaltungen können archiviert werden. Archivierte Veranstaltungen sind für Anbieter schreibgeschützt; nur Admins können sie reaktivieren. Erinnerungs-E-Mails werden 24 Stunden und 1 Stunde vor Beginn gesendet.",
-  "provider.docs.events.note": "Öffne Details bei deiner Veranstaltung, um Anmeldungen zu sehen, einen Platz zu stornieren, CSV zu exportieren und Kommentare zu moderieren. Vergangene Sitzungen liegen im Tab Vergangene Sitzungen der Veranstaltungen, nicht in einem eigenen Bereich.",
+  "provider.docs.events.s1Text": "Wähle Veranstaltung erstellen und fülle das gemeinsame Formular aus: Titel, Beschreibung, Veranstaltungsbild, Datum, Start- und Endzeit, Zeitzone, Anmeldefrist, Kapazität und Teilnahme-Link. Das Formular prüft alle Felder vor dem Veröffentlichen und startet mit sinnvollen Werten (Datum in 14 Tagen, Frist zwei Tage davor, 18:00–19:00 Europe/Berlin, Kapazität 50, erlaubt sind 1–500). Jede Veranstaltung ist kostenlos — einen Preisfeld gibt es nicht. Die Aufzeichnungs-URL erscheint nur unter Bearbeiten nach der Sitzung; ihre Veröffentlichung benachrichtigt bestätigte Teilnehmende per E-Mail. Die Endzeit muss am selben Tag nach der Startzeit liegen, und der Teilnahme-Link wird nur an bestätigte Teilnehmende gesendet.",
+  "provider.docs.events.s2Title": "Veranstaltungen finden und filtern.",
+  "provider.docs.events.s2Text": "Nutze den einen Ansichtswechsel Veranstaltungen | Vergangene Sitzungen oben. In der Ansicht Veranstaltungen durchsucht das beschriftete Suchfeld Titel, Beschreibung und Gastgeber, Anzeigen filtert Alle Gastgeber, Deine Veranstaltungen und Plattform, und Status filtert Alle, Aktiv, Abgeschlossen, Abgesagt und Archiviert mit Anzahl. Kommende Veranstaltungen sortieren die nächste zuerst, vergangene die neueste zuerst. Eine gedämpfte Zusammenfassungszeile unter den Filtern zeigt die Zahlen deiner eigenen und der Plattform-Veranstaltungen, wenn sie nicht null sind — ohne Banner oder Statistikleiste. Aktualisieren lädt die aktuellen Filter und die Seite neu. Wähle Event-Leitfaden im Kopfbereich, um diesen Leitfaden zu öffnen.",
+  "provider.docs.events.s3Title": "Lebenszyklus und Status verfolgen.",
+  "provider.docs.events.s3Text": "Jede Karte zeigt die Zugehörigkeit (Deine Veranstaltung oder Plattform) und ihren Lebenszyklus: Kommend, Live in Kürze, Beendet — Abschluss ausstehend, Abgeschlossen, Aufzeichnung ausstehend, Aufzeichnung verfügbar, Abgesagt oder Archiviert. Vergangene aktive Veranstaltungen bleiben aktiv, bis du sie als abgeschlossen markierst; der Status wird nie automatisch geändert. Als abgeschlossen markieren steht bei aktiven eigenen Veranstaltungen auf der Karte und im Fuß der Details bereit. Veranstaltung absagen liegt im Menü Weitere Aktionen oder im Fuß der Details und fragt nach einer Bestätigung; eine Absage blendet die Veranstaltung aus öffentlichen Listen aus und benachrichtigt bestätigte Teilnehmende per E-Mail. Abgeschlossene und abgesagte Veranstaltungen können archiviert werden; archivierte Veranstaltungen sind für Anbieter schreibgeschützt und nur Admins können sie reaktivieren. Plattform-Veranstaltungen werden von Germany Assist verwaltet und sind für Anbieter schreibgeschützt. Erinnerungs-E-Mails werden 24 Stunden und 1 Stunde vor Beginn gesendet. Sowohl der Inhaber als auch Vertretungen des Anbieters können Veranstaltungen ihrer Organisation erstellen, bearbeiten und verwalten. Die Karten zeigen zudem die belegten Plätze in Prozent, damit fast volle und volle Termine sofort erkennbar sind.",
+  "provider.docs.events.note": "Die Aufzeichnungs-URL lässt sich nur unter Bearbeiten nach der Sitzung ändern. Jede Veranstaltung ist kostenlos — es wird kein Preis angezeigt. Vergangene Sitzungen liegen in der Ansicht Vergangene Sitzungen derselben Veranstaltungsseite. Wähle Event-Leitfaden im Kopfbereich der Veranstaltungen, um zu diesem Leitfaden zurückzukehren.",
   "provider.docs.timeline.title": "Kurs-Timelines verwalten",
   "provider.docs.timeline.summary": "Erstelle Kohorten, öffne den Mitgliederbereich und archiviere abgeschlossene Timelines.",
   "provider.docs.timeline.s1Title": "Timeline erstellen.",
-  "provider.docs.timeline.s1Text": "Öffne einen Kurs unter Meine Services oder auf seiner Timelines-Seite und wähle Timeline erstellen. Lege Bezeichnung, Preis, Kapazität, Anmeldeschluss, Start- und Enddatum fest.",
+  "provider.docs.timeline.s1Text": "Öffne einen Kurs unter Deine Leistungen oder auf seiner Timelines-Seite und wähle Timeline erstellen. Lege Bezeichnung, Preis, Kapazität, Anmeldeschluss, Start- und Enddatum fest.",
   "provider.docs.timeline.s2Title": "Updates posten und antworten.",
   "provider.docs.timeline.s2Text": "Öffne eine Timeline, um Updates zu posten, wichtige Beiträge anzupinnen und auf Kommentare von Mitgliedern zu antworten. Mitglieder sehen Updates und den Kohorten-Chat.",
   "provider.docs.timeline.s3Title": "Timeline archivieren.",
   "provider.docs.timeline.s3Text": "Nutze Archivieren auf einer Timeline-Karte, um sie zu Vergangen zu verschieben. Eingeschriebene Mitglieder behalten Zugriff auf Updates und Kohorten-Chat.",
-  "provider.docs.timeline.note": "Kohortendaten werden im Timeline-Dialog festgelegt; bearbeite das Kursangebot selbst unter Meine Services.",
+  "provider.docs.timeline.note": "Kohortendaten werden im Timeline-Dialog festgelegt; bearbeite das Kursangebot selbst unter Deine Leistungen.",
   "provider.dashboard.totalOrders": "Bestellungen gesamt",
   "provider.orderDetail.loadErrorTitle": "Wir konnten diese Bestellung nicht laden",
   "provider.orderDetail.loadErrorText": "Prüfe deine Verbindung und versuche es erneut.",
@@ -1556,33 +1590,33 @@ const messages = {
   "provider.docs.notifications.title": "Benachrichtigungen verfolgen",
   "provider.docs.notifications.summary":
     "Dein Benachrichtigungsfeed bündelt Bestell-, Streitfall-, Finanz-, Verifizierungs- und Plattformhinweise an einem Ort.",
-  "provider.docs.notifications.s1Title": "Ungelesene Hinweise lesen.",
+  "provider.docs.notifications.s1Title": "Den Feed ungelesener Hinweise lesen.",
   "provider.docs.notifications.s1Text":
-    "Benachrichtigungen öffnet bei Ungelesen. Nutze die Registerkarten Ungelesen, Alle und Gelesen mit Kategorie- und Zeitraum-Auswahl in einer Filterleiste, um den Feed einzugrenzen.",
+    "Benachrichtigungen öffnet beim Tab Ungelesen. Filtere nach Ungelesen, Alle oder Gelesen, Kategorie, Zeitraum oder Nur dringend; aktive Filter bleiben in der Seiten-URL und lassen sich löschen.",
   "provider.docs.notifications.s2Title": "Den zugehörigen Eintrag öffnen.",
   "provider.docs.notifications.s2Text":
-    "Wähle eine Benachrichtigung, um sie als gelesen zu markieren und zu ihrer Bestellung, ihrem Service, Streitfall, ihrer Nachricht, Finanz- oder Verifizierungsseite zu springen. Klappe Details auf, wenn ein Hinweis weitere Felder enthält.",
+    "Wähle den Titel oder eine Aktion einer Benachrichtigung, um sie als gelesen zu markieren und zu ihrer Bestellung, ihrem Service, Streitfall, ihrer Nachricht, Finanz- oder Verifizierungsseite zu springen. Klappe Details auf, wenn ein Hinweis weitere Felder enthält.",
   "provider.docs.notifications.s3Title": "Lesestatus steuern.",
   "provider.docs.notifications.s3Text":
-    "Mit dem Brief-Symbol auf einer Karte wechselst du eine Benachrichtigung zwischen gelesen und ungelesen. Alle als gelesen markiert alle ungelesenen Hinweise; danach stellt Rückgängig die gerade markierten Hinweise kurzzeitig wieder her.",
+    "Nutze den Lesestatus-Schalter auf einer Karte, um eine Benachrichtigung zwischen gelesen und ungelesen umzuschalten, oder Alle als gelesen markieren, um alle ungelesenen Hinweise zu erledigen. Rückgängig stellt alles wieder her, was Alle als gelesen markieren geändert hat.",
   "provider.docs.notifications.s4Title": "Wähle, welche Hinweise du erhältst.",
   "provider.docs.notifications.s4Text":
-    "Einstellungen öffnet einen Dialog mit denselben sechs Schaltern wie in den Einstellungen: Streitfälle, Bestellungen, Auszahlungen, Verifizierung, Kundennachrichten und Badge-Updates. Eine deaktivierte Art stoppt neue Hinweise dieser Art; vorhandene bleiben.",
+    "Öffne Benachrichtigungseinstellungen, um zu verwalten, welche Hinweisarten dein Team im Tab Benachrichtigungen unter Einstellungen erhält. Eine deaktivierte Art stoppt neue Benachrichtigungen und E-Mails dieser Art; vorhandene Hinweise bleiben in deinem Feed.",
   "provider.docs.notifications.note":
-    "Das Abzeichen an der Glocke in der Kopfzeile zählt ungelesene Hinweise; das Öffnen einer Benachrichtigung markiert sie als gelesen.",
+    "Lesestatus und Benachrichtigungseinstellungen gelten für dein gesamtes Anbieterteam. Die Glocke in der Kopfzeile zählt ungelesene Hinweise; das Öffnen einer Benachrichtigung markiert sie als gelesen.",
 
   "provider.docs.serviceConsole.title": "Den Service-Arbeitsbereich nutzen",
   "provider.docs.serviceConsole.summary":
-    "Jedes Angebot hat eine Konsole mit Kennzahlen, eingeschriebenen Kunden, Optionen, Timelines und Bewertungen.",
+    "Jede Leistung hat einen Arbeitsbereich mit Kennzahlen, Kunden oder Studierenden, Optionen, Timelines und Bewertungen.",
   "provider.docs.serviceConsole.s1Title": "Die Angebotskonsole öffnen.",
   "provider.docs.serviceConsole.s1Text":
-    "Wähle in Meine Services bei einem Angebot Ansehen. Die Konsole zeigt Status, Vorschaubild, Einschreibungen, aktive Kunden, Umsatz und Bewertung.",
-  "provider.docs.serviceConsole.s2Title": "Mit eingeschriebenen Kunden arbeiten.",
+    "Wähle unter „Deine Leistungen“ bei einem Angebot Ansehen. Der Arbeitsbereich zeigt Status, Vorschaubild und typgerechte Kennzahlen: einmalige Leistungen zeigen Buchungen und Brutto-Buchungswert, Kurse zeigen Anmeldungen und Bruttowert der Anmeldungen. Jetzt aktiv, Umsatz und Bewertung bleiben bei jeder Leistung sichtbar.",
+  "provider.docs.serviceConsole.s2Title": "Mit Kunden oder angemeldeten Studierenden arbeiten.",
   "provider.docs.serviceConsole.s2Text":
-    "Suche Teilnehmende nach Name, E-Mail oder Bestellung, filtere nach Bestellstatus und blättere durch die Ergebnisse. Nachricht öffnet die Bestellunterhaltung, Bestellung öffnet die Bestelldetails.",
+    "Bei einmaligen Leistungen listet die Tabelle Kunden und gebuchte Bestellungen; bei Kursen listet sie angemeldete Studierende. Suche nach Name, E-Mail oder Bestellung, filtere nach Bestellstatus und blättere durch die Ergebnisse. Nachricht öffnet die Bestellunterhaltung, Bestellung öffnet die Bestelldetails.",
   "provider.docs.serviceConsole.s3Title": "Optionen und Timelines verwalten.",
   "provider.docs.serviceConsole.s3Text":
-    "Das Seitenpanel listet jedes Paket oder jede Kohorte mit der Einschreibungszahl. Kursangebote zeigen zusätzlich aktuelle und frühere Timelines und lassen dich eine Timeline erstellen sowie einen Timeline-Arbeitsbereich oder ein neues Update öffnen.",
+    "Das Seitenpanel listet jedes Paket oder jede Kohorte mit seiner Buchungs- oder Anmeldezahl: Buchungen pro Option bei einmaligen Leistungen, Anmeldungen pro Option bei Kursen. Nur Kurse zeigen aktuelle und frühere Timelines und lassen dich eine Timeline erstellen sowie einen Timeline-Arbeitsbereich oder ein neues Update öffnen.",
   "provider.docs.serviceConsole.s4Title": "Die Angebotsaktionen nutzen.",
   "provider.docs.serviceConsole.s4Text":
     "Bearbeiten aktualisiert das Angebot, Teilen kopiert den öffentlichen Link, Zur Prüfung einreichen schickt Entwürfe oder abgelehnte Angebote zur Prüfung, und das Inhaberkonto kann ein freigegebenes Angebot pausieren oder fortsetzen. Öffentliche Seite öffnet die Live-Seite, wenn sie online ist. Solange du als Anbieter angemeldet bist, zeigt diese Seite eine Anbieterleiste mit Zurück zur Verwaltung und, wenn dein Konto das Angebot bearbeiten darf, Angebot bearbeiten statt Aktionen für Kunden wie Buchen, Anfragen und Favoriten.",
@@ -1590,38 +1624,34 @@ const messages = {
     "Pausierte oder archivierte Angebote sind für Kunden nicht sichtbar; archivierte Angebote sind im Editor schreibgeschützt.",
 
   "provider.docs.eventLibrary.title": "Vergangene Sitzungen ansehen",
-  "provider.docs.eventLibrary.summary":
-    "Finde beendete Sitzungen und veröffentlichte Aufzeichnungen auf derselben Veranstaltungsseite.",
+  "provider.docs.eventLibrary.summary": "Finde beendete Sitzungen und veröffentlichte Aufzeichnungen auf derselben Veranstaltungsseite. Inhaber und Vertretungen des Anbieters sehen dieselben Veranstaltungen ihrer Organisation.",
   "provider.docs.eventLibrary.s1Title": "Vergangene Sitzungen öffnen.",
-  "provider.docs.eventLibrary.s1Text":
-    "Öffne Veranstaltungen und wähle den Tab Vergangene Sitzungen. Nutze das Suchfeld und die Filter für Aufzeichnungsstatus und Gastgeber.",
+  "provider.docs.eventLibrary.s1Text": "Öffne Veranstaltungen und wähle Vergangene Sitzungen im Ansichtswechsel. Die Seitenüberschrift bleibt Veranstaltungen; das Panel Vergangene Sitzungen besitzt die Filter Suche, Aufzeichnungsstatus (Alle Aufzeichnungen, Aufgezeichnet, Ausstehend) und Gastgeber (Alle Gastgeber, Deine Veranstaltungen, Plattform) und zeigt die Gesamtzahl neutral an (Sitzungen: {count}).",
   "provider.docs.eventLibrary.s2Title": "Veröffentlichte Aufzeichnung ansehen.",
-  "provider.docs.eventLibrary.s2Text":
-    "Die Kennzeichnung Aufzeichnung verfügbar bedeutet, dass der Gastgeber eine Aufzeichnung veröffentlicht hat; wähle Aufzeichnung ansehen, um sie zu öffnen. Aufzeichnung ausstehend bedeutet, dass noch kein Link veröffentlicht wurde.",
+  "provider.docs.eventLibrary.s2Text": "Die Kennzeichnung Aufzeichnung verfügbar bedeutet, dass der Gastgeber eine Aufzeichnung veröffentlicht hat; wähle Aufzeichnung ansehen, um sie zu öffnen. Aufzeichnung ausstehend bedeutet, dass noch kein Link veröffentlicht wurde. Vergangene Sitzungen sortieren die neueste zuerst. Eine vergangene aktive Veranstaltung bleibt in der Ansicht Veranstaltungen als Beendet — Abschluss ausstehend, bis ihr Inhaber sie als abgeschlossen markiert.",
   "provider.docs.eventLibrary.s3Title": "Zurück zu verwalteten Veranstaltungen.",
-  "provider.docs.eventLibrary.s3Text":
-    "Wähle Meine Veranstaltungen neben Vergangene Sitzungen, um zu kommenden und verwalteten Veranstaltungen zurückzukehren. Beide Ansichten liegen unter demselben Navigationseintrag Veranstaltungen.",
+  "provider.docs.eventLibrary.s3Text": "Wähle Veranstaltungen neben Vergangene Sitzungen, um zu kommenden und verwalteten Veranstaltungen zurückzukehren. Beide Ansichten liegen unter demselben Navigationseintrag Veranstaltungen, und Aktualisieren im Panel Vergangene Sitzungen lädt die aktuelle Suche und Filter neu.",
   "provider.docs.eventLibrary.note":
     "Abgesagte und archivierte Sitzungen sind nicht in Vergangene Sitzungen enthalten. Veröffentlichte Aufzeichnungen erscheinen auch auf den öffentlichen Veranstaltungsseiten.",
 
-  "provider.docs.report.title": "Ein Problem melden",
+  "provider.docs.report.title": "Problem melden",
   "provider.docs.report.summary":
     "Nutze das Support-Formular, wenn etwas nicht funktioniert oder du Hilfe vom Germany-Assist-Team brauchst.",
   "provider.docs.report.s1Title": "Das Problem beschreiben.",
   "provider.docs.report.s1Text":
-    "Öffne Problem melden oder Einstellungen → Problem melden, wähle eine Kategorie, ergänze einen kurzen Betreff und erkläre, was passiert ist.",
+    "Öffne Problem melden, wähle ein Thema, ergänze einen kurzen Betreff und erkläre, was passiert ist. Die Seite, von der du kommst, wird automatisch angehängt, wenn sie verfügbar ist; auf dem Formular kannst du eine zugehörige Bestellung oder Leistung auswählen oder den angehängten Kontext entfernen.",
   "provider.docs.report.s2Title": "Den Bericht senden.",
   "provider.docs.report.s2Text":
-    "Der Bericht enthält automatisch die Seitenadresse, damit der Support den Bildschirm findet. Wähle Bericht senden und behalte die Bestätigung.",
-  "provider.docs.report.s3Title": "Support per E-Mail kontaktieren.",
+    "Wähle Meldung senden. Die Bestätigung zeigt deine Referenznummer, und der Bericht erscheint unter Deine Berichte mit seinem aktuellen Status.",
+  "provider.docs.report.s3Title": "Prüfe deinen Bericht oder schreibe dem Support.",
   "provider.docs.report.s3Text":
-    "Wenn du das Formular nicht nutzen kannst, listet die Seite die Support-E-Mail-Adressen, an die du direkt schreiben kannst.",
+    "Deine Berichte listet jeden Bericht auf, den du gesendet hast, mit Status und Eingabedatum. Wenn du das Formular nicht nutzen kannst, schreibe an die Support-Adresse, die auf der Seite angezeigt wird.",
   "provider.docs.report.note":
     "Gib niemals Passwörter, Kartennummern oder vollständige Bankdaten in einem Support-Bericht an.",
 
-  "provider.docs.orders.s5Title": "Die Bestelldetailseite nutzen.",
+  "provider.docs.orders.s5Title": "Zeilenaktionen und Detailseite nutzen.",
   "provider.docs.orders.s5Text":
-    "Öffne Details bei einer Bestellung, um Kunde, Paket oder Kohorte, Betrag, Fristen, Sitzungsplan, Meeting-Link und Streitfallstatus zu sehen. Kursbestellungen enthalten einen Link zum Kohorten-Arbeitsbereich; Nachricht öffnet die Bestellunterhaltung. Die Fertigstellungsfrist wird mit Status Überfällig oder Bald fällig hervorgehoben.",
+    "Jede Zeile bzw. Karte hat höchstens drei Aktionen: die Hauptaktion (Bestellung annehmen oder Liefern), Details und Weitere Aktionen. Unter Weitere Aktionen liegen Ablehnen, Stornierung zustimmen bzw. Bestellung stornieren, Kunde anschreiben und bei Zeitplan-Bestellungen Zeitplan öffnen. Wähle Details, um die Bestelldetailseite mit Kunde, Paket oder Kohorte, Betrag, Fristen, Sitzungsplan, Meeting-Link und Streitfallstatus zu öffnen. Auf der Bestelldetailseite steht Liefern bzw. Bestellung annehmen im Seitenkopf, Kunde anschreiben bleibt in der Kundenkarte, und Bestellung stornieren bzw. Ablehnen liegt mit Bestätigung unter Weitere Aktionen im Kopfbereich. Desktop und Mobil zeigen dieselben Aktionen, Fristen und Zahlen.",
 
   "provider.docs.timeline.s4Title": "Mitglieder sehen und den Kohorten-Chat öffnen.",
   "provider.docs.timeline.s4Text":
@@ -1632,18 +1662,15 @@ const messages = {
 
   "provider.docs.finance.s5Title": "Sieh, wo jede Bestellung steht.",
   "provider.docs.finance.s5Text":
-    "Bestellungen nach Status zeigt Anzahl und Beträge für ausstehende Einnahmen, strittige Einnahmen, Gesamteinnahmen und jeden weiteren Bestellstatus. Ausstehende Einnahmen werden netto nach der Germany-Assist-Provision angezeigt; der beim Erstellen einer Leistung angezeigte Provisionssatz gilt auch hier.",
-  "provider.docs.profile.s4Title": "Badges und verifizierte Kategorien prüfen.",
-  "provider.docs.profile.s4Text": "Verifizierung & Badges zeigt deinen Identitätsstatus, freigegebene Verifizierungskategorien und aktive Qualifikations- oder Leistungs-Badges. Nicht auflösbare Kategorieanfragen werden ausgeblendet, statt Platzhalter anzuzeigen. Qualifikations-Badges werden automatisch vergeben, sobald der passende Nachweis freigegeben ist; füge Nachweise im Verifizierungszentrum hinzu.",
+    "Bestellungen nach Status zeigt Anzahl, Bruttobetrag und Netto für dich für jeden Bestellstatus. Stornierte und erstattete Zeilen zeigen — bei Netto für dich und werden niemals ausgezahlt. Ausstehende Status zeigen geschätzte Netto-Beträge, bis die Bestellung abgeschlossen ist; nur abgeschlossene Bestellungen zählen als freigegebene Gesamteinnahmen netto nach der Germany-Assist-Provision. Der beim Erstellen einer Leistung angezeigte Provisionssatz gilt auch hier.",
+  "provider.docs.profile.s4Title": "Abzeichen und verifizierte Kategorien prüfen.",
+  "provider.docs.profile.s4Text": "Verifizierung & Abzeichen zeigt deinen Identitätsstatus, freigegebene Verifizierungskategorien und aktive Qualifikations- oder Leistungsabzeichen. Nicht auflösbare Kategorieanfragen werden ausgeblendet, statt Platzhalter anzuzeigen. Qualifikationsabzeichen werden automatisch vergeben, sobald der passende Nachweis freigegeben ist. Liegt eine genehmigte Verifizierung vor, aber noch kein Abzeichen, zeigt das Profil denselben Hinweis zu automatischen Abzeichen mit Verifizierungszentrum öffnen; Verifizierung starten erscheint nur, wenn die Verifizierung noch fehlt.",
 
   "provider.docs.settings.s4Title": "Dein Passwort ändern.",
   "provider.docs.settings.s4Text":
-    "Gib unter Konto & Sicherheit dein aktuelles Passwort ein, wähle ein neues mit mindestens 8 Zeichen inklusive Groß- und Kleinbuchstaben, Zahl und Sonderzeichen und bestätige es. Validierungsfehler erscheinen direkt am Feld, bleiben bis zur Korrektur sichtbar und der Fokus springt zum ersten ungültigen Feld.",
-  "provider.docs.settings.s5Title": "Ein Problem aus den Einstellungen melden.",
-  "provider.docs.settings.s5Text":
-    "Der Abschnitt Problem melden öffnet dasselbe Support-Formular wie der Sidebar-Link und hängt die aktuelle Seitenadresse an den Bericht an.",
+    "Gib unter Konto & Sicherheit dein aktuelles Passwort ein und wähle ein neues Passwort. Verwende mindestens 8 Zeichen mit Groß- und Kleinbuchstaben, einer Zahl und einem Sonderzeichen. Validierungsfehler erscheinen direkt am Feld, bleiben bis zur Korrektur sichtbar und der Fokus springt zum ersten ungültigen Feld.",
   "provider.docs.settings.note":
-    "Nur das Inhaberkonto kann die Zwei-Faktor-Authentifizierung einrichten oder deaktivieren und Auszahlungsdaten ansehen oder ändern; Teammitglieder sehen schreibgeschützte Hinweise. Die Anmelde-E-Mail für die Anmeldung kann nicht in den Einstellungen geändert werden.",
+    "Nur das Inhaberkonto kann die Zwei-Faktor-Authentifizierung einrichten oder deaktivieren und Auszahlungsdaten ansehen oder ändern; Teammitglieder sehen schreibgeschützte Hinweise. Die Anmelde-E-Mail für die Anmeldung kann nicht in den Einstellungen geändert werden. Die Einstellungen haben vier Tabs: Konto & Sicherheit, Benachrichtigungen, Zahlung & Abrechnung und Sprache & Region.",
 
 
   // Portal improvements
@@ -1684,12 +1711,12 @@ const messages = {
   "provider.settings.loginEmail": "Anmelde-E-Mail",
   "provider.settings.loginEmailHint": "Mit dieser E-Mail meldest du dich an. Sie wird von deinem Konto verwaltet und kann hier nicht bearbeitet werden; deine öffentliche geschäftliche E-Mail bearbeitest du auf der Profilseite.",
   "provider.settings.timezoneHint": "Wird für Zeitpläne und Fristen verwendet. Profil und Einstellungen nutzen diese gespeicherte Zeitzone gemeinsam.",
-  "provider.docs.events.s4Title": "Lies deine Veranstaltungszahlen.",
-  "provider.docs.events.s4Text": "Die Events-Seite trennt Deine Events und Plattform-Events in einer kompakten Leiste. Es werden nur Werte ungleich null angezeigt. Öffne Details für Zeitplan, Anmeldungen, Kommentare und Aufnahmeaktionen.",
+  "provider.docs.events.s4Title": "Details öffnen und Anmeldungen verwalten.",
+  "provider.docs.events.s4Text": "Wähle Details, um das Veranstaltungsblatt mit Tabs zu öffnen: Übersicht, Anmeldungen und Kommentare. Die Übersicht zeigt Bild, Beschreibung, Gastgeber, Anmeldeschluss, Kapazität, Hinweise, Teilnahme-Link und Aufzeichnungslink sowie Öffentliche Seite ansehen nur, wenn die Veranstaltung öffentlich sichtbar ist. Anmeldungen (bei eigenen Veranstaltungen) bietet Suche und Statusfilter, Karten auf Mobilgeräten und eine Tabelle auf dem Desktop, CSV exportieren, Anmeldung absagen und Anmeldung wiederherstellen sowie den Bestätigungsstatus jeder Anmeldung. Kommentare können bei aktiven Veranstaltungen und abgeschlossenen Veranstaltungen mit veröffentlichter Aufzeichnung moderiert werden.",
 
   // Portal core improvements
   "provider.verification.statusCount": "{status}: {count}",
-  "provider.verification.credentialsOnRecord": "Nachweise hinterlegt: {count} ({requests} Anträge)",
+  "provider.verification.credentialsOnRecord": "Nachweise hinterlegt: {count} · Anfragen hinterlegt: {requests}",
   "provider.verification.earlierRequests": "Frühere Anträge ({count})",
   "provider.verification.replaceThis": "Ersatz hochladen",
   "provider.verification.resubmitThis": "Erneut einreichen",
@@ -1816,11 +1843,10 @@ const messages = {
   "provider.events.tabPast": "Vergangene Sitzungen",
   "provider.events.scopeLabel": "Anzeigen",
   "provider.events.scopeAll": "Alle Gastgeber",
-  "provider.events.scopeOwn": "Meine Veranstaltungen",
+  "provider.events.scopeOwn": "Deine Veranstaltungen",
   "provider.events.scopePlatform": "Plattform",
   "provider.events.upcomingBadge": "Kommend",
   "provider.events.soldOut": "Ausgebucht",
-  "provider.events.completedSessions": "Abgeschlossene Sitzungen",
   "provider.events.statusConfirmCancelBody": "„{title}“ absagen? Die Sitzung verschwindet aus öffentlichen Listen und bestätigte Teilnehmende werden per E-Mail benachrichtigt.",
   "provider.events.statusConfirmCompleteBody": "„{title}“ als abgeschlossen markieren? Die Anmeldung wird geschlossen und du kannst die Aufzeichnung anschließend veröffentlichen.",
   "provider.events.statusConfirmArchiveBody": "„{title}“ archivieren? Die Sitzung wird schreibgeschützt.",
@@ -1830,7 +1856,6 @@ const messages = {
   "provider.events.viewPublicPage": "Öffentliche Seite ansehen",
   "provider.events.titleHint": "{count}/80 Zeichen",
   "provider.events.thumbnailPreview": "Vorschau des Veranstaltungsbilds",
-  "provider.events.recordingOptionalHint": "Optional · füge den Aufzeichnungslink nach der Sitzung hinzu.",
   "provider.events.endLabel": "Endzeit",
   "provider.eventLibrary.title": "Vergangene Sitzungen",
   "provider.eventLibrary.totalCount": "Sitzungen: {count}",
@@ -1842,7 +1867,7 @@ const messages = {
   "provider.eventLibrary.filterRecorded": "Aufgezeichnet",
   "provider.eventLibrary.filterPending": "Ausstehend",
   "provider.eventLibrary.scopeAll": "Alle Gastgeber",
-  "provider.eventLibrary.scopeOwn": "Meine Veranstaltungen",
+  "provider.eventLibrary.scopeOwn": "Deine Veranstaltungen",
   "provider.eventLibrary.scopePlatform": "Plattform",
   "provider.eventLibrary.noMatchTitle": "Keine Sitzungen gefunden",
   "provider.eventLibrary.noMatchText": "Versuche einen anderen Suchbegriff oder lösche die Filter, um alle vergangenen Sitzungen zu sehen.",
@@ -1872,15 +1897,17 @@ const messages = {
   "provider.profile.accountSecurityLink": "Konto & Sicherheit",
   "provider.profile.businessProfileNote": "Dies ist dein öffentliches Geschäftsprofil. Anmelde-E-Mail, Passwort und Benachrichtigungen werden in den Einstellungen verwaltet.",
   "provider.profile.readOnlyRep": "Du bist als Teamvertretung angemeldet. Nur das Inhaberkonto kann dieses Geschäftsprofil bearbeiten.",
-  "provider.profile.verificationBadgesTitle": "Verifizierung & Badges",
+  "provider.profile.verificationBadgesTitle": "Verifizierung & Abzeichen",
   "provider.profile.identityVerifiedHint": "Deine Geschäftsidentität ist verifiziert. Kunden sehen das Verifizierungssignal in deinem öffentlichen Profil.",
   "provider.profile.identityNotVerifiedHint": "Schließe die Verifizierung ab, damit Kunden sehen, dass deine Geschäftsidentität bestätigt ist.",
   "provider.profile.completeVerification": "Verifizierung abschließen",
   "provider.profile.openVerificationCentre": "Verifizierungszentrum öffnen",
-  "provider.profile.openVerification": "Verifizierungszentrum öffnen",
-  "provider.profile.noBadgesCta": "Noch keine Qualifikations-Badges. Füge Nachweise im Verifizierungszentrum hinzu, um Qualifikations-Badges zu erhalten.",
-  "provider.profile.badgesHintShort": "Qualifikations-Badges folgen freigegebenen Nachweisen; Leistungs-Badges werden regelmäßig neu bewertet.",
-  "provider.profile.badgesLoadError": "Deine Badges konnten gerade nicht geladen werden.",
+  "provider.profile.noBadgesCta": "Noch keine Qualifikationsabzeichen. Füge Nachweise im Verifizierungszentrum hinzu, um Qualifikationsabzeichen zu erhalten.",
+
+  // Approved verification badge note
+  "provider.profile.badgesAfterApproval": "Qualifikationsabzeichen werden automatisch vergeben, wenn ein passender Nachweis genehmigt ist.",
+  "provider.profile.badgesHintShort": "Qualifikationsabzeichen folgen freigegebenen Nachweisen; Leistungsabzeichen werden regelmäßig neu bewertet.",
+  "provider.profile.badgesLoadError": "Deine Abzeichen konnten gerade nicht geladen werden.",
   "provider.profile.verificationLoadError": "Deine Verifizierungskategorien konnten gerade nicht geladen werden.",
   "provider.profile.servicesLoadError": "Die Anzahl deiner Leistungen konnte gerade nicht geladen werden.",
   "provider.profile.loadError": "Dein Profil konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
@@ -1921,7 +1948,7 @@ const messages = {
   "provider.orders.cancelReasonHint": "Wird dem Kunden angezeigt und an der Bestellung gespeichert.",
   "provider.finance.withdrawReason": "Mindestauszahlung 50 \u20ac \u2014 noch {remaining}",
   "provider.finance.withdrawReasonNoBalance": "Noch kein verf\u00fcgbares Guthaben zur Auszahlung.",
-  "provider.finance.withdrawReasonPayout": "F\u00fcge zuerst unter Einstellungen \u2192 Zahlung & Abrechnung ein Auszahlungskonto hinzu.",
+  "provider.finance.withdrawReasonPayout": "Füge zuerst unter Zahlung & Abrechnung in den Einstellungen ein Auszahlungskonto hinzu.",
   "provider.finance.withdrawReasonLoading": "Auszahlungsdaten werden geladen\u2026",
   "provider.finance.withdrawReasonSummaryError": "Das verf\u00fcgbare Guthaben konnte nicht geladen werden.",
   "provider.finance.withdrawReasonSettingsError": "Die Auszahlungseinstellungen konnten nicht geladen werden.",
@@ -1932,20 +1959,63 @@ const messages = {
   "provider.orders.sortOldest": "\u00c4lteste zuerst",
   "provider.orders.sortAmountHigh": "Betrag: absteigend",
   "provider.orders.sortAmountLow": "Betrag: aufsteigend",
-  "provider.orders.sortStatus": "Status",
   "provider.notifications.markAllDone": "Benachrichtigungen als gelesen markiert.",
   "provider.notifications.allReadUndone": "Ungelesene Benachrichtigungen wiederhergestellt.",
   "provider.notifications.markAllUndo": "R\u00fcckg\u00e4ngig",
+  "provider.events.validation.title": "Gib einen Titel mit 3 bis 80 Zeichen ein.",
+  "provider.events.validation.description": "Die Beschreibung muss zwischen 100 und 2000 Zeichen lang sein.",
+  "provider.events.validation.date": "Wähle das Veranstaltungsdatum.",
+  "provider.events.validation.datePast": "Wähle für eine neue Veranstaltung ein Datum ab heute.",
+  "provider.events.validation.startTime": "Wähle die Startzeit.",
+  "provider.events.validation.deadline": "Wähle die Anmeldefrist.",
+  "provider.events.validation.deadlineAfterDate": "Die Frist muss am oder vor dem Veranstaltungsdatum liegen.",
+  "provider.events.validation.link": "Gib einen gültigen Veranstaltungslink ein (https://…).",
+  "provider.events.validation.thumbnail": "Lade ein JPG-, PNG- oder WebP-Bild hoch (max. 5 MB).",
+  "provider.events.validation.recording": "Der Aufnahmelink muss eine gültige http://- oder https://-URL sein.",
+  "provider.events.endedNeedsCompletion": "Beendet — Abschluss ausstehend",
+  "provider.events.recordingPendingBadge": "Aufzeichnung ausstehend",
+  "provider.events.endedNeedsCompletionCue": "Diese Sitzung ist beendet. Markiere sie als abgeschlossen, um die Anmeldung zu schließen und die Aufzeichnung zu veröffentlichen.",
+  "provider.events.recordingPendingPlatform": "Aufzeichnung ausstehend — verwaltet von Germany Assist.",
+  "provider.events.managedByPlatform": "Verwaltet von Germany Assist",
+  "provider.events.searchLabel": "Suchen",
+  "provider.events.searchPlaceholder": "Nach Titel, Beschreibung oder Gastgeber suchen",
+  "provider.events.statusLabel": "Status",
+  "provider.events.viewLabel": "Ansicht",
+  "provider.events.eventGuide": "Event-Leitfaden",
+  "provider.events.detail.tabsLabel": "Veranstaltungsdetails",
+  "provider.events.detail.overview": "Übersicht",
+  "provider.events.detail.registrations": "Anmeldungen",
+  "provider.events.detail.comments": "Kommentare",
+  "provider.events.registrations.restoreRegistration": "Anmeldung wiederherstellen",
+  "provider.events.registrations.confirmRestore": "Wiederherstellung bestätigen",
+  "provider.events.registrations.restoring": "Wird wiederhergestellt…",
+  "provider.events.registrations.restoreConfirm": "{name}s Platz wiederherstellen? Der Platz wird erneut reserviert und die Kapazität aktualisiert.",
+  "provider.events.registrations.restoredNotice": "Anmeldung wiederhergestellt und der Platz erneut reserviert.",
+  "provider.events.registrations.confirmationSent": "Bestätigung gesendet am {date}",
+  "provider.events.registrations.confirmationPending": "Bestätigung ausstehend",
+  "provider.events.registrations.tableCaption": "Anmeldungen zur Veranstaltung",
+  "provider.events.registrations.statusFilterLabel": "Anmeldestatus",
+  "provider.docs.events.s5Title": "Abgesagte Anmeldung wiederherstellen.",
+  "provider.docs.events.s5Text": "Filtere unter Details → Anmeldungen auf Abgesagt, wähle Anmeldung wiederherstellen und bestätige. Der Platz wird erneut reserviert und die Kapazität aktualisiert; ist die Veranstaltung ausgebucht, wird die Wiederherstellung mit einer Fehlermeldung abgelehnt. Bei abgesagten und archivierten Veranstaltungen ist die Wiederherstellung ausgeblendet. CSV exportieren verwendet die aktuellen Such- und Statusfilter.",
+  "provider.events.titlePlaceholder": "z. B. So beantragst du ein deutsches Studentenvisum",
+  "provider.events.descriptionPlaceholder": "Agenda, Zielgruppe und Ergebnis",
+  "provider.events.notesHint": "{count}/500 Zeichen",
+  "provider.events.notesPlaceholder": "Was Teilnehmende vorbereiten sollten",
+  "provider.events.form.sectionBasics": "Grundlagen",
+  "provider.events.form.sectionSchedule": "Zeitplan",
+  "provider.events.form.sectionJoin": "Beitrittslink & Hinweise",
+  "provider.events.form.sectionRecording": "Aufzeichnung",
+  "provider.events.moreActions": "Weitere Aktionen",
+  "provider.events.filterGroupAria": "Filtern nach: {label}",
   "provider.events.filterAria": "Events filtern",
   "provider.settings.passwordCurrentRequired": "Gib dein aktuelles Passwort ein.",
   "provider.settings.passwordNewRequired": "Gib ein neues Passwort ein.",
-  "provider.settings.passwordRequirements": "Verwende mindestens 8 Zeichen mit Gro\u00df- und Kleinbuchstaben, einer Zahl und einem Sonderzeichen.",
+  "provider.settings.passwordRequirements": "Verwende mindestens 8 Zeichen mit Groß- und Kleinbuchstaben, einer Zahl und einem Sonderzeichen.",
   "provider.verification.approvedSummary": "Diese Verifizierung ist genehmigt und hinterlegt. Es gibt nichts erneut einzureichen.",
   "provider.verification.noFurtherTypes": "Alle verf\u00fcgbaren Verifizierungsarten sind genehmigt oder in Pr\u00fcfung.",
   "provider.verification.uploadCta": "PDF-, JPG- oder PNG-Dateien ausw\u00e4hlen",
   "provider.verification.uploadDropHint": "Bis zu 10 Dateien \u00b7 max. 5 MB pro Datei",
   "provider.verification.submitAnother": "Weiteres Dokument einreichen",
-  "provider.verification.nextStep": "Sieh dir unten deine Anfragen an.",
   "provider.verification.requestTitle": "Verifizierungsstatus",
   "provider.orders.filterAria": "Bestellungen filtern",
   "provider.myServices.filterAria": "Leistungen filtern",
@@ -2017,7 +2087,7 @@ const messages = {
   "provider.onboarding.category.title":
     "Verifiziere einen Kategorienachweis",
   "provider.onboarding.category.why":
-    "Jede Kategorie hat akzeptierte Nachweise und Badges. Nur eine genehmigte Kategorie kann angeboten werden.",
+    "Jede Kategorie hat akzeptierte Nachweise und Abzeichen. Nur eine genehmigte Kategorie kann angeboten werden.",
   "provider.onboarding.category.cta": "Kategorienachweis einreichen",
   "provider.onboarding.category.waiting":
     "Dein Kategorienachweis wird geprüft.",
@@ -2038,7 +2108,7 @@ const messages = {
   "provider.onboarding.service.waiting": "Deine Leistung wird geprüft.",
   "provider.onboarding.service.rejected":
     "Deine Leistung muss geändert werden, bevor sie online gehen kann.",
-  "provider.onboarding.service.rejectedCta": "Meine Leistungen öffnen",
+  "provider.onboarding.service.rejectedCta": "Deine Leistungen öffnen",
   "provider.onboarding.service.locked":
     "Verfügbar, sobald deine Identität und Kategorie genehmigt sind.",
   "provider.onboarding.service.done": "Deine erste Leistung ist online",

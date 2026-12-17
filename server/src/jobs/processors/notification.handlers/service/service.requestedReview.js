@@ -34,6 +34,10 @@ async function handleRequestedReview({ serviceId }) {
     serviceTitle: service.title,
     status: "Created",
   });
+  const templateParams = {
+    serviceTitle: service.title,
+    serviceId: hashedServiceId,
+  };
 
   // Use a transaction for DB writes
   const transaction = await sequelize.transaction();
@@ -51,6 +55,8 @@ async function handleRequestedReview({ serviceId }) {
           metadata: {
             serviceProviderId: service.ServiceProvider.id,
             serviceId: hashedServiceId,
+            templateKey: "service.reviewRequested",
+            templateParams,
           },
         },
         { transaction },
@@ -66,6 +72,8 @@ async function handleRequestedReview({ serviceId }) {
           metadata: {
             serviceProviderId: service.ServiceProvider.id,
             serviceId: hashedServiceId,
+            templateKey: "service.reviewRequested",
+            templateParams,
           },
         },
         { transaction },

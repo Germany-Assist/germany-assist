@@ -676,6 +676,10 @@ export default async function seedTestData() {
       const message = randomElement(notificationMessages);
       const type = randomElement(notificationTypes);
       const notificationType = inferNotificationFields({ message, type });
+      const templateMetadata =
+        message === "New message in your chat."
+          ? { templateKey: "message.new", templateParams: {} }
+          : {};
       notifications.push({
         userId: user.id,
         message,
@@ -685,7 +689,7 @@ export default async function seedTestData() {
         isUrgent: notificationType.isUrgent,
         isRead: Math.random() > 0.5, // 50% read
         url: Math.random() > 0.5 ? `/services/${randomInt(1, serviceCount)}` : null,
-        metadata: { source: "test_seed" },
+        metadata: { source: "test_seed", ...templateMetadata },
       });
     }
     await Notification.bulkCreate(notifications);

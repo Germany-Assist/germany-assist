@@ -41,6 +41,10 @@ async function handleServiceCreated({ serviceId }) {
     serviceTitle: service.title,
     status: "Created",
   });
+  const templateParams = {
+    serviceTitle: service.title,
+    serviceId: hashedServiceId,
+  };
 
   // Use a transaction for DB writes
   const transaction = await sequelize.transaction();
@@ -58,6 +62,8 @@ async function handleServiceCreated({ serviceId }) {
           metadata: {
             serviceProviderId: service.ServiceProvider.id,
             serviceId: hashedServiceId,
+            templateKey: "service.created",
+            templateParams,
           },
         },
         { transaction },
@@ -73,6 +79,8 @@ async function handleServiceCreated({ serviceId }) {
           metadata: {
             serviceProviderId: service.ServiceProvider.id,
             serviceId: hashedServiceId,
+            templateKey: "service.created",
+            templateParams,
           },
         },
         { transaction },

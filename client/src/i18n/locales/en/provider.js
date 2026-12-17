@@ -1,6 +1,6 @@
 const messages = {
   // Portal shell
-  "provider.portal.title": "Provider Portal",
+  "provider.portal.title": "Provider portal",
   "provider.portal.navAria": "Provider portal navigation",
   "provider.portal.closeNav": "Close navigation menu",
   "provider.portal.openNav": "Open navigation menu",
@@ -9,9 +9,9 @@ const messages = {
   "provider.portal.mainSite": "Home",
   "provider.portal.verificationAction": "Verification action needed",
 
-  "provider.role.serviceProvider": "Service Provider",
+  "provider.role.serviceProvider": "Service provider",
   "provider.role.admin": "Admin",
-  "provider.role.superAdmin": "Super Admin",
+  "provider.role.superAdmin": "Super admin",
   "provider.role.client": "Client",
   "provider.role.user": "User",
 
@@ -117,11 +117,11 @@ const messages = {
   "provider.ui.genericError": "Something went wrong",
 
   // Dashboard
-  "provider.dashboard.welcome": "Welcome back, {name} 👋",
-  "provider.dashboard.welcomeAnonymous": "Welcome back 👋",
+  "provider.dashboard.welcome": "Welcome back, {name}",
+  "provider.dashboard.welcomeAnonymous": "Welcome back",
   "provider.dashboard.loading": "Loading your dashboard…",
-  "provider.dashboard.subtitle":
-    "Here is a live snapshot of your earnings, orders and listings.",
+  "provider.dashboard.subtitleFinance": "Here is a live snapshot of your earnings, orders and listings.",
+  "provider.dashboard.subtitleOperations": "Here is a live snapshot of your orders, listings and client activity.",
   "provider.dashboard.addService": "Add service",
   "provider.stat.pendingEarnings": "Pending earnings",
   "provider.stat.inEscrowUntilDelivery": "Protected until delivery",
@@ -130,32 +130,38 @@ const messages = {
   "provider.stat.inProgress": "{count} in progress",
   "provider.dashboard.actionNeeded": "Action needed",
   "provider.dashboard.actionNeededHint": "Orders that need your attention first",
-  "provider.dashboard.actionNeededCount": "{count} orders need attention",
+  "provider.dashboard.actionNeededCount": "Orders needing attention: {count}",
   "provider.dashboard.actionNeededTip":
     "Shows orders waiting for your acceptance, active orders you still need to deliver, and orders with an open dispute.",
   "provider.dashboard.actionNeededTipAria":
     "What appears in Action needed",
-  "provider.dashboard.allOrders": "All orders →",
+  "provider.dashboard.allOrders": "All orders",
   "provider.dashboard.servicesPanelTitle": "Your services",
   "provider.dashboard.servicesPanelHint":
-    "Live listings, ratings and the students currently learning with you",
-  "provider.dashboard.activeStudents": "{count} active students",
+    "Live listings, ratings and active clients",
+  "provider.dashboard.activeClients": "{count} active clients",
+
+  // Dashboard action queue and role-aware KPI copy
+  "provider.dashboard.actionReasonDisputeUnderReview": "Dispute under review",
+  "provider.dashboard.activeOrdersHint": "Orders you still need to deliver",
   "provider.dashboard.activeCount": "{count} active",
-  "provider.dashboard.allServices": "All services →",
-  "provider.dashboard.viewAllServices": "View all {count} services →",
+  "provider.dashboard.allServices": "All services",
+  "provider.dashboard.viewAllServices": "View all {count} services",
   "provider.dashboard.noServices": "No services yet",
   "provider.dashboard.noServicesText":
-    "Create your first listing to start receiving students.",
+    "Create your first listing to start receiving clients.",
   "provider.dashboard.ratingAria": "Rating {rating} · reviews: {count}",
   "provider.dashboard.noPendingOrders":
     "No pending or active orders right now. New orders will appear here.",
   "provider.dashboard.yourListings": "Your listings",
   "provider.dashboard.yourListingsHint": "Live and pending services",
-  "provider.dashboard.ratedListings": "Rated listings: {count}",
-  "provider.dashboard.noListings": "No listings yet",
   "provider.dashboard.eventsHint":
-    "Free live sessions from the Germany Assist team",
-  "provider.dashboard.browse": "Browse →",
+    "Free live sessions from Germany Assist and your own events",
+
+  // Dashboard next event
+  "provider.dashboard.eventNext": "Next event",
+  "provider.dashboard.noUpcomingEvents": "No upcoming events",
+  "provider.dashboard.browse": "Browse",
   "provider.stat.activeEvents": "Active events",
   "provider.stat.totalRegistrations": "Total registrations",
   "provider.dashboard.disputesUnderReview":
@@ -180,7 +186,7 @@ const messages = {
   "provider.messages.conversations": "Conversations",
   "provider.messages.total": "{count} total",
   "provider.messages.unreadSuffix": " · {count} unread",
-  "provider.messages.searchPlaceholder": "Search clients…",
+  "provider.messages.searchPlaceholder": "Search conversations…",
   "provider.messages.loading": "Loading conversations…",
   "provider.messages.emptyTitle": "No conversations",
   "provider.messages.emptyText":
@@ -188,7 +194,7 @@ const messages = {
   "provider.messages.noMessages": "No messages yet",
   "provider.messages.selectTitle": "Select a conversation",
   "provider.messages.selectText":
-    "Choose a client on the left to read the full thread and reply.",
+    "Choose a conversation on the left to read the full thread and reply.",
   "provider.messages.conversation": "Conversation",
   "provider.messages.loadingThread": "Loading messages…",
   "provider.messages.emptyThread":
@@ -221,14 +227,15 @@ const messages = {
 
   // Notifications
   "provider.notifications.subtitle":
-    "Stay on top of every order update, client message and payment event.",
-  "provider.notifications.markAll": "Mark all read",
+    "Order, dispute, payment and verification updates for your team.",
+  "provider.notifications.teamScope":
+    "Read state and notification settings apply to your whole team.",
+  "provider.notifications.markAll": "Mark all as read",
   "provider.notifications.allRead": "All notifications marked as read.",
   "provider.notifications.feed": "Notification feed",
-  "provider.notifications.feedHint": "{unread} unread · {total} total",
   "provider.notifications.loading": "Loading notifications…",
   "provider.notifications.emptyText":
-    "Order updates, disputes and payment events will appear here.",
+    "New order, dispute, payment and verification updates will appear here.",
   "provider.notifications.open": "Open",
   "provider.notifications.openOrder": "Open order",
   "provider.notifications.openService": "Open service",
@@ -239,59 +246,50 @@ const messages = {
   "provider.notifications.markRead": "Mark as read",
   "provider.notifications.markUnread": "Mark as unread",
   "provider.notifications.unreadCount": "{count} unread",
+  "provider.notifications.preferences": "Preferences",
+  "provider.notifications.preferencesHint": "Choose which alert types are on or off for your team.",
   "provider.notifications.filter": "Filters",
-  "provider.notifications.filtersTitle": "Filter notifications",
-  "provider.notifications.filtersHint":
-    "Narrow the feed by read status, category and time period.",
-  "provider.notifications.readStatus": "Read status",
   "provider.notifications.categoryLabel": "Category",
   "provider.notifications.periodLabel": "Time period",
   "provider.notifications.allTime": "All time",
   "provider.notifications.today": "Today",
   "provider.notifications.yesterday": "Yesterday",
   "provider.notifications.earlier": "Earlier",
-  "provider.notifications.readOnly": "Read only",
-  "provider.notifications.applyFilters": "Apply filters",
-  "provider.notifications.resetFilters": "Reset all",
   "provider.notifications.clearFilters": "Clear filters",
   "provider.notifications.activeFilters": "Active filters",
-  "provider.notifications.preferences": "Preferences",
-  "provider.notifications.hidePreferences": "Hide preferences",
   "provider.notifications.details": "Details",
   "provider.notifications.hideDetails": "Hide details",
   "provider.notifications.emptyFiltered": "No notifications match these filters",
   "provider.notifications.emptyFilteredText":
-    "Try widening the category or time period filters.",
+    "Try a different status, category or time period.",
   "provider.notifications.emptyTitle": "You're all caught up",
   "provider.notifications.filteredCount": "{count} shown",
-  "provider.notifications.markReadError":
-    "Could not update this notification.",
-  "provider.notifications.preferencesHint":
-    "Choose which alert types appear in your feed.",
-  "provider.notifications.channelsLabel": "Channels",
   "provider.pref.title": "Notification preferences",
   "provider.pref.subtitle": "Choose which alert types are on or off.",
   "provider.pref.subtitleShort": "Choose which alert types are on or off",
   "provider.pref.toggle": "Toggle {label}",
-  "provider.pref.on": "On",
-  "provider.pref.off": "Off",
   "provider.pref.behaviour":
-    "Each switch shows its saved state: On means the alert type is enabled, Off means it is turned off. Turning a type off does not remove alerts you already received.",
+    "Turning a type off stops new notifications and emails of that type. Existing alerts stay in your feed.",
   "provider.pref.enabledSummary": "{enabled} of {total} alert types on",
   "provider.pref.footer":
-    "Changes are saved automatically. You can review every notification you have received in the feed.",
+    "Changes are saved automatically for your whole provider account.",
+  "provider.pref.scope":
+    "These settings apply to everyone on your provider account.",
+  "provider.pref.saving": "Saving…",
+  "provider.pref.saved": "Saved",
+  "provider.pref.saveError": "Could not save this setting.",
   "provider.pref.disputeAlerts": "Dispute alerts",
   "provider.pref.disputeAlertsHint":
-    "Get notified immediately when a dispute is raised.",
+    "When a dispute is opened or updated.",
   "provider.pref.orderUpdates": "Order updates",
   "provider.pref.orderUpdatesHint":
-    "New orders, approvals and status changes.",
+    "When an order is accepted, completed, cancelled or refunded.",
   "provider.pref.payoutNotifications": "Payout notifications",
   "provider.pref.payoutNotificationsHint":
-    "When payouts are processed or scheduled.",
-  "provider.pref.verificationReminders": "Verification reminders",
+    "When a withdrawal is approved, paid or rejected.",
+  "provider.pref.verificationReminders": "Verification updates",
   "provider.pref.verificationRemindersHint":
-    "Document expiry and re-upload requests.",
+    "When a verification is approved, declined or needs more information.",
   "provider.pref.clientMessages": "Client messages",
   "provider.pref.clientMessagesHint": "New messages from your clients.",
   "provider.pref.performanceReports": "Badge updates",
@@ -301,17 +299,32 @@ const messages = {
   // Orders
   "provider.orders.subtitle":
     "Track every order from placement through delivery and payment release.",
-  "provider.orders.count": "Orders: {count}",
-  "provider.orders.escrowHint":
-    "Search by client, service or order ID. Payment is protected until the client confirms delivery. If no dispute is raised, it is released after the 14-day review window.",
+  "provider.orders.count": "{count} orders",
+  "provider.orders.countOne": "1 order",
+  "provider.orders.protectionNote":
+    "Payment is protected until the client confirms delivery. If no dispute is raised, it is released after the 14-day review window.",
+  "provider.orders.view.all": "All",
+  "provider.orders.view.needsAction": "Needs action",
+  "provider.orders.view.inProgress": "In progress",
+  "provider.orders.view.completed": "Completed",
+  "provider.orders.view.closed": "Closed",
   "provider.orders.searchPlaceholder": "Search client, service or order…",
   "provider.orders.searchAria": "Search orders",
+  "provider.orders.typeLabel": "Service type",
+  "provider.orders.typeAll": "All types",
+  "provider.orders.statusChip": "Status: {status}",
+  "provider.orders.disputeResolved": "Dispute resolved · {outcome}",
   "provider.orders.loading": "Loading orders…",
+  "provider.orders.updating": "Updating orders…",
+  "provider.orders.refreshing": "Refreshing…",
   "provider.orders.emptyTitle": "No orders in this view",
   "provider.orders.emptySearch":
     "No orders match that search. Try a different client, service or order number.",
+  "provider.orders.emptyFiltered":
+    "No orders match these filters. Clear a filter to see more.",
   "provider.orders.emptyText":
     "When a client places an order, it appears here with its payment-protection status.",
+  "provider.orders.clearFilters": "Clear filters",
   "provider.orders.deliver": "Deliver",
   "provider.orders.deliverTitle": "Submit your delivery",
   "provider.orders.deliverSubtitle":
@@ -356,7 +369,7 @@ const messages = {
   "provider.myServices.title": "My services",
   "provider.myServices.subtitle":
     "Your storefront on Germany Assist. Keep listings polished and up to date.",
-  "provider.myServices.add": "Add Service",
+  "provider.myServices.add": "Add service",
   "provider.myServices.totalListings": "Total listings",
   "provider.myServices.allStatuses": "All statuses",
   "provider.myServices.liveVisible": "Live & visible",
@@ -389,7 +402,7 @@ const messages = {
 
   // Service console (single listing view)
   "provider.workspace.back": "Back to services",
-  "provider.workspace.backToServices": "Back to My Services",
+  "provider.workspace.backToServices": "Back to my services",
   "provider.workspace.loading": "Loading this service…",
   "provider.workspace.loadError": "This service could not be loaded.",
   "provider.workspace.notFoundTitle": "Service not available",
@@ -463,6 +476,40 @@ const messages = {
   "provider.workspace.noReviewsText":
     "Reviews appear here after clients confirm delivery.",
 
+  // Type-aware service workspace copy (service = bookings/clients, course = enrolments/students)
+  "provider.workspace.service.metricBookings": "Bookings",
+  "provider.workspace.service.metricBookingsHint": "{active} active · {completed} completed",
+  "provider.workspace.service.metricRevenueHint": "Gross booking value",
+  "provider.workspace.service.participantsCount": "{count} booked",
+  "provider.workspace.service.participantsHint": "Everyone who booked this service. Message them or open their order.",
+  "provider.workspace.service.searchAria": "Search clients",
+  "provider.workspace.service.emptyTitle": "No bookings yet",
+  "provider.workspace.service.emptyText": "Share the service to bring the first clients in.",
+  "provider.workspace.service.offeringHint": "Bookings per option",
+  "provider.workspace.service.tableHeader": "Booked",
+  "provider.workspace.course.metricEnrollments": "Enrollments",
+  "provider.workspace.course.metricEnrollmentsHint": "{active} active · {completed} completed",
+  "provider.workspace.course.metricRevenueHint": "Gross enrollment value",
+  "provider.workspace.course.participantsCount": "{count} enrolled",
+  "provider.workspace.course.participantsHint": "Everyone who joined this service. Message them or open their order.",
+  "provider.workspace.course.searchAria": "Search enrolled people",
+  "provider.workspace.course.emptyTitle": "No one has enrolled yet",
+  "provider.workspace.course.emptyText": "Share the service to bring the first participants in.",
+  "provider.workspace.course.offeringHint": "Enrollment per option",
+  "provider.workspace.course.tableHeader": "Enrolled",
+
+  // Type-aware workspace copy additions
+  "provider.workspace.service.emptySearch": "No bookings match this search.",
+  "provider.workspace.service.emptyFilteredTitle": "No bookings in this view",
+  "provider.workspace.service.emptyFilteredText": "No bookings match the selected status right now.",
+  "provider.workspace.service.bookedOn": "Booked",
+  "provider.workspace.service.enrolled": "{count} booked",
+  "provider.workspace.service.enrolledOf": "{count} / {capacity} booked",
+  "provider.workspace.service.filterAria": "Filter bookings",
+  "provider.workspace.service.noOptionsText": "Add a variant or timeline so clients can book.",
+  "provider.workspace.service.pausedNotice": "This listing is paused and hidden from the catalogue. Existing clients keep their orders.",
+  "provider.workspace.course.bookedOn": "Enrolled",
+
   // Service editor
   "provider.serviceEditor.editSubtitle":
     "Update your listing. Saving keeps a live listing online; submitting for review takes it offline while the team checks it.",
@@ -486,8 +533,6 @@ const messages = {
   "provider.finance.disputedEarningsHint": "Orders with an open or in-review dispute",
   "provider.finance.totalEarnings": "Total earnings",
   "provider.finance.totalEarningsHint": "Released from completed orders, net of fees",
-  "provider.finance.otherOrders": "Other states",
-  "provider.finance.otherStatesHint": "Awaiting acceptance, cancelled or refunded",
   "provider.finance.breakdownTitle": "Orders by state",
   "provider.finance.breakdownHint": "Order counts and amounts across every state. Earnings are shown net after the {percent}% Germany Assist commission.",
   "provider.finance.commissionBadge": "Commission {percent}%",
@@ -498,13 +543,17 @@ const messages = {
   "provider.finance.ordersColumn": "Orders",
   "provider.finance.grossColumn": "Gross",
   "provider.finance.netColumn": "Net to you",
+
+  // Finance net truth notes
+  "provider.finance.nonEarningNote": "Cancelled and refunded orders are never paid out.",
+  "provider.finance.pendingEstimateNote": "Pending states show projected net estimates until the order is completed.",
   "provider.finance.state.pending_acceptance": "Awaiting acceptance",
   "provider.finance.state.active": "In progress",
   "provider.finance.state.pending_completion": "Delivered — awaiting review",
   "provider.finance.state.completed": "Completed",
   "provider.finance.state.cancelled": "Cancelled",
   "provider.finance.state.refunded": "Refunded",
-  "provider.finance.withdraw": "Withdraw Funds",
+  "provider.finance.withdraw": "Withdraw funds",
   "provider.finance.noPayoutPrefix":
     "No payout account is saved. Add your account holder and IBAN in",
   "provider.finance.noPayoutSuffix":
@@ -575,10 +624,10 @@ const messages = {
   "provider.finance.processingFee": "Processing fee",
   "provider.finance.youReceive": "You receive",
   "provider.finance.processingNote":
-    "Processing takes 1–3 business days. You can cancel while the request is still pending.",
+    "Withdrawals are reviewed and paid manually by the Germany Assist team. You can cancel while the request is still open.",
   "provider.finance.confirm": "Confirm withdrawal",
   "provider.finance.withdrawRequested":
-    "Withdrawal requested. Processing takes 1–3 business days.",
+    "Withdrawal requested. It will be reviewed by the Germany Assist team.",
   "provider.finance.withdrawalCancelled": "Withdrawal cancelled.",
   "provider.finance.noExportData":
     "There are no transactions to export yet.",
@@ -606,7 +655,7 @@ const messages = {
   "provider.disputes.orderLabel": "Order:",
   "provider.disputes.clientLabel": "Client:",
   "provider.disputes.clientUnavailable":
-    "Not available from the dispute service yet.",
+    "Client details unavailable",
   "provider.disputes.serviceLabel": "Service:",
   "provider.disputes.resolutionLabel": "Resolution:",
   "provider.disputes.yourResponse": "Your response:",
@@ -638,15 +687,14 @@ const messages = {
   // Events
   "provider.events.subtitle":
     "Free live sessions from Germany Assist and your own events. Manage schedules, registrations and published recordings in one place.",
-  "provider.events.library": "Past sessions",
   "provider.events.created": "Event published successfully.",
   "provider.events.create": "Create event",
   "provider.events.createSubtitle": "Publish a free live session. Attendees register through Germany Assist.",
   "provider.events.titleLabel": "Title",
   "provider.events.descriptionLabel": "Description",
-  "provider.events.descriptionHint": "At least 100 characters so attendees know what to expect.",
+  "provider.events.descriptionHint": "{count}/2000 · minimum 100 characters",
   "provider.events.thumbnailLabel": "Event image",
-  "provider.events.thumbnailHint": "JPG, PNG or WebP · max 5 MB. Shown in the event catalogue and in social previews.",
+  "provider.events.thumbnailHint": "Optional · upload a JPG, PNG or WebP image (max 5 MB, 4:3 looks best).",
   "provider.events.thumbnailUpload": "Upload image",
   "provider.events.thumbnailChange": "Replace image",
   "provider.events.thumbnailRemove": "Remove image",
@@ -661,7 +709,7 @@ const messages = {
   "provider.events.deadlineLabel": "Registration deadline",
   "provider.events.capacityLabel": "Capacity",
   "provider.events.linkLabel": "Join link",
-  "provider.events.linkHint": "The link is only sent to registered attendees.",
+  "provider.events.linkHint": "Zoom, Teams or another session link. The link is only sent to confirmed registrants.",
   "provider.events.timezoneLabel": "Timezone",
   "provider.events.notesLabel": "Notes for attendees",
   "provider.events.publish": "Publish event",
@@ -673,23 +721,15 @@ const messages = {
   "provider.myServices.categoryPendingNotice":
     "Your category verification is under review. You can add services once it is approved.",
   "provider.myServices.categoryActionNotice":
-    "A reviewer needs an update on your verification. Check Verification Centre before adding a service.",
+    "A reviewer needs an update on your verification. Check the verification centre before adding a service.",
   "provider.myServices.priceLocked": "Price locked after purchase",
   "provider.verification.fileTooLargeNamed": "{name} is larger than 5 MB.",
   "provider.verification.selectedCount": "Documents ready to upload: {count}",
-  "provider.events.info":
-    "Platform sessions are managed by Germany Assist. Events marked Your event can be edited and managed by you.",
-  "provider.events.openRegistration": "Open for registration",
-  "provider.events.recordingsAvailable": "Completed sessions",
   "provider.events.loading": "Loading events…",
   "provider.events.emptyTitle": "No events in this view",
   "provider.events.emptyText":
     "New platform and provider events will appear here as soon as they are published.",
-  "provider.events.freeBadge": "FREE",
   "provider.events.liveSoon": "Live soon",
-  "provider.events.closed": "Closed",
-  "provider.events.register": "Register",
-  "provider.events.alwaysRecorded": "Recording included",
   "provider.events.host": "Host",
   "provider.events.deadline": "Registration deadline",
   "provider.events.capacity": "Capacity",
@@ -715,7 +755,7 @@ const messages = {
     "The recording will appear here once it is published.",
 
   // Profile
-  "provider.profile.title": "My Profile",
+  "provider.profile.title": "My profile",
   "provider.profile.subtitle": "Your public business profile and the private details Germany Assist uses for invoices and payouts. Account, password and notifications live in Settings.",
   "provider.profile.viewPublic": "View public profile",
   "provider.profile.privateDetails":
@@ -775,7 +815,7 @@ const messages = {
 
   // Verification
   "provider.verification.subtitle":
-    "Upload your identity and category documents here. A reviewer checks each request manually.",
+    "Review your verification requests and submit identity or category documents.",
   "provider.verification.requested": "New document requested",
   "provider.verification.typeIdentity": "Identity verification",
   "provider.verification.typeCategory": "Category verification",
@@ -794,7 +834,7 @@ const messages = {
     "A reviewer needs an update: {notes}",
   "provider.verification.reviewerGeneric":
     "A reviewer needs an updated document for one of your verification requests.",
-  "provider.verification.uploadNow": "Upload now →",
+  "provider.verification.uploadNow": "Upload now",
   "provider.verification.loading": "Loading verification requests…",
   "provider.verification.noDocuments": "No documents on file",
   "provider.verification.requestsOnRecord": "Requests on record: {count}",
@@ -883,9 +923,9 @@ const messages = {
     "Check the reviewer note on your category request and upload a replacement document below.",
 
   // Settings
-  "provider.settings.account": "Account & Security",
-  "provider.settings.billing": "Payment & Billing",
-  "provider.settings.region": "Language & Region",
+  "provider.settings.account": "Account & security",
+  "provider.settings.billing": "Payment & billing",
+  "provider.settings.region": "Language & region",
   "provider.settings.subtitle":
     "Configure your account preferences, notifications, payout details and security.",
   "provider.settings.loading": "Loading settings…",
@@ -893,7 +933,7 @@ const messages = {
     "Used for login, notifications and invoices",
   "provider.settings.changePassword": "Change password",
   "provider.settings.passwordHint":
-    "Use at least 8 characters with uppercase, numbers and symbols.",
+    "Use at least 8 characters with uppercase and lowercase letters, a number and a special character.",
   "provider.settings.currentPassword": "Current password",
   "provider.settings.confirmNew": "Confirm new password",
   "provider.settings.togglePassword": "Toggle password visibility",
@@ -915,7 +955,7 @@ const messages = {
     "Stored securely and only used for payouts.",
   "provider.settings.savePayout": "Save payout details",
   "provider.settings.payoutNote":
-    "Minimum withdrawal is €50. Processing takes 1–3 business days and withdrawals are free of charge.",
+    "Minimum withdrawal is €50. Withdrawals are reviewed and paid manually by the Germany Assist team and are free of charge.",
   "provider.settings.regionTitle": "Language & region",
   "provider.settings.regionHint":
     "Used for dates, deadlines and scheduling",
@@ -974,26 +1014,26 @@ const messages = {
   "provider.table.transaction": "Transaction",
   "provider.status.paused": "Paused",
   "provider.status.live": "Live",
-  "provider.status.pendingReview": "Pending Review",
+  "provider.status.pendingReview": "Pending review",
   "provider.type.timelineShort": "Timeline",
 
 
   "provider.verification.hubSubtitle": "Manage your professional credentials and identity",
-  "provider.verification.core": "Core Verification",
+  "provider.verification.core": "Core verification",
   "provider.verification.identityShort": "Identity",
-  "provider.verification.categoryBadges": "Category Badges",
+  "provider.verification.categoryBadges": "Category badges",
   "provider.verification.fullyVerified": "Your {label} is fully verified.",
   "provider.verification.reviewing": "Reviewing",
   "provider.verification.reviewingText": "Our team is reviewing your documents.",
   "provider.verification.rejectedText": "This verification request has been permanently declined by our compliance team.",
-  "provider.verification.rejectionReason": "Rejection Reason",
-  "provider.verification.appeal": "Appeal to Support",
-  "provider.verification.appealSubject": "Verification Rejection - {category}",
-  "provider.verification.step": "Verification Step",
-  "provider.verification.referenceImage": "Reference Image",
-  "provider.verification.officialDocument": "Official Document",
-  "provider.verification.resubmit": "Resubmit Fixes",
-  "provider.verification.submitVerification": "Submit Verification",
+  "provider.verification.rejectionReason": "Rejection reason",
+  "provider.verification.appeal": "Appeal to support",
+  "provider.verification.appealSubject": "Verification rejection - {category}",
+  "provider.verification.step": "Verification step",
+  "provider.verification.referenceImage": "Reference image",
+  "provider.verification.officialDocument": "Official document",
+  "provider.verification.resubmit": "Resubmit fixes",
+  "provider.verification.submitVerification": "Submit verification",
   "provider.verification.action": "Action",
   "provider.verification.selectImage": "Select image",
   "provider.verification.selectPdf": "Select PDF",
@@ -1012,7 +1052,7 @@ const messages = {
   "provider.docs.group.account": "Account",
   "provider.docs.help.title": "Still stuck?",
   "provider.docs.help.text":
-    "Send the support team the page and what you were trying to do; the report includes the current URL.",
+    "Send the support team what happened and the page, order or service you attach to the report. Reports appear under Your reports with a reference number and a status.",
   "provider.docs.help.label": "Report a problem",
 
   "provider.docs.gettingStarted.title": "Getting started",
@@ -1026,52 +1066,52 @@ const messages = {
     "Add a photo and a bio of 10–600 characters. Only the owner account can edit the profile; team representatives see it read-only. You can also add these details later from Profile.",
   "provider.docs.gettingStarted.s3Title": "Verify your identity",
   "provider.docs.gettingStarted.s3Text":
-    "In Verification Centre, upload PDF, JPG or PNG files up to 5 MB each, with up to 10 files per request. Company accounts include their business registration alongside the ID document. A reviewer checks each request manually; the current status and any reviewer note appear in Verification Centre. Your identity must be approved before a category credential can be approved.",
+    "In the verification centre, upload PDF, JPG or PNG files up to 5 MB each, with up to 10 files per request. Company accounts include their business registration alongside the ID document. A reviewer checks each request manually; the current status and any reviewer note appear in the verification centre. Your identity must be approved before a category credential can be approved.",
   "provider.docs.gettingStarted.s4Title": "Verify a category credential",
   "provider.docs.gettingStarted.s4Text":
     "Choose the category you want to sell and an accepted credential. Only approved categories can be listed. Matching badges are awarded automatically when a credential is approved. You can submit your identity and category requests in the same visit.",
   "provider.docs.gettingStarted.s5Title": "Publish your first service",
   "provider.docs.gettingStarted.s5Text":
-    "Once your identity and category are approved, create a service and submit it for review. Its status appears in My Services. A live, approved listing completes setup.",
+    "Once your identity and category are approved, create a service and submit it for review. Its status appears in My services. A live, approved listing completes setup.",
   "provider.docs.gettingStarted.note":
-    "Recommended tasks that are not required to finish setup: add payout details in Settings → Payment & billing (withdrawals are paid by manual bank transfer once your balance reaches the €50 minimum), turn on two-factor authentication in Settings, and invite your team if you own a company or school account. Verification is reviewed manually; there is no fixed review time.",
+    "Recommended tasks that are not required to finish setup: add payout details in Payment & billing under Settings (withdrawals are paid by manual bank transfer once your balance reaches the €50 minimum), turn on two-factor authentication in Settings, and invite your team if you own a company or school account. Verification is reviewed manually; there is no fixed review time.",
 
   "provider.docs.dashboard.title": "Start from your dashboard",
   "provider.docs.dashboard.summary":
     "The home screen turns orders, listings and balance into the next thing to do.",
-  "provider.docs.dashboard.s1Title": "Read Action needed.",
+  "provider.docs.dashboard.s1Title": "Start with your next step.",
   "provider.docs.dashboard.s1Text":
-    "New providers see a setup card with their next step and a link to the setup guide. Pending acceptances, active orders and open disputes appear under Action needed. Select an order row to open it, or use the dispute link to review cases under review.",
-  "provider.docs.dashboard.s2Title": "Check the overview cards.",
-  "provider.docs.dashboard.s2Text": "Owners and team members with finance access see available balance, protected payments and monthly revenue. Operations-only team members see active orders, orders to accept and listing counts instead.",
-  "provider.docs.dashboard.s3Title": "Use the page actions.",
-  "provider.docs.dashboard.s3Text": "Open your services and events from their sections, or open Finance from the sidebar when your role has finance access. Add service appears when your identity and category are approved; until then, the dashboard shows your next step instead.",
+    "New providers see a setup card with the next required step and a link to the setup guide; team representatives do not see it. The card appears before the rest of the dashboard.",
+  "provider.docs.dashboard.s2Title": "Read Action needed.",
+  "provider.docs.dashboard.s2Text": "Action needed sits directly under the setup card. Each row explains why it is there: pending acceptance with the acceptance countdown, active work due soon or overdue, an open dispute under review, or a client-requested cancellation. Select a row to open the order; when nothing needs you, the card shows You're all caught up.",
+  "provider.docs.dashboard.s3Title": "Review overview, services and events.",
+  "provider.docs.dashboard.s3Text": "Below the queue, owners and team members with finance access see the earnings snapshot and the subtitle about earnings, orders and listings; operations-only team members see the snapshot about orders, listings and client activity. The services panel shows live listings, ratings and active clients, and the Events card shows the next event or No upcoming events. Badges appear only when you have active badges; there is no empty badge card.",
   "provider.docs.dashboard.s4Title": "Open the account menu from your avatar.",
   "provider.docs.dashboard.s4Text": "Select the avatar in the dashboard top bar or the main site header to open the same account menu. It links to Profile, Dashboard and Home, and includes Sign out.",
   "provider.docs.dashboard.note":
-    "The Verification Centre badge appears when a document or category needs attention.",
+    "The verification centre badge appears when a document or category needs attention.",
 
   "provider.docs.verification.title": "Get verified",
   "provider.docs.verification.summary":
-    "Identity and category documents unlock the verified badge and the categories you can sell.",
+    "Identity and category documents unlock the verification badge and the categories you can sell.",
   "provider.docs.verification.s1Title": "Choose the type.",
   "provider.docs.verification.s1Text":
-    "In Verification Centre, the callout at the top shows your next verification step. Upload identity documents, or choose a category and an accepted credential, as PDF, JPG or PNG up to 5 MB each. Each request accepts up to 10 files, and company accounts include their business registration alongside the ID document.",
+    "The verification centre lists your verification requests above the form and shows your next step. Upload identity documents, or choose a category and an accepted credential, as PDF, JPG or PNG up to 5 MB each. Each request accepts up to 10 files, and company accounts include their business registration alongside the ID document.",
   "provider.docs.verification.s2Title": "Pick the credential.",
   "provider.docs.verification.s2Text":
     "You can submit a category request before your identity is approved — both can be sent in the same visit. For a category, choose the category and the credential you are submitting. A reviewer approves your identity request before the category, so the category waits in review. Every category request is a main category; there is no secondary category.",
   "provider.docs.verification.s3Title": "Submit and track.",
   "provider.docs.verification.s3Text":
-    "Submit for review. While a request is pending or approved it cannot be submitted again; after rejection, Submit again pre-fills a fresh request for that exact credential, and when a reviewer requests a new document, Upload replacement updates that credential request. An approved verification shows an approved summary instead of an enabled resubmission form. Each credential appears with its own status, documents and reviewer note; earlier requests remain under Earlier requests.",
+    "Submit for review. While a request is pending or approved it cannot be submitted again; after rejection, Submit again pre-fills a fresh request for that exact credential, and when a reviewer requests a new document, Upload replacement updates that credential request. When all current types are approved, the page shows one approved summary with your credential and request counts instead of an enabled resubmission form; if another document can be submitted, use Submit another document. Each credential appears with its own status, documents and reviewer note; earlier requests remain under Earlier requests.",
   "provider.docs.verification.note":
-    "Badges are awarded automatically when the matching credential is approved; you cannot request a badge separately.",
+    "Badges are awarded automatically when the matching credential is approved; you cannot request a badge separately. On Profile, approved verification shows the same automatic-badge note with Open verification centre instead of Start verification.",
 
   "provider.docs.services.title": "Publish and manage a service",
   "provider.docs.services.summary":
     "A listing moves from draft to review to live, and you can pause it whenever you need.",
   "provider.docs.services.s1Title": "Create the listing.",
   "provider.docs.services.s1Text":
-    "Select Add service, then choose Service for a one-time offer or Course for dated cohorts.",
+    "Select Add service, then choose Service for a one-time offer or Course for dated cohorts. The New service page keeps one page heading, uses a single card with dividers instead of nested panels and keeps Live preview beside the form.",
   "provider.docs.services.s2Title": "Describe the offer.",
   "provider.docs.services.s2Text":
     "Add media, title, category, price, scope and delivery time. A cover image is required; you can add up to five gallery images and one short video. Only categories with an approved verification can be selected. For a one-time service, every package needs a name of 3-100 characters that is unique within the service, a price and a delivery deadline. The pricing step shows the Germany Assist commission percentage and the net amount you receive for each package or cohort.",
@@ -1083,33 +1123,34 @@ const messages = {
     "Send the listing for review from the final step. The Germany Assist team checks it before it appears in search. If validation fails, the review step lists each item that needs fixing so you can go back and correct it.",
   "provider.docs.services.s5Title": "Run it day to day.",
   "provider.docs.services.s5Text":
-    "From My Services you can search and page through listings, edit and share a listing; the owner account can also pause and resume it. Archived listings are read-only, and a rejected listing shows the reason to fix.",
+    "From My services you can search and page through listings, edit and share a listing; the owner account can also pause and resume it. Archived listings are read-only, and a rejected listing shows the reason to fix.",
   "provider.docs.services.note":
     "The first image is the cover, and media changes are saved when you submit. Session calendars apply to course cohorts only; one-time services are package based.",
 
   "provider.docs.orders.title": "Accept and deliver an order",
   "provider.docs.orders.summary":
     "Two decisions are yours on every order: accept the work, then deliver it.",
-  "provider.docs.orders.s1Title": "Accept or decline.",
+  "provider.docs.orders.s1Title": "Choose the right view.",
   "provider.docs.orders.s1Text":
-    "New orders sit under Pending with an acceptance countdown. Accept order starts the work. Decline is in the row's More actions menu, needs a reason and returns the client's payment. Once the deadline passes, Accept and Decline are unavailable and the server rejects late responses. Deadlines and countdowns stay visible on every order view, including chat, and emails or notifications-centre alerts arrive 24 hours before either deadline.",
-  "provider.docs.orders.s2Title": "Deliver with context.",
+    "Orders has five views with counts from the server: All shows every status including cancelled and refunded orders; Needs action shows orders waiting for acceptance, orders where the client requested cancellation and orders with an active dispute; In progress shows active and awaiting-confirmation orders; Completed shows completed orders; Closed shows cancelled and refunded orders. Search, Service type and Sort run on the server across the whole result set, and the view, search, type, sort and page stay in the page address so reloading, back/forward and shared links keep them.",
+  "provider.docs.orders.s2Title": "Accept or decline.",
   "provider.docs.orders.s2Text":
-    "On an active order select Deliver, add a delivery note and confirm. The note is posted in the order chat.",
-  "provider.docs.orders.s3Title": "Handle a cancellation.",
-  "provider.docs.orders.s3Text": "If the client requests cancellation, agree to cancel from the row's More actions menu or keep the order, with an optional note. On an active order you can also cancel it from More actions, but a reason is required and shared with the client. Cancelling is blocked while a dispute is open; when it succeeds the client is notified and the payment is returned, and the order closes.",
-  "provider.docs.orders.s4Title": "Track completed orders.",
+    "New orders wait in Needs action with an acceptance countdown. Accept order starts the work. Decline is in the row's More actions menu, needs a reason and returns the client's payment. Once the deadline passes, Accept and Decline are unavailable and the server rejects late responses. Acceptance and completion deadlines stay visible while they apply, including in chat, and emails or notification-centre alerts arrive 24 hours before either deadline.",
+  "provider.docs.orders.s3Title": "Deliver with context.",
+  "provider.docs.orders.s3Text":
+    "On an active order, Deliver is the primary action in the row. Add a delivery note and confirm; the note is posted in the order chat. Deadlines follow the order status: pending acceptance shows the acceptance countdown and Accept by, active orders show Complete by with Overdue or Due soon when relevant, awaiting confirmation shows the review end date, and completed, cancelled and refunded orders show no deadline.",
+  "provider.docs.orders.s4Title": "Handle cancellations and disputes.",
   "provider.docs.orders.s4Text":
-    "A completed order keeps its title and Completed status in this list. The client's confirmation releases the net payout, which appears in Finance.",
+    "If the client requests cancellation, agree to cancel or keep the order from More actions, with an optional note. On an active order you can also cancel from More actions; a reason is required and shared with the client. Cancelling is blocked while a dispute is open; when it succeeds the client is notified, the payment is returned, and the order closes. Orders with an active dispute appear in Needs action with a Disputed badge. When a dispute is resolved, the order stays in its lifecycle view with a Dispute resolved note; open Disputes from the sidebar for the full case.",
   "provider.docs.orders.note":
-    "The order tabs mirror the page address (?status=…) and show live counts from the server, so reloading, back/forward and shared links keep the selected view. Deadlines, countdowns and actions match on desktop and mobile. Timeline orders link straight to their cohort workspace from the same row.",
+    "Views and filters stay in the page address: reloading, back/forward and shared links restore the selected view, search, type, sort and page. Counts come from the server for the whole result set. Legacy ?status= links open the matching view with a removable Status chip that keeps the exact status filter; ?status=disputed shows active disputes only. Completed orders keep their title and Completed status in this list; the client's confirmation releases the net payout, which appears in Finance.",
 
   "provider.docs.messages.title": "Talk to clients",
   "provider.docs.messages.summary":
     "Order and service context, files and calls stay in one conversation.",
   "provider.docs.messages.s1Title": "Open the right thread.",
   "provider.docs.messages.s1Text":
-    "Search clients or open a conversation from an order, a timeline or a service page. The order or service badge and its card keep the context visible, including the order deadline; select the linked order number or View order to open that order.",
+    "Search conversations or open a conversation from an order, a timeline or a service page. The order or service badge and its card keep the context visible, including the order deadline; select the linked order number or View order to open that order. On desktop, the newest conversation is selected automatically only when it is already read; unread conversations stay unread until you open them.",
   "provider.docs.messages.s2Title": "Reply with files.",
   "provider.docs.messages.s2Text":
     "Write up to 1000 characters, attach up to five files, then send. Enter sends the message. Attachments download from the message bubble, and your messages show Sent until the other participant reads them, then Seen.",
@@ -1120,13 +1161,13 @@ const messages = {
   "provider.docs.messages.s4Text":
     "A service enquiry is pre-sale: a client can ask about one approved, non-paused listing before buying, and only that client, your root account and the participants can read it. Order threads need a purchase, timeline threads need an enrolment, and both are limited to the buyer or enrolled members and your team. When the client has ordered the service, the service card links to the order thread instead of the pre-sale thread.",
   "provider.docs.messages.note":
-    "Providers cannot start enquiries, and a client cannot attach an enquiry to another provider's service.",
+    "Providers cannot start enquiries, and a client cannot attach an enquiry to another provider's service. On desktop, the newest conversation opens automatically only when it is already read; unread conversations stay unread until you open them.",
 
   "provider.docs.disputes.title": "Respond to a dispute",
   "provider.docs.disputes.summary":
     "Your response and evidence are what an admin reviews before deciding the order.",
   "provider.docs.disputes.s1Title": "Read the claim.",
-  "provider.docs.disputes.s1Text": "Open Disputes and read the localised reason, the client's description, their attachments and the order it belongs to. The card shows the order amount, client details and your response deadline.",
+  "provider.docs.disputes.s1Text": "Open Disputes and read the localised reason, the client's description, their attachments and the order it belongs to. The card shows the order status as a localised badge, the order amount, client details when available and your response deadline.",
   "provider.docs.disputes.s2Title": "Write a factual response.",
   "provider.docs.disputes.s2Text": "Between 2 and 2000 characters: what was delivered, when, and what the client received. Every response is saved in the case history so the earlier record is never lost when a dispute is reopened.",
   "provider.docs.disputes.s3Title": "Attach evidence.",
@@ -1139,10 +1180,10 @@ const messages = {
     "Released payments enter your available balance, and withdrawals start here.",
   "provider.docs.finance.s1Title": "Set the payout account.",
   "provider.docs.finance.s1Text":
-    "Add account holder, bank name and IBAN under Settings → Payment & Billing before your first withdrawal.",
+    "Add account holder, bank name and IBAN in Payment & billing under Settings before your first withdrawal.",
   "provider.docs.finance.s2Title": "Request a withdrawal.",
   "provider.docs.finance.s2Text":
-    "Select Withdraw Funds, enter an amount up to your available balance and confirm. The minimum is €50 and no fee is added. When the button is disabled, the text beside it says why and links to the withdrawal rules. Each withdrawal shows its reference, and once an admin has processed it also shows the payout reference and any admin note on desktop and mobile.",
+    "Select Withdraw funds, enter an amount up to your available balance and confirm. The minimum is €50 and no fee is added. Withdrawals are reviewed and paid manually by the Germany Assist team. You can cancel while the request is still open. When the button is disabled, the text beside it says why and links to Withdrawal rules. Each withdrawal shows its reference, and once an admin has processed it also shows the payout reference and any admin note on desktop and mobile.",
   "provider.docs.finance.s3Title": "Keep the record.",
   "provider.docs.finance.s3Text":
     "Transactions can be filtered above the history table by status and a from/to date range; changing a filter returns to page 1 and Clear filters resets the view. Transactions show gross and net amounts, with page controls for longer histories. On small screens the Orders by state breakdown becomes stacked rows. Print a receipt per row or export the filtered transactions as CSV.",
@@ -1158,7 +1199,7 @@ const messages = {
   "provider.docs.profile.s2Text": "Add business email and phone, then complete the private legal details: registered legal name, registration number, VAT ID and registered address. Business email and phone are private and are not shown on the public profile. The business email is separate from your login email; only the owner account can save changes.",
   "provider.docs.profile.s3Title": "Preview, share and check setup.",
   "provider.docs.profile.s3Text": "Use View public profile, Share profile or Copy link to preview and share your public page. Profile links to Getting started, the single setup guide for your progress and remaining steps. Team representatives see the same profile with a read-only notice and no Edit action.",
-  "provider.docs.profile.note": "Private legal details are never shown on your public profile. The timezone is shared with Settings → Language & Region; saving it on either page updates both. Login email, password, two-factor authentication and notifications are managed in Settings, not on Profile. The Services tab was removed — manage listings from My Services.",
+  "provider.docs.profile.note": "Private legal details are never shown on your public profile. The timezone is shared with Language & region under Settings; saving it on either page updates both. Login email, password, two-factor authentication and notifications are managed in Settings, not on Profile. The Services tab was removed — manage listings from My services.",
 
   "provider.docs.settings.title": "Secure and configure your account",
   "provider.docs.settings.summary":
@@ -1171,7 +1212,7 @@ const messages = {
     "Six switches filter your provider alerts: disputes, orders, payouts, verification, client messages and badge updates. Turning a type off stops new provider notifications and emails of that type; existing alerts stay in your feed.",
   "provider.docs.settings.s3Title": "Set payout details and region.",
   "provider.docs.settings.s3Text":
-    "Save account holder, bank and IBAN under Payment & Billing; set interface language and timezone under Language & Region. The timezone is shared with your Profile. On a device with no saved language choice, signing in applies the language saved in Settings; an explicit language chosen in the switcher is kept, and saving the region form stores the current language to your account. Your login email is read-only here; edit the business email on Profile.",
+    "Save account holder, bank and IBAN under Payment & billing; set interface language and timezone under Language & region. The timezone is shared with your Profile. On a device with no saved language choice, signing in applies the language saved in Settings; an explicit language chosen in the switcher is kept, and saving the region form stores the current language to your account. Your login email is read-only here; edit the business email on Profile.",
   // Timelines
   "provider.workspace.timelines": "Timelines",
   "provider.workspace.timelinesHint":
@@ -1203,7 +1244,7 @@ const messages = {
   "provider.timeline.membersAndCapacity": "{count} enrolled · {capacity} seats",
   "provider.timeline.redirectFailed":
     "This timeline could not be opened. It may have been archived.",
-  "provider.timeline.backToServices": "Back to My Services",
+  "provider.timeline.backToServices": "Back to my services",
   "provider.timeline.loading": "Opening timeline…",
   "provider.timeline.loadingComments": "Loading comments…",
   "provider.timeline.noComments": "No comments yet. Start the conversation.",
@@ -1282,7 +1323,6 @@ const messages = {
   "provider.orders.acceptWithinMinutes": "Accept within {minutes} min",
   "provider.orders.acceptHint":
     "Accept to start work. If you decline, the client is refunded and the order closes.",
-  "provider.orders.completeBy": "Complete by {date}",
   "provider.orders.reviewEnds": "Client review ends {date}",
   "provider.orders.cancellationRequested": "Client requested cancellation",
   "provider.orders.cancellationBannerTitle":
@@ -1315,7 +1355,6 @@ const messages = {
   "provider.orderDetail.deliveredAt": "Delivered",
   "provider.orderDetail.completionDeadline": "Completion deadline",
   "provider.orderDetail.acceptanceDeadline": "Accept by",
-  "provider.dashboard.noBadges": "No qualification badges yet. Add credentials in Verification Centre to earn qualification badges.",
   "provider.profile.badgesTitle": "Badges",
   "provider.profile.badgesHint":
     "Qualification badges stay active while the credential is valid; performance badges are re-evaluated regularly.",
@@ -1409,10 +1448,7 @@ const messages = {
   "provider.events.editSubtitle":
     "Update the session details and publish the recording once it is ready.",
   "provider.events.recordingUrlLabel": "Recording URL",
-  "provider.events.recordingUrlHint":
-    "Publish the recording link here after the session. Attendees only see it once it is set.",
-  "provider.events.recordingLocked":
-    "Sessions are recorded. Publish the recording URL after the session to make it available.",
+  "provider.events.recordingUrlHint": "Optional · publish the session recording for attendees after it ends.",
   "provider.events.recordingRequired": "No recording yet. Add the recording URL from Edit so attendees can watch it.",
   "provider.events.updated": "Event updated.",
   "provider.eventLibrary.recordingPendingBadge": "Recording pending",
@@ -1450,29 +1486,27 @@ const messages = {
   "provider.events.markCompleted": "Mark completed",
   "provider.events.cancelEvent": "Cancel event",
   "provider.events.archiveEvent": "Archive",
-  "provider.events.reactivate": "Reactivate",
   "provider.events.statusUpdated": "Event status updated.",
   "provider.events.statusConfirmTitle": "{action}?",
-  "provider.events.statusConfirmBody": "Update the status of {title}? You can change it again later.",
   "provider.events.statusConfirmAction": "Confirm",
   "provider.docs.events.title": "Create and manage events",
-  "provider.docs.events.summary": "Publish free live sessions and manage the ones your practice created.",
+  "provider.docs.events.summary": "Publish free live sessions and manage registrations, recordings and comments. Provider owners and provider representatives can both manage their organisation's events.",
   "provider.docs.events.s1Title": "Create an event.",
-  "provider.docs.events.s1Text": "Select Create event, add the title, description, date, start and end time, timezone, registration deadline, capacity (1–500), optional event image and join link, then Publish event. The end time must be after the start time on the same day, and registration stops once 500 attendees join.",
-  "provider.docs.events.s2Title": "Edit your events.",
-  "provider.docs.events.s2Text": "Platform sessions are read-only. On events marked Your event, Edit lets you update the join link, uploaded event image, notes, recording URL and schedule details. Changing the schedule or join link emails confirmed registrants; publishing a recording URL emails them when the recording is available. Filter the list with All hosts, My events or Platform.",
-  "provider.docs.events.s3Title": "Manage status.",
-  "provider.docs.events.s3Text": "Active events can be marked completed or cancelled. Cancelling hides the event and emails confirmed registrants. Completed and cancelled events can be archived. Archived events are read-only for providers; only admins can reactivate an event. Reminder emails go out 24 hours and 1 hour before the start.",
-  "provider.docs.events.note": "Open Details on your event to view registrants, cancel a seat, export CSV and moderate comments. Past sessions live in the Past sessions tab of Events, not a separate section.",
+  "provider.docs.events.s1Text": "Select Create event and fill in the shared event form: title, description, event image, date, start and end time, timezone, registration deadline, capacity and join link. The form validates every field before publishing and starts with sensible defaults (date in 14 days, deadline two days earlier, 18:00–19:00 Europe/Berlin, capacity 50, 1–500 allowed). Every event is free — there is no pricing field. The recording URL only appears in Edit after the session; publishing it emails confirmed registrants. The end time must be after the start time on the same day, and the join link is only sent to confirmed registrants.",
+  "provider.docs.events.s2Title": "Find and filter events.",
+  "provider.docs.events.s2Text": "Use the single Events | Past sessions view switch at the top. In Events view, the labelled Search box searches title, description and host, Show filters All hosts, Your events and Platform, and Status filters All, Active, Completed, Cancelled and Archived with counts. Upcoming events sort soonest first and past events newest first. One muted summary line below the filters shows your own and platform event counts when they are non-zero — there is no banner or stat strip. Refresh reloads the current filters and page. Select Event guide in the header to open this guide.",
+  "provider.docs.events.s3Title": "Track lifecycle and status.",
+  "provider.docs.events.s3Text": "Each card shows your ownership (Your event or Platform) and its lifecycle: Upcoming, Live soon, Ended — needs completion, Completed, Recording pending, Recording available, Cancelled or Archived. Past active events stay active until you mark them completed; status is never changed automatically. Mark completed is available on active owned events on the card and in the Details footer. Cancel event lives in the More actions menu or the Details footer and asks for confirmation; cancelling hides the event from public listings and emails confirmed registrants. Completed and cancelled events can be archived; archived events are read-only for providers and only admins can reactivate them. Platform events are managed by Germany Assist and are read-only for providers. Reminder emails go out 24 hours and 1 hour before the start. Both the provider owner and provider representatives can create, edit and manage their organisation's events. Cards also show seats taken as a percentage so nearly full and full sessions are easy to spot.",
+  "provider.docs.events.note": "Recording URL is only editable from Edit after the session. Every event is free — no pricing is shown. Past sessions live in the Past sessions view of the same Events page. Open Event guide from the Events header to return to this guide.",
   "provider.docs.timeline.title": "Run course timelines",
   "provider.docs.timeline.summary": "Create cohorts, open the member workspace and archive finished timelines.",
   "provider.docs.timeline.s1Title": "Create a timeline.",
-  "provider.docs.timeline.s1Text": "Open a course from My Services or its Timelines page and select Create a timeline. Set the cohort label, price, capacity, registration deadline, start date and end date.",
+  "provider.docs.timeline.s1Text": "Open a course from My services or its Timelines page and select Create a timeline. Set the cohort label, price, capacity, registration deadline, start date and end date.",
   "provider.docs.timeline.s2Title": "Post updates and reply.",
   "provider.docs.timeline.s2Text": "Open a timeline to post updates, pin important posts and reply to member comments. Members see updates and the cohort chat.",
   "provider.docs.timeline.s3Title": "Archive a timeline.",
   "provider.docs.timeline.s3Text": "Use Archive on a timeline card to move it to Previous. Enrolled members keep access to its updates and cohort chat.",
-  "provider.docs.timeline.note": "Cohort dates are set from the timeline dialog; edit the course listing itself from My Services.",
+  "provider.docs.timeline.note": "Cohort dates are set from the timeline dialog; edit the course listing itself from My services.",
   "provider.dashboard.totalOrders": "Total orders",
   "provider.orderDetail.loadErrorTitle": "We could not load this order",
   "provider.orderDetail.loadErrorText": "Check your connection and try again.",
@@ -1527,31 +1561,31 @@ const messages = {
     "Your notification feed collects order, dispute, finance, verification and platform alerts in one place.",
   "provider.docs.notifications.s1Title": "Read the unread feed.",
   "provider.docs.notifications.s1Text":
-    "Notifications opens on Unread. Use the Unread, All and Read tabs with the category and time-period selectors in one filter bar to narrow the feed.",
+    "Notifications open on the Unread tab. Filter by Unread, All or Read, category, time period or Urgent only; active filters stay in the page URL and can be cleared.",
   "provider.docs.notifications.s2Title": "Open the related record.",
   "provider.docs.notifications.s2Text":
-    "Select a notification to mark it read and jump to its order, service, dispute, message, finance or verification page. Expand Details when an alert includes extra fields.",
+    "Select a notification title or action to mark it read and jump to its order, service, dispute, message, finance or verification page. Expand Details when an alert includes extra fields.",
   "provider.docs.notifications.s3Title": "Control read state.",
   "provider.docs.notifications.s3Text":
-    "Use the mail button on a card to switch one notification between read and unread, or Mark all read to clear every unread alert. After Mark all read, Undo restores the notifications you just marked for a short time.",
+    "Use the read toggle on a card to switch one notification between read and unread, or Mark all as read to clear every unread alert. Undo restores everything Mark all read changed.",
   "provider.docs.notifications.s4Title": "Choose which alerts you receive.",
   "provider.docs.notifications.s4Text":
-    "Preferences opens a dialog with the same six switches as Settings: disputes, orders, payouts, verification, client messages and badge updates. Turning a type off stops new alerts of that type; existing alerts stay.",
+    "Open Notification settings to manage which alert types your team receives on the Notifications tab under Settings. Turning a type off stops new notifications and emails of that type; existing alerts stay in your feed.",
   "provider.docs.notifications.note":
-    "The badge on the topbar bell counts unread alerts; opening a notification marks it read.",
+    "Read state and notification settings apply to your whole provider team. The topbar bell counts unread alerts; opening a notification marks it read.",
 
   "provider.docs.serviceConsole.title": "Run a service workspace",
   "provider.docs.serviceConsole.summary":
-    "Every listing has a console with its metrics, enrolled clients, offerings, timelines and reviews.",
+    "Every listing has a workspace with its metrics, clients or students, offerings, timelines and reviews.",
   "provider.docs.serviceConsole.s1Title": "Open the listing console.",
   "provider.docs.serviceConsole.s1Text":
-    "From My Services select View on a listing. The console shows the status, thumbnail, enrollments, active clients, revenue and rating.",
-  "provider.docs.serviceConsole.s2Title": "Work with enrolled clients.",
+    "From My services select View on a listing. The workspace shows the status, thumbnail and type-aware metrics: one-time services show Bookings and Gross booking value, while courses show Enrollments and Gross enrollment value. Active now, Revenue and Rating stay visible for every listing.",
+  "provider.docs.serviceConsole.s2Title": "Work with clients or enrolled students.",
   "provider.docs.serviceConsole.s2Text":
-    "Search participants by name, email or order, filter by order status and page through results. Message opens the order conversation, and Order opens the order detail.",
+    "For one-time services the table lists clients and booked orders; for courses it lists enrolled students. Search by name, email or order, filter by order status and page through results. Message opens the order conversation, and Order opens the order detail.",
   "provider.docs.serviceConsole.s3Title": "Manage offerings and timelines.",
   "provider.docs.serviceConsole.s3Text":
-    "The side panel lists each package or cohort with its enrollment count. Course services also show Current and Previous timelines, let you create a timeline and open a timeline workspace or start a new update.",
+    "The side panel lists each package or cohort with its booking or enrollment count: Bookings per option for one-time services, Enrollment per option for courses. Only courses show Current and Previous timelines, let you create a timeline and open a timeline workspace or start a new update.",
   "provider.docs.serviceConsole.s4Title": "Use the listing actions.",
   "provider.docs.serviceConsole.s4Text":
     "Edit updates the listing, Share copies its public link, Submit for review sends a draft or rejected listing to review, and the owner account can Pause or Resume an approved listing. View public page opens the live page when it is online. While you are signed in as the provider, that page shows an owner bar with Back to workspace and, when your account can update the listing, Edit service instead of client booking, enquiry and favourite actions.",
@@ -1559,17 +1593,13 @@ const messages = {
     "Paused or archived listings are not visible to clients; archived listings are read-only in the editor.",
 
   "provider.docs.eventLibrary.title": "Browse past sessions",
-  "provider.docs.eventLibrary.summary":
-    "Find finished sessions and published recordings from the same Events page.",
+  "provider.docs.eventLibrary.summary": "Find finished sessions and published recordings from the same Events page. Provider owners and representatives see the same organisation events.",
   "provider.docs.eventLibrary.s1Title": "Open past sessions.",
-  "provider.docs.eventLibrary.s1Text":
-    "Open Events and select the Past sessions tab. Use the search box and filters for recording status and host to narrow the list.",
+  "provider.docs.eventLibrary.s1Text": "Open Events and select Past sessions in the view switch. The page heading stays Events; the Past sessions panel owns its Search, Recording status (All recordings, Recorded, Pending) and Host (All hosts, Your events, Platform) filters, and shows the total as a neutral count (Sessions: {count}).",
   "provider.docs.eventLibrary.s2Title": "Watch a published recording.",
-  "provider.docs.eventLibrary.s2Text":
-    "A Recording available badge means the host published a recording; select Watch recording to open it. Recording pending means no link has been published yet.",
+  "provider.docs.eventLibrary.s2Text": "A Recording available badge means the host published a recording; select Watch recording to open it. Recording pending means no link has been published yet. Past sessions sort newest first. A past active event stays in Events view as Ended — needs completion until its owner marks it completed.",
   "provider.docs.eventLibrary.s3Title": "Go back to managed events.",
-  "provider.docs.eventLibrary.s3Text":
-    "Select My events next to Past sessions to go back to upcoming and managed events. Both views live under the same Events navigation item.",
+  "provider.docs.eventLibrary.s3Text": "Select Events next to Past sessions to return to upcoming and managed events. Both views live under the same Events navigation item, and Refresh in the Past sessions panel reloads the current search and filters.",
   "provider.docs.eventLibrary.note":
     "Cancelled and archived sessions are excluded from Past sessions. Published recordings also appear on their public event pages.",
 
@@ -1578,19 +1608,19 @@ const messages = {
     "Use the support form when something is wrong or you need help from the Germany Assist team.",
   "provider.docs.report.s1Title": "Describe the issue.",
   "provider.docs.report.s1Text":
-    "Open Report a Problem or Settings → Report a problem, choose a category, add a short subject and explain what happened.",
+    "Open Report a problem, choose a topic, add a short subject and explain what happened. The page you came from is attached automatically when available, and you can choose a related order or service or remove the attached context on the form.",
   "provider.docs.report.s2Title": "Send the report.",
   "provider.docs.report.s2Text":
-    "The report includes the page address automatically so support can find the screen you were on. Select Submit report and keep the confirmation.",
-  "provider.docs.report.s3Title": "Contact support by email.",
+    "Select Send report. The confirmation shows your reference number, and the report appears under Your reports with its current status.",
+  "provider.docs.report.s3Title": "Check your report or email support.",
   "provider.docs.report.s3Text":
-    "If you cannot use the form, the page lists the support email addresses you can write to directly.",
+    "Your reports lists every report you sent with its status and submitted date. If you cannot use the form, email the support address shown on the page.",
   "provider.docs.report.note":
     "Never include passwords, card numbers or full bank details in a support report.",
 
-  "provider.docs.orders.s5Title": "Use the order detail page.",
+  "provider.docs.orders.s5Title": "Use the row controls and detail page.",
   "provider.docs.orders.s5Text":
-    "Open Details on an order to see the client, package or cohort, amount, deadlines, session schedule, meeting link and dispute status. Course orders include a link to the cohort workspace; Message opens the order conversation. The completion deadline is also highlighted with an overdue or due-soon state.",
+    "Each row or card has at most three controls: the primary action (Accept order or Deliver), Details and More actions. More actions holds Decline, Agree to cancel or Cancel order, Message client and, for timeline orders, Open timeline. Select Details to open the order detail page with the client, package or cohort, amount, deadlines, session schedule, meeting link and dispute status. On the order detail page, Deliver order or Accept order sits in the page header, Message client stays in the client card, and Cancel order or Decline lives in the header More actions menu with confirmation. Desktop and mobile show the same actions, deadlines and counts.",
 
   "provider.docs.timeline.s4Title": "See members and open the cohort chat.",
   "provider.docs.timeline.s4Text":
@@ -1601,18 +1631,15 @@ const messages = {
 
   "provider.docs.finance.s5Title": "See where every order stands.",
   "provider.docs.finance.s5Text":
-    "Orders by state shows the count and amounts for pending earnings, disputed earnings, total earnings and every other order state. Pending earnings are shown net of the Germany Assist commission; the commission percentage displayed during service creation is the same rate applied here.",
+    "Orders by state shows the order count, gross amount and Net to you for every order state. Cancelled and refunded rows show — for Net to you and are never paid out. Pending states show projected net estimates until the order is completed; only completed orders count as released total earnings, net of the Germany Assist fee. The commission percentage displayed during service creation is the same rate applied here.",
   "provider.docs.profile.s4Title": "Check badges and verified categories.",
-  "provider.docs.profile.s4Text": "Verification & badges shows your identity verification status, approved verification categories and active qualification or performance badges. Unresolved category requests are hidden instead of showing placeholder labels. Qualification badges are awarded automatically when the matching credential is approved; add credentials in Verification Centre.",
+  "provider.docs.profile.s4Text": "Verification & badges shows your identity verification status, approved verification categories and active qualification or performance badges. Unresolved category requests are hidden instead of showing placeholder labels. Qualification badges are awarded automatically when the matching credential is approved. When approved verification exists but no badge is listed yet, Profile shows that same automatic-badge note with Open verification centre; Start verification appears only when verification is still missing.",
 
   "provider.docs.settings.s4Title": "Change your password.",
   "provider.docs.settings.s4Text":
-    "Under Account & Security, enter your current password, choose a new password with at least 8 characters including uppercase, lowercase, a number and a symbol, and confirm it. Validation errors appear inline next to each field, stay visible until corrected, and focus moves to the first invalid field.",
-  "provider.docs.settings.s5Title": "Report a problem from Settings.",
-  "provider.docs.settings.s5Text":
-    "The Report a problem section opens the same support form as the sidebar link and attaches the current page address to the report.",
+    "Under Account & security, enter your current password and choose a new password. Use at least 8 characters with uppercase and lowercase letters, a number and a special character. Validation errors appear inline next to each field, stay visible until corrected, and focus moves to the first invalid field.",
   "provider.docs.settings.note":
-    "Only the owner account can set up or disable two-factor authentication and view or change payout details; representatives see read-only notices. The login email used to sign in cannot be edited from Settings.",
+    "Only the owner account can set up or disable two-factor authentication and view or change payout details; representatives see read-only notices. The login email used to sign in cannot be edited from Settings. Settings has four tabs: Account & security, Notifications, Payment & billing and Language & region.",
 
 
   // Portal improvements
@@ -1653,12 +1680,12 @@ const messages = {
   "provider.settings.loginEmail": "Login email",
   "provider.settings.loginEmailHint": "Use this email to sign in. It is managed by your account and cannot be edited here; your public business email is edited on the Profile page.",
   "provider.settings.timezoneHint": "Used for schedules and deadlines. Profile and Settings share this saved timezone.",
-  "provider.docs.events.s4Title": "Read your event stats.",
-  "provider.docs.events.s4Text": "The Events page separates Your events from Platform events in a compact strip. Only non-zero counts are shown. Open Details to see the schedule, registrations, comments and recording actions.",
+  "provider.docs.events.s4Title": "Open details and manage registrations.",
+  "provider.docs.events.s4Text": "Select Details to open the tabbed event sheet: Overview, Registrations and Comments. Overview shows the image, description, host, deadline, capacity, notes, join link and recording link, and View public page only when the event is publicly visible. Registrations (on your own events) has search and status filters, cards on mobile and a table on desktop, Export CSV, Cancel registration and Restore registration, with each registrant's confirmation-email status. Comments can be moderated for active events and completed events with a published recording.",
 
   // Portal core improvements
   "provider.verification.statusCount": "{status}: {count}",
-  "provider.verification.credentialsOnRecord": "Credentials on record: {count} ({requests} requests)",
+  "provider.verification.credentialsOnRecord": "Credentials on record: {count} · Requests on record: {requests}",
   "provider.verification.earlierRequests": "Earlier requests ({count})",
   "provider.verification.replaceThis": "Upload replacement",
   "provider.verification.resubmitThis": "Submit again",
@@ -1785,11 +1812,10 @@ const messages = {
   "provider.events.tabPast": "Past sessions",
   "provider.events.scopeLabel": "Show",
   "provider.events.scopeAll": "All hosts",
-  "provider.events.scopeOwn": "My events",
+  "provider.events.scopeOwn": "Your events",
   "provider.events.scopePlatform": "Platform",
   "provider.events.upcomingBadge": "Upcoming",
   "provider.events.soldOut": "Sold out",
-  "provider.events.completedSessions": "Completed sessions",
   "provider.events.statusConfirmCancelBody": "Cancel {title}? It disappears from public listings and confirmed registrants are notified by email.",
   "provider.events.statusConfirmCompleteBody": "Mark {title} as completed? Registration closes and you can publish the recording afterwards.",
   "provider.events.statusConfirmArchiveBody": "Archive {title}? It becomes read-only.",
@@ -1799,7 +1825,6 @@ const messages = {
   "provider.events.viewPublicPage": "View public page",
   "provider.events.titleHint": "{count}/80 characters",
   "provider.events.thumbnailPreview": "Event thumbnail preview",
-  "provider.events.recordingOptionalHint": "Optional · add the recording link after the session.",
   "provider.events.endLabel": "End time",
   "provider.eventLibrary.title": "Past sessions",
   "provider.eventLibrary.totalCount": "Sessions: {count}",
@@ -1811,7 +1836,7 @@ const messages = {
   "provider.eventLibrary.filterRecorded": "Recorded",
   "provider.eventLibrary.filterPending": "Pending",
   "provider.eventLibrary.scopeAll": "All hosts",
-  "provider.eventLibrary.scopeOwn": "My events",
+  "provider.eventLibrary.scopeOwn": "Your events",
   "provider.eventLibrary.scopePlatform": "Platform",
   "provider.eventLibrary.noMatchTitle": "No sessions match these filters",
   "provider.eventLibrary.noMatchText": "Try a different keyword or clear the filters to see all past sessions.",
@@ -1845,9 +1870,11 @@ const messages = {
   "provider.profile.identityVerifiedHint": "Your business identity is verified. Clients see the verified signal on your public profile.",
   "provider.profile.identityNotVerifiedHint": "Complete verification to show clients that your business identity is confirmed.",
   "provider.profile.completeVerification": "Complete verification",
-  "provider.profile.openVerificationCentre": "Open Verification Centre",
-  "provider.profile.openVerification": "Open Verification Centre",
-  "provider.profile.noBadgesCta": "No qualification badges yet. Add credentials in Verification Centre to earn qualification badges.",
+  "provider.profile.openVerificationCentre": "Open verification centre",
+  "provider.profile.noBadgesCta": "No qualification badges yet. Add credentials in the verification centre to earn qualification badges.",
+
+  // Approved verification badge note
+  "provider.profile.badgesAfterApproval": "Qualification badges are awarded automatically when a matching credential is approved.",
   "provider.profile.badgesHintShort": "Qualification badges follow approved credentials; performance badges are re-evaluated regularly.",
   "provider.profile.badgesLoadError": "Could not load your badges right now.",
   "provider.profile.verificationLoadError": "Could not load your verification categories right now.",
@@ -1869,7 +1896,7 @@ const messages = {
   "provider.profile.setupCompleteHint": "Every required part of your business profile is in place.",
   "provider.profile.loginEmailVerified": "Login email verified",
   "provider.profile.businessIdentityVerified": "Business identity verified",
-  "provider.profile.openSettings": "Open Settings",
+  "provider.profile.openSettings": "Open settings",
   "provider.profile.createService": "Create a service",
   "provider.profile.phoneHint": "Include your country code, for example +49 30 1234567.",
   "provider.profile.phoneInvalid": "Enter a valid phone number, for example +49 30 1234567.",
@@ -1890,7 +1917,7 @@ const messages = {
   "provider.orders.cancelReasonHint": "Shared with the client and recorded on the order.",
   "provider.finance.withdrawReason": "Minimum withdrawal \u20ac50 \u2014 {remaining} to go",
   "provider.finance.withdrawReasonNoBalance": "No available balance to withdraw yet.",
-  "provider.finance.withdrawReasonPayout": "Add a payout account in Settings \u2192 Payment & billing first.",
+  "provider.finance.withdrawReasonPayout": "Add a payout account in Payment & billing under Settings first.",
   "provider.finance.withdrawReasonLoading": "Loading payout details\u2026",
   "provider.finance.withdrawReasonSummaryError": "Available balance could not load.",
   "provider.finance.withdrawReasonSettingsError": "Payout settings could not load.",
@@ -1901,20 +1928,63 @@ const messages = {
   "provider.orders.sortOldest": "Oldest first",
   "provider.orders.sortAmountHigh": "Amount: high to low",
   "provider.orders.sortAmountLow": "Amount: low to high",
-  "provider.orders.sortStatus": "Status",
   "provider.notifications.markAllDone": "Notifications marked as read.",
   "provider.notifications.allReadUndone": "Unread notifications restored.",
   "provider.notifications.markAllUndo": "Undo",
+  "provider.events.validation.title": "Enter a title between 3 and 80 characters.",
+  "provider.events.validation.description": "Description must be between 100 and 2000 characters.",
+  "provider.events.validation.date": "Choose the event date.",
+  "provider.events.validation.datePast": "Choose today or a future date for a new event.",
+  "provider.events.validation.startTime": "Choose the start time.",
+  "provider.events.validation.deadline": "Choose the registration deadline.",
+  "provider.events.validation.deadlineAfterDate": "The deadline must be on or before the event date.",
+  "provider.events.validation.link": "Enter a valid event link (https://…).",
+  "provider.events.validation.thumbnail": "Upload a JPG, PNG or WebP image (max 5 MB).",
+  "provider.events.validation.recording": "Recording link must be a valid http:// or https:// URL.",
+  "provider.events.endedNeedsCompletion": "Ended — needs completion",
+  "provider.events.recordingPendingBadge": "Recording pending",
+  "provider.events.endedNeedsCompletionCue": "This session has ended. Mark it completed to close registration and publish the recording.",
+  "provider.events.recordingPendingPlatform": "Recording pending — managed by Germany Assist.",
+  "provider.events.managedByPlatform": "Managed by Germany Assist",
+  "provider.events.searchLabel": "Search",
+  "provider.events.searchPlaceholder": "Search by title, description or host",
+  "provider.events.statusLabel": "Status",
+  "provider.events.viewLabel": "View",
+  "provider.events.eventGuide": "Event guide",
+  "provider.events.detail.tabsLabel": "Event details",
+  "provider.events.detail.overview": "Overview",
+  "provider.events.detail.registrations": "Registrations",
+  "provider.events.detail.comments": "Comments",
+  "provider.events.registrations.restoreRegistration": "Restore registration",
+  "provider.events.registrations.confirmRestore": "Confirm restore",
+  "provider.events.registrations.restoring": "Restoring…",
+  "provider.events.registrations.restoreConfirm": "Restore {name}'s seat? The seat is reserved again and capacity updates.",
+  "provider.events.registrations.restoredNotice": "Registration restored and the seat is reserved again.",
+  "provider.events.registrations.confirmationSent": "Confirmation sent {date}",
+  "provider.events.registrations.confirmationPending": "Confirmation pending",
+  "provider.events.registrations.tableCaption": "Event registrations",
+  "provider.events.registrations.statusFilterLabel": "Registration status",
+  "provider.docs.events.s5Title": "Restore a cancelled registration.",
+  "provider.docs.events.s5Text": "In Details → Registrations, filter to Cancelled, select Restore registration and confirm. The seat is reserved again and capacity updates; if the event is full the restore is rejected with an error. Restore is hidden on cancelled and archived events. Export CSV uses the current search and status filters.",
+  "provider.events.titlePlaceholder": "e.g. How to apply for a German student visa",
+  "provider.events.descriptionPlaceholder": "Agenda, target audience and outcome",
+  "provider.events.notesHint": "{count}/500 characters",
+  "provider.events.notesPlaceholder": "Anything attendees should prepare",
+  "provider.events.form.sectionBasics": "Basics",
+  "provider.events.form.sectionSchedule": "Schedule",
+  "provider.events.form.sectionJoin": "Join link & notes",
+  "provider.events.form.sectionRecording": "Recording",
+  "provider.events.moreActions": "More actions",
+  "provider.events.filterGroupAria": "Filter: {label}",
   "provider.events.filterAria": "Filter events",
   "provider.settings.passwordCurrentRequired": "Enter your current password.",
   "provider.settings.passwordNewRequired": "Enter a new password.",
-  "provider.settings.passwordRequirements": "Use 8+ characters with uppercase, lowercase, a number and a special character.",
+  "provider.settings.passwordRequirements": "Use at least 8 characters with uppercase and lowercase letters, a number and a special character.",
   "provider.verification.approvedSummary": "This verification is approved and on record. There is nothing to resubmit.",
   "provider.verification.noFurtherTypes": "All available verification types are approved or under review.",
   "provider.verification.uploadCta": "Choose PDF, JPG or PNG files",
   "provider.verification.uploadDropHint": "Up to 10 files \u00b7 maximum 5 MB each",
   "provider.verification.submitAnother": "Submit another document",
-  "provider.verification.nextStep": "Continue to your requests below.",
   "provider.verification.requestTitle": "Verification status",
   "provider.orders.filterAria": "Filter orders",
   "provider.myServices.filterAria": "Filter services",
@@ -1971,7 +2041,7 @@ const messages = {
     "Upload an ID document and business registration. Company accounts cannot create services until identity verification is approved.",
   "provider.onboarding.identity.whyFreelancer":
     "Upload an ID document. Your identity must be approved before a category credential can be approved.",
-  "provider.onboarding.identity.cta": "Open Verification Centre",
+  "provider.onboarding.identity.cta": "Open verification centre",
   "provider.onboarding.identity.waiting":
     "Your identity documents are under review.",
   "provider.onboarding.identity.actionRequested":
@@ -2000,7 +2070,7 @@ const messages = {
   "provider.onboarding.service.waiting": "Your service is under review.",
   "provider.onboarding.service.rejected":
     "Your service needs changes before it can go live.",
-  "provider.onboarding.service.rejectedCta": "Open My Services",
+  "provider.onboarding.service.rejectedCta": "Open my services",
   "provider.onboarding.service.locked":
     "Available after your identity and category are approved.",
   "provider.onboarding.service.done": "Your first service is live",
@@ -2009,25 +2079,25 @@ const messages = {
   "provider.onboarding.how.title": "How verification works",
   "provider.onboarding.how.step1Title": "Submit documents",
   "provider.onboarding.how.step1Text":
-    "Use Verification Centre to upload identity and category documents as PDF, JPG or PNG, up to 5 MB each.",
+    "Use the verification centre to upload identity and category documents as PDF, JPG or PNG, up to 5 MB each.",
   "provider.onboarding.how.step2Title": "Manual review",
   "provider.onboarding.how.step2Text":
-    "A reviewer checks each request. Verification Centre shows the current status and any reviewer note.",
+    "A reviewer checks each request. The verification centre shows the current status and any reviewer note.",
   "provider.onboarding.how.step3Title": "Order of approval",
   "provider.onboarding.how.step3Text":
     "Your identity is approved before a category credential. You can submit both in the same visit, and only approved categories can be listed.",
   "provider.onboarding.payout.title": "Add payout details",
   "provider.onboarding.payout.why":
     "Save the bank account for payouts. Withdrawals are paid by manual bank transfer once your available balance reaches €50.",
-  "provider.onboarding.payout.cta": "Open Payment & billing",
+  "provider.onboarding.payout.cta": "Open payment & billing",
   "provider.onboarding.security.title": "Turn on two-factor authentication",
   "provider.onboarding.security.why":
     "Adds a six-digit code from your authenticator app when you sign in.",
-  "provider.onboarding.security.cta": "Open Settings",
+  "provider.onboarding.security.cta": "Open settings",
   "provider.onboarding.team.title": "Invite your team",
   "provider.onboarding.team.why":
     "Add staff who can manage services, orders and messages for your organisation.",
-  "provider.onboarding.team.cta": "Open Team",
+  "provider.onboarding.team.cta": "Open team",
   "provider.onboarding.rep.title": "Setup is managed by the account owner",
   "provider.onboarding.rep.body":
     "You are signed in as a team representative. The owner account completes profile, verification and payout setup.",
@@ -2041,8 +2111,8 @@ const messages = {
   "provider.onboarding.blocked.categoryPending":
     "Your verification is under review. You can create a service once your identity and category are approved.",
   "provider.onboarding.blocked.categoryAction":
-    "A reviewer needs an update on your verification. Check Verification Centre before creating a service.",
-  "provider.onboarding.blocked.openVerification": "Open Verification Centre",
+    "A reviewer needs an update on your verification. Check the verification centre before creating a service.",
+  "provider.onboarding.blocked.openVerification": "Open verification centre",
   "provider.onboarding.blocked.backToServices": "Back to services",
 };
 

@@ -33,6 +33,15 @@ async function handleOrderAccepted({ orderId }) {
   const hashedOrderId = hashIdUtil.hashIdEncode(order.id);
   const orderPath = `/dashboard/orders/${hashedOrderId}`;
   const serviceTitle = order.Service.title;
+  const dueDate =
+    order.dueAt && !Number.isNaN(new Date(order.dueAt).getTime())
+      ? new Date(order.dueAt).toISOString()
+      : null;
+  const templateParams = {
+    orderRef: hashedOrderId,
+    serviceTitle,
+    ...(dueDate ? { dueDate } : {}),
+  };
   const dueCopy = order.dueAt
     ? ` The completion deadline is ${new Date(order.dueAt).toLocaleString(
         "en-GB",
@@ -60,7 +69,8 @@ async function handleOrderAccepted({ orderId }) {
           serviceProviderId: order.ServiceProvider.id,
           serviceId: order.Service.id,
           orderId,
-          channels: ["platform", "email"],
+          templateKey: "order.accepted",
+          templateParams,
           actions: [
             {
               id: "viewOrder",
@@ -86,7 +96,8 @@ async function handleOrderAccepted({ orderId }) {
               serviceProviderId: order.ServiceProvider.id,
               serviceId: order.Service.id,
               orderId,
-              channels: ["platform", "email"],
+              templateKey: "order.accepted",
+              templateParams,
             },
           },
           { transaction },

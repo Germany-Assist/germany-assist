@@ -1,10 +1,5 @@
-import React from 'react'
-import NotificationsPage from '../../../../components/ui/dashboard/NotificationsPage'
+import NotificationsCentre from "../../../notifications/NotificationsCentre";
 
-const ClientNotifications = () => {
-  return (
-    <NotificationsPage role="client"/>
-  )
+export default function ClientNotifications() {
+  return <NotificationsCentre role="client" audience="client" />;
 }
-
-export default ClientNotifications

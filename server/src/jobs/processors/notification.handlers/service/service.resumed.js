@@ -34,6 +34,10 @@ async function handleServiceResumed({ serviceId }) {
     serviceTitle: service.title,
     status: "Resumed",
   });
+  const templateParams = {
+    serviceTitle: service.title,
+    serviceId: hashedServiceId,
+  };
 
   const transaction = await sequelize.transaction();
 
@@ -50,6 +54,8 @@ async function handleServiceResumed({ serviceId }) {
         metadata: {
           serviceProviderId: service.ServiceProvider.id,
           serviceId: hashedServiceId,
+          templateKey: "service.resumed",
+          templateParams,
         },
       },
       { transaction },

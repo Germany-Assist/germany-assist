@@ -34,6 +34,11 @@ function formatDeadline(value) {
   }).format(date)} UTC`;
 }
 
+function toIsoDate(value) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
 const DEADLINE_INCLUDE = [
   { model: db.Service, attributes: ["id", "title"], required: false },
   {
@@ -112,11 +117,18 @@ export async function sendOrderDeadlineReminder(
       acceptanceDeadline: order.acceptanceDeadline || null,
       deadline: deadlineIso,
       deadlineKind: kind,
+      templateKey: isAcceptance
+        ? "order.acceptance.reminder"
+        : "order.delivery.reminder",
+      templateParams: {
+        orderRef: hashedOrderId,
+        serviceTitle,
+        date: deadlineIso,
+      },
       chips: [
         { label: `Order #${hashedOrderId}` },
         { label: serviceTitle },
       ],
-      channels: ["platform", "email"],
       actions: [
         {
           id: "viewOrder",
@@ -175,7 +187,7 @@ export async function sendOrderDeadlineReminder(
 }
 
 /**
- * Remind the client before the review window closes and escrow auto-releases.
+ * Remind the client before the review window closes.
  */
 export async function sendReviewWindowReminder(
   order,
@@ -194,9 +206,10 @@ export async function sendReviewWindowReminder(
   const hashedOrderId = hashIdUtil.hashIdEncode(order.id);
   const serviceTitle = service?.title || "Service";
   const deadlineLabel = formatDeadline(order.reviewEndsAt);
+  const reviewDateIso = toIsoDate(order.reviewEndsAt);
   const orderUrl = `/dashboard/orders/${hashedOrderId}`;
   const title = "Review window closing soon";
-  const message = `Your review window for order #${hashedOrderId} for "${serviceTitle}" ends ${deadlineLabel}. Confirm delivery or open a dispute before then; otherwise the escrow is released to the provider automatically.`;
+  const message = `Your review window for order #${hashedOrderId} for "${serviceTitle}" ends ${deadlineLabel}. Confirm delivery or open a dispute before then; if no dispute is raised, the payment is released after the review window.`;
   const notification = await db.Notification.create({
     message,
     url: orderUrl,
@@ -210,9 +223,14 @@ export async function sendReviewWindowReminder(
       serviceId: service?.id || order.serviceId,
       orderId: order.id,
       reviewEndsAt: order.reviewEndsAt,
-      deadline: new Date(order.reviewEndsAt).toISOString(),
+      deadline: reviewDateIso,
       deadlineKind: "review",
-      channels: ["platform", "email"],
+      templateKey: "order.review.closing",
+      templateParams: {
+        orderRef: hashedOrderId,
+        serviceTitle,
+        date: reviewDateIso,
+      },
       chips: [
         { label: `Order #${hashedOrderId}` },
         { label: serviceTitle },
@@ -315,7 +333,11 @@ export async function sendOverdueReminder(
           serviceId: service?.id || order.serviceId,
           orderId: order.id,
           dueAt: order.dueAt,
-          channels: ["platform", "email"],
+          templateKey: "order.deadline.overdue",
+          templateParams: {
+            orderRef: hashedOrderId,
+            serviceTitle,
+          },
           actions: [
             {
               id: "viewOrder",
@@ -344,7 +366,11 @@ export async function sendOverdueReminder(
             serviceId: service?.id || order.serviceId,
             orderId: order.id,
             dueAt: order.dueAt,
-            channels: ["platform", "email"],
+            templateKey: "order.deadline.overdue",
+            templateParams: {
+              orderRef: hashedOrderId,
+              serviceTitle,
+            },
             actions: [
               {
                 id: "viewOrder",

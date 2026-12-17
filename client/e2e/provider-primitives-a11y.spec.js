@@ -14,10 +14,15 @@ test("provider type scale, tab scroll and 44px controls hold at 390px", async ({
   await expectTargetFloor(page);
   await expectNoHorizontalOverflow(page);
 
+  const statusSelect = page.getByLabel(/search orders|filter orders/i).first();
+  await expect(statusSelect).toBeVisible();
+  const statusBox = await statusSelect.boundingBox();
+  expect(statusBox?.height || 0).toBeGreaterThanOrEqual(44);
+  await page.setViewportSize({ width: 1280, height: 900 });
   const tabs = page.locator(".ga-status-tabs").first();
   await expect(tabs).toHaveCSS("flex-wrap", "nowrap");
   await expect(tabs).toHaveCSS("overflow-x", "auto");
-  const badge = page.locator("td span").filter({ hasText: /^(pending|active|completed)$/i }).first();
+  const badge = page.locator("td span").filter({ hasText: /^(pending acceptance|in progress|awaiting confirmation|completed|cancelled|refunded|disputed)$/i }).first();
   if (await badge.count()) {
     const style = await badge.evaluate((el) => {
       const s = getComputedStyle(el);
@@ -31,17 +36,52 @@ test("provider type scale, tab scroll and 44px controls hold at 390px", async ({
 test("shared switch and filter primitives are keyboard and target accessible", async ({ page }) => {
   await installApiMocks(page, { role: "provider" });
   await page.goto("/dashboard/notifications");
-  const prefs = page.getByRole("button", { name: /preferences/i });
-  await prefs.click();
-  const dialog = page.getByRole("dialog");
-  const switches = dialog.getByRole("switch");
+  await expect(page.locator("h1")).toContainText(/notifications/i);
+
+  const filterBar = page.getByRole("search", { name: /filter notifications/i });
+  await expect(filterBar).toBeVisible();
+  await expect(filterBar.getByLabel(/category/i)).toBeVisible();
+  await expect(filterBar.getByLabel(/time period/i)).toBeVisible();
+  await expect(
+    filterBar.getByRole("checkbox", { name: /urgent only/i }),
+  ).toBeVisible();
+  const statusTabs = filterBar.locator(".ga-status-tabs");
+  if (await statusTabs.count()) {
+    await expect(
+      statusTabs.getByRole("button", { name: /^unread/i }),
+    ).toHaveAttribute("aria-pressed", "true");
+  } else {
+    await expect(
+      filterBar.getByRole("combobox", { name: /filter notifications/i }),
+    ).toHaveValue("unread");
+  }
+
+  const settingsLink = page.getByRole("link", {
+    name: /notification settings/i,
+  });
+  await expect(settingsLink).toHaveAttribute(
+    "href",
+    "/dashboard/settings?section=notifications",
+  );
+  await settingsLink.click();
+  await expect(page).toHaveURL(/\/dashboard\/settings\?section=notifications$/);
+
+  const switches = page.getByRole("switch");
+  await expect(switches).toHaveCount(6);
   await expect(switches.first()).toBeVisible();
   const box = await switches.first().boundingBox();
   expect(box.height).toBeGreaterThanOrEqual(44);
   expect(box.width).toBeGreaterThanOrEqual(44);
+  const before = await switches.first().getAttribute("aria-checked");
   await switches.first().focus();
   await page.keyboard.press("Space");
-  await expect(switches.first()).toHaveAttribute("aria-checked", /true|false/);
+  await expect(switches.first()).toHaveAttribute(
+    "aria-checked",
+    before === "true" ? "false" : "true",
+  );
+  await expect(
+    page.getByText(/these settings apply to everyone on your provider account/i),
+  ).toBeVisible();
 });
 
 

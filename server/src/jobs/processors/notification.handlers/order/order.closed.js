@@ -56,6 +56,10 @@ async function handleOrderClosed({ orderId }) {
       ? ` Review the delivery and confirm it, or open a dispute before ${reviewEndsLabel}.`
       : " Please confirm delivery or open a dispute if needed."
   } If you take no action, the payment is released automatically after the review window.`;
+  const templateParams = {
+    orderRef: hashedOrderId,
+    serviceTitle: order.Service.title,
+  };
 
   const transaction = await sequelize.transaction();
 
@@ -92,6 +96,8 @@ async function handleOrderClosed({ orderId }) {
           serviceProviderId: order.ServiceProvider.id,
           serviceId: order.Service.id,
           orderId,
+          templateKey: "order.closed",
+          templateParams,
         },
       },
       { transaction },
@@ -110,6 +116,8 @@ async function handleOrderClosed({ orderId }) {
               serviceProviderId: order.ServiceProvider.id,
               serviceId: order.Service.id,
               orderId,
+              templateKey: "order.closed",
+              templateParams,
             },
           },
           { transaction },

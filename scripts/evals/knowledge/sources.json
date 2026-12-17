@@ -484,6 +484,36 @@
       "type": "improvement",
       "hash": "abf35007e363f8e7",
       "baseline": false
+    },
+    "support-reports-all-actors-ticket-loop": {
+      "date": "2026-12-17",
+      "type": "feature",
+      "hash": "da41eb5fa51d9cce",
+      "baseline": false
+    },
+    "provider-dashboard-action-first-ux": {
+      "date": "2026-12-17",
+      "type": "improvement",
+      "hash": "b4f08778820097ee",
+      "baseline": false
+    },
+    "events-dashboard-ux-clarity-and-restore": {
+      "date": "2026-12-17",
+      "type": "feature",
+      "hash": "013c4f01d7653f0d",
+      "baseline": false
+    },
+    "orders-dashboard-one-truth-role-lenses": {
+      "date": "2026-12-17",
+      "type": "feature",
+      "hash": "c867a47398c19d6a",
+      "baseline": false
+    },
+    "notifications-centre-role-aware-localized": {
+      "date": "2026-12-17",
+      "type": "feature",
+      "hash": "cceac13766a53407",
+      "baseline": false
     }
   },
   "adrs": {
@@ -579,10 +609,52 @@
       "baseline": false
     },
     "docs/adr/engineering/0006-staging-email-allowlist.md": {
-      "sha": "c11c46db5a4dfba8",
+      "sha": "cfcc77384ba7c6f4",
       "title": "Staging email delivery with an allowlist",
       "date": "2026-12-17",
       "category": "deployment",
+      "baseline": false
+    },
+    "docs/adr/design/0004-provider-finance-ux-review.md": {
+      "sha": "3ffaf4a5260c5d6f",
+      "title": "Service Provider Finance: payout-first workspace review",
+      "date": "2026-12-17",
+      "category": "accessibility",
+      "baseline": false
+    },
+    "docs/adr/design/0005-events-dashboard-ux-review.md": {
+      "sha": "d51d35bd0dd4a945",
+      "title": "Events dashboard review (Client · Provider · Admin)",
+      "date": "2026-12-17",
+      "category": "accessibility",
+      "baseline": false
+    },
+    "docs/adr/design/0005-provider-dashboard-ux-review.md": {
+      "sha": "1873132573bb0a66",
+      "title": "Service Provider Dashboard UX/UI Review (Add · Improve · Delete)",
+      "date": "2026-12-17",
+      "category": "design",
+      "baseline": false
+    },
+    "docs/adr/design/0005-report-problem-support-ux-review.md": {
+      "sha": "1cfce8a41dfa65df",
+      "title": "Report a Problem: all-actor support intake review",
+      "date": "2026-12-17",
+      "category": "accessibility",
+      "baseline": false
+    },
+    "docs/adr/design/0006-notifications-centre-ux-review.md": {
+      "sha": "7a5616b9a254fc88",
+      "title": "Notifications Centre: one role-aware centre for clients, admins and providers",
+      "date": "2026-12-17",
+      "category": "product",
+      "baseline": false
+    },
+    "docs/adr/design/0007-dashboard-orders-ux-review.md": {
+      "sha": "4053bfb9360b9823",
+      "title": "Dashboard Orders for all actors: one order truth, three role lenses",
+      "date": "2026-12-17",
+      "category": "accessibility",
       "baseline": false
     }
   }

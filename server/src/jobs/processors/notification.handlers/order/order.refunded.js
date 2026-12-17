@@ -70,6 +70,16 @@ async function handleOrderRefunded({
       : ""
   }`;
   const providerMessage = `Dispute review for order #${hashedOrderId} for "${serviceTitle}" resulted in a client refund${amountCopy}. ${reason}`;
+  const templateParams = {
+    orderRef: hashedOrderId,
+    serviceTitle,
+    ...(refundAmount !== null && refundAmount !== undefined
+      ? {
+          amount: Number(refundAmount),
+          currency: String(order.currency || "eur"),
+        }
+      : {}),
+  };
 
   const transaction = await sequelize.transaction();
   try {
@@ -87,7 +97,8 @@ async function handleOrderRefunded({
           orderId,
           refundMethod: method,
           refundAmount,
-          channels: ["platform", "email"],
+          templateKey: "order.refunded",
+          templateParams,
           actions: [
             {
               id: "viewOrder",
@@ -114,7 +125,8 @@ async function handleOrderRefunded({
               serviceId: order.Service.id,
               orderId,
               refundMethod: method,
-              channels: ["platform", "email"],
+              templateKey: "order.refunded",
+              templateParams,
             },
           },
           { transaction },

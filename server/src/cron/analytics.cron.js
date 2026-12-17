@@ -15,6 +15,10 @@ import aggregationService from "../modules/analytics/aggregation/aggregation.ser
  * - 08:00 every day (Europe/Berlin): daily pulse digest email + in-app notice.
  * - 09:00 every Monday (Europe/Berlin): weekly business review digest.
  *
+ * In-app analytics alerts/digests are super-admin-only content stored with
+ * `metadata.audience = "super_admin"`; plain admins do not receive them in the
+ * notification API or unread profile count.
+ *
  * Every task swallows its own errors: a cron failure must never crash the API.
  */
 
@@ -137,7 +141,11 @@ async function notifyDigest(kind, data) {
     title: kind === "daily" ? "Daily pulse" : "Weekly review",
     message: summary,
     url: DIGEST_URL,
-    metadata: { analyticsDigest: kind, date },
+    metadata: {
+      audience: "super_admin",
+      analyticsDigest: kind,
+      date,
+    },
   });
   return true;
 }

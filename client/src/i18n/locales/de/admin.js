@@ -79,7 +79,7 @@ const messages = {
 
   "admin.events.create": "Veranstaltung erstellen",
   "admin.events.subtitle":
-    "Erstelle und verwalte die kostenlosen Live-Sitzungen für Anbieter und Kunden.",
+    "Veröffentliche Plattform-Sessions und behalte alle von Anbietern gehosteten Sessions im Überblick.",
   "admin.events.validation.title":
     "Füge einen Veranstaltungstitel hinzu.",
   "admin.events.validation.description":
@@ -106,23 +106,54 @@ const messages = {
   "admin.events.markedActive": "Veranstaltung als aktiv markiert.",
   "admin.events.stats.active": "Aktive Veranstaltungen",
   "admin.events.stats.activeHint": "Anmeldung offen",
-  "admin.events.stats.registrations": "Anmeldungen gesamt",
-  "admin.events.stats.allTime": "Insgesamt",
-  "admin.events.stats.recordings": "Abgeschlossene Sitzungen",
+  "admin.events.stats.registrations": "Bestätigte Plätze",
+  "admin.events.stats.registrationsHint":
+    "Aktuelle Anmeldungen über alle Veranstaltungen",
+  "admin.events.stats.needsAttention": "Handlungsbedarf",
+  "admin.events.stats.needsAttentionHint":
+    "Vergangene aktive oder fehlende Aufzeichnung",
   "admin.events.count": "Veranstaltungen: {count}",
-  "admin.events.adminOnly":
-    "Nur Admins können Plattform-Veranstaltungen veröffentlichen oder bearbeiten.",
+  "admin.events.cardSubtitle":
+    "Plattform-Veranstaltungen werden von Admins veröffentlicht. Von Anbietern gehostete Veranstaltungen werden von ihrem Gastgeber verwaltet, solange du nicht eingreifst.",
   "admin.events.loading": "Veranstaltungen werden geladen…",
   "admin.events.emptyTitle": "Keine Veranstaltungen in dieser Ansicht",
   "admin.events.emptyText":
     "Veröffentliche eine kostenlose Session für Dienstleister und Kunden.",
   "admin.events.table.event": "Veranstaltung",
+  "admin.events.table.host": "Gastgeber",
+  "admin.events.table.caption": "Veranstaltungsliste",
   "admin.events.table.dateTime": "Datum & Uhrzeit",
   "admin.events.table.capacity": "Kapazität",
   "admin.events.table.actions": "Aktionen",
+  "admin.events.filters.ariaLabel": "Veranstaltungsfilter",
+  "admin.events.filters.hostLabel": "Gastgeber",
+  "admin.events.filters.allHosts": "Alle Gastgeber",
+  "admin.events.filters.platform": "Plattform",
+  "admin.events.filters.providers": "Anbieter",
+  "admin.events.filters.quickLabel": "Schnellfilter",
+  "admin.events.filters.needsAttention": "Handlungsbedarf",
+  "admin.events.filters.upcoming": "Kommend",
+  "admin.events.filters.past": "Vergangen",
+  "admin.events.statusFilterLabel": "Veranstaltungsstatus",
+  "admin.events.listLabel": "Veranstaltungen",
+  "admin.events.guideLink": "Veranstaltungsleitfaden",
+  "admin.events.detail.overview": "Übersicht",
+  "admin.events.detail.comments": "Kommentare",
+  "admin.events.ownership.platform": "Plattform",
+  "admin.events.ownership.provider": "Anbieter",
+  "admin.events.providerHostedNote": "Vom Anbieter gehostet · {host}",
+  "admin.events.addRecording": "Aufzeichnung hinzufügen",
+  "admin.events.lifecycle.liveSoon": "Live in Kürze",
+  "admin.events.lifecycle.upcoming": "Kommend",
+  "admin.events.lifecycle.registrationClosed": "Anmeldung geschlossen",
+  "admin.events.lifecycle.endedNeedsCompletion": "Beendet — Abschluss nötig",
   "admin.events.editTitle": "Veranstaltung bearbeiten",
   "admin.events.publishHint":
     "Wird sofort für Dienstleister und Kunden veröffentlicht.",
+  "admin.events.form.sectionBasics": "Grundlagen",
+  "admin.events.form.sectionSchedule": "Zeitplan",
+  "admin.events.form.sectionJoin": "Beitrittslink & Hinweise",
+  "admin.events.form.sectionRecording": "Aufzeichnung",
   "admin.events.fields.title": "Veranstaltungstitel",
   "admin.events.fields.titleHint": "{count}/80 Zeichen",
   "admin.events.fields.titlePlaceholder":
@@ -137,10 +168,6 @@ const messages = {
   "admin.events.fields.timezone": "Zeitzone",
   "admin.events.fields.deadline": "Anmeldefrist",
   "admin.events.fields.capacity": "Max. Teilnehmerzahl",
-  "admin.events.fields.pricing": "Preisgestaltung",
-  "admin.events.fields.pricingHint":
-    "Alle Veranstaltungen sind kostenlos.",
-  "admin.events.fields.freeValue": "KOSTENLOS — 0,00 €",
   "admin.events.fields.link": "Veranstaltungslink",
   "admin.events.fields.linkHint":
     "Zoom-, Teams- oder anderer Sitzungslink.",
@@ -155,8 +182,6 @@ const messages = {
   "admin.events.fields.notesPlaceholder":
     "Was Teilnehmende vorbereiten sollten",
   "admin.events.publish": "Veranstaltung veröffentlichen",
-  "admin.events.freeBadge": "KOSTENLOS",
-  "admin.events.alwaysRecorded": "Aufzeichnung inklusive",
   "admin.events.host": "Gastgeber",
   "admin.events.notes": "Hinweise",
   "admin.events.registeredOf": "{registered} / {capacity} angemeldet",
@@ -184,20 +209,47 @@ const messages = {
 
   "admin.orders.viewService": "Leistung ansehen",
   "admin.orders.viewTimeline": "Zeitplan ansehen",
+  "admin.orders.viewOrder": "Bestellung ansehen",
   "admin.orders.subtitle":
     "Alle Bestellungen, Käufer, Anbieter und Streitfallstatus der Plattform.",
   "admin.orders.type": "Bestelltyp",
-  "admin.orders.count": "{count} Bestellung(en)",
+  "admin.orders.count": "{count} Bestellungen",
+  "admin.orders.countOne": "1 Bestellung",
+  "admin.orders.searchLabel": "Bestellungen suchen",
+  "admin.orders.searchPlaceholder":
+    "Bestellung, Leistung, Käufer oder Dienstleister suchen",
+  "admin.orders.allStatuses": "Alle Status",
+  "admin.orders.allTypes": "Alle Typen",
+  "admin.orders.oneTime": "Einmalige Leistung",
+  "admin.orders.timeline": "Laufender Plan",
+  "admin.orders.disputesLabel": "Streitfälle",
+  "admin.orders.disputeAll": "Alle Bestellungen",
+  "admin.orders.disputeActive": "Aktive Streitfälle",
+  "admin.orders.filteredOrder": "Bestellung {id} wird angezeigt",
   "admin.orders.clearFilters": "Filter zurücksetzen",
+  "admin.orders.updating": "Bestellungen werden aktualisiert…",
+  "admin.orders.refreshing": "Wird aktualisiert…",
+  "admin.orders.loading": "Bestellungen werden geladen…",
+  "admin.orders.tableLabel": "Bestelltabelle",
   "admin.orders.emptyTitle": "Keine Bestellungen für diese Ansicht",
   "admin.orders.emptyDescription":
     "Passe Status-, Typ- oder Streitfallfilter an, um mehr Bestellungen zu sehen.",
   "admin.orders.table.order": "Bestellung",
   "admin.orders.table.service": "Leistung",
-  "admin.orders.table.buyer": "Käufer",
+  "admin.orders.table.parties": "Beteiligte",
   "admin.orders.table.amount": "Betrag",
   "admin.orders.table.dispute": "Streitfall",
   "admin.orders.untitled": "Unbenannte Leistung",
+  "admin.orders.detailTitle": "Bestellung {id}",
+  "admin.orders.detailSection.overview": "Übersicht",
+  "admin.orders.detailSection.deadlines": "Fristen",
+  "admin.orders.detailSection.payment": "Zahlung & Auszahlung",
+  "admin.orders.detailSection.dispute": "Streitfall",
+  "admin.orders.payoutStatus": "Auszahlungsstatus",
+  "admin.orders.amountToProvider": "Betrag an Dienstleister",
+  "admin.orders.cancellationRequested": "Stornierung angefragt",
+  "admin.orders.declineReason": "Ablehnungsgrund",
+  "admin.orders.openDisputes": "Streitfälle öffnen",
 
   "admin.services.title": "Admin-Konsole für Leistungen",
   "admin.services.auditSubtitle": "Leistungen prüfen",
@@ -630,38 +682,43 @@ const messages = {
 
   "admin.docs.orders.title": "Bestellung prüfen",
   "admin.docs.orders.summary":
-    "Die Bestelltabelle zeigt, was gekauft wurde, von wem und zu welchem Ablauf sie gehört.",
-  "admin.docs.orders.s1Title": "Sortiere die Tabelle.",
+    "Suche, filtere und öffne einen schreibgeschützten Datensatz für jede Bestellung der Plattform.",
+  "admin.docs.orders.s1Title": "Finde die Bestellung.",
   "admin.docs.orders.s1Text":
-    "Wähle eine Spaltenüberschrift zum Sortieren. Die Zeile zeigt Leistung, Käufer, Dienstleister, Betrag, Status und, solange die Arbeit läuft, die Bestellfrist.",
-  "admin.docs.orders.s2Title": "Öffne den Kontext.",
+    "Suche nach Bestellnummer, Leistung, Käufer oder Dienstleister. Nutze das Status-Auswahlfeld für die sechs Bestellstatus, das Auswahlfeld Bestelltyp für einmalige Leistungen und laufende Pläne und das Auswahlfeld Streitfälle für aktive Streitfälle oder einen bestimmten Streitfallstatus. Filter, Seite und eine Bestellungsansicht bleiben in der Seitenadresse, sodass Neuladen, Zurück/Vor und geteilte Links sie behalten.",
+  "admin.docs.orders.s2Title": "Lies die Liste.",
   "admin.docs.orders.s2Text":
-    "Nutze das Zeilenmenü, um Leistung ansehen oder Zeitplan ansehen in einem neuen Tab zu öffnen.",
-  "admin.docs.orders.s3Title": "Geld bewegst du woanders.",
+    "Bestellungen werden neueste zuerst aufgeführt. Jede Zeile auf dem Desktop bzw. jede Karte auf Mobil zeigt Bestellnummer und Datum, Leistung und Typ, die Beteiligten (Name und E-Mail des Käufers sowie den Link zum Dienstleister, falls vorhanden), den Betrag, den Status, die Frist mit Überfällig oder Bald fällig, wenn sie zutrifft, und den Streitfallstatus.",
+  "admin.docs.orders.s3Title": "Öffne den Bestelldatensatz.",
   "admin.docs.orders.s3Text":
-    "Rückerstattungen und Treuhand entscheidest du unter Streitfälle. Auszahlungen an Dienstleister laufen über Auszahlungen.",
-  "admin.docs.orders.s4Title": "Liste filtern.",
-  "admin.docs.orders.s4Text": "Schränke die Tabelle nach Status, Bestelltyp oder Nur strittig ein, oder öffne Bestellung ansehen auf einer Streitfall-Karte, um nur diese Bestellung zu laden. Zeitleisten zeigen Zeitleiste ansehen neben Leistung ansehen; einmalige Bestellungen öffnen nur die Leistung.",
-  "admin.docs.events.title": "Plattform-Event veröffentlichen",
+    "Wähle die Bestellnummer oder Bestellung ansehen, um einen schreibgeschützten Bestelldatensatz zu öffnen. Er zeigt eine Übersicht mit Links zu Leistung, zum Zeitplan bei Zeitplan-Bestellungen und zum Dienstleister sowie Fristen, Zahlungs- und Auszahlungsübersicht und einen etwaigen Streitfall mit einem Link zu Streitfälle öffnen. Der Datensatz enthält keine Erstattungs- oder Bearbeitungsaktionen.",
+  "admin.docs.orders.s4Title": "Bearbeite Geld und Streitfälle woanders.",
+  "admin.docs.orders.s4Text":
+    "Rückerstattungen und Zahlungsfreigaben entscheidest du unter Streitfälle; Auszahlungen an Dienstleister laufen über Auszahlungen. Über Bestellung ansehen auf einer Streitfall-Karte öffnet sich Bestellungen nur mit dieser Bestellung, gekennzeichnet mit Bestellung {id}; setze den Filter zurück, um wieder die vollständige Liste zu sehen.",
+  "admin.docs.events.title":
+    "Plattform-Events veröffentlichen und alle Events betreuen",
   "admin.docs.events.summary":
-    "Events sind kostenlose, aufgezeichnete Sessions für Kunden und Dienstleister.",
-  "admin.docs.events.s1Title": "Lege die Session an.",
+    "Events sind kostenlose, aufgezeichnete Sessions von Germany Assist und verifizierten Anbietern. Admins veröffentlichen Plattform-Sessions und betreuen jede vom Anbieter gehostete Session in einer Liste.",
+  "admin.docs.events.s1Title": "Finde jede Veranstaltung.",
   "admin.docs.events.s1Text":
-    "Wähle Veranstaltung erstellen und gib einen Titel mit bis zu 80 Zeichen sowie eine Beschreibung mit mindestens 100 Zeichen ein.",
-  "admin.docs.events.s2Title": "Setze den Zeitplan.",
+    "Status-Tabs zeigen die Server-Gesamtzahlen für Alle, Aktiv, Abgeschlossen, Abgesagt und Archiviert. Die Suche prüft Titel, Beschreibung und Gastgeber-Anbieter; der Gastgeber-Filter grenzt auf Alle Gastgeber, Plattform oder Anbieter ein. Die Spalte Gastgeber nennt Germany Assist oder den Anbieter mit einem Plattform- oder Anbieter-Badge. Schnellfilter wechseln zwischen Handlungsbedarf, Kommend und Vergangen; wähle den aktiven Filter erneut, um ihn aufzuheben. Unter Tablet-Breite wird die Tabelle zu gestapelten Karten mit Aktionen Ansehen und Bearbeiten.",
+  "admin.docs.events.s2Title": "Lies die Kacheln richtig.",
   "admin.docs.events.s2Text":
-    "Wähle Datum, Start- und Endzeit, IANA-Zeitzone und Anmeldefrist. Start und Ende müssen am selben Tag liegen und die Endzeit muss nach der Startzeit kommen, damit eine Sitzung nie über Mitternacht läuft. Die Frist muss am oder vor dem Veranstaltungstag liegen; die Anmeldung schließt um 23:59 in der Zeitzone der Veranstaltung.",
-  "admin.docs.events.s3Title": "Füge den Raum hinzu.",
+    "Aktive Veranstaltungen zeigt, wie viele Veranstaltungen gerade offen für Anmeldungen sind, nicht jede Veranstaltung mit aktivem Status. Bestätigte Plätze summiert die aktuellen Anmeldungen über alle Veranstaltungen. Handlungsbedarf zählt aktive Veranstaltungen mit vergangenem Datum oder vergangener Frist sowie abgeschlossene Veranstaltungen ohne Aufzeichnungs-URL; ein Klick auf die Kachel wendet denselben Filter an. Kommende Listen sind nach dem nächsten Termin sortiert, vergangene oder archivierte Listen nach dem neuesten zuerst.",
+  "admin.docs.events.s3Title": "Lege die Session an.",
   "admin.docs.events.s3Text":
-    "Füge den Sitzungslink ein, setze die Teilnehmergrenze (1–500) und ergänze optional ein Veranstaltungsbild (JPG, PNG oder WebP, max. 5 MB) und Hinweise. Optionale Felder dürfen leer bleiben.",
-  "admin.docs.events.s4Title": "Veröffentlichen und verwalten.",
+    "Wähle Veranstaltung erstellen. Vor dem Absenden prüft das Formular den Titel (3–80 Zeichen), die Beschreibung (100–2000 Zeichen), ein Datum ab heute, Start- und Endzeit am selben Tag mit Endzeit nach Startzeit, eine Anmeldefrist am oder vor dem Veranstaltungstag, eine Teilnehmerzahl von 1 bis 500, einen gültigen http://- oder https://-Veranstaltungslink sowie ein optionales Bild. Alle Veranstaltungen sind kostenlos und es gibt keine Preisgestaltung. Das Feld Aufnahme-URL erscheint nur beim Bearbeiten, weil eine Aufzeichnung erst nach der Session ergänzt wird.",
+  "admin.docs.events.s4Title": "Arbeite mit dem Detailbereich.",
   "admin.docs.events.s4Text":
-    "Die Liste ist paginiert und nach Titel oder Beschreibung durchsuchbar; Status-Tabs zeigen die Server-Gesamtzahlen. Öffne Ansehen für Anmeldungen, Kommentarmoderation oder eine bestätigte Statusänderung.",
-  "admin.docs.events.s5Title": "Aufnahme veröffentlichen.",
+    "Öffne Ansehen für die Tabs Übersicht, Anmeldungen und Kommentare. Die Badges im Kopf folgen dem Lebenszyklus (Kommend, Live in Kürze, Beendet — Abschluss nötig, Aufzeichnung verfügbar, Aufzeichnung ausstehend, Abgesagt oder Archiviert), der Zugehörigkeit Plattform oder Anbieter und dem Aufzeichnungsstatus. Die Übersicht zeigt Gastgeber, Frist, Platzfüllung, Beitrittslink und Hinweise. Bearbeite eine vom Anbieter gehostete Veranstaltung nur, wenn du eingreifen musst; der Bearbeiten-Dialog nennt sie Vom Anbieter gehostet · {host}. Abgesagte und archivierte Veranstaltungen haben keine Aktion Bearbeiten. Die Übersicht zeigt außerdem einen Füllbalken mit Prozentangabe.",
+  "admin.docs.events.s5Title": "Verwalte Anmeldungen und Aufzeichnungen.",
   "admin.docs.events.s5Text":
-    "Beim Bearbeiten einer Veranstaltung wird eine neu hinzugefügte oder geänderte Aufzeichnungs-URL veröffentlicht und bestätigte Teilnehmende per E-Mail benachrichtigt. Änderungen an Zeitplan oder Link senden aktualisierte Details, eine Absage informiert per E-Mail. Erinnerungen gehen 24 Stunden und 1 Stunde vor Beginn raus.",
+    "Der Tab Anmeldungen durchsucht Name, E-Mail und Beruf, filtert nach Status, zeigt an, ob die Bestätigungs-E-Mail versendet wurde, und exportiert CSV für die aktuellen Filter. Storniere einen Platz oder stelle eine stornierte Anmeldung mit Inline-Bestätigung wieder her; Wiederherstellen fehlt, wenn die Veranstaltung selbst abgesagt oder archiviert ist, und bei einer vollen Veranstaltung meldet die App, dass kein Platz wiederhergestellt werden kann. Eine abgeschlossene Veranstaltung ohne Aufzeichnung zeigt eine Warnung mit der Aktion Aufzeichnung hinzufügen; das Eintragen der Aufnahme-URL unter Bearbeiten veröffentlicht sie und benachrichtigt bestätigte Teilnehmende per E-Mail. Der Tab Kommentare erscheint nur bei aktiven Veranstaltungen oder abgeschlossenen Veranstaltungen mit Aufzeichnung; Admins können dort Kommentare moderieren.",
+  "admin.docs.events.s6Title": "Ändere den Status und halte die Liste aktuell.",
+  "admin.docs.events.s6Text":
+    "Als abgeschlossen markieren schließt die Anmeldung auf einer aktiven Veranstaltung, damit du die Aufzeichnung danach veröffentlichen kannst. Veranstaltung absagen verlangt zuerst eine rote Bestätigung, entfernt die Session aus öffentlichen Listen und benachrichtigt bestätigte Teilnehmende per E-Mail. Archivieren macht die Veranstaltung schreibgeschützt; Reaktivieren setzt eine abgesagte oder archivierte Veranstaltung zurück auf Aktiv. Erinnerungen gehen 24 Stunden und 1 Stunde vor Beginn aktiver Veranstaltungen raus, und die Anmeldung stoppt bei 500 Teilnehmenden, auch bei älteren Veranstaltungen mit höherem gespeichertem Limit.",
   "admin.docs.events.note":
-    "Statusänderungen (absolvieren, absagen, archivieren, reaktivieren) fragen zuerst nach einer Bestätigung. Admins sehen unter Ansehen Anmeldungen, können einen Platz stornieren und CSV exportieren. Die Anmeldung stoppt bei 500 Teilnehmenden, auch bei älteren Veranstaltungen mit höherem gespeichertem Limit. Der Preis ist fest auf FREE — €0.00.",
+    "Vom Anbieter gehostete Veranstaltungen werden von ihrem Gastgeber verwaltet, solange kein Admin eingreift. Vergangene Veranstaltungen bleiben aktiv, bis jemand sie als abgeschlossen markiert, und erscheinen deshalb unter Handlungsbedarf als Beendet — Abschluss nötig. Der Link Veranstaltungsleitfaden im Kopf der Veranstaltungsseite öffnet dieses Handbuch. Änderungen an Zeitplan oder Beitrittslink senden Teilnehmenden die aktualisierten Details per E-Mail; eine Absage informiert sie, dass die Session abgesagt wurde. Alle Veranstaltungen sind kostenlos.",
 
   "admin.docs.disputes.title": "Streitfall lösen",
   "admin.docs.disputes.summary":
@@ -762,12 +819,13 @@ const messages = {
   "admin.events.statusConfirmArchiveBody": "„{title}“ archivieren? Die Sitzung wird schreibgeschützt.",
   "admin.events.statusConfirmCompleteBody": "„{title}“ als abgeschlossen markieren? Die Anmeldung wird geschlossen und du kannst die Aufzeichnung anschließend veröffentlichen.",
   "admin.events.statusConfirmActivateBody": "„{title}“ reaktivieren? Die Sitzung wird aktiv und bei kommendem Termin öffentlich sichtbar.",
-  "admin.events.stats.completedSessions": "Abgeschlossene Sitzungen",
   "admin.events.searchLabel": "Veranstaltungen suchen",
-  "admin.events.searchPlaceholder": "Nach Titel oder Beschreibung suchen",
+  "admin.events.searchPlaceholder":
+    "Nach Titel, Beschreibung oder Gastgeber suchen",
   "admin.events.recordingAvailableBadge": "Aufzeichnung verfügbar",
   "admin.events.recordingPendingBadge": "Aufzeichnung ausstehend",
-  "admin.events.recordingMissing": "Für diese abgeschlossene Veranstaltung fehlt noch eine Aufzeichnungs-URL. Füge sie unter Bearbeiten hinzu.",
+  "admin.events.recordingMissing":
+    "Für diese abgeschlossene Veranstaltung fehlt noch eine Aufzeichnungs-URL.",
   "admin.events.openRecording": "Aufzeichnung öffnen",
   "admin.events.viewPublicPage": "Öffentliche Seite ansehen",
   "admin.events.fields.endTime": "Endzeit",
@@ -792,6 +850,16 @@ const messages = {
   "admin.events.registrations.keep": "Behalten",
   "admin.events.registrations.cancelledNotice": "Anmeldung storniert und der Platz ist wieder frei.",
   "admin.events.registrations.exported": "Anmeldungen als CSV exportiert.",
+  "admin.events.registrations.restoreRegistration": "Anmeldung wiederherstellen",
+  "admin.events.registrations.confirmRestore": "Wiederherstellung bestätigen",
+  "admin.events.registrations.restoring": "Wird wiederhergestellt…",
+  "admin.events.registrations.restoreConfirm": "Platz von {name} wiederherstellen? Der Platz wird erneut reserviert und die Kapazität aktualisiert.",
+  "admin.events.registrations.restoredNotice": "Anmeldung wiederhergestellt und der Platz ist erneut reserviert.",
+  "admin.events.registrations.confirmationSent": "Bestätigung gesendet {date}",
+  "admin.events.registrations.confirmationPending": "Bestätigung ausstehend",
+  "admin.events.registrations.tableCaption": "Anmeldungen zur Veranstaltung",
+  "admin.events.registrations.statusFilterLabel":
+    "Anmeldungen nach Status filtern",
   "admin.profile.title": "Profil",
   "admin.profile.description": "Deine Admin-Kontodaten und dein Profilbild.",
   "admin.profile.avatarAltNamed": "Profilbild von {name}",
@@ -875,6 +943,136 @@ const messages = {
   "admin.disputes.cancelledHint": "Weist den Streitfall ab und lässt die Bestellung unverändert. Wartet die Bestellung auf den Abschluss, gelten weiterhin das bestehende Prüfungsfenster und die automatische Treuhandfreigabe.",
   "admin.disputes.autoReleaseNote": "Bei Abweisung endet das Prüfungsfenster dieser Bestellung weiterhin am {date}, und der Treuhandbetrag kann danach automatisch freigegeben werden.",
   "admin.disputes.refundedAmount": "Erstatteter Betrag: {amount}",
+  "admin.notifications.subtitle":
+    "Gemeinsamer Betriebs-Posteingang für Leistungsgenehmigungen und Streitfälle. Wenn du einen Eintrag als gelesen markierst, ändert sich das für alle Admins.",
+  "admin.notifications.superAdminSubtitle":
+    "Gemeinsamer Betriebs-Posteingang für Leistungsgenehmigungen, Streitfälle und Analysehinweise. Wenn du einen Eintrag als gelesen markierst, ändert sich das für alle Admins.",
+  "admin.notifications.sharedNote":
+    "Der Lesestatus wird mit allen Admins und Super-Admins geteilt.",
+  "admin.notifications.emptyTitle": "Keine Admin-Benachrichtigungen",
+  "admin.notifications.emptyBody":
+    "Leistungsgenehmigungen, Streitfälle und Plattform-Updates erscheinen in diesem gemeinsamen Posteingang.",
+  "admin.docs.notifications.title": "Benachrichtigungen",
+  "admin.docs.notifications.summary":
+    "Verfolge Leistungsgenehmigungen, Streitfälle und Plattform-Updates in einem gemeinsamen Admin-Posteingang.",
+  "admin.docs.notifications.s1Title": "Den gemeinsamen Posteingang öffnen.",
+  "admin.docs.notifications.s1Text":
+    "Die Seite Benachrichtigungen öffnet beim Tab Ungelesen. Nutze die Tabs Ungelesen, Alle und Gelesen sowie Filter für Kategorie, Zeitraum und Dringend; die ausgewählten Filter bleiben in der Seiten-URL.",
+  "admin.docs.notifications.s2Title": "Die zugehörige Seite öffnen.",
+  "admin.docs.notifications.s2Text":
+    "Wähle den Titel oder eine Aktion einer Benachrichtigung, um sie als gelesen zu markieren und die zugehörige Bestellliste, den Leistungseintrag, die Streitfallseite oder die Verifizierungswarteschlange zu öffnen. Klappe Details auf, wenn weitere Felder enthalten sind.",
+  "admin.docs.notifications.s3Title": "Lesestatus steuern.",
+  "admin.docs.notifications.s3Text":
+    "Nutze den Lesestatus-Schalter auf einer Karte, um eine Benachrichtigung zwischen gelesen und ungelesen umzuschalten, oder Alle als gelesen markieren, um alle ungelesenen Hinweise zu erledigen. Rückgängig stellt jede Benachrichtigung wieder her, die Alle als gelesen markieren geändert hat.",
+  "admin.docs.notifications.s4Title": "Wissen, was geteilt wird.",
+  "admin.docs.notifications.s4Text":
+    "Alle Admins und Super-Admins teilen diesen Posteingang; das Markieren eines Eintrags als gelesen ändert ihn für das gesamte Team. Analysehinweise werden nur Super-Admins angezeigt.",
+  "admin.docs.notifications.note":
+    "Die Glocke in der Kopfzeile zeigt deine Anzahl ungelesener Hinweise. Das Öffnen einer Benachrichtigung markiert sie für alle Admins als gelesen.",
+
+  "admin.docs.support.title": "Supportberichte",
+  "admin.docs.support.summary":
+    "Lies Berichte aus allen Dashboards, halte den Fortschritt fest und markiere sie als gelöst.",
+  "admin.docs.support.s1Title": "Supportberichte öffnen.",
+  "admin.docs.support.s1Text":
+    "Öffne Supportberichte in der Dashboard-Seitenleiste. Filtere nach Status oder Thema und durchsuche Betreff und Nachrichten, um einen Bericht zu finden.",
+  "admin.docs.support.s2Title": "Einen Bericht prüfen.",
+  "admin.docs.support.s2Text":
+    "Öffne einen Bericht, um Nachricht, meldende Person, Konto-E-Mail, Rolle sowie angehängten Seiten-, Bestell- oder Leistungskontext zu lesen. Per E-Mail antworten öffnet dein Mailprogramm mit der Adresse der meldenden Person.",
+  "admin.docs.support.s3Title": "Verfolgen und erledigen.",
+  "admin.docs.support.s3Text":
+    "Verschiebe einen Bericht in In Prüfung, während du daran arbeitest, und in Gelöst, wenn er erledigt ist. Interne Notizen sehen nur Admins.",
+  "admin.docs.support.note":
+    "Berichte werden in der Plattformdatenbank gespeichert und können auf dieser Seite nicht gelöscht werden. Füge niemals Passwörter, Kartennummern oder Geheimnisse in interne Notizen ein.",
+
+  "admin.supportReports.title": "Supportberichte",
+  "admin.supportReports.subtitle":
+    "Berichte aus allen Dashboards. Öffne einen Bericht, um die Nachricht zu lesen, per E-Mail zu antworten und seinen Status zu aktualisieren.",
+  "admin.supportReports.tab.all": "Alle",
+  "admin.supportReports.tab.received": "Eingegangen",
+  "admin.supportReports.tab.inReview": "In Prüfung",
+  "admin.supportReports.tab.resolved": "Gelöst",
+  "admin.supportReports.status.received": "Eingegangen",
+  "admin.supportReports.status.in_review": "In Prüfung",
+  "admin.supportReports.status.resolved": "Gelöst",
+  "admin.supportReports.searchLabel": "Berichte durchsuchen",
+  "admin.supportReports.searchPlaceholder": "Betreff und Nachrichten durchsuchen",
+  "admin.supportReports.searchSubmit": "Suchen",
+  "admin.supportReports.categoryLabel": "Thema",
+  "admin.supportReports.category.all": "Alle Themen",
+  "admin.supportReports.category.account": "Konto oder Anmeldung",
+  "admin.supportReports.category.payment": "Zahlung oder Auszahlung",
+  "admin.supportReports.category.order": "Bestellung oder Leistung",
+  "admin.supportReports.category.technical": "Technisches Problem",
+  "admin.supportReports.category.abuse": "Missbrauch oder Sicherheit",
+  "admin.supportReports.category.other": "Etwas anderes",
+  "admin.supportReports.table.caption": "Supportberichte",
+  "admin.supportReports.column.reference": "Referenz",
+  "admin.supportReports.column.subject": "Betreff",
+  "admin.supportReports.column.category": "Thema",
+  "admin.supportReports.column.reporter": "Meldende Person",
+  "admin.supportReports.column.provider": "Anbieter",
+  "admin.supportReports.column.created": "Eingereicht",
+  "admin.supportReports.column.status": "Status",
+  "admin.supportReports.openReport": "Bericht {reference} öffnen",
+  "admin.supportReports.loading": "Supportberichte werden geladen…",
+  "admin.supportReports.loadError":
+    "Supportberichte konnten nicht geladen werden. Bitte versuche es erneut.",
+  "admin.supportReports.emptyTitle": "Keine Supportberichte",
+  "admin.supportReports.emptyBody":
+    "Berichte aus jedem Dashboard erscheinen hier.",
+  "admin.supportReports.emptyFilteredTitle":
+    "Keine Berichte passen zu diesen Filtern",
+  "admin.supportReports.emptyFilteredBody":
+    "Versuche einen anderen Status, ein anderes Thema oder einen anderen Suchbegriff.",
+  "admin.supportReports.clearFilters": "Filter zurücksetzen",
+  "admin.supportReports.reporterFallback": "Unbekannte Person",
+  "admin.supportReports.providerFallback": "—",
+  "admin.supportReports.detail.heading": "Supportbericht",
+  "admin.supportReports.detail.loading": "Bericht wird geladen…",
+  "admin.supportReports.detail.loadError":
+    "Dieser Bericht konnte nicht geladen werden. Bitte versuche es erneut.",
+  "admin.supportReports.detail.back": "Zurück zu den Supportberichten",
+  "admin.supportReports.detail.reference": "Referenz",
+  "admin.supportReports.detail.category": "Thema",
+  "admin.supportReports.detail.submitted": "Eingereicht",
+  "admin.supportReports.detail.updated": "Zuletzt aktualisiert",
+  "admin.supportReports.detail.resolvedAt": "Gelöst",
+  "admin.supportReports.detail.message": "Nachricht",
+  "admin.supportReports.detail.reporter": "Meldende Person",
+  "admin.supportReports.detail.reporterName": "Name",
+  "admin.supportReports.detail.reporterEmail": "Konto-E-Mail",
+  "admin.supportReports.detail.reporterRole": "Rolle",
+  "admin.supportReports.detail.provider": "Anbieter",
+  "admin.supportReports.detail.context": "Angehängter Kontext",
+  "admin.supportReports.detail.contextEmpty":
+    "Diesem Bericht wurde kein Kontext angehängt.",
+  "admin.supportReports.detail.sourcePath": "Seite",
+  "admin.supportReports.detail.order": "Bestellung",
+  "admin.supportReports.detail.service": "Leistung",
+  "admin.supportReports.detail.locale": "Sprache",
+  "admin.supportReports.detail.theme": "Design",
+  "admin.supportReports.detail.build": "App-Version",
+  "admin.supportReports.detail.notificationFailed":
+    "E-Mail-Benachrichtigung für diesen Bericht fehlgeschlagen.",
+  "admin.supportReports.detail.internalNote": "Interne Notiz",
+  "admin.supportReports.detail.internalNoteHint":
+    "Nur Admins sehen diese Notiz. Füge niemals Passwörter, Kartennummern oder Geheimnisse ein.",
+  "admin.supportReports.detail.saveNote": "Notiz speichern",
+  "admin.supportReports.detail.savingNote": "Wird gespeichert…",
+  "admin.supportReports.detail.noteSaved": "Interne Notiz gespeichert.",
+  "admin.supportReports.detail.noteError":
+    "Die Notiz konnte nicht gespeichert werden. Bitte versuche es erneut.",
+  "admin.supportReports.detail.actions": "Statusaktionen",
+  "admin.supportReports.detail.startReview": "Prüfung starten",
+  "admin.supportReports.detail.markResolved": "Als gelöst markieren",
+  "admin.supportReports.detail.reopen": "Wieder in Prüfung öffnen",
+  "admin.supportReports.detail.updating": "Wird aktualisiert…",
+  "admin.supportReports.detail.statusUpdated":
+    "Status auf {status} aktualisiert.",
+  "admin.supportReports.detail.statusError":
+    "Der Berichtsstatus konnte nicht aktualisiert werden. Bitte versuche es erneut.",
+  "admin.supportReports.detail.replyByEmail": "Per E-Mail antworten",
 };
 
 export default messages;

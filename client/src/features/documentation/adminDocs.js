@@ -1,9 +1,11 @@
 import {
   AlertCircle,
+  Bell,
   Briefcase,
   Building2,
   Calendar,
   History,
+  Inbox,
   LayoutDashboard,
   ShieldCheck,
   ShoppingBag,
@@ -55,6 +57,61 @@ export const adminDocsConfig = {
           ],
           link: { to: "/dashboard" },
           noteKey: "admin.docs.overview.note",
+        },
+        {
+          id: "notifications",
+          icon: Bell,
+          titleKey: "admin.docs.notifications.title",
+          summaryKey: "admin.docs.notifications.summary",
+          steps: [
+            step(
+              "notifications-1",
+              "admin.docs.notifications.s1Title",
+              "admin.docs.notifications.s1Text",
+            ),
+            step(
+              "notifications-2",
+              "admin.docs.notifications.s2Title",
+              "admin.docs.notifications.s2Text",
+            ),
+            step(
+              "notifications-3",
+              "admin.docs.notifications.s3Title",
+              "admin.docs.notifications.s3Text",
+            ),
+            step(
+              "notifications-4",
+              "admin.docs.notifications.s4Title",
+              "admin.docs.notifications.s4Text",
+            ),
+          ],
+          link: { to: "/dashboard/notifications" },
+          noteKey: "admin.docs.notifications.note",
+        },
+        {
+          id: "support",
+          icon: Inbox,
+          titleKey: "admin.docs.support.title",
+          summaryKey: "admin.docs.support.summary",
+          steps: [
+            step(
+              "support-1",
+              "admin.docs.support.s1Title",
+              "admin.docs.support.s1Text",
+            ),
+            step(
+              "support-2",
+              "admin.docs.support.s2Title",
+              "admin.docs.support.s2Text",
+            ),
+            step(
+              "support-3",
+              "admin.docs.support.s3Title",
+              "admin.docs.support.s3Text",
+            ),
+          ],
+          link: { to: "/dashboard/support-reports" },
+          noteKey: "admin.docs.support.note",
         },
         {
           id: "changelog",
@@ -307,6 +364,11 @@ export const adminDocsConfig = {
               "events-5",
               "admin.docs.events.s5Title",
               "admin.docs.events.s5Text",
+            ),
+            step(
+              "events-6",
+              "admin.docs.events.s6Title",
+              "admin.docs.events.s6Text",
             ),
           ],
           link: { to: "/dashboard/events" },

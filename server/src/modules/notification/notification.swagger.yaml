@@ -1,80 +1,263 @@
 /notification:
   get:
     tags: [Notification]
-    summary: Fetching all notifications with pagination
+    summary: Fetch the caller's notifications with pagination and filters
+    description: |
+      Recipient scope is role-derived and ignores the legacy `isAdmin` query
+      parameter (never send it): `client` sees own `userId` rows; provider
+      `service_provider_root`/`service_provider_rep` see the provider team's
+      `serviceProviderId` rows; `admin`/`super_admin` see the shared `isAdmin`
+      inbox. Plain `admin` accounts never receive `analytics_alert` or
+      `analytics_digest` notifications (super-admin-only) in the listing or
+      in `meta` counts; `super_admin` receives them.
+
+      Defaults: `limit=20` (clamped to 1–100), `page=1`, unread only
+      (`isRead=false`). `category` and `urgent` combine with AND semantics.
+      Legacy `category=urgent` is treated as the urgent filter.
     security:
       - bearerAuth: []
     parameters:
       - in: query
         name: page
+        required: false
         schema:
           type: integer
+          minimum: 1
+          default: 1
           example: 1
-        required: false
-        description: Page number
+        description: 1-based page number.
       - in: query
         name: limit
+        required: false
         schema:
           type: integer
-          example: 10
-        required: false
-        description: Number of items per page
+          minimum: 1
+          maximum: 100
+          default: 20
+          example: 20
+        description: Items per page (default 20, clamped to 1–100).
       - in: query
         name: isRead
+        required: false
         schema:
           type: string
-          enum: [true, false, all]
-        required: false
-        description: Filter by read status
+          enum: [true, false, read, unread, all]
+          default: "false"
+        description: |
+          Read-state filter. `true`/`read` returns read items, `false`/`unread`
+          (and the default when omitted) returns unread items, `all` returns
+          both.
       - in: query
-        name: isAdmin
+        name: category
+        required: false
+        schema:
+          type: string
+          example: orders,finance
+        description: |
+          Comma-separated normal categories (`orders`, `finance`,
+          `verification`, `system`). Legacy `urgent` is accepted and treated as
+          `urgent=true`. Combines with `urgent` as an intersection (AND), not a
+          union.
+      - in: query
+        name: urgent
+        required: false
         schema:
           type: boolean
           example: true
+        description: |
+          Filter by the urgent flag (`true` or `false`). When combined with
+          `category`, both filters must match (AND/intersection).
+      - in: query
+        name: from
         required: false
-        description: Filter by admin to get only admin notifications
+        schema:
+          type: string
+          format: date-time
+          example: "2026-12-01T00:00:00.000Z"
+        description: Include notifications created at or after this timestamp.
+      - in: query
+        name: to
+        required: false
+        schema:
+          type: string
+          format: date-time
+          example: "2026-12-18T00:00:00.000Z"
+        description: Include notifications created before this timestamp.
     responses:
       "200":
         description: Successful response
         content:
           application/json:
             schema:
-              NotificationAllResponse:
-                type: object
-                properties:
-                  notification:
-                    type: array
-                    description: Array of notification objects
-                    items:
-                      type: object
-                      properties:
-                        id:
-                          type: string
-                          example: "X2QA"
-                        type:
-                          type: string
-                          example: "info"
-                        message:
-                          type: string
-                          example: "You have a new order"
-                        createdAt:
-                          type: string
-                          format: date-time
-                  metadata:
+              type: object
+              properties:
+                notifications:
+                  type: array
+                  description: Notifications for the caller's recipient scope.
+                  items:
                     type: object
                     properties:
-                      total:
-                        type: integer
-                        example: 10
-                      page:
-                        type: integer
-                        example: 1
-                      limit:
-                        type: integer
-                        example: 10
-                      totalPages:
-                        type: integer
-                        example: 1
+                      id:
+                        type: string
+                        description: Hashed notification id.
+                        example: "X2QA"
+                      title:
+                        type: string
+                        nullable: true
+                        description: Stored safe English fallback title.
+                        example: "Order accepted"
+                      message:
+                        type: string
+                        nullable: true
+                        description: Stored safe English fallback message.
+                        example: "Your order #X2QA for \"Service\" was accepted."
+                      isRead:
+                        type: boolean
+                        example: false
+                      type:
+                        type: string
+                        enum: [info, warning, alert, system]
+                        example: info
+                      category:
+                        type: string
+                        enum: [orders, finance, verification, system]
+                        example: orders
+                      tag:
+                        type: string
+                        nullable: true
+                        example: order_accepted
+                      isUrgent:
+                        type: boolean
+                        example: false
+                      url:
+                        type: string
+                        nullable: true
+                        example: /dashboard/orders/X2QA
+                      metadata:
+                        type: object
+                        description: Stored notification metadata (includes templateKey/templateParams for new producers).
+                      templateKey:
+                        type: string
+                        nullable: true
+                        description: Stable i18n template key from metadata.templateKey, or null for legacy rows.
+                        example: order.accepted
+                      params:
+                        type: object
+                        description: Bounded primitive template params from metadata.templateParams (empty object when absent).
+                        additionalProperties:
+                          oneOf:
+                            - type: string
+                            - type: number
+                            - type: boolean
+                        example:
+                          orderRef: "X2QA"
+                          serviceTitle: "Visa Application Assistance"
+                      link:
+                        type: string
+                        nullable: true
+                      linkType:
+                        type: string
+                        nullable: true
+                        enum: [order, dispute, message, finance, verification, service]
+                      chips:
+                        type: array
+                        maxItems: 6
+                        items:
+                          type: object
+                          properties:
+                            label:
+                              type: string
+                            tone:
+                              type: string
+                              nullable: true
+                      actions:
+                        type: array
+                        maxItems: 3
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              nullable: true
+                            label:
+                              type: string
+                              nullable: true
+                            link:
+                              type: string
+                            tone:
+                              type: string
+                              enum: [primary, secondary, danger, warn]
+                            external:
+                              type: boolean
+                      details:
+                        type: array
+                        maxItems: 8
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                              nullable: true
+                            label:
+                              type: string
+                              nullable: true
+                            value:
+                              type: string
+                              nullable: true
+                      channels:
+                        type: array
+                        description: Legacy compatibility field (may be empty; never includes WhatsApp/SMS).
+                        items:
+                          type: string
+                        example: []
+                      createdAt:
+                        type: string
+                        format: date-time
+                meta:
+                  type: object
+                  properties:
+                    total:
+                      type: integer
+                      example: 20
+                    page:
+                      type: integer
+                      example: 1
+                    limit:
+                      type: integer
+                      example: 20
+                    pages:
+                      type: integer
+                      example: 1
+                    unread:
+                      type: integer
+                      description: Unread total for the caller's recipient scope (excludes super-admin-only analytics rows for plain admin).
+                      example: 4
+                    categories:
+                      type: object
+                      description: All-time per-category totals for the caller's recipient scope.
+                      properties:
+                        all:
+                          type: integer
+                          example: 42
+                        urgent:
+                          type: integer
+                          example: 5
+                        orders:
+                          type: integer
+                          example: 20
+                        finance:
+                          type: integer
+                          example: 8
+                        verification:
+                          type: integer
+                          example: 6
+                        system:
+                          type: integer
+                          example: 8
+      "401":
+        description: Unauthorized
+      "403":
+        description: Role is not allowed to access notifications
 
 /notification/updateRead:
   put:
@@ -82,11 +265,19 @@
       - Notification
     summary: Update notification read status
     description: |
-      Mark specific notifications as read or unread.
+      Mark specific notifications as read or unread. `notificationIds` are
+      hashed notification ids and are scoped to the caller's recipient inbox
+      (another user's/provider team's/admin row is never modified).
 
-      - If `markAs` is not provided or undefined, notifications will be marked as `read` by default.
+      - If `markAs` is omitted it defaults to `read`.
       - Allowed values for `markAs` are `read` and `unread`.
-      - Sending any other value will result in a 422 Unprocessable Entity error.
+      - Up to 500 ids per request.
+      - Returns 404 when none of the supplied ids match a notification in the
+        caller's recipient scope.
+      - On success, emits best-effort socket event `notifications:changed`
+        (JSON string `{ reason, count, unread }`, where `unread` is the
+        remaining unread count for the caller's recipient scope) to the
+        caller's room.
     security:
       - bearerAuth: []
     requestBody:
@@ -100,7 +291,9 @@
             properties:
               notificationIds:
                 type: array
-                description: Array of hashed notification IDs
+                minItems: 1
+                maxItems: 500
+                description: Array of hashed notification IDs.
                 items:
                   type: string
                 example:
@@ -121,27 +314,44 @@
             schema:
               type: object
               properties:
+                success:
+                  type: boolean
+                  example: true
+                updated:
+                  type: integer
+                  description: Number of rows matched and updated.
+                  example: 2
                 message:
                   type: string
-                  example: Notifications updated successfully
-      "422":
-        description: Invalid `markAs` value
+                  example: Notification marked as read successfully
+      "400":
+        description: Invalid request body
       "401":
         description: Unauthorized
       "404":
-        description: Notification not found
+        description: Notification not found in the caller's scope
+      "422":
+        description: Invalid `markAs` value or `notificationIds` validation failed
 
 /notification/markAllAsRead:
   put:
     tags:
       - Notification
-    summary: Mark all notifications as read
-    description: Marks all unread notifications for the authenticated user as read.
+    summary: Mark all unread notifications as read
+    description: |
+      Marks every unread notification in the caller's recipient scope as read
+      (client user, provider team, or shared admin inbox). Plain `admin`
+      accounts do not touch or return super-admin-only `analytics_alert` /
+      `analytics_digest` rows; `super_admin` does. Returns the exact hashed ids
+      that changed unread -> read so the UI can undo completely. On success,
+      emits best-effort socket event `notifications:changed` (JSON string
+      `{ reason: "markAll", count, unread }`, where `unread` is `0`) to the
+      caller's room.
     security:
       - bearerAuth: []
     responses:
       "200":
-        description: All notifications successfully marked as read
+        description: Notifications marked as read (possibly zero rows changed)
         content:
           application/json:
             schema:
@@ -150,6 +360,16 @@
                 success:
                   type: boolean
                   example: true
+                markedReadCount:
+                  type: integer
+                  description: Number of rows that changed unread -> read.
+                  example: 3
+                markedReadIds:
+                  type: array
+                  description: Hashed ids of the rows that changed unread -> read.
+                  items:
+                    type: string
+                  example: ["hashId1", "hashId2", "hashId3"]
                 message:
                   type: string
                   example: All notifications marked as read

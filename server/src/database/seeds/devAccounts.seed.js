@@ -1780,7 +1780,7 @@ export default async function seedDevAccounts() {
       payoutNotifications: true,
       verificationReminders: true,
       clientMessages: true,
-      performanceReports: true,
+      performanceReports: false,
     },
     twoFactorEnabled: false,
     twoFactorMethod: "none",
@@ -1973,7 +1973,11 @@ export default async function seedDevAccounts() {
       isUrgent: true,
       isRead: false,
       url: `/messages`,
-      metadata: { source: "dev_seed" },
+      metadata: {
+        source: "dev_seed",
+        templateKey: "message.new",
+        templateParams: {},
+      },
     },
     {
       userId: providerUser.id,
@@ -1989,7 +1993,6 @@ export default async function seedDevAccounts() {
       metadata: {
         source: "dev_seed",
         chips: [{ label: "Order #ORD-8820" }, { label: "€130" }],
-        channels: ["platform", "email"],
         actions: [
           {
             id: "viewOrder",
@@ -2013,7 +2016,6 @@ export default async function seedDevAccounts() {
       url: `/verification`,
       metadata: {
         source: "dev_seed",
-        channels: ["platform", "email"],
       },
     },
     {
@@ -2030,11 +2032,14 @@ export default async function seedDevAccounts() {
       url: `/disputes`,
       metadata: {
         source: "dev_seed",
+        templateKey: "dispute.raised",
+        templateParams: {
+          orderRef: "ORD-8780",
+        },
         chips: [
           { label: "Order #ORD-8780" },
           { label: "€150 protected" },
         ],
-        channels: ["platform", "email", "whatsapp"],
         actions: [
           {
             id: "viewDispute",
@@ -2069,15 +2074,19 @@ export default async function seedDevAccounts() {
       url: `/orders`,
       metadata: {
         source: "dev_seed",
+        templateKey: "order.deadline.overdue",
+        templateParams: {
+          orderRef: "ORD-8749",
+          serviceTitle: "B1 Workshop",
+        },
         chips: [{ label: "Order #ORD-8749" }, { label: "B1 Workshop" }],
-        channels: ["platform", "email"],
       },
     },
     {
       userId: providerUser.id,
       serviceProviderId: provider.id,
       message:
-        "Your withdrawal request for €1,120 has been processed. Funds should arrive within 3–5 business days.",
+        "Your withdrawal request for €1,120 has been processed and will be transferred after manual review.",
       title: "Payout processed",
       type: "info",
       category: "finance",
@@ -2087,8 +2096,13 @@ export default async function seedDevAccounts() {
       url: `/finance`,
       metadata: {
         source: "dev_seed",
+        templateKey: "payout.updated",
+        templateParams: {
+          amount: 1120,
+          currency: "eur",
+          status: "approved",
+        },
         chips: [{ label: "€1,120 net" }, { label: "IBAN ending ···4821" }],
-        channels: ["platform", "email"],
       },
     },
     {
@@ -2105,8 +2119,11 @@ export default async function seedDevAccounts() {
       url: `/services`,
       metadata: {
         source: "dev_seed",
+        templateKey: "service.approved",
+        templateParams: {
+          serviceTitle: "German B2 Workshop",
+        },
         chips: [{ label: "German B2 Workshop" }],
-        channels: ["platform", "email"],
       },
     },
     {
@@ -2123,8 +2140,11 @@ export default async function seedDevAccounts() {
       url: `/verification`,
       metadata: {
         source: "dev_seed",
+        templateKey: "verification.updated",
+        templateParams: {
+          status: "approved",
+        },
         chips: [{ label: "Identity approved" }],
-        channels: ["platform", "email"],
       },
     },
     {
@@ -2141,7 +2161,8 @@ export default async function seedDevAccounts() {
       url: `/settings`,
       metadata: {
         source: "dev_seed",
-        channels: ["platform", "email"],
+        templateKey: "security.login",
+        templateParams: {},
         actions: [
           {
             id: "secureAccount",

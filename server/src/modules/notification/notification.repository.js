@@ -1,5 +1,6 @@
-import { fn, col } from "sequelize";
+import { fn, col, Op } from "sequelize";
 import db from "../../database/index.js";
+import { sequelize } from "../../configs/database.js";
 
 export const getAll = async (limit = 10, offset = 0, filters) => {
   const { rows, count } = await db.Notification.findAndCountAll({
@@ -66,6 +67,15 @@ export const getCounts = async (recipientFilters) => {
   return { categories, unread };
 };
 
+export const findMatchingIds = async (filters, ids) => {
+  if (!Array.isArray(ids) || ids.length === 0) return [];
+  const rows = await db.Notification.findAll({
+    where: { ...filters, id: { [Op.in]: ids } },
+    attributes: ["id"],
+  });
+  return rows.map((row) => row.id);
+};
+
 export const updateRead = async (filters, isRead = true) => {
   return await db.Notification.update(
     { isRead },
@@ -74,5 +84,38 @@ export const updateRead = async (filters, isRead = true) => {
     },
   );
 };
-const metaRepository = { getAll, getCounts, updateRead };
+
+/**
+ * Mark every currently-unread row in the recipient scope as read, returning
+ * the exact database ids that changed unread -> read. Runs in a transaction
+ * with row locks so concurrent mark-all calls cannot report overlapping ids.
+ */
+export const markUnreadAsRead = async (filters) => {
+  return await sequelize.transaction(async (transaction) => {
+    const rows = await db.Notification.findAll({
+      where: { ...filters, isRead: false },
+      attributes: ["id"],
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+    const ids = rows.map((row) => row.id);
+    if (ids.length === 0) return { count: 0, ids: [] };
+
+    const [count] = await db.Notification.update(
+      { isRead: true },
+      {
+        where: { ...filters, id: { [Op.in]: ids }, isRead: false },
+        transaction,
+      },
+    );
+    return { count: Number(count) || 0, ids };
+  });
+};
+const metaRepository = {
+  getAll,
+  getCounts,
+  findMatchingIds,
+  updateRead,
+  markUnreadAsRead,
+};
 export default metaRepository;

@@ -329,6 +329,11 @@ export const providerDocsConfig = {
               "provider.docs.events.s4Title",
               "provider.docs.events.s4Text",
             ),
+            step(
+              "events-5",
+              "provider.docs.events.s5Title",
+              "provider.docs.events.s5Text",
+            ),
           ],
           link: { to: "/dashboard/events" },
           noteKey: "provider.docs.events.note",
@@ -560,11 +565,6 @@ export const providerDocsConfig = {
               "settings-4",
               "provider.docs.settings.s4Title",
               "provider.docs.settings.s4Text",
-            ),
-            step(
-              "settings-5",
-              "provider.docs.settings.s5Title",
-              "provider.docs.settings.s5Text",
             ),
           ],
           link: { to: "/dashboard/settings" },

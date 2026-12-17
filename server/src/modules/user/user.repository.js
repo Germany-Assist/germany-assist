@@ -1,6 +1,7 @@
 import { Op, Sequelize } from "sequelize";
 import db from "../../database/index.js";
 import { AppError } from "../../utils/error.class.js";
+import { ANALYTICS_NOTIFICATION_TAGS } from "../../utils/notification.util.js";
 
 export const createUser = async (userData, t) => {
   const user = await db.User.create(userData, {
@@ -172,16 +173,26 @@ export const getUserProfile = async (id) => {
   });
 
   const where = { isRead: false };
+  const role = user.UserRole.role;
   if (
-    user.UserRole.role === "service_provider_root" ||
-    user.UserRole.role === "service_provider_rep"
+    role === "service_provider_root" ||
+    role === "service_provider_rep"
   ) {
     where.serviceProviderId = user.UserRole.relatedId;
-  } else if (
-    user.UserRole.role === "admin" ||
-    user.UserRole.role === "super_admin"
-  ) {
+  } else if (role === "admin" || role === "super_admin") {
     where.isAdmin = true;
+    if (role === "admin") {
+      // Analytics alerts/digests are super-admin-only; keep the profile unread
+      // count aligned with the notification listing for plain admins.
+      where[Op.and] = [
+        {
+          [Op.or]: [
+            { tag: { [Op.notIn]: ANALYTICS_NOTIFICATION_TAGS } },
+            { tag: { [Op.is]: null } },
+          ],
+        },
+      ];
+    }
   } else {
     where.userId = user.id;
   }

@@ -1,5 +1,6 @@
 import notificationServices from "./notification.services.js";
 import authUtil from "../../utils/authorize.util.js";
+import { sendNotificationsChanged } from "../../sockets/services/notificationService.js";
 
 const NOTIFICATION_ROLES = [
   "client",
@@ -36,14 +37,24 @@ export const updateRead = async (req, res, next) => {
 
     const { notificationIds, markAs = "read" } = req.body;
 
-    await notificationServices.updateRead({
+    const result = await notificationServices.updateRead({
       recipientId,
       userType,
       notificationIds,
       markAs,
     });
+    const updated = Number(result?.updated) || 0;
+    const unread = Number(result?.unread) || 0;
+
+    sendNotificationsChanged(recipientId, userType, {
+      reason: markAs === "unread" ? "unread" : "read",
+      count: updated,
+      unread,
+    });
 
     res.status(200).json({
+      success: true,
+      updated,
       message: `Notification marked as ${markAs} successfully`,
     });
   } catch (error) {
@@ -59,14 +70,29 @@ export const markAllAsRead = async (req, res, next) => {
     const userType = user.UserRole.role;
     const id =
       userType === "client" ? user.id : user.UserRole.relatedId ?? user.id;
-    await notificationServices.updateRead({
+    const result = await notificationServices.updateRead({
       recipientId: id,
       userType,
       all: true,
     });
-    res
-      .status(200)
-      .json({ success: true, message: "All notifications marked as read" });
+    const markedReadCount = Number(result?.updated) || 0;
+    const markedReadIds = Array.isArray(result?.markedReadIds)
+      ? result.markedReadIds
+      : [];
+    const unread = Number(result?.unread) || 0;
+
+    sendNotificationsChanged(id, userType, {
+      reason: "markAll",
+      count: markedReadCount,
+      unread,
+    });
+
+    res.status(200).json({
+      success: true,
+      markedReadCount,
+      markedReadIds,
+      message: "All notifications marked as read",
+    });
   } catch (error) {
     next(error);
   }

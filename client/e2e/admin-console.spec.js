@@ -601,40 +601,239 @@ test.describe("admin services console", () => {
 });
 
 test.describe("admin orders and finance", () => {
-  test("orders can be filtered and open the right context", async ({ page }) => {
+  test("orders filter bar syncs with the URL and shows provider context", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
     await installApiMocks(page, { role: "admin" });
     await page.goto("/dashboard/orders");
 
     await expect(
       page.getByRole("heading", { name: /^orders$/i }).first(),
     ).toBeVisible();
-    await expect(page.getByText("Scholarship Application Sprint")).toBeVisible();
-
-    await page.getByLabel("Status").selectOption("completed");
-    await expect(page.getByText("Scholarship Application Sprint")).toBeVisible();
-    await expect(page.getByText("Relocation package")).toHaveCount(0);
-
-    await page.getByLabel("Status").selectOption("");
-    await page.getByLabel("Order type").selectOption("timeline");
-    const timelineRow = page
-      .getByRole("row")
-      .filter({ hasText: "Scholarship Application Sprint" });
     await expect(
-      timelineRow.getByRole("link", { name: /view timeline/i }),
-    ).toHaveAttribute("href", "/timeline/tl_1");
-    await expect(
-      timelineRow.getByRole("link", { name: /view service/i }),
-    ).toHaveAttribute("href", "/admin/service/srv_timeline");
+      page.getByText("Scholarship Application Sprint").filter({ visible: true }),
+    ).toBeVisible();
 
-    await page.getByLabel("Order type").selectOption("");
-    await page.getByRole("button", { name: /only disputed/i }).click();
+    const table = page.getByRole("table");
+    await expect(table).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: /orders table/i }),
+    ).toBeVisible();
+    await expect(table.locator('th[scope="col"]')).toHaveCount(7);
+
+    const providerLink = table
+      .getByRole("link", { name: /pia provider/i })
+      .first();
+    await expect(providerLink).toHaveAttribute("href", "/service-provider/prov_1");
+    await expect(providerLink).toHaveAttribute("target", "_blank");
+    await expect(
+      table.getByText(/verified provider/i).first(),
+    ).toBeVisible();
+
     const disputedRow = page
       .getByRole("row")
       .filter({ hasText: "Visa consultation" });
-    await expect(disputedRow.getByText(/^open$/i)).toBeVisible();
     await expect(
-      disputedRow.getByRole("link", { name: /view timeline/i }),
+      disputedRow.getByRole("link", { name: "#ord_disputed_admin" }),
+    ).toBeVisible();
+    await expect(disputedRow.getByText(/^open$/i)).toBeVisible();
+
+    await page.getByLabel("Status").selectOption("completed");
+    await expect(page).toHaveURL(/status=completed/);
+    await expect(
+      page.getByRole("row").filter({ hasText: "Scholarship Application Sprint" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("row").filter({ hasText: "Relocation package" }),
     ).toHaveCount(0);
+
+    await page.getByLabel("Order type").selectOption("timeline");
+    await expect(page).toHaveURL(/type=timeline/);
+    await expect(
+      page.getByRole("row").filter({ hasText: "Scholarship Application Sprint" }),
+    ).toBeVisible();
+
+    await page.getByRole("button", { name: /^clear filters$/i }).click();
+    await expect(page).not.toHaveURL(/type=timeline/);
+    await expect(page).not.toHaveURL(/status=completed/);
+
+    await page.getByLabel(/search orders/i).fill("Visa");
+    await expect(page).toHaveURL(/q=Visa/);
+    await expect(
+      page.getByRole("row").filter({ hasText: "Visa consultation" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("row").filter({ hasText: "Relocation package" }),
+    ).toHaveCount(0);
+
+    await page.getByRole("button", { name: /^clear filters$/i }).click();
+    await expect(page).not.toHaveURL(/q=Visa/);
+
+    await page.getByLabel(/disputes/i).selectOption("active");
+    await expect(page).toHaveURL(/dispute=active/);
+    await expect(
+      page.getByRole("row").filter({ hasText: "Visa consultation" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("row").filter({ hasText: "Relocation package" }),
+    ).toHaveCount(0);
+
+    await page.goto("/dashboard/orders?order=ord_disputed_admin");
+    await expect(
+      page.getByText(/showing order ord_disputed_admin/i),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("row").filter({ hasText: "Visa consultation" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("row").filter({ hasText: "Relocation package" }),
+    ).toHaveCount(0);
+
+    const orderChip = page
+      .getByText(/showing order ord_disputed_admin/i)
+      .locator("..");
+    await orderChip.getByRole("button", { name: /clear filters/i }).click();
+    await expect(page).not.toHaveURL(/order=ord_disputed_admin/);
+
+    await page.goto("/dashboard/orders?page=99");
+    await expect(page).not.toHaveURL(/page=99/);
+    await expect(
+      page.getByText("Scholarship Application Sprint").filter({ visible: true }),
+    ).toBeVisible();
+  });
+
+  test("admin order drawer is read-only, keyboard closable and links to context", async ({
+    page,
+  }) => {
+    await installApiMocks(page, { role: "admin" });
+    await page.goto("/dashboard/orders");
+
+    const trigger = page.getByRole("link", { name: "#ord_disputed_admin" });
+    await trigger.click();
+
+    const dialog = page.getByRole("dialog", {
+      name: /order ord_disputed_admin/i,
+    });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText("Visa consultation")).toBeVisible();
+    await expect(dialog.getByText(/awaiting confirmation/i)).toBeVisible();
+    await expect(dialog.getByText("Carla Client")).toBeVisible();
+    await expect(dialog.getByText("client@example.com")).toBeVisible();
+    await expect(dialog.getByText(/89,00/)).toBeVisible();
+
+    const providerLink = dialog.getByRole("link", { name: /pia provider/i });
+    await expect(providerLink).toHaveAttribute(
+      "href",
+      "/service-provider/prov_1",
+    );
+    await expect(providerLink).toHaveAttribute("target", "_blank");
+
+    const serviceLink = dialog.getByRole("link", { name: /view service/i });
+    await expect(serviceLink).toHaveAttribute("href", "/admin/service/srv_2");
+    await expect(serviceLink).toHaveAttribute("target", "_blank");
+    await expect(
+      dialog.getByRole("link", { name: /view timeline/i }),
+    ).toHaveCount(0);
+
+    await expect(dialog.getByText(/^open$/i)).toBeVisible();
+    await expect(
+      dialog.getByRole("link", { name: /open disputes/i }),
+    ).toHaveAttribute("href", "/dashboard/disputes");
+    await expect(
+      dialog.getByRole("button", { name: /refund|resolve|edit|delete/i }),
+    ).toHaveCount(0);
+
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+
+    await page.getByRole("link", { name: "#ord_timeline_admin" }).click();
+    const timelineDialog = page.getByRole("dialog", {
+      name: /order ord_timeline_admin/i,
+    });
+    await expect(timelineDialog).toBeVisible();
+    await expect(timelineDialog.getByText("Scholarship Application Sprint")).toBeVisible();
+    await expect(timelineDialog.getByText("Payment & payout")).toBeVisible();
+    await expect(timelineDialog.getByText("Payout status")).toBeVisible();
+    await expect(timelineDialog.getByText(/pending/i).first()).toBeVisible();
+    await expect(timelineDialog.getByText(/119,20/)).toBeVisible();
+    await expect(
+      timelineDialog.getByRole("link", { name: /view timeline/i }),
+    ).toHaveAttribute("href", "/timeline/tl_1");
+    await expect(
+      timelineDialog.getByRole("link", { name: /view timeline/i }),
+    ).toHaveAttribute("target", "_blank");
+    await timelineDialog.getByRole("button", { name: /^close$/i }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
+  test("admin orders render complete cards on mobile with 44px targets", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await installApiMocks(page, { role: "admin" });
+    await page.goto("/dashboard/orders");
+
+    await expect(page.locator("table")).toBeHidden();
+    const cards = page.getByRole("main").locator("article");
+    await expect(cards).toHaveCount(3);
+    await expect(cards.first()).toBeVisible();
+
+    const disputedCard = cards.filter({ hasText: "Visa consultation" });
+    await expect(disputedCard.getByText("Carla Client")).toBeVisible();
+    await expect(disputedCard.getByText("Pia Provider")).toBeVisible();
+    await expect(disputedCard.getByText(/awaiting confirmation/i)).toBeVisible();
+    await expect(disputedCard.getByText(/^open$/i)).toBeVisible();
+    await expect(disputedCard.getByText(/89,00/)).toBeVisible();
+    await expect(
+      disputedCard.getByRole("link", { name: /pia provider/i }),
+    ).toHaveAttribute("href", "/service-provider/prov_1");
+
+    const viewButtons = page.getByRole("button", { name: /^view order$/i });
+    await expect(viewButtons).toHaveCount(3);
+    const buttonBox = await viewButtons.first().boundingBox();
+    expect(buttonBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+    const orderLinkBox = await page
+      .getByRole("link", { name: "#ord_disputed_admin" })
+      .boundingBox();
+    expect(orderLinkBox?.height ?? 0).toBeGreaterThanOrEqual(44);
+
+    await expectNoHorizontalScroll(page);
+  });
+
+  test("admin orders show an error with retry instead of an empty state", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await installApiMocks(page, { role: "admin" });
+    let fail = true;
+    await page.route(
+      (url) => url.pathname === "/api/order/admin",
+      async (route) => {
+        if (fail) {
+          await route.fulfill({
+            status: 500,
+            contentType: "application/json",
+            body: JSON.stringify({ message: "Orders service unavailable" }),
+          });
+          return;
+        }
+        await route.fallback();
+      },
+    );
+
+    await page.goto("/dashboard/orders");
+    const alert = page.getByRole("alert");
+    await expect(alert).toContainText("Orders service unavailable");
+    await expect(page.getByText("No orders match this view")).toHaveCount(0);
+
+    fail = false;
+    await alert.getByRole("button", { name: /try again/i }).click();
+    await expect(
+      page.getByRole("row").filter({ hasText: "Scholarship Application Sprint" }),
+    ).toBeVisible();
+    await expect(page.getByText("No orders match this view")).toHaveCount(0);
   });
 
   test("finance metrics and ledger filters work", async ({ page }) => {
@@ -807,6 +1006,7 @@ test.describe("admin events", () => {
   test("validates, creates, edits recording and changes status", async ({
     page,
   }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
     await installApiMocks(page, { role: "admin" });
     await page.goto("/dashboard/events");
 
@@ -853,7 +1053,7 @@ test.describe("admin events", () => {
     dialog = page.getByRole("dialog");
     await dialog.getByRole("button", { name: /^confirm$/i }).click();
     await expect(page.getByText(/event marked completed/i).first()).toBeVisible();
-    await expect(activeRow.getByText(/^completed$/i)).toBeVisible();
+    await expect(activeRow.getByText(/^recording available$/i)).toBeVisible();
 
     await activeRow.getByRole("button", { name: /^view$/i }).click();
     dialog = page.getByRole("dialog");
@@ -869,7 +1069,7 @@ test.describe("admin events", () => {
     dialog = page.getByRole("dialog");
     await dialog.getByRole("button", { name: /^confirm$/i }).click();
     await expect(page.getByText(/event marked active/i).first()).toBeVisible();
-    await expect(activeRow.getByText(/^active$/i)).toBeVisible();
+    await expect(activeRow.getByText(/^upcoming$/i)).toBeVisible();
   });
 });
 
@@ -911,7 +1111,48 @@ test.describe("admin calls, profile and notifications", () => {
   });
 
   test("admin sees notifications and can mark one as read", async ({ page }) => {
-    await installApiMocks(page, { role: "admin" });
+    const created = new Date().toISOString();
+    await installApiMocks(page, {
+      role: "admin",
+      notifications: [
+        {
+          id: 1,
+          message: "Your order was updated.",
+          type: "order",
+          category: "orders",
+          isRead: false,
+          createdAt: created,
+          url: "",
+          link: "/dashboard/orders/ord_1",
+          linkType: "order",
+        },
+        {
+          id: "notif_analytics_alert",
+          title: "Analytics threshold alert",
+          message: "Traffic jumped above the daily threshold.",
+          type: "alert",
+          category: "system",
+          tag: "analytics_alert",
+          isRead: false,
+          isUrgent: true,
+          createdAt: created,
+          link: "/dashboard/analytics",
+          linkType: "system",
+        },
+        {
+          id: "notif_analytics_digest",
+          title: "Weekly analytics digest",
+          message: "Your weekly operations summary is ready.",
+          type: "info",
+          category: "system",
+          tag: "analytics_digest",
+          isRead: false,
+          createdAt: created,
+          link: "/dashboard/analytics",
+          linkType: "system",
+        },
+      ],
+    });
     await page.goto("/dashboard");
 
     const bell = page
@@ -923,13 +1164,74 @@ test.describe("admin calls, profile and notifications", () => {
     await expect(
       page.getByRole("heading", { name: /^notifications$/i }).first(),
     ).toBeVisible();
+    await expect(page.getByText(/shared operations inbox/i)).toBeVisible();
+    await expect(
+      page.getByText(/read state is shared with every admin and super admin/i),
+    ).toBeVisible();
     await expect(page.getByText("Your order was updated.")).toBeVisible();
-    await expect(page.getByText(/^unread$/i).first()).toBeVisible();
+    await expect(page.getByText(/^1 unread$/i).first()).toBeVisible();
+    const main = page.getByRole("main");
+    await expect(
+      main.getByText(/analytics threshold alert/i),
+    ).toHaveCount(0);
+    await expect(main.getByText(/weekly analytics digest/i)).toHaveCount(0);
+    await expect(
+      main.locator('a[href="/dashboard/analytics"]'),
+    ).toHaveCount(0);
 
-    await page.getByRole("button", { name: /mark as read/i }).click();
-    await expect(page.getByText(/^read$/i).first()).toBeVisible();
-    await page.getByRole("button", { name: /^unread$/i }).click();
-    await expect(page.getByText(/caught up|no notifications/i).first()).toBeVisible();
+    const statusTabs = page.locator(".ga-status-tabs");
+    if (await statusTabs.count()) {
+      await expect(
+        statusTabs.getByRole("button", { name: /^unread/i }),
+      ).toHaveAttribute("aria-pressed", "true");
+    } else {
+      await expect(
+        page.getByRole("combobox", { name: /filter notifications/i }),
+      ).toHaveValue("unread");
+    }
+
+    const chooseStatus = async (status) => {
+      const tabs = page.locator(".ga-status-tabs");
+      if (await tabs.count()) {
+        await tabs
+          .getByRole("button", { name: new RegExp(`^${status}$`, "i") })
+          .click();
+      } else {
+        await page
+          .getByRole("combobox", { name: /filter notifications/i })
+          .selectOption(status);
+      }
+    };
+
+    const card = page.locator(".ga-notif-card").first();
+    await card.getByRole("button", { name: /^mark as read$/i }).click();
+    await expect(page.getByText("Your order was updated.")).toHaveCount(0);
+    await expect(page.getByText(/no admin notifications/i)).toBeVisible();
+    await expect(page.getByText(/^0 unread$/i).first()).toBeVisible();
+
+    await chooseStatus("read");
+    await expect(page.getByText("Your order was updated.")).toBeVisible();
+    const readCard = page.locator(".ga-notif-card").first();
+    await expect(readCard).not.toHaveClass(/is-unread/);
+    await expect(
+      readCard.getByRole("button", { name: /^mark as unread$/i }),
+    ).toBeVisible();
+
+    await chooseStatus("all");
+    await expect(page.getByText("Your order was updated.")).toBeVisible();
+    const allCard = page.locator(".ga-notif-card").first();
+    await expect(allCard).not.toHaveClass(/is-unread/);
+    await allCard.getByRole("button", { name: /^mark as unread$/i }).click();
+    await expect(page.locator(".ga-notif-card").first()).toHaveClass(
+      /is-unread/,
+    );
+    await expect(
+      page
+        .locator(".ga-notif-card")
+        .first()
+        .getByRole("button", { name: /^mark as read$/i }),
+    ).toBeVisible();
+    await expect(page.getByText(/^1 unread$/i).first()).toBeVisible();
   });
 });
 

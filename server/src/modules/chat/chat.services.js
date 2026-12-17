@@ -1029,7 +1029,12 @@ async function notifyProvidersAboutClientMessage({
         type: "info",
         category: "system",
         tag: "message",
-        metadata: { conversationId: chat.id, chatId: chat.id },
+        metadata: {
+          conversationId: chat.id,
+          chatId: chat.id,
+          templateKey: "message.new",
+          templateParams: {},
+        },
       });
       socketNotificationServices.sendSocketNotificationToProvider(
         serviceProviderId,

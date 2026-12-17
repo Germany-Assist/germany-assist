@@ -353,6 +353,11 @@ export const providerOrder = {
   client: { id: "usr_2", name: "Carla Client", email: "client@example.com" },
 };
 
+// Provider orders fixture intentionally covers all six order statuses plus an
+// active-dispute and a resolved-dispute row. Rows beyond the original ord_1..3
+// use non-srv_1 service ids so the service workspace (serviceId=srv_1) still
+// sees exactly its three original bookings; count-based specs should derive
+// expectations from the filtered fixture instead of hard-coding 3.
 export const providerOrders = [
   providerOrder,
   {
@@ -368,6 +373,78 @@ export const providerOrders = [
     status: "pending_completion",
     amount: 49,
     createdAt: "2026-11-20T10:00:00.000Z",
+  },
+  {
+    ...providerOrder,
+    orderId: "ord_pending",
+    serviceId: "srv_2",
+    relatedId: "var_2",
+    serviceTitle: "Visa consultation",
+    amount: 89,
+    status: "pending_acceptance",
+    acceptanceDeadline: futureDeadline,
+    dueAt: futureDeadline,
+    createdAt: "2026-11-25T10:00:00.000Z",
+  },
+  {
+    ...providerOrder,
+    orderId: "ord_cancelled",
+    serviceId: "srv_3",
+    relatedId: "var_3",
+    serviceTitle: "Tax return help",
+    amount: 75,
+    status: "cancelled",
+    cancellationRequestedBy: "client",
+    cancellationReason: "Plans changed",
+    createdAt: "2026-11-18T10:00:00.000Z",
+  },
+  {
+    ...providerOrder,
+    orderId: "ord_refunded",
+    serviceId: "srv_4",
+    relatedId: "var_4",
+    serviceTitle: "Career coaching",
+    amount: 99,
+    status: "refunded",
+    createdAt: "2026-11-15T10:00:00.000Z",
+  },
+  {
+    ...providerOrder,
+    orderId: "ord_disputed",
+    serviceId: "srv_5",
+    relatedId: "var_5",
+    serviceTitle: "Contract review",
+    amount: 120,
+    status: "active",
+    createdAt: "2026-11-22T10:00:00.000Z",
+    dispute: {
+      id: "dsp_provider_active",
+      status: "in_review",
+      reason: "late_delivery",
+      resolution: null,
+      resolvedAt: null,
+      createdAt: "2026-11-23T10:00:00.000Z",
+      updatedAt: "2026-11-24T10:00:00.000Z",
+    },
+  },
+  {
+    ...providerOrder,
+    orderId: "ord_resolved",
+    serviceId: "srv_6",
+    relatedId: "var_6",
+    serviceTitle: "Anmeldung Express",
+    amount: 60,
+    status: "completed",
+    createdAt: "2026-11-10T10:00:00.000Z",
+    dispute: {
+      id: "dsp_provider_resolved",
+      status: "resolved",
+      reason: "poor_quality",
+      resolution: "provider_won",
+      resolvedAt: "2026-11-16T10:00:00.000Z",
+      createdAt: "2026-11-11T10:00:00.000Z",
+      updatedAt: "2026-11-16T10:00:00.000Z",
+    },
   },
 ];
 
@@ -801,18 +878,18 @@ export const financeSummary = {
   platformFeePercent: 20,
   pendingEarnings: { count: 2, gross: 425, fee: 85, net: 340 },
   orderBreakdown: {
-    all: { count: 9, gross: 2800, fee: 560, net: 2240 },
+    all: { count: 9, gross: 2800, fee: 360, net: 1440 },
     pendingEarnings: { count: 2, gross: 425, fee: 85, net: 340 },
     disputedEarnings: { count: 1, gross: 150, fee: 30, net: 120 },
     totalEarnings: { count: 3, gross: 625, fee: 125, net: 500 },
-    otherStates: { count: 3, gross: 1200, fee: 240, net: 960 },
+    otherStates: { count: 3, gross: 1200, fee: 40, net: 160 },
     byState: {
       pending_acceptance: { count: 1, gross: 200, fee: 40, net: 160 },
       active: { count: 1, gross: 300, fee: 60, net: 240 },
       pending_completion: { count: 1, gross: 125, fee: 25, net: 100 },
       completed: { count: 3, gross: 625, fee: 125, net: 500 },
-      cancelled: { count: 1, gross: 500, fee: 100, net: 400 },
-      refunded: { count: 1, gross: 500, fee: 100, net: 400 },
+      cancelled: { count: 1, gross: 500, fee: 0, net: 0 },
+      refunded: { count: 1, gross: 500, fee: 0, net: 0 },
     },
   },
   withdrawals: { requested: 0, processing: 0, paid: 0 },
@@ -1327,8 +1404,22 @@ export const adminEvents = [
   },
 ];
 
+const adminOrderProvider = {
+  id: "prov_1",
+  name: "Pia Provider",
+  image: null,
+  isVerified: true,
+};
+
 export const adminOrders = [
-  providerOrder,
+  {
+    ...providerOrder,
+    provider: adminOrderProvider,
+    payoutId: null,
+    payoutStatus: null,
+    amountToPay: null,
+    payout: null,
+  },
   {
     ...providerOrder,
     orderId: "ord_timeline_admin",
@@ -1338,6 +1429,19 @@ export const adminOrders = [
     serviceTitle: "Scholarship Application Sprint",
     amount: 149,
     status: "completed",
+    provider: adminOrderProvider,
+    payoutId: "po_admin_1",
+    payoutStatus: "pending",
+    amountToPay: 119.2,
+    payout: {
+      id: "po_admin_1",
+      status: "pending",
+      amount: 149,
+      amountToPay: 119.2,
+      currency: "eur",
+      createdAt: "2026-11-23T10:00:00.000Z",
+      updatedAt: "2026-11-23T10:00:00.000Z",
+    },
   },
   {
     ...providerOrder,
@@ -1347,6 +1451,11 @@ export const adminOrders = [
     amount: 89,
     status: "pending_completion",
     createdAt: "2026-11-22T10:00:00.000Z",
+    provider: adminOrderProvider,
+    payoutId: null,
+    payoutStatus: null,
+    amountToPay: null,
+    payout: null,
     dispute: { id: "dsp_1", status: "open" },
   },
 ];
@@ -1661,6 +1770,116 @@ export const settings = {
   payoutMethod: { bank: "", iban: "", holder: "" },
 };
 
+// Deterministic support-report fixtures covering every status, several
+// reporters and a failed notification. Pass `supportReports: supportReports`
+// (or a subset) to installApiMocks to seed reporter history and the admin queue.
+export const supportReports = [
+  {
+    id: "rpt_1",
+    reference: "SR-2026-A1B2C3",
+    category: "order",
+    subject: "Provider has not delivered the session",
+    message:
+      "The session booked for 12 December did not take place and the provider has not replied.",
+    status: "received",
+    sourcePath: "/dashboard/orders/ord_1",
+    orderId: "ord_1",
+    serviceId: "srv_1",
+    context: { locale: "en", theme: "light", build: "test-build" },
+    internalNote: "",
+    reporter: {
+      id: 2,
+      name: "Carla Client",
+      email: "client@example.com",
+      role: "client",
+    },
+    reporterRole: "client",
+    providerName: null,
+    notificationFailedAt: null,
+    resolvedAt: null,
+    createdAt: "2026-12-16T09:15:00.000Z",
+    updatedAt: "2026-12-16T09:15:00.000Z",
+  },
+  {
+    id: "rpt_2",
+    reference: "SR-2026-D4E5F6",
+    category: "payment",
+    subject: "Payout not showing in finance",
+    message:
+      "The payout marked as paid is missing from my finance tab and order list.",
+    status: "in_review",
+    sourcePath: "/dashboard/finance",
+    orderId: null,
+    serviceId: null,
+    context: { locale: "de", theme: "light" },
+    internalNote: "Checking the provider payout ledger.",
+    reporter: {
+      id: 7,
+      name: "Pia Provider",
+      email: "provider@example.com",
+      role: "service_provider_root",
+    },
+    reporterRole: "service_provider_root",
+    providerName: "Pia Provider",
+    notificationFailedAt: null,
+    resolvedAt: null,
+    createdAt: "2026-12-15T14:20:00.000Z",
+    updatedAt: "2026-12-16T08:00:00.000Z",
+  },
+  {
+    id: "rpt_3",
+    reference: "SR-2026-G7H8I9",
+    category: "account",
+    subject: "Cannot update my account email",
+    message:
+      "The profile page will not save my new email address after signing in again.",
+    status: "resolved",
+    sourcePath: "/dashboard/profile",
+    orderId: null,
+    serviceId: null,
+    context: { locale: "en", theme: "dark" },
+    internalNote: "Resolved with the reporter over email.",
+    reporter: {
+      id: 2,
+      name: "Carla Client",
+      email: "client@example.com",
+      role: "client",
+    },
+    reporterRole: "client",
+    providerName: null,
+    notificationFailedAt: null,
+    resolvedAt: "2026-12-15T16:00:00.000Z",
+    createdAt: "2026-12-14T08:30:00.000Z",
+    updatedAt: "2026-12-15T16:00:00.000Z",
+  },
+  {
+    id: "rpt_4",
+    reference: "SR-2026-J1K2L3",
+    category: "technical",
+    subject: "Document upload fails on service editor",
+    message:
+      "Uploading a PDF cover document stops at the progress bar and never finishes.",
+    status: "in_review",
+    sourcePath: "/dashboard/services/srv_1",
+    orderId: null,
+    serviceId: "srv_1",
+    context: { locale: "en", theme: "dark", build: "test-build" },
+    internalNote: "",
+    reporter: {
+      id: 2,
+      name: "Carla Client",
+      email: "client@example.com",
+      role: "client",
+    },
+    reporterRole: "client",
+    providerName: null,
+    notificationFailedAt: "2026-12-14T09:00:00.000Z",
+    resolvedAt: null,
+    createdAt: "2026-12-13T11:05:00.000Z",
+    updatedAt: "2026-12-14T09:00:00.000Z",
+  },
+];
+
 const profileForRole = (role) =>
   role === "provider_rep"
     ? providerRepProfile
@@ -1849,6 +2068,142 @@ export async function installApiMocks(page, options = {}) {
         },
       ];
 
+  const notificationIsVisibleForRole = (item) => {
+    if (role === "admin") {
+      const tag = String(item?.tag || "").trim().toLowerCase();
+      if (tag === "analytics_alert" || tag === "analytics_digest") return false;
+    }
+    return true;
+  };
+  const visibleNotificationItems = () =>
+    notificationItems.filter(notificationIsVisibleForRole);
+  const notificationCategoryOf = (item) => {
+    const raw = String(item?.category || "").trim().toLowerCase();
+    if (["orders", "finance", "verification", "system"].includes(raw)) {
+      return raw;
+    }
+    if (raw) return raw;
+    const metadata =
+      item?.metadata && typeof item.metadata === "object" ? item.metadata : {};
+    const text = [item?.title, item?.message, item?.url]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+    if (/(verif|identity|kyc|credential|document)/.test(text)) {
+      return "verification";
+    }
+    if (
+      /(dispute|order|service|delivery|deadline|accept|cancel|booking)/.test(
+        text,
+      ) ||
+      metadata.orderId ||
+      metadata.serviceId
+    ) {
+      return "orders";
+    }
+    if (
+      /(payout|withdraw|refund|wallet|earning|funds|invoice|balance|payment)/.test(
+        text,
+      )
+    ) {
+      return "finance";
+    }
+    const linkType = String(item?.linkType || "").trim().toLowerCase();
+    if (linkType === "finance") return "finance";
+    if (linkType === "verification") return "verification";
+    if (linkType === "order" || linkType === "service") return "orders";
+    return "system";
+  };
+  const notificationIsUrgent = (item) => {
+    if (typeof item?.isUrgent === "boolean") return item.isUrgent;
+    const text = [item?.title, item?.message, item?.url]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+    return (
+      item?.type === "alert" ||
+      /(dispute|urgent|overdue|late delivery|deadline|security|new login|wants to work)/.test(
+        text,
+      )
+    );
+  };
+  const parseNotificationCategoryQuery = (categoryQuery, urgentQuery) => {
+    let wantsUrgent;
+    if (typeof urgentQuery === "string") {
+      const normalized = urgentQuery.trim().toLowerCase();
+      if (normalized === "true") wantsUrgent = true;
+      else if (normalized === "false") wantsUrgent = false;
+    } else if (typeof urgentQuery === "boolean") {
+      wantsUrgent = urgentQuery;
+    }
+    const categories = [];
+    if (typeof categoryQuery === "string" && categoryQuery.trim()) {
+      for (const raw of categoryQuery.split(",")) {
+        const token = raw.trim().toLowerCase();
+        if (!token) continue;
+        if (token === "urgent") {
+          wantsUrgent = true;
+          continue;
+        }
+        if (
+          ["orders", "finance", "verification", "system"].includes(token) &&
+          !categories.includes(token)
+        ) {
+          categories.push(token);
+        }
+      }
+    }
+    return {
+      categories,
+      isUrgent: wantsUrgent === undefined ? null : wantsUrgent,
+    };
+  };
+  const parseNotificationDate = (value) => {
+    if (!value) return null;
+    const date = new Date(value);
+    const time = date.getTime();
+    return Number.isNaN(time) ? null : time;
+  };
+  const notificationCounts = () => {
+    const visible = visibleNotificationItems();
+    const categories = {
+      all: visible.length,
+      urgent: 0,
+      orders: 0,
+      finance: 0,
+      verification: 0,
+      system: 0,
+    };
+    let unread = 0;
+    visible.forEach((item) => {
+      if (!item.isRead) unread += 1;
+      if (notificationIsUrgent(item)) categories.urgent += 1;
+      const category = notificationCategoryOf(item);
+      if (Object.prototype.hasOwnProperty.call(categories, category)) {
+        categories[category] += 1;
+      }
+    });
+    return { unread, categories };
+  };
+  const providerSettingsState = (() => {
+    const override =
+      options.settings && typeof options.settings === "object"
+        ? clone(options.settings)
+        : {};
+    return {
+      ...settings,
+      ...override,
+      notificationPreferences: {
+        ...settings.notificationPreferences,
+        ...(override.notificationPreferences || {}),
+      },
+      payoutMethod: {
+        ...settings.payoutMethod,
+        ...(override.payoutMethod || {}),
+      },
+    };
+  })();
+
   const routeList = async (route, list, limit = 20) =>
     json(route, {
       data: list,
@@ -1857,6 +2212,121 @@ export async function installApiMocks(page, options = {}) {
       limit,
       page: 1,
       meta: { page: 1, limit, total: list.length, totalPages: 1 },
+    });
+
+  // In-memory support reports so POSTs from the composer show up immediately in
+  // reporter history and the admin queue. Empty by default to keep unrelated
+  // pages quiet; tests can seed fixtures or custom rows.
+  const isAdminRole = ["admin", "super_admin"].includes(role);
+  const supportEmail = options.supportEmail ?? "support@germany-assist.com";
+  const normalizeSupportReport = (raw) => {
+    const reporter = raw.reporter || {};
+    return {
+      id: raw.id,
+      reference: raw.reference,
+      category: raw.category || "other",
+      subject: raw.subject || "",
+      message: raw.message || "",
+      status: raw.status || "received",
+      sourcePath: raw.sourcePath ?? null,
+      orderId: raw.orderId ?? null,
+      serviceId: raw.serviceId ?? null,
+      context: raw.context ?? null,
+      internalNote: raw.internalNote || "",
+      reporter: {
+        id: reporter.id ?? null,
+        name: reporter.name || reporter.email || "Unknown reporter",
+        email: reporter.email || "",
+        role: reporter.role || raw.reporterRole || "client",
+      },
+      reporterRole: raw.reporterRole || reporter.role || "client",
+      providerName: raw.providerName ?? null,
+      notificationFailedAt: raw.notificationFailedAt ?? null,
+      resolvedAt: raw.resolvedAt ?? null,
+      createdAt: raw.createdAt || now,
+      updatedAt: raw.updatedAt || raw.createdAt || now,
+    };
+  };
+  const seededSupportReports =
+    options.supportReports === true
+      ? clone(supportReports)
+      : Array.isArray(options.supportReports)
+        ? clone(options.supportReports)
+        : [];
+  const supportReportsData = seededSupportReports.map(normalizeSupportReport);
+  const supportReporter = {
+    id: profile.id ?? null,
+    name:
+      [profile.firstName, profile.lastName].filter(Boolean).join(" ").trim() ||
+      profile.name ||
+      profile.email ||
+      "Unknown reporter",
+    email: profile.email || "",
+    role: profile.role || "client",
+  };
+  const providerNameForProfile = isProvider
+    ? profile.providerAccess?.provider?.name || profile.name || null
+    : null;
+  let supportReportSeq = 0;
+  let supportIdSeq = 0;
+  const supportReference = () =>
+    `SR-2026-TEST${String(supportReportSeq).padStart(2, "0")}`;
+  const supportReportFull = (report) => ({
+    id: report.id,
+    reference: report.reference,
+    category: report.category,
+    subject: report.subject,
+    message: report.message,
+    status: report.status,
+    sourcePath: report.sourcePath,
+    orderId: report.orderId,
+    serviceId: report.serviceId,
+    context: report.context,
+    internalNote: report.internalNote,
+    reporter: { ...report.reporter },
+    providerName: report.providerName,
+    reporterRole: report.reporterRole,
+    notificationFailedAt: report.notificationFailedAt,
+    resolvedAt: report.resolvedAt,
+    createdAt: report.createdAt,
+    updatedAt: report.updatedAt,
+  });
+  const supportReportMine = (report) => ({
+    id: report.id,
+    reference: report.reference,
+    category: report.category,
+    subject: report.subject,
+    message: report.message,
+    status: report.status,
+    sourcePath: report.sourcePath,
+    orderId: report.orderId,
+    serviceId: report.serviceId,
+    context: report.context,
+    resolvedAt: report.resolvedAt,
+    createdAt: report.createdAt,
+    updatedAt: report.updatedAt,
+  });
+  const supportReportAdminRow = (report) => ({
+    id: report.id,
+    reference: report.reference,
+    category: report.category,
+    subject: report.subject,
+    status: report.status,
+    reporter: { ...report.reporter },
+    providerName: report.providerName,
+    sourcePath: report.sourcePath,
+    orderId: report.orderId,
+    serviceId: report.serviceId,
+    createdAt: report.createdAt,
+    updatedAt: report.updatedAt,
+    resolvedAt: report.resolvedAt,
+    notificationFailedAt: report.notificationFailedAt,
+  });
+  const sortSupportReports = (list) =>
+    list.slice().sort((left, right) => {
+      const leftTime = new Date(left.createdAt).getTime() || 0;
+      const rightTime = new Date(right.createdAt).getTime() || 0;
+      return rightTime - leftTime;
     });
 
   const addedTimelinePosts = [];
@@ -2645,6 +3115,7 @@ export async function installApiMocks(page, options = {}) {
         serviceProviderTypes: ["freelancer", "company"],
         platformFeeRate: 0.2,
         platformFeePercent: 20,
+        supportEmail,
       });
     }
     if (path === "/category") {
@@ -2850,17 +3321,50 @@ export async function installApiMocks(page, options = {}) {
       }
       const status = url.searchParams.get("status");
       const search = (url.searchParams.get("search") || "").toLowerCase();
+      const host = url.searchParams.get("host");
+      const when = url.searchParams.get("when");
+      const needsAttention = url.searchParams.get("needsAttention") === "true";
+      const today = new Date().toISOString().slice(0, 10);
       const page = Math.max(Number(url.searchParams.get("page") || 1), 1);
       const limit = Math.max(Number(url.searchParams.get("limit") || 20), 1);
+      const isProviderHosted = (item) => Boolean(item.host && item.host.id);
+      const isPastActive = (item) =>
+        item.status === "active" &&
+        item.eventDate &&
+        String(item.eventDate).slice(0, 10) < today;
+      const isMissingRecording = (item) =>
+        item.status === "completed" && !item.recordingUrl;
+      const isOpenForRegistration = (item) =>
+        item.status === "active" &&
+        item.eventDate &&
+        String(item.eventDate).slice(0, 10) >= today &&
+        (!item.registrationDeadline ||
+          String(item.registrationDeadline).slice(0, 10) >= today) &&
+        Number(item.registeredCount || 0) < Number(item.capacity || 0);
       const searched = adminEventsData.filter((item) => {
+        if (host === "platform" && isProviderHosted(item)) return false;
+        if (host === "provider" && !isProviderHosted(item)) return false;
         if (!search) return true;
         return (
           String(item.title || "").toLowerCase().includes(search) ||
-          String(item.description || "").toLowerCase().includes(search)
+          String(item.description || "").toLowerCase().includes(search) ||
+          String(item.hostName || item.host?.name || "")
+            .toLowerCase()
+            .includes(search)
         );
       });
       const rows = searched.filter((item) => {
         if (status && status !== "all" && item.status !== status) return false;
+        if (when === "upcoming") {
+          if (!item.eventDate || String(item.eventDate).slice(0, 10) < today)
+            return false;
+        }
+        if (when === "past") {
+          if (!item.eventDate || String(item.eventDate).slice(0, 10) >= today)
+            return false;
+        }
+        if (needsAttention && !isPastActive(item) && !isMissingRecording(item))
+          return false;
         return true;
       });
       const allCounts = searched.reduce(
@@ -2875,7 +3379,11 @@ export async function installApiMocks(page, options = {}) {
         data: pageRows,
         stats: {
           active: adminEventsData.filter((item) => item.status === "active").length,
+          open: adminEventsData.filter(isOpenForRegistration).length,
           completed: adminEventsData.filter((item) => item.status === "completed").length,
+          needsAttention: adminEventsData.filter(
+            (item) => isPastActive(item) || isMissingRecording(item),
+          ).length,
           totalRegistrations: adminEventsData.reduce(
             (sum, item) => sum + Number(item.registeredCount || 0),
             0,
@@ -2957,6 +3465,8 @@ export async function installApiMocks(page, options = {}) {
       const search = (url.searchParams.get("search") || "").toLowerCase();
       const scope = url.searchParams.get("scope");
       const recorded = url.searchParams.get("recorded");
+      const when = url.searchParams.get("when");
+      const needsAttention = url.searchParams.get("needsAttention") === "true";
       const today = new Date().toISOString().slice(0, 10);
       let rows = [clone(event), clone(providerOwnedEvent), clone(pastRecordingEvent)];
       if (past === "true") {
@@ -2967,6 +3477,25 @@ export async function installApiMocks(page, options = {}) {
               (item.eventDate && String(item.eventDate).slice(0, 10) < today)),
         );
       }
+      if (when === "upcoming") {
+        rows = rows.filter(
+          (item) => item.eventDate && String(item.eventDate).slice(0, 10) >= today,
+        );
+      }
+      if (when === "past") {
+        rows = rows.filter(
+          (item) => item.eventDate && String(item.eventDate).slice(0, 10) < today,
+        );
+      }
+      if (needsAttention) {
+        rows = rows.filter(
+          (item) =>
+            (item.status === "active" &&
+              item.eventDate &&
+              String(item.eventDate).slice(0, 10) < today) ||
+            (item.status === "completed" && !item.recordingUrl),
+        );
+      }
       if (scope === "own") rows = rows.filter((item) => item.isOwner);
       if (scope === "platform") rows = rows.filter((item) => !item.isOwner);
       if (recorded === "true") rows = rows.filter((item) => item.recordingUrl);
@@ -2975,11 +3504,27 @@ export async function installApiMocks(page, options = {}) {
         rows = rows.filter(
           (item) =>
             String(item.title || "").toLowerCase().includes(search) ||
-            String(item.description || "").toLowerCase().includes(search),
+            String(item.description || "").toLowerCase().includes(search) ||
+            String(item.hostName || item.host?.name || "")
+              .toLowerCase()
+              .includes(search),
         );
       }
       if (statusFilter && statusFilter !== "all") {
         rows = rows.filter((item) => item.status === statusFilter);
+      }
+      if (!past && (statusFilter === "active" || when === "upcoming")) {
+        rows = rows.slice().sort((left, right) =>
+          `${left.eventDate || ""} ${left.startTime || ""}`.localeCompare(
+            `${right.eventDate || ""} ${right.startTime || ""}`,
+          ),
+        );
+      } else {
+        rows = rows.slice().sort((left, right) =>
+          `${right.eventDate || ""} ${right.startTime || ""}`.localeCompare(
+            `${left.eventDate || ""} ${left.startTime || ""}`,
+          ),
+        );
       }
       const page = Math.max(Number(url.searchParams.get("page") || 1), 1);
       const limit = Math.max(Number(url.searchParams.get("limit") || 12), 1);
@@ -3158,6 +3703,7 @@ export async function installApiMocks(page, options = {}) {
       const search = (url.searchParams.get("search") || "").toLowerCase();
       const statusFilter = url.searchParams.get("status");
       const typeFilter = url.searchParams.get("type");
+      const disputeStatus = url.searchParams.get("disputeStatus");
       const onlyDisputed = url.searchParams.get("disputed") === "true" ||
         url.searchParams.get("onlyDisputed") === "true";
       let orders = [
@@ -3167,18 +3713,41 @@ export async function installApiMocks(page, options = {}) {
         completedOrder,
         resolvedDisputeOrder,
       ];
+      const isActiveDispute = (order) =>
+        Boolean(order.dispute) &&
+        ["open", "in_review"].includes(String(order.dispute.status || ""));
+      const needsAttention = (order) => {
+        if (isActiveDispute(order)) return true;
+        if (order.status === "pending_completion") return true;
+        if (["pending_acceptance", "active"].includes(order.status)) {
+          const deadline =
+            order.status === "pending_acceptance"
+              ? order.acceptanceDeadline
+              : order.dueAt;
+          if (deadline) {
+            const time = new Date(deadline).getTime();
+            if (
+              Number.isFinite(time) &&
+              time <= Date.now() + 24 * 60 * 60 * 1000
+            ) {
+              return true;
+            }
+          }
+        }
+        return false;
+      };
       if (statusFilter) {
         orders = orders.filter((order) => order.status === statusFilter);
       }
       if (typeFilter) {
         orders = orders.filter((order) => order.serviceType === typeFilter);
       }
-      if (onlyDisputed) {
+      if (disputeStatus) {
         orders = orders.filter(
-          (order) =>
-            order.dispute &&
-            ["open", "in_review"].includes(String(order.dispute.status)),
+          (order) => String(order.dispute?.status || "") === disputeStatus,
         );
+      } else if (onlyDisputed) {
+        orders = orders.filter(isActiveDispute);
       }
       if (search) {
         orders = orders.filter(
@@ -3188,6 +3757,21 @@ export async function installApiMocks(page, options = {}) {
               .includes(search) ||
             String(order.orderId || "").toLowerCase().includes(search),
         );
+      }
+      // Group totals span the whole filtered result set, before pagination.
+      const groupCounts = { attention: 0, inProgress: 0, closed: 0 };
+      for (const order of orders) {
+        if (needsAttention(order)) {
+          groupCounts.attention += 1;
+        } else if (
+          ["pending_acceptance", "active", "pending_completion"].includes(
+            order.status,
+          )
+        ) {
+          groupCounts.inProgress += 1;
+        } else {
+          groupCounts.closed += 1;
+        }
       }
       const page = Math.max(Number(url.searchParams.get("page")) || 1, 1);
       const limit = Math.max(Number(url.searchParams.get("limit")) || 20, 1);
@@ -3201,6 +3785,7 @@ export async function installApiMocks(page, options = {}) {
           limit,
           total: orders.length,
           totalPages,
+          groupCounts,
         },
       });
     }
@@ -3282,14 +3867,162 @@ export async function installApiMocks(page, options = {}) {
       const statusFilter = url.searchParams.get("status");
       const serviceFilter = url.searchParams.get("serviceId");
       const relatedFilter = url.searchParams.get("relatedId");
-      const base =
-        serviceFilter === "srv_timeline" || relatedFilter === "tl_1"
-          ? providerTimelineOrders
-          : providerOrders;
-      const list = statusFilter
-        ? base.filter((order) => order.status === statusFilter)
-        : base;
-      return routeList(route, list, 8);
+      const typeFilter = url.searchParams.get("type");
+      const search = (url.searchParams.get("search") || "")
+        .trim()
+        .toLowerCase();
+      const requestedView = url.searchParams.get("view") || "all";
+      const view = [
+        "all",
+        "needs_action",
+        "in_progress",
+        "completed",
+        "closed",
+      ].includes(requestedView)
+        ? requestedView
+        : "all";
+      const sortParam = url.searchParams.get("sort");
+      const sort = ["newest", "oldest", "amount_desc", "amount_asc"].includes(
+        sortParam,
+      )
+        ? sortParam
+        : "newest";
+      const onlyDisputed = url.searchParams.get("onlyDisputed") === "true" ||
+        url.searchParams.get("disputed") === "true";
+      const disputeStatus = url.searchParams.get("disputeStatus");
+      const isActiveDispute = (order) =>
+        Boolean(order.dispute) &&
+        ["open", "in_review"].includes(String(order.dispute.status || ""));
+      let scoped =
+        serviceFilter === "srv_timeline" ||
+        relatedFilter === "tl_1" ||
+        typeFilter === "timeline"
+          ? clone(providerTimelineOrders)
+          : clone(providerOrders);
+      if (serviceFilter) {
+        scoped = scoped.filter((order) => order.serviceId === serviceFilter);
+      }
+      if (relatedFilter) {
+        scoped = scoped.filter((order) => order.relatedId === relatedFilter);
+      }
+      if (typeFilter) {
+        scoped = scoped.filter((order) => order.serviceType === typeFilter);
+      }
+      if (search) {
+        scoped = scoped.filter((order) =>
+          [
+            order.orderId,
+            order.serviceTitle,
+            order.client?.name,
+            order.client?.email,
+          ]
+            .filter(Boolean)
+            .some((value) => String(value).toLowerCase().includes(search)),
+        );
+      }
+      const matchesView = (order, requested) => {
+        if (requested === "needs_action") {
+          return (
+            order.status === "pending_acceptance" ||
+            (["pending_acceptance", "active"].includes(order.status) &&
+              order.cancellationRequestedBy === "client") ||
+            isActiveDispute(order)
+          );
+        }
+        if (requested === "in_progress") {
+          return ["active", "pending_completion"].includes(order.status);
+        }
+        if (requested === "completed") return order.status === "completed";
+        if (requested === "closed") {
+          return ["cancelled", "refunded"].includes(order.status);
+        }
+        return true;
+      };
+      const counts = {
+        all: scoped.length,
+        active: scoped.filter((order) => order.status === "active").length,
+        pending: scoped.filter((order) => order.status === "pending_acceptance")
+          .length,
+        delivered: scoped.filter(
+          (order) => order.status === "pending_completion",
+        ).length,
+        completed: scoped.filter((order) => order.status === "completed").length,
+        disputed: scoped.filter(isActiveDispute).length,
+        cancelled: scoped.filter((order) => order.status === "cancelled").length,
+        refunded: scoped.filter((order) => order.status === "refunded").length,
+      };
+      const views = {
+        all: counts.all,
+        needsAction: scoped.filter((order) =>
+          matchesView(order, "needs_action"),
+        ).length,
+        inProgress: scoped.filter((order) =>
+          matchesView(order, "in_progress"),
+        ).length,
+        completed: counts.completed,
+        closed: scoped.filter((order) => matchesView(order, "closed")).length,
+      };
+      let rows = scoped.filter((order) => {
+        if (statusFilter && order.status !== statusFilter) return false;
+        if (!matchesView(order, view)) return false;
+        if (onlyDisputed && !isActiveDispute(order)) return false;
+        if (
+          disputeStatus &&
+          String(order.dispute?.status || "") !== disputeStatus
+        ) {
+          return false;
+        }
+        return true;
+      });
+      const time = (value) => new Date(value || 0).getTime() || 0;
+      rows.sort((a, b) => {
+        if (sort === "oldest") {
+          return (
+            time(a.createdAt) - time(b.createdAt) ||
+            String(a.orderId).localeCompare(String(b.orderId))
+          );
+        }
+        if (sort === "amount_desc") {
+          return (
+            Number(b.amount) - Number(a.amount) ||
+            String(b.orderId).localeCompare(String(a.orderId))
+          );
+        }
+        if (sort === "amount_asc") {
+          return (
+            Number(a.amount) - Number(b.amount) ||
+            String(a.orderId).localeCompare(String(b.orderId))
+          );
+        }
+        return (
+          time(b.createdAt) - time(a.createdAt) ||
+          String(b.orderId).localeCompare(String(a.orderId))
+        );
+      });
+      const page = Math.max(Number(url.searchParams.get("page")) || 1, 1);
+      const limit = Math.min(
+        Math.max(Number(url.searchParams.get("limit")) || 20, 1),
+        100,
+      );
+      const total = rows.length;
+      const totalPages = Math.max(Math.ceil(total / limit), 1);
+      const safePage = Math.min(page, totalPages);
+      const start = (safePage - 1) * limit;
+      return json(route, {
+        data: rows.slice(start, start + limit),
+        total,
+        totalPages,
+        limit,
+        page: safePage,
+        meta: {
+          page: safePage,
+          limit,
+          total,
+          totalPages,
+          counts,
+          views,
+        },
+      });
     }
     if (path === "/order/provider/ord_1") return json(route, providerOrderDetail);
     if (path.startsWith("/order/serviceProvider/close/")) {
@@ -3734,22 +4467,32 @@ export async function installApiMocks(page, options = {}) {
       if (options.failProviderSettings) {
         return json(route, { message: "Settings unavailable" }, 500);
       }
-      const override =
-        options.settings && typeof options.settings === "object"
-          ? clone(options.settings)
-          : {};
-      return json(route, {
-        ...settings,
-        ...override,
-        notificationPreferences: {
-          ...settings.notificationPreferences,
-          ...(override.notificationPreferences || {}),
-        },
-        payoutMethod: {
-          ...settings.payoutMethod,
-          ...(override.payoutMethod || {}),
-        },
-      });
+      if (method === "PUT" && path === "/settings/provider") {
+        const payload = request.postDataJSON() || {};
+        if (
+          payload.notificationPreferences &&
+          typeof payload.notificationPreferences === "object"
+        ) {
+          providerSettingsState.notificationPreferences = {
+            ...providerSettingsState.notificationPreferences,
+            ...clone(payload.notificationPreferences),
+          };
+        }
+        if (payload.payoutMethod && typeof payload.payoutMethod === "object") {
+          providerSettingsState.payoutMethod = {
+            ...providerSettingsState.payoutMethod,
+            ...clone(payload.payoutMethod),
+          };
+        }
+        if (typeof payload.language === "string") {
+          providerSettingsState.language = payload.language;
+        }
+        if (typeof payload.timezone === "string") {
+          providerSettingsState.timezone = payload.timezone;
+        }
+        return json(route, clone(providerSettingsState));
+      }
+      return json(route, clone(providerSettingsState));
     }
     if (path === "/settings/provider/2fa/setup") {
       return json(route, {
@@ -4002,37 +4745,297 @@ export async function installApiMocks(page, options = {}) {
     }
 
     // Notifications
-    if (path === "/notification") {
-      const isRead = url.searchParams.get("isRead");
-      const list =
-        isRead === "false"
-          ? notificationItems.filter((item) => !item.isRead)
-          : notificationItems;
+    if (path === "/notification" && method === "GET") {
+      const isRead = String(url.searchParams.get("isRead") || "")
+        .trim()
+        .toLowerCase();
+      const { categories, isUrgent } = parseNotificationCategoryQuery(
+        url.searchParams.get("category"),
+        url.searchParams.get("urgent"),
+      );
+      const from = parseNotificationDate(url.searchParams.get("from"));
+      const to = parseNotificationDate(url.searchParams.get("to"));
+      const filtered = visibleNotificationItems().filter((item) => {
+        if (isRead === "false" && item.isRead) return false;
+        if ((isRead === "true" || isRead === "read") && !item.isRead) {
+          return false;
+        }
+        if (
+          categories.length &&
+          !categories.includes(notificationCategoryOf(item))
+        ) {
+          return false;
+        }
+        if (isUrgent !== null && notificationIsUrgent(item) !== isUrgent) {
+          return false;
+        }
+        if (from !== null || to !== null) {
+          const createdAt = new Date(item.createdAt).getTime();
+          if (Number.isNaN(createdAt)) return false;
+          if (from !== null && createdAt < from) return false;
+          if (to !== null && createdAt >= to) return false;
+        }
+        return true;
+      });
+      const rawPage = Number(url.searchParams.get("page"));
+      const pageNumber =
+        Number.isFinite(rawPage) && rawPage >= 1 ? Math.trunc(rawPage) : 1;
+      const rawLimit = Number(url.searchParams.get("limit"));
+      const limit =
+        Number.isFinite(rawLimit) && rawLimit >= 1
+          ? Math.min(Math.trunc(rawLimit), 100)
+          : 20;
+      const start = (pageNumber - 1) * limit;
+      const list = filtered.slice(start, start + limit);
+      const { unread, categories: categoryCounts } = notificationCounts();
       return json(route, {
         notifications: list,
         meta: {
-          total: list.length,
-          pages: 1,
-          unread: notificationItems.filter((item) => !item.isRead).length,
+          total: filtered.length,
+          pages: Math.max(1, Math.ceil(filtered.length / limit)),
+          page: pageNumber,
+          limit,
+          unread,
+          categories: categoryCounts,
         },
       });
     }
     if (path === "/notification/markAllAsRead" && method === "PUT") {
-      notificationItems.forEach((item) => {
+      const markedReadIds = [];
+      visibleNotificationItems().forEach((item) => {
+        if (item.isRead) return;
         item.isRead = true;
+        markedReadIds.push(String(item.id));
       });
-      return json(route, { success: true });
+      return json(route, {
+        success: true,
+        markedReadCount: markedReadIds.length,
+        markedReadIds,
+      });
     }
     if (path === "/notification/updateRead" && method === "PUT") {
       const payload = request.postDataJSON() || {};
-      const ids = (payload.notificationIds || []).map(String);
+      const ids = (
+        Array.isArray(payload.notificationIds) ? payload.notificationIds : []
+      ).map(String);
       const markAs = payload.markAs === "unread" ? false : true;
-      notificationItems.forEach((item) => {
-        if (ids.includes(String(item.id))) item.isRead = markAs;
+      let updated = 0;
+      visibleNotificationItems().forEach((item) => {
+        if (!ids.includes(String(item.id))) return;
+        if (Boolean(item.isRead) === markAs) return;
+        item.isRead = markAs;
+        updated += 1;
       });
-      return json(route, { success: true });
+      return json(route, { success: true, updated });
     }
     if (path.startsWith("/notification/")) return json(route, { success: true });
+
+    // Support reports: reporter composer, reporter history and admin queue
+    if ((path === "/reports" || path === "/reports/") && method === "POST") {
+      if (role === "guest") {
+        return json(route, { success: false, message: "Unauthorized" }, 401);
+      }
+      const payload = request.postDataJSON() || {};
+      if (Array.isArray(options.supportSubmitLog)) {
+        options.supportSubmitLog.push(clone(payload));
+      }
+      const configuredError = options.supportSubmitError;
+      const errorStatus =
+        typeof configuredError === "number"
+          ? configuredError
+          : configuredError && typeof configuredError === "object"
+            ? Number(configuredError.status) || 500
+            : options.failSupportSubmit
+              ? 500
+              : 0;
+      if (errorStatus) {
+        const rawMessage =
+          options.supportSubmitErrorMessage ||
+          (errorStatus === 429
+            ? "Too many requests. Please try again later."
+            : errorStatus === 422
+              ? "Validation failed: subject is invalid."
+              : "We could not deliver your report by email. Contact amer@germany-assist.de or amr@germany-assist.de.");
+        return json(route, { success: false, message: rawMessage }, errorStatus);
+      }
+      supportReportSeq += 1;
+      supportIdSeq += 1;
+      const reference = supportReference();
+      const timestamp = new Date().toISOString();
+      const created = normalizeSupportReport({
+        id: `rpt_new_${supportIdSeq}`,
+        reference,
+        category: payload.category,
+        subject: String(payload.subject ?? "").trim(),
+        message: String(payload.message ?? "").trim(),
+        status: "received",
+        sourcePath: payload.sourcePath ?? null,
+        orderId: payload.orderId ?? null,
+        serviceId: payload.serviceId ?? null,
+        context: payload.context ?? null,
+        internalNote: "",
+        reporter: supportReporter,
+        reporterRole: supportReporter.role,
+        providerName: providerNameForProfile,
+        notificationFailedAt: null,
+        resolvedAt: null,
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      });
+      supportReportsData.unshift(created);
+      return json(
+        route,
+        { success: true, reference, data: supportReportMine(created) },
+        201,
+      );
+    }
+    if (
+      (path === "/reports/mine" || path === "/reports/mine/") &&
+      method === "GET"
+    ) {
+      if (role === "guest") {
+        return json(route, { success: false, message: "Unauthorized" }, 401);
+      }
+      const mine = sortSupportReports(
+        supportReportsData.filter(
+          (report) =>
+            String(report.reporter?.id ?? "") === String(profile.id ?? "") ||
+            (report.reporter?.email &&
+              report.reporter.email === profile.email),
+        ),
+      )
+        .slice(0, 20)
+        .map(supportReportMine);
+      return json(route, { success: true, data: mine });
+    }
+    if (
+      (path === "/reports/admin" || path === "/reports/admin/") &&
+      method === "GET"
+    ) {
+      if (!isAdminRole) {
+        return json(route, { success: false, message: "Improper Role" }, 403);
+      }
+      const statusFilter = (url.searchParams.get("status") || "").trim();
+      const categoryFilter = (url.searchParams.get("category") || "").trim();
+      const searchQuery = (url.searchParams.get("q") || "").trim().toLowerCase();
+      const page = Math.max(Number(url.searchParams.get("page")) || 1, 1);
+      const limit = Math.min(
+        Math.max(Number(url.searchParams.get("limit")) || 20, 1),
+        100,
+      );
+      const matchesQuery = (report) => {
+        if (!searchQuery) return true;
+        const haystack = [
+          report.reference,
+          report.subject,
+          report.message,
+          report.reporter?.name,
+          report.reporter?.email,
+          report.providerName,
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+        return haystack.includes(searchQuery);
+      };
+      const baseFiltered = sortSupportReports(
+        supportReportsData.filter(
+          (report) =>
+            (!categoryFilter ||
+              categoryFilter === "all" ||
+              report.category === categoryFilter) &&
+            matchesQuery(report),
+        ),
+      );
+      const statusFiltered = baseFiltered.filter(
+        (report) =>
+          !statusFilter ||
+          statusFilter === "all" ||
+          report.status === statusFilter,
+      );
+      const start = (page - 1) * limit;
+      const rows = statusFiltered
+        .slice(start, start + limit)
+        .map(supportReportAdminRow);
+      const counts = baseFiltered.reduce(
+        (acc, report) => {
+          acc.all += 1;
+          if (Object.prototype.hasOwnProperty.call(acc, report.status)) {
+            acc[report.status] += 1;
+          }
+          return acc;
+        },
+        { all: 0, received: 0, in_review: 0, resolved: 0 },
+      );
+      return json(route, {
+        success: true,
+        data: rows,
+        meta: {
+          page,
+          limit,
+          total: statusFiltered.length,
+          totalPages: Math.max(Math.ceil(statusFiltered.length / limit), 1),
+          counts,
+        },
+      });
+    }
+    if (/^\/reports\/admin\/[^/]+$/.test(path) && method === "GET") {
+      if (!isAdminRole) {
+        return json(route, { success: false, message: "Improper Role" }, 403);
+      }
+      const id = decodeURIComponent(path.split("/").pop());
+      const report = supportReportsData.find(
+        (item) => String(item.id) === id || String(item.reference) === id,
+      );
+      if (!report) {
+        return json(route, { success: false, message: "Report not found" }, 404);
+      }
+      return json(route, { success: true, data: supportReportFull(report) });
+    }
+    if (/^\/reports\/admin\/[^/]+$/.test(path) && method === "PATCH") {
+      if (!isAdminRole) {
+        return json(route, { success: false, message: "Improper Role" }, 403);
+      }
+      const id = decodeURIComponent(path.split("/").pop());
+      const report = supportReportsData.find(
+        (item) => String(item.id) === id || String(item.reference) === id,
+      );
+      if (!report) {
+        return json(route, { success: false, message: "Report not found" }, 404);
+      }
+      const payload = request.postDataJSON() || {};
+      if (Array.isArray(options.supportPatchLog)) {
+        options.supportPatchLog.push({ id, payload: clone(payload) });
+      }
+      const nextStatus = payload.status;
+      if (nextStatus !== undefined && nextStatus !== report.status) {
+        const allowedTransitions = {
+          received: ["in_review"],
+          in_review: ["resolved"],
+          resolved: ["in_review"],
+        };
+        const allowed = allowedTransitions[report.status] || [];
+        if (!allowed.includes(nextStatus)) {
+          return json(
+            route,
+            { success: false, message: "Invalid status transition" },
+            409,
+          );
+        }
+        report.status = nextStatus;
+        if (nextStatus === "resolved") {
+          report.resolvedAt = new Date().toISOString();
+        } else {
+          report.resolvedAt = null;
+        }
+      }
+      if (payload.internalNote !== undefined) {
+        report.internalNote =
+          payload.internalNote == null ? "" : String(payload.internalNote);
+      }
+      report.updatedAt = new Date().toISOString();
+      return json(route, { success: true, data: supportReportFull(report) });
+    }
 
     // Admin changelog
     if (path === "/changelog" || path === "/changelog/") {
@@ -4049,24 +5052,79 @@ export async function installApiMocks(page, options = {}) {
       }
       const statusFilter = url.searchParams.get("status");
       const typeFilter = url.searchParams.get("type");
-      const onlyDisputed = url.searchParams.get("onlyDisputed") === "true";
+      const orderIdFilter = url.searchParams.get("orderId");
+      const serviceProviderFilter = url.searchParams.get("serviceProviderId");
+      const onlyDisputed =
+        url.searchParams.get("onlyDisputed") === "true" ||
+        url.searchParams.get("disputed") === "true";
+      const disputeStatus = url.searchParams.get("disputeStatus");
+      const search = (url.searchParams.get("search") || "")
+        .trim()
+        .toLowerCase();
       let rows = adminOrdersData.filter((order) => {
         if (statusFilter && order.status !== statusFilter) return false;
         if (typeFilter && order.serviceType !== typeFilter) return false;
+        if (orderIdFilter && order.orderId !== orderIdFilter) return false;
+        if (
+          serviceProviderFilter &&
+          order.provider?.id !== serviceProviderFilter
+        ) {
+          return false;
+        }
         if (onlyDisputed && !order.dispute) return false;
+        if (disputeStatus) {
+          const status = String(order.dispute?.status || "");
+          if (disputeStatus === "active") {
+            if (!["open", "in_review"].includes(status)) return false;
+          } else if (disputeStatus === "cancelled") {
+            if (
+              status !== "resolved" ||
+              order.dispute?.resolution !== "cancelled"
+            ) {
+              return false;
+            }
+          } else if (["open", "in_review", "resolved"].includes(disputeStatus)) {
+            if (status !== disputeStatus) return false;
+          } else {
+            return false;
+          }
+        }
+        if (search) {
+          const haystack = [
+            order.orderId,
+            order.serviceTitle,
+            order.client?.name,
+            order.client?.email,
+            order.provider?.name,
+          ]
+            .filter(Boolean)
+            .map((value) => String(value).toLowerCase());
+          if (!haystack.some((value) => value.includes(search))) return false;
+        }
         return true;
       });
-      const page = Number(url.searchParams.get("page")) || 1;
-      const limit = Number(url.searchParams.get("limit")) || 20;
-      const start = (page - 1) * limit;
+      rows = [...rows].sort(
+        (a, b) =>
+          new Date(b.createdAt || 0).getTime() -
+          new Date(a.createdAt || 0).getTime(),
+      );
+      const page = Math.max(Number(url.searchParams.get("page")) || 1, 1);
+      const limit = Math.min(
+        Math.max(Number(url.searchParams.get("limit")) || 20, 1),
+        100,
+      );
+      const total = rows.length;
+      const totalPages = Math.max(Math.ceil(total / limit), 1);
+      const safePage = Math.min(page, totalPages);
+      const start = (safePage - 1) * limit;
       const data = rows.slice(start, start + limit);
       return json(route, {
         data,
         meta: {
-          page,
+          page: safePage,
           limit,
-          total: rows.length,
-          totalPages: Math.max(Math.ceil(rows.length / limit), 1),
+          total,
+          totalPages,
         },
       });
     }
@@ -4074,7 +5132,21 @@ export async function installApiMocks(page, options = {}) {
       const id = decodeURIComponent(path.split("/").pop());
       const order = adminOrdersData.find((item) => item.orderId === id);
       if (!order) return json(route, { message: "Order not found" }, 404);
-      return json(route, order);
+      return json(route, {
+        ...order,
+        provider: order.provider
+          ? {
+              id: order.provider.id || "prov_1",
+              name: order.provider.name || null,
+              image: order.provider.image ?? null,
+              isVerified: Boolean(order.provider.isVerified),
+            }
+          : null,
+        payoutId: order.payoutId ?? null,
+        payoutStatus: order.payoutStatus ?? null,
+        amountToPay: order.amountToPay ?? null,
+        payout: order.payout ?? null,
+      });
     }
     if (path === "/payouts/admin/withdrawals" && method === "GET") {
       if (!["admin", "super_admin"].includes(role)) {

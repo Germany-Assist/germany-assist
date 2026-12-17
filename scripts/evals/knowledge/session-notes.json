@@ -1287,16 +1287,16 @@
     {
       "id": "ses_d7eff272bffe1xYNlydbvYsrGK",
       "date": "2026-12-16",
-      "updatedDate": "2026-12-16",
+      "updatedDate": "2026-12-17",
       "topic": "Review the reset password flow and make sure it is working.…",
-      "fingerprint": "27f3d6e232c3e9144c4f",
+      "fingerprint": "ba99c94cfeb40cd702b1",
       "categories": [
         "deployment",
         "security"
       ],
       "requirements": [],
-      "outcome": "Reset password is fixed and live on staging.",
-      "userMessages": 1
+      "outcome": "You're all set — I configured everything and verified staging delivery.",
+      "userMessages": 3
     },
     {
       "id": "ses_d7fe1a004ffe5rvLnCftFwXJKs",
@@ -1516,6 +1516,199 @@
       "requirements": [],
       "outcome": "Implemented the P0, P1 and P2 items from the review, tested both API and browser flows end to end, deployed to production and verified the release.",
       "userMessages": 1
+    },
+    {
+      "id": "ses_d7e61293fffermmbUpXzb1bvcC",
+      "date": "2026-12-17",
+      "updatedDate": "2026-12-17",
+      "topic": "Act on ADR 0007-dashboard-orders-ux-review",
+      "fingerprint": "92394a84ca1503270bd3",
+      "categories": [
+        "deployment",
+        "orders"
+      ],
+      "requirements": [
+        "Reconcile their work, run the required checks, and",
+        "complete the repository workflow required by AGENTS.md.",
+        "If you cannot complete it, mark it failed with a short reason:",
+        "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
+      ],
+      "outcome": "All five slices are integrated.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d7e6a50cfffeDBXLGVuHe1XMK8",
+      "date": "2026-12-17",
+      "updatedDate": "2026-12-17",
+      "topic": "Act on ADR 0005-events-dashboard-ux-review",
+      "fingerprint": "e9a66646cc99ddcf9087",
+      "categories": [
+        "deployment",
+        "events"
+      ],
+      "requirements": [
+        "Reconcile their work, run the required checks, and",
+        "complete the repository workflow required by AGENTS.md.",
+        "If you cannot complete it, mark it failed with a short reason:",
+        "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
+      ],
+      "outcome": "The combined event changes are staged cleanly (isolating concurrent unrelated session edits) and the staged tree passes i18n parity and production build.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d7e7378b2ffeBdjZS9uu6Wz0JE",
+      "date": "2026-12-17",
+      "updatedDate": "2026-12-17",
+      "topic": "Act on ADR 0005-report-problem-support-ux-review",
+      "fingerprint": "719f935bca9512f1cdd3",
+      "categories": [
+        "deployment",
+        "design",
+        "quality"
+      ],
+      "requirements": [
+        "Reconcile their work, run the required checks, and",
+        "complete the repository workflow required by AGENTS.md.",
+        "If you cannot complete it, mark it failed with a short reason:",
+        "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
+      ],
+      "outcome": "Server slice completed with all 11 new e2e tests and the migration runner/admin-console regressions green.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d7e7ca10effer4yAtWExElNx2Q",
+      "date": "2026-12-17",
+      "updatedDate": "2026-12-17",
+      "topic": "Act on ADR 0006-notifications-centre-ux-review",
+      "fingerprint": "e41a45dccf3a07d0cfd1",
+      "categories": [
+        "deployment",
+        "notifications",
+        "truthfulness"
+      ],
+      "requirements": [
+        "Reconcile their work, run the required checks, and",
+        "complete the repository workflow required by AGENTS.md.",
+        "If you cannot complete it, mark it failed with a short reason:",
+        "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
+      ],
+      "outcome": "The local ADR status and implementation record are updated.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d7e85c89cffe900911hrXRPsJS",
+      "date": "2026-12-17",
+      "updatedDate": "2026-12-17",
+      "topic": "Act on ADR 0005-provider-dashboard-ux-review",
+      "fingerprint": "fcbf968c9efbcea3343f",
+      "categories": [
+        "deployment",
+        "accessibility",
+        "analytics"
+      ],
+      "requirements": [
+        "Reconcile their work, run the required checks, and",
+        "complete the repository workflow required by AGENTS.md.",
+        "If you cannot complete it, mark it failed with a short reason:",
+        "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
+      ],
+      "outcome": "Core ADR work is verified across our owned specs (175 passed in the focused run; remaining shared-spec items tied to concurrent sessions have been reconciled, including mobile StatusTabs selects, light-mode mono budget, and the orders sort test).",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d7e8933bbffe15gyFcVfGbiXuT",
+      "date": "2026-12-17",
+      "updatedDate": "2026-12-17",
+      "topic": "Session 3423ce7fcd",
+      "fingerprint": "5e55e2a89b9e01068c02",
+      "categories": [
+        "events"
+      ],
+      "requirements": [],
+      "outcome": "The Events dashboard UX review is complete.",
+      "userMessages": 0
+    },
+    {
+      "id": "ses_d7e8a66c7ffenE9Zm0FfCpMNVm",
+      "date": "2026-12-17",
+      "updatedDate": "2026-12-17",
+      "topic": "Session e52ea88f07",
+      "fingerprint": "1b1bbb5b5b91e1764fc1",
+      "categories": [
+        "design"
+      ],
+      "requirements": [],
+      "outcome": "The /dashboard/report review is complete and recorded locally in docs/adr/design/0005-report-problem-support-ux-review.md (untracked, per the local-ADR rule).",
+      "userMessages": 0
+    },
+    {
+      "id": "ses_d7e8bd583ffek3nvgf4OcuiMml",
+      "date": "2026-12-17",
+      "updatedDate": "2026-12-17",
+      "topic": "Session 66016b97ee",
+      "fingerprint": "0d5ea0cff7bcb1e26c92",
+      "categories": [
+        "orders"
+      ],
+      "requirements": [],
+      "outcome": "The Orders UX review subagent has finished and written the local design ADR:",
+      "userMessages": 0
+    },
+    {
+      "id": "ses_d7e8c62b3ffeuhmuKG7p79z6Jk",
+      "date": "2026-12-17",
+      "updatedDate": "2026-12-17",
+      "topic": "Session 150e4fd0c6",
+      "fingerprint": "790fc7d4731b884afdc4",
+      "categories": [
+        "notifications"
+      ],
+      "requirements": [],
+      "outcome": "The notification centre UX review is complete.",
+      "userMessages": 0
+    },
+    {
+      "id": "ses_d7ea0b68cffeVLQhU0fr1VWlqs",
+      "date": "2026-12-17",
+      "updatedDate": "2026-12-17",
+      "topic": "OpenCode ADR agent swarm automation",
+      "fingerprint": "4168640ff74ef8a1f0a4",
+      "categories": [
+        "design",
+        "product"
+      ],
+      "requirements": [
+        "Create the automation for me, It should work only on new ADRs that are not been acted upon yet.",
+        "Does this automation require me to have at least opencode open in a terminal or just my computer?"
+      ],
+      "outcome": "*Where to watch adr-lead sessions**",
+      "userMessages": 3
+    },
+    {
+      "id": "ses_d7ea268a4ffe2VgGMzkHHsZL0i",
+      "date": "2026-12-17",
+      "updatedDate": "2026-12-17",
+      "topic": "Session 308bb5c8c3",
+      "fingerprint": "307fc033ffaeee95dd4d",
+      "categories": [
+        "design"
+      ],
+      "requirements": [],
+      "outcome": "The provider Finance UX review is complete.",
+      "userMessages": 0
+    },
+    {
+      "id": "ses_d7ea2b082ffehILi93VHpCdUCJ",
+      "date": "2026-12-17",
+      "updatedDate": "2026-12-17",
+      "topic": "Session 09f01e0cfd",
+      "fingerprint": "477ddf0a1b051b0ca142",
+      "categories": [
+        "analytics"
+      ],
+      "requirements": [],
+      "outcome": "The provider dashboard UX review is complete.",
+      "userMessages": 0
     }
   ]
 }

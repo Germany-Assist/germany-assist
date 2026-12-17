@@ -30,6 +30,10 @@ async function handleServicePaused({ serviceId }) {
     serviceTitle: service.title,
     status: "Paused",
   });
+  const templateParams = {
+    serviceTitle: service.title,
+    serviceId: hashedServiceId,
+  };
   const transaction = await sequelize.transaction();
   try {
     // Create notifications in parallel
@@ -44,6 +48,8 @@ async function handleServicePaused({ serviceId }) {
         metadata: {
           serviceProviderId: service.ServiceProvider.id,
           serviceId: hashedServiceId,
+          templateKey: "service.paused",
+          templateParams,
         },
       },
       { transaction },
