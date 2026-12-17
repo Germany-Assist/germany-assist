@@ -4,6 +4,7 @@
     {
       "id": "google-signup-ticket-privacy-safeguards",
       "date": "2026-12-17",
+      "commit": "1f7fa1c",
       "type": "fix",
       "title": "Google sign-up and account linking now reject duplicate links and protect signup tickets",
       "summary": "Google sign-up and sign-in reject conflicting or duplicate Google account bindings, verify the Google token and email server-side, keep the short-lived signup ticket in the browser tab only, and stop downloading Google profile images during signup.",
