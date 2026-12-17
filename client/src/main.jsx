@@ -9,6 +9,7 @@ import { ProfileProvider } from "./contexts/ProfileContext.jsx";
 import { MetaContextProvider } from "./contexts/MetadataContext.jsx";
 import { SocketProvider } from "./contexts/SocketContext.jsx";
 import { NotificationProvider } from "./contexts/NotificationContext.jsx";
+import { UnreadMessagesProvider } from "./contexts/UnreadMessagesContext.jsx";
 import { LanguageProvider } from "./i18n/index.jsx";
 import { useT } from "./i18n/index.jsx";
 import { ThemeProvider } from "./contexts/ThemeContext.jsx";
@@ -68,9 +69,11 @@ createRoot(document.getElementById("root")).render(
               <ProfileProvider>
                 <SocketProvider>
                   <NotificationProvider>
-                    <BootstrapGate>
-                      <App />
-                    </BootstrapGate>
+                    <UnreadMessagesProvider>
+                      <BootstrapGate>
+                        <App />
+                      </BootstrapGate>
+                    </UnreadMessagesProvider>
                   </NotificationProvider>
                 </SocketProvider>
               </ProfileProvider>

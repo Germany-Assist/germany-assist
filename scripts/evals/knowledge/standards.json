@@ -1364,6 +1364,37 @@
       "since": "2026-12-17"
     },
     {
+      "id": "dashboard-sidebar-unread-counts",
+      "title": "Dashboard sidebar shows live unread notification and message counts",
+      "category": "design",
+      "severity": "error",
+      "status": "active",
+      "statement": "The shared DashboardSidebar renders unread counts on the Notifications row for client, admin, super_admin, service_provider_root and service_provider_rep, and on the Messages row for client and provider roles; counts come from NotificationContext and UnreadMessagesContext (existing conversation list plus chat:message/chat:seen events), stay hidden at zero, cap at 99+, carry a localized \"{count} unread\" aria-label and aria-live, and clear when threads are marked seen. client/e2e/dashboard-unread-counts.spec.js covers the five dashboard roles, admin conversation-fetch exclusion, the 99+ cap, live notification clearing via BroadcastChannel, reading a client thread and the provider mobile drawer in Arabic at 320px, while guide-copy parity in EN/DE/AR is enforced statically.",
+      "rationale": "The dashboard shell previously suppressed unread badges and depended on the topbar bell alone, leaving sidebar tabs silent for clients and providers. This contract keeps the shared sidebar counts wired to live data, accessible, documented and regression-tested across roles.",
+      "enforcement": {
+        "type": "automated",
+        "check": "dashboard-sidebar-unread-counts"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "dashboard-sidebar-unread-counts",
+          "date": "2026-12-17"
+        },
+        {
+          "kind": "adr",
+          "ref": "design/0010-dashboard-sidebar-unread-counts.md",
+          "date": "2026-12-17"
+        },
+        {
+          "kind": "test",
+          "ref": "client/e2e/dashboard-unread-counts.spec.js",
+          "date": "2026-12-17"
+        }
+      ],
+      "since": "2026-12-17"
+    },
+    {
       "id": "applied-migrations-immutable",
       "title": "Applied database migrations are immutable and checksum-guarded",
       "category": "data",

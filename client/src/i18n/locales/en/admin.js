@@ -944,7 +944,7 @@ const messages = {
   "admin.docs.notifications.s4Text":
     "Every admin and super admin shares this inbox, so marking an item read changes it for the whole team. Analytics alerts are shown to super admins only.",
   "admin.docs.notifications.note":
-    "The topbar bell shows your unread count. Opening a notification marks it read for every admin.",
+    "The Notifications tab in the sidebar and the topbar bell show the unread count. Opening a notification marks it read for every admin.",
 
   "admin.docs.support.title": "Support reports",
   "admin.docs.support.summary":

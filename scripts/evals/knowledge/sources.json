@@ -557,6 +557,12 @@
       "hash": "b96cb9073984a898",
       "baseline": false
     },
+    "dashboard-sidebar-unread-counts": {
+      "date": "2026-12-17",
+      "type": "feature",
+      "hash": "2b12d791893e7ae7",
+      "baseline": false
+    },
     "service-catalogue-schema-repair": {
       "date": "2026-12-17",
       "type": "fix",
@@ -752,6 +758,13 @@
       "title": "0009 — Dashboard Privacy settings live in the shared sidebar footer",
       "date": "2026-12-17",
       "category": "quality",
+      "baseline": false
+    },
+    "docs/adr/design/0010-dashboard-sidebar-unread-counts.md": {
+      "sha": "ca4e6bd72ba0f4d4",
+      "title": "0010 — Dashboard sidebar shows unread notification and message counts",
+      "date": "2026-12-17",
+      "category": "notifications",
       "baseline": false
     },
     "docs/adr/engineering/0009-applied-migrations-immutable.md": {

@@ -30,6 +30,7 @@ import {
 import { useAuth } from "../../../contexts/AuthContext";
 import { useProfile } from "../../../contexts/ProfileContext";
 import { useSocket } from "../../../contexts/SocketContext";
+import { useUnreadMessages } from "../../../contexts/UnreadMessagesContext";
 import { useT } from "../../../i18n";
 import {
   getConversations,
@@ -496,6 +497,7 @@ export default function Messages() {
   const { accessToken } = useAuth();
   const { profile } = useProfile();
   const socket = useSocket();
+  const { syncConversations, markConversationRead } = useUnreadMessages() || {};
   const { snack, showSnack } = useSnack();
   const [searchParams] = useSearchParams();
   const withEmail = searchParams.get("with");
@@ -566,6 +568,7 @@ export default function Messages() {
         const rows = data.data || [];
         setConversations(rows);
         conversationsRef.current = rows;
+        syncConversations?.(rows);
       } catch (err) {
         if (requestId !== listRequestRef.current) return;
         if (!silent) setError(errorText(err, t));
@@ -575,7 +578,7 @@ export default function Messages() {
         }
       }
     },
-    [t],
+    [syncConversations, t],
   );
 
   useEffect(() => {
@@ -607,6 +610,7 @@ export default function Messages() {
         setActive(data);
         try {
           await markConversationSeen(conversation.id);
+          markConversationRead?.(conversation.id);
           if (requestId !== openRequestRef.current) return;
           setConversations((rows) =>
             rows.map((row) =>
@@ -625,7 +629,7 @@ export default function Messages() {
         }
       }
     },
-    [t],
+    [markConversationRead, t],
   );
 
   // Live portal chat updates. The server emits `chat:message` and `chat:seen`
@@ -691,6 +695,7 @@ export default function Messages() {
       if (!senderIsSelf && isActive) {
         markConversationSeen(conversationId)
           .then(() => {
+            markConversationRead?.(conversationId);
             setConversations((rows) =>
               rows.map((row) =>
                 String(row.id) === String(conversationId)
@@ -753,7 +758,7 @@ export default function Messages() {
       socket.off("chat:message", handleIncomingMessage);
       socket.off("chat:seen", handleSeen);
     };
-  }, [socket, loadConversations]);
+  }, [socket, loadConversations, markConversationRead]);
 
   // Polling fallback for environments without a live socket connection.
   useEffect(() => {
@@ -781,6 +786,7 @@ export default function Messages() {
           if (hasNewForMe) {
             markConversationSeen(openId)
               .then(() => {
+                markConversationRead?.(openId);
                 setConversations((rows) =>
                   rows.map((row) =>
                     String(row.id) === String(openId)
@@ -795,7 +801,7 @@ export default function Messages() {
         .catch(() => {});
     }, 20000);
     return () => window.clearInterval(interval);
-  }, [loadConversations]);
+  }, [loadConversations, markConversationRead]);
 
   const handleCallEnded = useCallback(() => {
     if (activeId) open({ id: activeId });

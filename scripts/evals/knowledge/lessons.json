@@ -333,6 +333,28 @@
       ]
     },
     {
+      "id": "change-dashboard-sidebar-unread-counts",
+      "kind": "change",
+      "category": "product",
+      "statement": "Unread notifications and messages now show on dashboard tabs",
+      "details": [
+        "The shared dashboard sidebar shows how many notifications and messages are unread next to their tabs, updates live, and clears them as you read.",
+        "Client, admin, super admin and provider dashboards show an unread count badge on the Notifications tab in the sidebar, driven by live notification updates; admins only see the Notifications tab they can open.",
+        "Client and provider dashboards also show a Messages badge counting unread messages across conversations; it updates live and clears when a thread is opened and marked seen."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "dashboard-sidebar-unread-counts",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "dashboard-sidebar-unread-counts",
+          "date": "2026-12-17"
+        }
+      ]
+    },
+    {
       "id": "change-dispute-case-history-evidence-resolution",
       "kind": "change",
       "category": "orders",
@@ -2051,6 +2073,29 @@
         {
           "kind": "local-adr",
           "ref": "design/0009-dashboard-privacy-settings-sidebar-entry.md",
+          "date": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "id": "adr-design-0010-dashboard-sidebar-unread-counts",
+      "kind": "adr",
+      "category": "notifications",
+      "statement": "ADR: 0010 — Dashboard sidebar shows unread notification and message counts",
+      "details": [
+        "navConfig.js tags the Notifications and Messages rows with badge: \"notifications\" and badge: \"messages\" for providers and route-generated client/admin rows (admin has no Messages route, so no badge appears there).",
+        "DashboardSidebar reads useNotifications().unreadCount (profile.unReadNotifications) for Notifications and a new UnreadMessagesContext for the conversation unread total. Both render a compact solid pill at the row end…",
+        "UnreadMessagesContext sums conversation.unread from the existing GET /chat/conversations response when a client or provider enters /dashboard, then keeps the per-conversation map current from the existing chat:message…",
+        "The provider and client Messages pages call syncConversations() after loading the list and markConversationRead() after markConversationSeen succeeds, so the sidebar clears as soon as a thread is read and stays correct…"
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "dashboard-sidebar-unread-counts",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "design/0010-dashboard-sidebar-unread-counts.md",
           "date": "2026-12-17"
         }
       ]

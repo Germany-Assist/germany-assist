@@ -969,7 +969,7 @@ const messages = {
   "admin.docs.notifications.s4Text":
     "Alle Admins und Super-Admins teilen diesen Posteingang; das Markieren eines Eintrags als gelesen ändert ihn für das gesamte Team. Analysehinweise werden nur Super-Admins angezeigt.",
   "admin.docs.notifications.note":
-    "Die Glocke in der Kopfzeile zeigt deine Anzahl ungelesener Hinweise. Das Öffnen einer Benachrichtigung markiert sie für alle Admins als gelesen.",
+    "Der Tab Benachrichtigungen in der Seitenleiste und die Glocke in der Kopfzeile zeigen die Anzahl ungelesener Hinweise. Das Öffnen einer Benachrichtigung markiert sie für alle Admins als gelesen.",
 
   "admin.docs.support.title": "Supportberichte",
   "admin.docs.support.summary":

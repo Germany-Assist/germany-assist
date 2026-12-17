@@ -1189,7 +1189,7 @@ const messages = {
   "provider.docs.messages.s4Text":
     "Eine Service-Anfrage ist Vorverkauf: Ein Kunde kann zu genau einer freigegebenen, nicht pausierten Leistung vor dem Kauf fragen; lesen können sie nur dieser Kunde, dein Root-Konto und die Teilnehmenden. Bestell-Threads setzen einen Kauf voraus, Zeitplan-Threads eine Buchung, und beide sind auf Käufer bzw. gebuchte Mitglieder und dein Team beschränkt. Hat der Kunde die Leistung bestellt, verlinkt die Service-Karte auf den Bestell-Thread statt auf die Vorverkaufs-Anfrage.",
   "provider.docs.messages.note":
-    "Anbieter können keine Anfragen starten, und ein Kunde kann eine Anfrage nicht an die Leistung eines anderen Anbieters hängen. Auf dem Desktop öffnet sich die neueste Unterhaltung automatisch nur, wenn sie bereits gelesen ist; ungelesene Unterhaltungen bleiben ungelesen, bis du sie öffnest.",
+    "Anbieter können keine Anfragen starten, und ein Kunde kann eine Anfrage nicht an die Leistung eines anderen Anbieters hängen. Der Tab Nachrichten in der Seitenleiste zeigt die Gesamtzahl ungelesener Nachrichten. Auf dem Desktop öffnet sich die neueste Unterhaltung automatisch nur, wenn sie bereits gelesen ist; ungelesene Unterhaltungen bleiben ungelesen, bis du sie öffnest.",
 
   "provider.docs.disputes.title": "Auf einen Streitfall antworten",
   "provider.docs.disputes.summary":
@@ -1604,7 +1604,7 @@ const messages = {
   "provider.docs.notifications.s4Text":
     "Öffne Benachrichtigungseinstellungen, um zu verwalten, welche Hinweisarten dein Team im Tab Benachrichtigungen unter Einstellungen erhält. Eine deaktivierte Art stoppt neue Benachrichtigungen und E-Mails dieser Art; vorhandene Hinweise bleiben in deinem Feed.",
   "provider.docs.notifications.note":
-    "Lesestatus und Benachrichtigungseinstellungen gelten für dein gesamtes Anbieterteam. Die Glocke in der Kopfzeile zählt ungelesene Hinweise; das Öffnen einer Benachrichtigung markiert sie als gelesen.",
+    "Lesestatus und Benachrichtigungseinstellungen gelten für dein gesamtes Anbieterteam. Der Tab Benachrichtigungen in der Seitenleiste und die Glocke in der Kopfzeile zeigen die Anzahl ungelesener Hinweise; das Öffnen einer Benachrichtigung markiert sie als gelesen.",
 
   "provider.docs.serviceConsole.title": "Den Service-Arbeitsbereich nutzen",
   "provider.docs.serviceConsole.summary":

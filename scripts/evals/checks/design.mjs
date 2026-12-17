@@ -417,4 +417,157 @@ export const designChecks = {
       "the design playbook must keep the dashboard Privacy settings sidebar rule",
     );
   },
+
+  async "dashboard-sidebar-unread-counts"(repoRoot) {
+    const files = [
+      "client/src/features/dashboard-shell/navConfig.js",
+      "client/src/features/dashboard-shell/DashboardSidebar.jsx",
+      "client/src/contexts/UnreadMessagesContext.jsx",
+      "client/src/features/updatedDashboard/pages/Messages.jsx",
+      "client/src/features/Dashboard/tabs/client/ClientMessages.jsx",
+      "client/e2e/dashboard-unread-counts.spec.js",
+    ];
+    assertFilesExist(repoRoot, files, "dashboard sidebar unread count surfaces");
+
+    const nav = readText(repoRoot, files[0]);
+    assert.match(
+      nav,
+      /badge:\s*["']messages["']/,
+      "provider Messages nav row must request the unread message badge",
+    );
+    assert.match(
+      nav,
+      /badge:\s*["']notifications["']/,
+      "provider Notifications nav row must request the unread notification badge",
+    );
+    assert.match(
+      nav,
+      /ROUTE_BADGES\s*=\s*\{[\s\S]{0,120}Notifications:\s*["']notifications["'][\s\S]{0,120}Messages:\s*["']messages["']/,
+      "route-generated client/admin nav rows must tag Notifications and Messages",
+    );
+
+    const sidebar = readText(repoRoot, files[1]);
+    for (const pattern of [
+      /useNotifications\(\)/,
+      /useUnreadMessages\(\)/,
+      /item\.badge\s*===\s*["']notifications["']/,
+      /item\.badge\s*===\s*["']messages["']/,
+      /count\s*>\s*99\s*\?\s*["']99\+["']/,
+      /common\.notif\.counts\.unread/,
+      /data-unread-badge/,
+      /aria-live=/,
+      /bg-solid text-on-solid/,
+    ]) {
+      assert.match(
+        sidebar,
+        pattern,
+        `DashboardSidebar must keep the unread tab badge contract (${pattern})`,
+      );
+    }
+
+    const context = readText(repoRoot, files[2]);
+    for (const pattern of [
+      /getConversations\(\)/,
+      /socket\.on\(\s*["']chat:message["']/,
+      /socket\.on\(\s*["']chat:seen["']/,
+      /socket\.off\(\s*["']chat:message["']/,
+      /socket\.off\(\s*["']chat:seen["']/,
+      /syncConversations/,
+      /markConversationRead/,
+    ]) {
+      assert.match(
+        context,
+        pattern,
+        `UnreadMessagesContext must keep the live unread-count contract (${pattern})`,
+      );
+    }
+    assert.doesNotMatch(
+      context,
+      /\b["']admin["']\s*,\s*\n?\s*["']super_admin["']/,
+      "admins must not fetch the messages list for a Messages badge they do not have",
+    );
+
+    for (const pageFile of [files[3], files[4]]) {
+      const page = readText(repoRoot, pageFile);
+      assert.match(
+        page,
+        /import\s*\{[^}]*useUnreadMessages[^}]*\}\s*from\s*["'][^"']*UnreadMessagesContext["']/,
+        `${pageFile} must connect reading a thread to the sidebar badge`,
+      );
+      assert.match(page, /syncConversations/);
+      assert.match(page, /markConversationRead/);
+    }
+
+    const spec = readText(repoRoot, files[5]);
+    for (const mockRole of [
+      "client",
+      "admin",
+      "super_admin",
+      "provider",
+      "provider_rep",
+    ]) {
+      assert.match(
+        spec,
+        new RegExp(`role:\\s*["']${mockRole}["']`),
+        `dashboard unread counts E2E must run the ${mockRole} mock session`,
+      );
+    }
+    for (const pattern of [
+      /data-unread-badge/,
+      /aria-label/,
+      /toHaveAccessibleName/,
+      /BroadcastChannel/,
+      /width:\s*320/,
+      /ga_language["'],\s*["']ar/,
+      /markConversationRead|click\(\)/,
+    ]) {
+      assert.match(
+        spec,
+        pattern,
+        `dashboard unread counts E2E must cover ${pattern}`,
+      );
+    }
+
+    for (const locale of ["en", "de", "ar"]) {
+      const providerCopy = readText(
+        repoRoot,
+        `client/src/i18n/locales/${locale}/provider.js`,
+      );
+      const adminCopy = readText(
+        repoRoot,
+        `client/src/i18n/locales/${locale}/admin.js`,
+      );
+      const sidebarWord = { en: "sidebar", de: "Seitenleiste", ar: "الشريط الجانبي" }[
+        locale
+      ];
+      assert.match(
+        providerCopy,
+        new RegExp(
+          `"provider\\.docs\\.messages\\.note":[\\s\\S]{0,420}${sidebarWord}`,
+        ),
+        `provider messages guide (${locale}) must mention the sidebar unread count`,
+      );
+      assert.match(
+        providerCopy,
+        new RegExp(
+          `"provider\\.docs\\.notifications\\.note":[\\s\\S]{0,420}${sidebarWord}`,
+        ),
+        `provider notifications guide (${locale}) must mention the sidebar unread count`,
+      );
+      assert.match(
+        adminCopy,
+        new RegExp(
+          `"admin\\.docs\\.notifications\\.note":[\\s\\S]{0,420}${sidebarWord}`,
+        ),
+        `admin notifications guide (${locale}) must mention the sidebar unread count`,
+      );
+    }
+
+    const playbook = readText(repoRoot, ".agents/skills/site-design/SKILL.md");
+    assert.match(
+      playbook,
+      /Messages and Notifications[\s\S]{0,240}unread|unread[\s\S]{0,240}Messages and Notifications/,
+      "the design playbook must keep the sidebar unread badge rule",
+    );
+  },
 };

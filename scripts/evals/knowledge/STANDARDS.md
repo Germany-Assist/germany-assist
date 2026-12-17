@@ -14,9 +14,9 @@
 
 ## Summary
 
-- Active standards: **41** (37 automated, 4 manual)
-- Captured lessons: **109** (0 awaiting triage)
-- Session notes: **118**
+- Active standards: **42** (38 automated, 4 manual)
+- Captured lessons: **111** (0 awaiting triage)
+- Session notes: **122**
 
 ## Active standards
 
@@ -329,6 +329,14 @@
 - **Enforced by:** automated check `account-menu-consistent-shells`
 - **Why:** Commit 0fc48e1 introduced AccountMenu for the public header but left the client/admin and provider dashboard top bars with bespoke profile links/buttons, so the dropdown disappeared inside every dashboard and the public-account-menu spec only tested the main site header. The shared-shell check and role matrix keep every actor's account entry identical.
 - **Evidence:** changelog:consistent-account-menu-across-dashboards 2026-12-16, adr:design/0003-consistent-account-menu.md 2026-12-16, test:client/e2e/public-account-menu.spec.js 2026-12-16
+
+#### `dashboard-sidebar-unread-counts` — Dashboard sidebar shows live unread notification and message counts
+
+- **Statement:** The shared DashboardSidebar renders unread counts on the Notifications row for client, admin, super_admin, service_provider_root and service_provider_rep, and on the Messages row for client and provider roles; counts come from NotificationContext and UnreadMessagesContext (existing conversation list plus chat:message/chat:seen events), stay hidden at zero, cap at 99+, carry a localized "{count} unread" aria-label and aria-live, and clear when threads are marked seen. client/e2e/dashboard-unread-counts.spec.js covers the five dashboard roles, admin conversation-fetch exclusion, the 99+ cap, live notification clearing via BroadcastChannel, reading a client thread and the provider mobile drawer in Arabic at 320px, while guide-copy parity in EN/DE/AR is enforced statically.
+- **Severity:** error
+- **Enforced by:** automated check `dashboard-sidebar-unread-counts`
+- **Why:** The dashboard shell previously suppressed unread badges and depended on the topbar bell alone, leaving sidebar tabs silent for clients and providers. This contract keeps the shared sidebar counts wired to live data, accessible, documented and regression-tested across roles.
+- **Evidence:** changelog:dashboard-sidebar-unread-counts 2026-12-17, adr:design/0010-dashboard-sidebar-unread-counts.md 2026-12-17, test:client/e2e/dashboard-unread-counts.spec.js 2026-12-17
 
 ### quality
 
@@ -753,6 +761,11 @@
   - Orders now show their acceptance, completion and review deadlines in the provider, client and admin views, including the order chat. Providers receive an email and a notifications-centre alert when an acceptance or…
   - The order deadline is displayed in the provider order list and detail, dashboard action list, service and timeline participant tables, client order cards, client home current services, admin orders table and both order…
   - Overdue and due-soon states are highlighted for the provider, and the order detail page calls out an approaching completion deadline.
+- [linked] → `dashboard-sidebar-unread-counts` **adr-design-0010-dashboard-sidebar-unread-counts** — ADR: 0010 — Dashboard sidebar shows unread notification and message counts
+  - navConfig.js tags the Notifications and Messages rows with badge: "notifications" and badge: "messages" for providers and route-generated client/admin rows (admin has no Messages route, so no badge appears there).
+  - DashboardSidebar reads useNotifications().unreadCount (profile.unReadNotifications) for Notifications and a new UnreadMessagesContext for the conversation unread total. Both render a compact solid pill at the row end…
+  - UnreadMessagesContext sums conversation.unread from the existing GET /chat/conversations response when a client or provider enters /dashboard, then keeps the per-conversation map current from the existing chat:message…
+  - The provider and client Messages pages call syncConversations() after loading the list and markConversationRead() after markConversationSeen succeeds, so the sidebar clears as soon as a thread is read and stays correct…
 
 ### profile
 
@@ -818,6 +831,10 @@
   - Clicking the profile avatar in a client, admin or service-provider dashboard now opens the same Profile, Dashboard, Home and Sign out menu as the main site header, including for team representatives.
   - The client/admin dashboard top bar and the service-provider dashboard top bar now render the shared account menu instead of jumping straight to the profile page.
   - Every signed-in role sees the same Profile, Dashboard, Home and Sign out actions from both the public header avatar and the dashboard top-bar avatar, and signing out from a dashboard reliably lands on Home.
+- [linked] → `dashboard-sidebar-unread-counts` **change-dashboard-sidebar-unread-counts** — Unread notifications and messages now show on dashboard tabs
+  - The shared dashboard sidebar shows how many notifications and messages are unread next to their tabs, updates live, and clears them as you read.
+  - Client, admin, super admin and provider dashboards show an unread count badge on the Notifications tab in the sidebar, driven by live notification updates; admins only see the Notifications tab they can open.
+  - Client and provider dashboards also show a Messages badge counting unread messages across conversations; it updates live and clears when a thread is opened and marked seen.
 - [captured] **change-event-cover-image-upload** — Event covers are uploaded directly instead of pasting an image URL
   - Admins and providers can now upload a JPG, PNG or WebP event cover from the event form. The image is resized and stored in the platform media bucket, then replaces the old thumbnail URL field.
   - The event creation and edit forms now offer Upload image, Replace image and Remove image controls with an inline preview instead of a Thumbnail URL input.
@@ -859,8 +876,12 @@
 
 ## Session notes
 
+- **2026-12-17** · Act on ADR 0009-applied-migrations-immutable · _deployment, quality_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
+- **2026-12-17** · Act on ADR 0010-dashboard-sidebar-unread-counts · _deployment, notifications_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
 - **2026-12-17** · Staging services loading error · _deployment, product, quality_ — I get this error on the homepage as a guest or as any actor:; See why this issue happens, fix it, and evolve the evals so it catches it next time or prevent it or something similar from happening again
-- **2026-12-17** · Privacy Settings button overlap across user types · _quality, truthfulness_ — Fix this issue in all different user types; See why this happened and update the evals so a mistake like this never happens again in the UI
+- **2026-12-17** · Dashboard unread notification and message counts · _notifications_
+- **2026-12-17** · Act on ADR 0009-dashboard-privacy-settings-sidebar-entry · _deployment, truthfulness_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
+- **2026-12-17** · Privacy Settings button overlap across user types · _deployment, quality, truthfulness_ — Fix this issue in all different user types; See why this happened and update the evals so a mistake like this never happens again in the UI
 - **2026-12-17** · Update production to current version · _deployment_ — Update prod with the existing current version
 - **2026-12-17** · Act on ADR 0003-google-signup-ticket-privacy · _deployment, truthfulness_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
 - **2026-12-17** · Act on ADR 0008-google-signup-role-selection · _deployment, security_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
@@ -980,7 +1001,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 81
-- Local ADRs indexed: 28
-- Lessons: 109
-- Session notes: 118
+- Changelog entries indexed: 82
+- Local ADRs indexed: 29
+- Lessons: 111
+- Session notes: 122

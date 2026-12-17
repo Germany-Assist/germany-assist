@@ -1162,7 +1162,7 @@ const messages = {
   "provider.docs.messages.s4Text":
     "A service enquiry is pre-sale: a client can ask about one approved, non-paused listing before buying, and only that client, your root account and the participants can read it. Order threads need a purchase, timeline threads need an enrolment, and both are limited to the buyer or enrolled members and your team. When the client has ordered the service, the service card links to the order thread instead of the pre-sale thread.",
   "provider.docs.messages.note":
-    "Providers cannot start enquiries, and a client cannot attach an enquiry to another provider's service. On desktop, the newest conversation opens automatically only when it is already read; unread conversations stay unread until you open them.",
+    "Providers cannot start enquiries, and a client cannot attach an enquiry to another provider's service. The Messages tab in the sidebar shows the total unread message count. On desktop, the newest conversation opens automatically only when it is already read; unread conversations stay unread until you open them.",
 
   "provider.docs.disputes.title": "Respond to a dispute",
   "provider.docs.disputes.summary":
@@ -1573,7 +1573,7 @@ const messages = {
   "provider.docs.notifications.s4Text":
     "Open Notification settings to manage which alert types your team receives on the Notifications tab under Settings. Turning a type off stops new notifications and emails of that type; existing alerts stay in your feed.",
   "provider.docs.notifications.note":
-    "Read state and notification settings apply to your whole provider team. The topbar bell counts unread alerts; opening a notification marks it read.",
+    "Read state and notification settings apply to your whole provider team. The Notifications tab in the sidebar and the topbar bell show the unread count; opening a notification marks it read.",
 
   "provider.docs.serviceConsole.title": "Run a service workspace",
   "provider.docs.serviceConsole.summary":

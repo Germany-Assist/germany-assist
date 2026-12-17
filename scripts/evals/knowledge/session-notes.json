@@ -1518,12 +1518,101 @@
       "userMessages": 1
     },
     {
+      "id": "ses_d7abfe679ffeJgPXijvBQ0qqYG",
+      "date": "2026-12-17",
+      "updatedDate": "2026-12-17",
+      "topic": "Act on ADR 0009-applied-migrations-immutable",
+      "fingerprint": "325aaa68b7067a84392a",
+      "categories": [
+        "deployment",
+        "quality"
+      ],
+      "requirements": [
+        "Reconcile their work, run the required checks, and",
+        "complete the repository workflow required by AGENTS.md.",
+        "If you cannot complete it, mark it failed with a short reason:",
+        "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
+      ],
+      "outcome": "All eval gates, manifest sealing, node --check, and the migration runner tests (3/3, including legacy backfill) pass.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d7ac47ae5ffemN3axEABpn7PDS",
+      "date": "2026-12-17",
+      "updatedDate": "2026-12-17",
+      "topic": "Act on ADR 0010-dashboard-sidebar-unread-counts",
+      "fingerprint": "8cc45c658fb70bfe32c0",
+      "categories": [
+        "deployment",
+        "notifications"
+      ],
+      "requirements": [
+        "Reconcile their work, run the required checks, and",
+        "complete the repository workflow required by AGENTS.md.",
+        "If you cannot complete it, mark it failed with a short reason:",
+        "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
+      ],
+      "outcome": "Both worker slices and the independent adr-reviewer passed with no blocking issues.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d7ac58b2dffeqO7FC8lSwvCFMm",
+      "date": "2026-12-17",
+      "updatedDate": "2026-12-17",
+      "topic": "Staging services loading error",
+      "fingerprint": "7da208e50ba131a215fe",
+      "categories": [
+        "deployment",
+        "product",
+        "quality"
+      ],
+      "requirements": [
+        "I get this error on the homepage as a guest or as any actor:",
+        "See why this issue happens, fix it, and evolve the evals so it catches it next time or prevent it or something similar from happening again"
+      ],
+      "outcome": "I found the staging failure: GET /api/service is returning 500 because staging's service_providers table is missing the is_anonymized column.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d7acf1631ffep8hkTUIJkDQXZq",
+      "date": "2026-12-17",
+      "updatedDate": "2026-12-17",
+      "topic": "Dashboard unread notification and message counts",
+      "fingerprint": "e7195b63affbb12fae2f",
+      "categories": [
+        "notifications"
+      ],
+      "requirements": [],
+      "outcome": null,
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d7b8029d0ffeUnjCCRaNjIVQc6",
+      "date": "2026-12-17",
+      "updatedDate": "2026-12-17",
+      "topic": "Act on ADR 0009-dashboard-privacy-settings-sidebar-entry",
+      "fingerprint": "a37a3e078c19581a0541",
+      "categories": [
+        "deployment",
+        "truthfulness"
+      ],
+      "requirements": [
+        "Reconcile their work, run the required checks, and",
+        "complete the repository workflow required by AGENTS.md.",
+        "If you cannot complete it, mark it failed with a short reason:",
+        "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
+      ],
+      "outcome": "ADR 0009 is implemented, verified, shipped to staging, and marked **acted**.",
+      "userMessages": 1
+    },
+    {
       "id": "ses_d7b880441ffeW7cN1VGS6Klmtp",
       "date": "2026-12-17",
       "updatedDate": "2026-12-17",
       "topic": "Privacy Settings button overlap across user types",
-      "fingerprint": "2a20a9d952b8551eccae",
+      "fingerprint": "043434a8d727f82b3cf3",
       "categories": [
+        "deployment",
         "quality",
         "truthfulness"
       ],
@@ -1531,8 +1620,8 @@
         "Fix this issue in all different user types",
         "See why this happened and update the evals so a mistake like this never happens again in the UI"
       ],
-      "outcome": null,
-      "userMessages": 1
+      "outcome": "Production updated successfully.",
+      "userMessages": 2
     },
     {
       "id": "ses_d7c498405ffeg4Z6U4KrihkEZS",
@@ -1919,24 +2008,6 @@
       "requirements": [],
       "outcome": "The provider dashboard UX review is complete.",
       "userMessages": 0
-    },
-    {
-      "id": "ses_d7ac58b2dffeqO7FC8lSwvCFMm",
-      "date": "2026-12-17",
-      "updatedDate": "2026-12-17",
-      "topic": "Staging services loading error",
-      "fingerprint": "7da208e50ba131a215fe",
-      "categories": [
-        "deployment",
-        "product",
-        "quality"
-      ],
-      "requirements": [
-        "I get this error on the homepage as a guest or as any actor:",
-        "See why this issue happens, fix it, and evolve the evals so it catches it next time or prevent it or something similar from happening again"
-      ],
-      "outcome": "I found the staging failure: GET /api/service is returning 500 because staging's service_providers table is missing the is_anonymized column.",
-      "userMessages": 1
     }
   ]
 }

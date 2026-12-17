@@ -35,12 +35,17 @@ export const providerNavGroups = [
       labelKey: "provider.onboarding.title",
       providerAccess: "owner",
     },
-    { to: "/dashboard/messages", icon: MessageSquare, labelKey: "home.messages" },
+    {
+      to: "/dashboard/messages",
+      icon: MessageSquare,
+      labelKey: "home.messages",
+      badge: "messages",
+    },
     {
       to: "/dashboard/notifications",
       icon: Bell,
       labelKey: "provider.nav.notifications",
-      badge: "unread",
+      badge: "notifications",
     },
   ],
   [
@@ -139,6 +144,11 @@ function childItems(route, label) {
     }));
 }
 
+const ROUTE_BADGES = {
+  Notifications: "notifications",
+  Messages: "messages",
+};
+
 function routeItems(routes) {
   return routes.map((route) => {
     const label = route.handle?.label || route.path || "Dashboard";
@@ -148,6 +158,7 @@ function routeItems(routes) {
       label,
       labelKey: routeLabelKey(label),
       icon: route.handle?.icon,
+      badge: ROUTE_BADGES[label],
       children: childItems(route, label),
     };
   });

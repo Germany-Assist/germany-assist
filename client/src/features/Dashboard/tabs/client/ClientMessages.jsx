@@ -25,6 +25,7 @@ import {
   Clock,
 } from "lucide-react";
 import { useAuth } from "../../../../contexts/AuthContext";
+import { useUnreadMessages } from "../../../../contexts/UnreadMessagesContext";
 import {
   getConversation,
   getConversations,
@@ -203,6 +204,7 @@ function OrderContext({ order, t }) {
 export default function ClientMessages() {
   const t = useT();
   const { accessToken } = useAuth();
+  const { syncConversations, markConversationRead } = useUnreadMessages() || {};
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedConversation = searchParams.get("conversation") || "";
   const requestedWith = searchParams.get("with") || "";
@@ -281,13 +283,15 @@ export default function ClientMessages() {
     setListError("");
     try {
       const response = await getConversations();
-      setConversations(response?.data || []);
+      const rows = response?.data || [];
+      setConversations(rows);
+      syncConversations?.(rows);
     } catch (err) {
       setListError(errorText(err, t("client.messages.loadError"), t));
     } finally {
       setListLoading(false);
     }
-  }, [t]);
+  }, [syncConversations, t]);
 
   useEffect(() => {
     loadConversations();
@@ -382,6 +386,7 @@ export default function ClientMessages() {
         );
         try {
           await markConversationSeen(conversationId);
+          markConversationRead?.(conversationId);
         } catch {
           // Reading the thread still works even if the seen update fails.
         }
@@ -395,7 +400,7 @@ export default function ClientMessages() {
         }
       }
     },
-    [t],
+    [markConversationRead, t],
   );
 
   const handleCallEnded = useCallback(() => {

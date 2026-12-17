@@ -681,7 +681,11 @@ Rules for new pages:
   settings, sign out, language, theme). Privacy settings opens the analytics
   consent dialog; never render a floating consent trigger over dashboard
   chrome. Both dashboard topbars mount the shared `AccountMenu` on the
-  right for every role. There is no collapse control; the mobile drawer keeps
+  right for every role. The Messages and Notifications rows show their unread
+  count as a compact solid pill at the row end only while above zero (capped at
+  `99+`, labelled "{count} unread"), updated from the shared notification and
+  message contexts and cleared when alerts or threads are marked read.
+  There is no collapse control; the mobile drawer keeps
   labels, closes on link click, Escape and overlay, and the language switcher
   stays reachable. Tables use `MultiUseTable`/`DynamicTable` with a sticky header, a
   scroll container on phones, and status badges; filters live in

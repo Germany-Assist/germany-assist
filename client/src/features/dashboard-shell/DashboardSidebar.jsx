@@ -2,6 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { ChevronRight, HelpCircle, Home, LogOut, ShieldCheck, X } from "lucide-react";
 import { useProfile } from "../../contexts/ProfileContext";
+import { useNotifications } from "../../contexts/NotificationContext";
+import { useUnreadMessages } from "../../contexts/UnreadMessagesContext";
 import { openPrivacySettings } from "../analytics/components/consentSettingsBus";
 import { getVerificationProfile } from "../../api/providerPortalApi";
 import LanguageSwitcher from "../../components/ui/LanguageSwitcher";
@@ -67,6 +69,16 @@ export default function DashboardSidebar({
   const t = useT();
   const location = useLocation();
   const { profile } = useProfile();
+  const notifications = useNotifications();
+  const messages = useUnreadMessages();
+  const unreadNotifications = Math.max(
+    0,
+    Math.floor(Number(notifications?.unreadCount) || 0),
+  );
+  const unreadMessages = Math.max(
+    0,
+    Math.floor(Number(messages?.unreadCount) || 0),
+  );
   const [expanded, setExpanded] = useState({});
   const [verificationBadge, setVerificationBadge] = useState(false);
   const [verificationTick, setVerificationTick] = useState(0);
@@ -204,15 +216,28 @@ export default function DashboardSidebar({
     ? t(ROLE_KEYS[profile.role] || "provider.role.user")
     : t("client.sidebar.member");
 
+  const unreadBadgeFor = (count) => {
+    if (count <= 0) return null;
+    return {
+      kind: "unread",
+      value: count > 99 ? "99+" : String(count),
+      count,
+    };
+  };
+
   const badgeFor = (item) => {
-    if (item.badge === "unread") {
-      // Topbar bell owns the single unread indicator for the viewport.
-      return null;
+    if (item.badge === "notifications" || item.badge === "unread") {
+      return unreadBadgeFor(unreadNotifications);
+    }
+    if (item.badge === "messages") {
+      return unreadBadgeFor(unreadMessages);
     }
     if (item.badge === "verification") {
-      return verificationBadge ? "!" : null;
+      return verificationBadge
+        ? { kind: "verification", value: "!" }
+        : null;
     }
-    return item.badge || null;
+    return item.badge ? { kind: "plain", value: String(item.badge) } : null;
   };
 
   const closeOverlay = () => onClose?.();
@@ -297,7 +322,7 @@ export default function DashboardSidebar({
                     location.pathname.startsWith(child.to),
                   );
                   const open = expanded[item.to] ?? (active || childActive);
-                  const badgeValue = badgeFor(item);
+                  const badge = badgeFor(item);
 
                   return (
                     <li key={item.to}>
@@ -307,6 +332,15 @@ export default function DashboardSidebar({
                           end={item.end}
                           onClick={onClose}
                           aria-current={active ? "page" : undefined}
+                          aria-label={
+                            badge?.kind === "unread"
+                              ? `${navItemLabel(item, t)} ${t(
+                                  "common.notif.counts.unread",
+                                  "{count} unread",
+                                  { count: badge.count },
+                                )}`
+                              : undefined
+                          }
                           className={`flex min-h-12 flex-1 items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink-900 ${
                             active
                               ? "bg-brand-50 font-medium text-brand-800"
@@ -326,20 +360,32 @@ export default function DashboardSidebar({
                             <span className="h-[19px] w-[19px] shrink-0" aria-hidden="true" />
                           )}
                           <span className="truncate">{navItemLabel(item, t)}</span>
-                          {badgeValue && (
+                          {badge && (
                             <span
-                              aria-label={
-                                item.badge === "verification"
-                                  ? t("provider.portal.verificationAction")
-                                  : undefined
+                              data-unread-badge={
+                                badge.kind === "unread" ? "true" : undefined
                               }
-                              className={`ms-auto inline-flex min-w-[18px] items-center justify-center rounded-full px-1.5 text-xs font-semibold leading-4 tabular-nums ${
-                                item.badge === "verification"
+                              aria-live={
+                                badge.kind === "unread" ? "polite" : undefined
+                              }
+                              aria-label={
+                                badge.kind === "verification"
+                                  ? t("provider.portal.verificationAction")
+                                  : badge.kind === "unread"
+                                    ? t(
+                                        "common.notif.counts.unread",
+                                        "{count} unread",
+                                        { count: badge.count },
+                                      )
+                                    : undefined
+                              }
+                              className={`ms-auto inline-flex min-w-[18px] shrink-0 items-center justify-center rounded-full px-1.5 text-xs font-semibold leading-4 tabular-nums ${
+                                badge.kind === "verification"
                                   ? "bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-200"
-                                  : "bg-solid text-white"
+                                  : "bg-solid text-on-solid"
                               }`}
                             >
-                              {badgeValue}
+                              {badge.value}
                             </span>
                           )}
                         </NavLink>
