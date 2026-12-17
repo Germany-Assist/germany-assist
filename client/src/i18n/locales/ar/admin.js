@@ -1058,6 +1058,220 @@ const messages = {
   "admin.supportReports.detail.statusError":
     "تعذّر تحديث حالة البلاغ. يرجى المحاولة مرة أخرى.",
   "admin.supportReports.detail.replyByEmail": "الرد بالبريد الإلكتروني",
+
+  "route.account-deletions": "حذف الحسابات",
+
+  "admin.accountDeletions.title": "حذف الحسابات",
+  "admin.accountDeletions.subtitle":
+    "راجع طلبات حذف الحسابات خلال فترة الانتظار البالغة 14 يومًا. افتح الطلب لمراجعة العوائق والسجل والملاحظات الداخلية.",
+  "admin.accountDeletions.tabsLabel": "حالة طلبات حذف الحسابات",
+  "admin.accountDeletions.tab.scheduled": "مجدول",
+  "admin.accountDeletions.tab.blocked": "محظور",
+  "admin.accountDeletions.tab.completed": "مكتمل",
+  "admin.accountDeletions.tab.cancelled": "ملغى",
+  "admin.accountDeletions.status.scheduled": "مجدول",
+  "admin.accountDeletions.status.blocked": "محظور",
+  "admin.accountDeletions.status.completed": "مكتمل",
+  "admin.accountDeletions.status.cancelled": "ملغى",
+  "admin.accountDeletions.reason.noLongerNeeded":
+    "لم تعد هناك حاجة إليه",
+  "admin.accountDeletions.reason.privacyConcern": "مخاوف الخصوصية",
+  "admin.accountDeletions.reason.tooExpensive": "مكلف جدًا",
+  "admin.accountDeletions.reason.switchedService": "تغيير الخدمة",
+  "admin.accountDeletions.reason.other": "أخرى",
+  "admin.accountDeletions.actor.admin": "مشرف",
+  "admin.accountDeletions.actor.superAdmin": "مشرف عام",
+  "admin.accountDeletions.actor.user": "المستخدم",
+  "admin.accountDeletions.actor.provider": "مقدّم الخدمة",
+  "admin.accountDeletions.actor.system": "النظام",
+  "admin.accountDeletions.withdrawalStatus.requested": "مطلوب",
+  "admin.accountDeletions.withdrawalStatus.processing": "قيد المعالجة",
+  "admin.accountDeletions.withdrawalStatus.paid": "مدفوع",
+  "admin.accountDeletions.withdrawalStatus.failed": "فشل",
+  "admin.accountDeletions.withdrawalStatus.cancelled": "ملغى",
+  "admin.accountDeletions.withdrawalStatus.pending": "قيد الانتظار",
+  "admin.accountDeletions.searchLabel": "البحث في الطلبات",
+  "admin.accountDeletions.searchPlaceholder":
+    "ابحث بالاسم أو البريد الإلكتروني",
+  "admin.accountDeletions.searchSubmit": "بحث",
+  "admin.accountDeletions.table.caption": "طلبات حذف الحسابات",
+  "admin.accountDeletions.column.account": "الحساب",
+  "admin.accountDeletions.column.requested": "تاريخ الطلب",
+  "admin.accountDeletions.column.scheduledFor": "مجدول في",
+  "admin.accountDeletions.column.timeRemaining": "الوقت المتبقي",
+  "admin.accountDeletions.column.reason": "السبب",
+  "admin.accountDeletions.column.blockers": "العوائق",
+  "admin.accountDeletions.column.status": "الحالة",
+  "admin.accountDeletions.openRequest":
+    "فتح طلب الحذف الخاص بـ {name}",
+  "admin.accountDeletions.openRequestAction": "فتح الطلب",
+  "admin.accountDeletions.loading":
+    "جارٍ تحميل طلبات حذف الحسابات…",
+  "admin.accountDeletions.loadError":
+    "تعذّر تحميل طلبات حذف الحسابات. يرجى المحاولة مرة أخرى.",
+  "admin.accountDeletions.emptyTitle": "لا توجد طلبات حذف حسابات",
+  "admin.accountDeletions.emptyBody":
+    "تظهر الطلبات الجديدة هنا بمجرد أن يبدأ المستخدم عملية الحذف.",
+  "admin.accountDeletions.emptyFilteredTitle":
+    "لا توجد طلبات تطابق هذه المرشحات",
+  "admin.accountDeletions.emptyFilteredBody":
+    "جرّب حالة أخرى أو كلمة بحث أخرى.",
+  "admin.accountDeletions.clearFilters": "مسح المرشحات",
+  "admin.accountDeletions.userFallback": "مستخدم غير معروف",
+  "admin.accountDeletions.time.dueNow": "مستحق الآن",
+  "admin.accountDeletions.duration.daysHours": "{days} ي {hours} س",
+  "admin.accountDeletions.duration.hoursMinutes": "{hours} س {minutes} د",
+  "admin.accountDeletions.duration.minutes": "{minutes} د",
+  "admin.accountDeletions.duration.underMinute": "<1 د",
+
+  "admin.accountDeletions.detail.heading": "طلب حذف حساب",
+  "admin.accountDeletions.detail.loading": "جارٍ تحميل طلب الحذف…",
+  "admin.accountDeletions.detail.loadError":
+    "تعذّر تحميل طلب الحذف هذا. يرجى المحاولة مرة أخرى.",
+  "admin.accountDeletions.detail.back": "العودة إلى حذف الحسابات",
+  "admin.accountDeletions.detail.requestSummary": "ملخص الطلب",
+  "admin.accountDeletions.detail.requestId": "معرّف الطلب",
+  "admin.accountDeletions.detail.timeRemaining": "الوقت المتبقي",
+  "admin.accountDeletions.detail.reasonCategory": "فئة السبب",
+  "admin.accountDeletions.detail.reasonText": "سبب المستخدم",
+  "admin.accountDeletions.detail.reasonEmpty":
+    "لم يُذكر سبب نصي حر.",
+  "admin.accountDeletions.detail.blockedReason": "سبب الحظر",
+  "admin.accountDeletions.detail.cancelledBy": "أُلغي بواسطة",
+  "admin.accountDeletions.detail.cancelledByUser": "المستخدم",
+  "admin.accountDeletions.detail.cancelledByAdmin":
+    "مشرف (المعرّف {id})",
+  "admin.accountDeletions.detail.cancelledByAdminNoId": "مشرف",
+  "admin.accountDeletions.detail.cancelledBySystem": "النظام",
+  "admin.accountDeletions.detail.blockers": "العوائق",
+  "admin.accountDeletions.detail.blockersEmpty":
+    "لا توجد عوائق نشطة مسجّلة.",
+  "admin.accountDeletions.detail.blockerAmount": "المبلغ",
+  "admin.accountDeletions.detail.blockerCount": "العدد",
+  "admin.accountDeletions.detail.blockerDetails": "التفاصيل",
+  "admin.accountDeletions.detail.blockerFinanceLinkLabel": "صفحة المالية",
+  "admin.accountDeletions.detail.blockerFinanceLink":
+    "فتح صفحة المالية",
+  "admin.accountDeletions.detail.actions.heading": "إجراءات المشرف",
+  "admin.accountDeletions.detail.actions.policy":
+    "لا يمكن للمشرفين الموافقة على الحذف أو تنفيذه أو تقصير فترة الـ 14 يومًا أو استعادة حذف مكتمل. لا يمكن إلغاء الطلب المعلّق إلا مع ملاحظة.",
+  "admin.accountDeletions.detail.actions.cancel": "إلغاء الطلب",
+  "admin.accountDeletions.detail.actions.cancelUnavailable":
+    "لا يمكن إلغاء هذا الطلب لأن حالته أصبحت {status}.",
+  "admin.accountDeletions.detail.actions.cancelDialogTitle":
+    "إلغاء طلب حذف الحساب",
+  "admin.accountDeletions.detail.actions.cancelDialogBody":
+    "يؤدي الإلغاء إلى استعادة الحساب وإرسال بريد إلكتروني إلى المستخدم. لا يمكن تقصير فترة الـ 14 يومًا؛ ويمكن للمستخدم بدء طلب جديد لاحقًا. الملاحظة مطلوبة وتُحفظ في سجل التدقيق.",
+  "admin.accountDeletions.detail.actions.cancelNoteLabel":
+    "ملاحظة الإلغاء",
+  "admin.accountDeletions.detail.actions.cancelNoteHint":
+    "مطلوبة. اشرح سبب إلغاء الطلب؛ ستُحفظ هذه الملاحظة في سجل التدقيق.",
+  "admin.accountDeletions.detail.actions.cancelNotePlaceholder":
+    "لماذا يُلغى طلب الحذف هذا؟",
+  "admin.accountDeletions.detail.actions.cancelNoteRequired":
+    "أدخل ملاحظة قبل إلغاء الطلب.",
+  "admin.accountDeletions.detail.actions.cancelConfirm": "إلغاء الطلب",
+  "admin.accountDeletions.detail.actions.cancelConfirming":
+    "جارٍ الإلغاء…",
+  "admin.accountDeletions.detail.actions.cancelClose": "إبقاء الطلب",
+  "admin.accountDeletions.detail.actions.cancelSuccess":
+    "تم إلغاء طلب الحذف. أُرسل بريد إلكتروني إلى المستخدم.",
+  "admin.accountDeletions.detail.actions.cancelError":
+    "تعذّر إلغاء طلب الحذف هذا. يرجى المحاولة مرة أخرى.",
+  "admin.accountDeletions.detail.actions.cancelConflict":
+    "لم يعد من الممكن إلغاء هذا الطلب.",
+  "admin.accountDeletions.detail.note.heading": "الملاحظات الداخلية",
+  "admin.accountDeletions.detail.note.description":
+    "يرى الملاحظات الداخلية المشرفون فقط. تُحفظ كل ملاحظة مع معرّف المشرف والطابع الزمني.",
+  "admin.accountDeletions.detail.note.label": "إضافة ملاحظة داخلية",
+  "admin.accountDeletions.detail.note.hint":
+    "مطلوبة. لا تلصق كلمات مرور أو أرقام بطاقات أو أسرارًا.",
+  "admin.accountDeletions.detail.note.placeholder":
+    "أضف سياقًا لفريق المشرفين",
+  "admin.accountDeletions.detail.note.required":
+    "أدخل ملاحظة قبل الحفظ.",
+  "admin.accountDeletions.detail.note.save": "حفظ الملاحظة",
+  "admin.accountDeletions.detail.note.saving": "جارٍ الحفظ…",
+  "admin.accountDeletions.detail.note.saved":
+    "تم حفظ الملاحظة الداخلية.",
+  "admin.accountDeletions.detail.note.error":
+    "تعذّر حفظ الملاحظة. يرجى المحاولة مرة أخرى.",
+  "admin.accountDeletions.detail.note.historyHeading":
+    "الملاحظات المحفوظة",
+  "admin.accountDeletions.detail.note.empty":
+    "لا توجد ملاحظات داخلية بعد.",
+  "admin.accountDeletions.detail.note.undated": "التاريخ غير مسجّل",
+  "admin.accountDeletions.detail.note.adminId": "معرّف المشرف {id}",
+  "admin.accountDeletions.detail.dates.heading": "التواريخ المهمة",
+  "admin.accountDeletions.detail.dates.requestedAt": "تاريخ الطلب",
+  "admin.accountDeletions.detail.dates.scheduledFor": "مجدول في",
+  "admin.accountDeletions.detail.dates.blockedAt": "تاريخ الحظر",
+  "admin.accountDeletions.detail.dates.cancelledAt": "تاريخ الإلغاء",
+  "admin.accountDeletions.detail.dates.completedAt": "تاريخ الاكتمال",
+  "admin.accountDeletions.detail.dates.reminderSentAt":
+    "إرسال التذكير",
+  "admin.accountDeletions.detail.timeline.heading":
+    "الجدول الزمني للطلب",
+  "admin.accountDeletions.detail.timeline.empty":
+    "لم تُسجّل أي أحداث بعد.",
+  "admin.accountDeletions.detail.timeline.requested": "طُلب الحذف",
+  "admin.accountDeletions.detail.timeline.scheduledFor":
+    "تاريخ الحذف المجدول",
+  "admin.accountDeletions.detail.timeline.reminderSent":
+    "أُرسل تذكير قبل 48 ساعة",
+  "admin.accountDeletions.detail.timeline.blocked": "تم حظر الطلب",
+  "admin.accountDeletions.detail.timeline.cancelled": "أُلغي الطلب",
+  "admin.accountDeletions.detail.timeline.completed":
+    "تم إخفاء هوية الحساب وإكمال الحذف",
+  "admin.accountDeletions.detail.notifications.heading": "سجل الإشعارات",
+  "admin.accountDeletions.detail.notifications.empty":
+    "لا توجد إشعارات إدارية مسجلة لهذا الطلب.",
+  "admin.accountDeletions.detail.notifications.untitled": "إشعار حذف الحساب",
+  "admin.accountDeletions.detail.audit.heading": "سجل التدقيق",
+  "admin.accountDeletions.detail.audit.empty":
+    "لم تُسجّل أي إدخالات تدقيق.",
+  "admin.accountDeletions.detail.audit.entryLabel": "تدقيق: {action}",
+  "admin.accountDeletions.detail.audit.actor": "المنفّذ",
+  "admin.accountDeletions.detail.audit.reason": "السبب",
+  "admin.accountDeletions.detail.audit.oldValue": "قبل",
+  "admin.accountDeletions.detail.audit.newValue": "بعد",
+  "admin.accountDeletions.detail.related.user": "سجل المستخدم",
+  "admin.accountDeletions.detail.related.openUsers":
+    "فتح سجلات المستخدمين",
+  "admin.accountDeletions.detail.related.name": "الاسم",
+  "admin.accountDeletions.detail.related.email": "البريد الإلكتروني",
+  "admin.accountDeletions.detail.related.role": "الدور",
+  "admin.accountDeletions.detail.related.id": "معرّف المستخدم",
+  "admin.accountDeletions.detail.related.withdrawals": "عمليات السحب",
+  "admin.accountDeletions.detail.related.openWithdrawals":
+    "فتح عمليات السحب",
+  "admin.accountDeletions.detail.related.noWithdrawals":
+    "لم يتم العثور على عمليات سحب لهذا الحساب.",
+  "admin.accountDeletions.detail.related.finalBalance": "الرصيد النهائي",
+  "admin.accountDeletions.detail.related.orders": "الطلبات",
+  "admin.accountDeletions.detail.related.openOrders": "فتح الطلبات",
+  "admin.accountDeletions.detail.related.noOrders":
+    "لم يتم العثور على طلبات لهذا الحساب.",
+  "admin.accountDeletions.detail.related.orderLink": "فتح الطلب {id}",
+
+  "admin.docs.accountDeletions.title": "مراجعة طلبات حذف الحسابات",
+  "admin.docs.accountDeletions.summary":
+    "اطّلع على طلبات الحذف خلال فترة الانتظار الثابتة البالغة 14 يومًا، وافحص العوائق، وألغِ الطلب المعلّق مع ملاحظة.",
+  "admin.docs.accountDeletions.s1Title": "افتح حذف الحسابات.",
+  "admin.docs.accountDeletions.s1Text":
+    "افتح حذف الحسابات من الشريط الجانبي للوحة التحكم؛ الصفحة متاحة للمشرفين والمشرفين الأعلى. استخدم تبويبات مجدول ومحظور ومكتمل وملغى، وابحث بالاسم أو البريد الإلكتروني. تبويب مجدول هو الافتراضي.",
+  "admin.docs.accountDeletions.s2Title": "اقرأ الطلب.",
+  "admin.docs.accountDeletions.s2Text":
+    "افتح الطلب لترى فئة السبب ونصه والتواريخ المهمة والعوائق مع المبالغ وروابط المالية والجدول الزمني وسجل التدقيق والملاحظات الداخلية ومنطقة سجلات مرتبطة مع اختصارات إلى المستخدمين وعمليات السحب والطلبات؛ ويرتبط كل طلب بمعاينة الطلب الخاصة به.",
+  "admin.docs.accountDeletions.s3Title": "اعرف ما يمنع الحذف.",
+  "admin.docs.accountDeletions.s3Text":
+    "يُمنع الحذف ما دام أي مما يلي قائمًا: رصيد متاح لمقدّم الخدمة، أو سحب مطلوب أو قيد المعالجة، أو أرباح معلّقة لم تُسوَّ بعد، أو طلبات أو نزاعات مفتوحة، أو مؤسسة مقدّم خدمة تضم أعضاء فريق متبقين أو خدمات معتمدة نشطة أو فعاليات نشطة، أو طلب آخر معلّق، أو تغيير لكلمة المرور أو التحقق بخطوتين خلال آخر 24 ساعة. يجب تعليم عمليات السحب كمدفوعة قبل تنفيذ الحذف. يمكن لمقدّمي الخدمة تسوية الأرصدة الأقل من 50 يورو عبر سحب الرصيد المتبقي من مسار الحذف. تعيد مهمة العامل التي تعمل كل ساعة فحص العوائق في الوقت المجدول وتحظر بدل إخفاء الهوية إذا بقي أي عائق، فلا يُحذف شيء ما دامت هناك أموال مستحقة؛ ولا يمكن للمشرفين الموافقة على الحذف أو تنفيذه.",
+  "admin.docs.accountDeletions.s4Title":
+    "ألغِ فقط عند الحاجة وأضف ملاحظات داخلية.",
+  "admin.docs.accountDeletions.s4Text":
+    "إلغاء الطلب متاح فقط للطلبات المجدولة والمحظورة ويتطلب ملاحظة (حتى 1000 حرف)؛ الإلغاء يعيد الحساب ويلغي إيقاف الخدمات التي أوقفها الطلب ويرسل بريدًا إلكترونيًا للمستخدم ويُسجّل في سجل التدقيق. حفظ ملاحظة داخلية يخزّن ملاحظة بطابع زمني ومعرّف المشرف يراها المشرفون فقط.",
+  "admin.docs.accountDeletions.note":
+    "لا يمكن للمشرفين الموافقة على الحذف أو تنفيذه أو تقصير الفترة أو استعادة طلب مكتمل. فترة الـ 14 يومًا ثابتة؛ وتُخفي مهمة العامل التي تعمل كل ساعة هوية الحسابات عند انتهاء الفترة مع بقاء السجلات المالية وسجلات التدقيق مرتبطة بمعرّف المستخدم الداخلي؛ وتبقى الطلبات الملغاة والمحظورة والمكتملة محفوظة. يحتفظ الطلب المحظور بتواريخه الأصلية، وعلى المستخدم حل العوائق وإعادة التقديم لبدء فترة انتظار جديدة مدتها 14 يومًا. لا تلصق كلمات مرور أو أرقام بطاقات أو أسرارًا في الملاحظات.",
 };
 
 export default messages;

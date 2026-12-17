@@ -1224,6 +1224,42 @@
         }
       ],
       "since": "2026-12-17"
+    },
+    {
+      "id": "account-deletion-grace-period",
+      "title": "Account deletion keeps a fixed 14-day grace period, server-side blockers and admin-only review",
+      "category": "privacy",
+      "severity": "error",
+      "status": "active",
+      "statement": "Self-service account deletion is limited to client and provider accounts with a fixed 336-hour grace period that no admin or API parameter can shorten; precheck and submit enforce server-side blockers (available balance, pending withdrawals, open orders/disputes, pending earnings, provider-root obligations, recent auth change lock) and sub-€50 final-balance withdrawals; re-auth (password/email OTP/TOTP), typed confirmation, acknowledgements and reason rules are enforced server-side with hashed rate limits; the hourly worker re-checks blockers, blocks or anonymizes (PII scrubbed, financial/audit rows retained, user soft-deleted) and notifies admins; the admin queue /dashboard/account-deletions is admin/super_admin only with audits and account-category notifications; the server/browser tests and account-deletion-grace-period eval guard it.",
+      "rationale": "ADR-0007 defines the deletion contract after the gap assessment found no erasure flow. The worker needs a durable gate on the grace constant, precondition checks, anonymization retention boundary, admin role guards, notification wiring and truthful copy so a future refactor cannot silently shorten deletion, delete financial records or expose the queue.",
+      "enforcement": {
+        "type": "automated",
+        "check": "account-deletion-grace-period"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "account-deletion-grace-period",
+          "date": "2026-12-17"
+        },
+        {
+          "kind": "adr",
+          "ref": "engineering/0007-account-deletion-grace-period.md",
+          "date": "2026-12-17"
+        },
+        {
+          "kind": "test",
+          "ref": "server/tests/routes/accountDeletion.e2e.test.js",
+          "date": "2026-12-17"
+        },
+        {
+          "kind": "test",
+          "ref": "client/e2e/account-deletion.spec.js",
+          "date": "2026-12-17"
+        }
+      ],
+      "since": "2026-12-17"
     }
   ]
 }

@@ -14,9 +14,9 @@
 
 ## Summary
 
-- Active standards: **37** (33 automated, 4 manual)
-- Captured lessons: **93** (0 awaiting triage)
-- Session notes: **105**
+- Active standards: **39** (35 automated, 4 manual)
+- Captured lessons: **100** (0 awaiting triage)
+- Session notes: **112**
 
 ## Active standards
 
@@ -136,6 +136,14 @@
 - **Why:** Staging password reset and verification emails were silently skipped because staging had SEND_EMAILS=false and no Resend key, while enabling all staging emails unguarded could reach demo or unintended addresses and the production Resend key cannot be reused.
 - **Evidence:** changelog:staging-email-delivery-allowlist 2026-12-17, adr:engineering/0006-staging-email-allowlist.md 2026-12-17, test:server/tests/utils/emailAllowlist.test.js 2026-12-17
 
+#### `privacy-by-design-gate` — Personal-data, vendor, tracking, retention and automated-decision changes pass the privacy-by-design gate
+
+- **Statement:** Every change that adds or changes personal data, a processor/region, tracking/consent, retention/erasure, a collection surface or an automated decision is reviewed against docs/privacy-by-design.md (purpose/legal basis, minimisation, special categories, transparency, consent/withdrawal, processors/transfers, retention/erasure, access/security, DPIA screening, automated decisions, rights operations, ROPA/records); AGENTS.md points contributors to the checklist and npm run eval:standards plus CI and the pre-push hook enforce it.
+- **Severity:** error
+- **Enforced by:** automated check `privacy-by-design-gate`
+- **Why:** The 2026-12-17 GDPR gap assessment found no privacy review gate in the engineering workflow, so new fields, vendors, tracking and retention kept arriving without ROPA, DPIA, notice, retention or processor/transfer checks. The tracked checklist, contributor instruction and automated contract check add that gate without publishing the local security ADR.
+- **Evidence:** doc:docs/privacy-by-design.md 2026-12-17, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, changelog:privacy-consent-and-recorded-call-controls 2026-12-17, changelog:signup-terms-and-age-evidence 2026-12-17
+
 ### data
 
 #### `versioned-migrations-only` — Schema changes run through versioned migrations, never boot-time alter
@@ -240,7 +248,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `adr-local-untracked`
 - **Why:** The owner requested separate local ADR folders and explicitly said ADRs should not be on GitHub or tracked in Git.
-- **Evidence:** changelog:adrs-untracked-local-only 2026-12-16, changelog:local-adr-categories-and-routing 2026-12-16, commit:44097a6, commit:6085743, session:ses_d81e1da54ffe2eBdyTAx3V77lv 2026-12-16
+- **Evidence:** changelog:adrs-untracked-local-only 2026-12-16, changelog:local-adr-categories-and-routing 2026-12-16, commit:44097a6, commit:6085743, session:ses_d81e1da54ffe2eBdyTAx3V77lv 2026-12-16, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, adr:security/0002-account-deletion-privacy-review.md 2026-12-17
 
 #### `dashboard-guides-stay-current` — Admin and provider guides are product surfaces that stay current
 
@@ -342,6 +350,16 @@
 - **Why:** The signup journey review found a four-screen interview and interstitial, documents collected before email verification, a forced re-login, escrow and ranking claims, wrong role copy, an RTL drawer leak, low-contrast/undersized text and Arabic names rejected by the API. The source contract check plus client/e2e/signup.spec.js and signup-verification.spec.js keep the collapsed flow, truthful copy, draft security, RTL/accessibility and validation parity from regressing.
 - **Evidence:** changelog:signup-journey-role-first-verification-truthful 2026-12-16, adr:design/0002-signup-journey-ux-review.md 2026-12-16
 
+### privacy
+
+#### `account-deletion-grace-period` — Account deletion keeps a fixed 14-day grace period, server-side blockers and admin-only review
+
+- **Statement:** Self-service account deletion is limited to client and provider accounts with a fixed 336-hour grace period that no admin or API parameter can shorten; precheck and submit enforce server-side blockers (available balance, pending withdrawals, open orders/disputes, pending earnings, provider-root obligations, recent auth change lock) and sub-€50 final-balance withdrawals; re-auth (password/email OTP/TOTP), typed confirmation, acknowledgements and reason rules are enforced server-side with hashed rate limits; the hourly worker re-checks blockers, blocks or anonymizes (PII scrubbed, financial/audit rows retained, user soft-deleted) and notifies admins; the admin queue /dashboard/account-deletions is admin/super_admin only with audits and account-category notifications; the server/browser tests and account-deletion-grace-period eval guard it.
+- **Severity:** error
+- **Enforced by:** automated check `account-deletion-grace-period`
+- **Why:** ADR-0007 defines the deletion contract after the gap assessment found no erasure flow. The worker needs a durable gate on the grace constant, precondition checks, anonymization retention boundary, admin role guards, notification wiring and truthful copy so a future refactor cannot silently shorten deletion, delete financial records or expose the queue.
+- **Evidence:** changelog:account-deletion-grace-period 2026-12-17, adr:engineering/0007-account-deletion-grace-period.md 2026-12-17, test:server/tests/routes/accountDeletion.e2e.test.js 2026-12-17, test:client/e2e/account-deletion.spec.js 2026-12-17
+
 ## Captured lessons
 
 ### deployment
@@ -405,6 +423,14 @@
 
 ### security
 
+- [linked] → `privacy-by-design-gate` **change-privacy-consent-and-recorded-call-controls** — Privacy settings give people real control over analytics and call recording
+  - Visitors and signed-in users can accept, decline or withdraw analytics consent from any screen, and voice calls are no longer recorded by default — recording only starts when both participants explicitly opt in.…
+  - The consent banner now appears on every route, says accurately that analytics uses browser localStorage rather than cookies, offers equal Accept/Decline choices, and opens a Privacy settings dialog from the public…
+  - Analytics events and sessions store only the pathname (no query strings, fragments or tokens), and user-linked server analytics events are only written when the user has active analytics consent.
+- [captured] **change-retention-cleanup-and-privacy-gate** — Automatic data clean-up, minimised Stripe payloads and a privacy-by-design review gate
+  - Old expired tokens, notifications, analytics rows, path progress, team invites and raw Stripe webhook payloads are now purged on a schedule, while sensitive categories run dry-run-only until legal retention sign-off. A…
+  - Daily retention sweeps purge expired tokens, old read/unread notifications, analytics events and sessions older than 13 months, consent records older than 3 years, inactive path progress, expired team invites and raw…
+  - Verification documents, call recordings, support reports and event content have dry-run purge jobs behind an explicit sensitive-retention flag pending legal retention confirmation.
 - [captured] **change-security-audit-remediation** — Security hardening across sign-in, payments, uploads and access controls
   - Completed a platform-wide security remediation covering authentication, sessions, uploads, payment integrity, access checks, logging and dependency supply chain without changing normal user workflows.
   - Sign-in now enforces verified Google emails, two-factor challenges for enrolled providers and admins, 128-bit one-time codes, rate limits and refresh-token revocation after password changes or logout.
@@ -417,6 +443,10 @@
   - Password reset emails always link to ${FRONTEND_URL}/forgot-password?token=<32-char hex token>.
   - POST /api/auth/password-reset/confirm continues to accept only passwordChange tokens; the raw passwordReset token from the email cannot set a password directly.
   - The reset-password-contract automated eval plus server and Playwright tests enforce the route, token exchange, raw-token rejection and invalid-link recovery.
+- [linked] → `adrs-local-and-categorized` **adr-security-0001-gdpr-compliance-gap-assessment** — Security records stay local and untracked
+  - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
+- [linked] → `adrs-local-and-categorized` **adr-security-0002-account-deletion-privacy-review** — Security records stay local and untracked
+  - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
 - [captured] **adr-security-security-audit-action-plan** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
 
@@ -426,6 +456,10 @@
   - The public homepage now describes payment protection honestly, keeps the hero visible on first visit and on phones, and fixes header overlap, touch-target and micro-type problems across English, German and Arabic.…
   - Guest homepage hero, trust strip and plan panel no longer claim escrow; they explain that payment is protected until delivery is confirmed and released after the 14-day review window. Events copy no longer mentions a…
   - The public desktop navigation starts at 1280px and never overlaps header controls at 1024–1440px in EN, DE and AR; header/footer links, logos, theme toggle, language select and consent buttons are at least 44px tall,…
+- [linked] → `privacy-by-design-gate` **change-signup-terms-and-age-evidence** — Signup now requires and records Terms, Privacy and 18+ confirmation
+  - Clients and providers must accept the Terms and Privacy Policy and confirm they are 18 or older before creating an account. The server validates the acceptance, stores the versions and timestamp, and rejects stale or…
+  - Signup forms show two separate required checkboxes — Terms/Privacy acceptance and an 18+ attestation — with accessible labels and localized error messages in EN, DE and AR.
+  - Client, freelancer and company signup APIs require both confirmations, accept the current Terms and Privacy versions, and reject missing, false or stale values with a clear validation error.
 - [linked] → `signup-journey-truthful-and-accessible` **adr-design-0002-signup-journey-ux-review** — ADR: Signup Journey UX/UI Review (Client · Freelancer · Company)
   - payment-protection-copy-truthful and product-claims-match-backend — no escrow/Treuhand/الضمان claims, no invented statistics/reach/ranking claims, no actions or statuses the backend does not enforce.
   - platform-changelog-required, evals-run-before-deploy, eval-knowledge-evolves — changelog + eval evolution/triage before push.
@@ -567,6 +601,10 @@
 
 ### orders
 
+- [linked] → `account-deletion-grace-period` **change-account-deletion-grace-period** — People can request account deletion with a 14-day grace period and financial safeguards
+  - Clients and service providers can delete their account from Profile after a fixed 14-day waiting period. The account is deactivated immediately, money and open obligations must be settled first, and admins get a…
+  - Profile now has a Danger zone with a four-step deletion flow: reason, financial and obligation blockers, typed confirmation with re-authentication (password, email code for Google-only accounts or TOTP when 2FA is on),…
+  - Deletion is blocked server-side while a provider still has an available balance, a requested or processing withdrawal, open orders or disputes, pending earnings, or active organisation members, services or events;…
 - [captured] **change-client-orders-actionable-groups-and-trust** — Client orders are grouped by urgency with provider context and accurate totals
   - The client orders page now puts orders that need action first, shows who provides each order and what was bought, and keeps filters in the URL. Wallet totals and dispute filters now match the orders customers see.
   - Orders are grouped into Needs attention, In progress and Completed & closed; awaiting-confirmation orders show the customer review deadline and Review & confirm, while completed orders no longer show delivery deadlines.
@@ -766,14 +804,25 @@
   - platform-changelog-required, evals-run-before-deploy, eval-knowledge-evolves — changelog entry + eval evolution/triage before push.
   - deploy-staging-first, production-requires-explicit-request, no-destructive-production-actions — push deploys staging only; never deploy production or mutate production data without an explicit owner request in the…
   - adrs-local-and-categorized — keep this ADR untracked under docs/adr/design/; never link it from tracked docs or commit it.
+- [linked] → `account-deletion-grace-period` **adr-engineering-0007-account-deletion-grace-period** — ADR: Account deletion with a 14-day grace period, withdrawal gate and admin review
+  - Self-service deletion is available to client and service_provider_rep accounts, and to service_provider_root accounts only after the organisation has no remaining team members, no active published services and no open…
+  - admin and super_admin accounts cannot use the self-service flow. They are privileged console accounts; removing them stays a manual super_admin/ops procedure with audit logging so nobody can lock the console out.
+  - Deletion requests are scoped to the authenticated account only. There is no endpoint to request deletion on behalf of another user.
 
 ## Session notes
 
+- **2026-12-17** · Google signup role selection bug · _security, deployment_ — Make sure users cannot use the platfrom until they have chosen a certain role
+- **2026-12-17** · OpenCode LSP plugin failure · _deployment_ — Error: Plugin must export a default definition with an id and an effect or setup function.; If the server logs are not accessible from this session, say so and ask for the matching log entry; do not infer the cause from the reference alone.; Inspect the relevant project and global OpenCode configuration, startup or loading behavior, required environment variables or credentials, dependencies, and logs.; Identify the root cause and recommend a fix.
+- **2026-12-17** · Act on ADR 0002-account-deletion-privacy-review · _deployment, truthfulness, verification_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
+- **2026-12-17** · Act on ADR 0001-gdpr-compliance-gap-assessment · _deployment, events_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
+- **2026-12-17** · Act on ADR 0007-account-deletion-grace-period · _deployment, profile, verification_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
+- **2026-12-17** · GDPR compliance requirements ADR · _design_ — Make sure it goes through all the GDPR requirements and that it is thought throw
+- **2026-12-17** · 14-day account deletion workflow · _analytics, deployment, design_ — It should take 14 days until until it is deleted; Their should be safe guards so that they cannot delete the account so easily.; Admins should get notified about this and have a dashboard for this
 - **2026-12-17** · Act on ADR 0007-dashboard-orders-ux-review · _deployment, orders_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
 - **2026-12-17** · Act on ADR 0005-events-dashboard-ux-review · _deployment, events_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
-- **2026-12-17** · Act on ADR 0005-report-problem-support-ux-review · _deployment, design, product_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
+- **2026-12-17** · Act on ADR 0005-report-problem-support-ux-review · _deployment, design_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
 - **2026-12-17** · Act on ADR 0006-notifications-centre-ux-review · _deployment, notifications_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
-- **2026-12-17** · Act on ADR 0005-provider-dashboard-ux-review · _deployment, analytics, orders_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
+- **2026-12-17** · Act on ADR 0005-provider-dashboard-ux-review · _deployment, analytics_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
 - **2026-12-17** · Session 3423ce7fcd · _events_
 - **2026-12-17** · Session e52ea88f07 · _design_
 - **2026-12-17** · Session 66016b97ee · _orders_
@@ -877,7 +926,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 73
-- Local ADRs indexed: 20
-- Lessons: 93
-- Session notes: 105
+- Changelog entries indexed: 77
+- Local ADRs indexed: 23
+- Lessons: 100
+- Session notes: 112

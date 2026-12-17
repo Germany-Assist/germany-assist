@@ -56,6 +56,7 @@ import Invoice from "./models/invoice.js";
 import Badge from "./models/badge.js";
 import ProviderBadge from "./models/providerBadge.js";
 import SupportReport from "./models/supportReport.model.js";
+import AccountDeletionRequest from "./models/accountDeletionRequest.js";
 export const defineConstrains = () => {
   if (sequelize.associationsDefined) return;
   sequelize.associationsDefined = true;
@@ -471,6 +472,10 @@ export const defineConstrains = () => {
     constraints: false,
   });
 
+  // account deletion requests
+  AccountDeletionRequest.belongsTo(User, { foreignKey: "userId" });
+  User.hasMany(AccountDeletionRequest, { foreignKey: "userId" });
+
   // event comments
   Comment.belongsTo(ProviderEvent, {
     foreignKey: "eventId",
@@ -554,6 +559,7 @@ const db = {
   Badge,
   ProviderBadge,
   SupportReport,
+  AccountDeletionRequest,
 };
 
 export default db;

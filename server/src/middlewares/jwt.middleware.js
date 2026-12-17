@@ -66,6 +66,69 @@ const requireActiveProviderMembership = async (req, res, next) => {
   }
 };
 
+const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+const requestPathname = (req) => {
+  const raw = String(req.originalUrl || req.url || "");
+  const path = raw.split("?")[0] || "/";
+  return path.length > 1 ? path.replace(/\/+$/, "") : path;
+};
+
+// Deactivated accounts (pending deletion or anonymized) may still sign in and
+// read status/finance/settings, cancel deletion and withdraw their remaining
+// balance, but must not create orders, chats, bookings, events or other
+// new content while the grace period runs (ADR-0007 §4).
+const isAllowedDeactivatedMutation = (method, pathname) => {
+  if (method === "POST") {
+    if (
+      pathname === "/api/user/account-deletion" ||
+      pathname === "/api/user/account-deletion/cancel" ||
+      pathname === "/api/user/account-deletion/reauth-code" ||
+      pathname === "/api/analytics/consent" ||
+      pathname === "/api/payouts/provider/withdrawals" ||
+      /^\/api\/payouts\/provider\/withdrawals\/[^/]+\/cancel$/.test(pathname)
+    ) {
+      return true;
+    }
+  }
+  return pathname === "/api/auth/logout";
+};
+
+const enforceDeactivationGuard = async (req, res, next) => {
+  if (!req.auth || !req.auth.id) return next();
+  const method = String(req.method || "").toUpperCase();
+  if (!MUTATING_METHODS.has(method)) return next();
+  // Admin accounts cannot enter the self-service deletion flow.
+  if (req.auth.role === "admin" || req.auth.role === "super_admin") {
+    return next();
+  }
+  if (isAllowedDeactivatedMutation(method, requestPathname(req))) {
+    return next();
+  }
+  try {
+    const user = await db.User.findOne({
+      where: { id: req.auth.id },
+      attributes: ["id", "isDeactivated", "deletedAt"],
+      paranoid: false,
+    });
+    // Fail closed for deactivated accounts and for tokens that outlive a
+    // completed (anonymized + soft-deleted) account.
+    if (!user || user.isDeactivated === true || user.deletedAt) {
+      return next(
+        new AppError(
+          403,
+          "Account is deactivated pending deletion",
+          true,
+          "Account is deactivated pending deletion",
+        ),
+      );
+    }
+    return next();
+  } catch (error) {
+    return next(error);
+  }
+};
+
 const authenticateJwt = [
   expressjwt({
     secret: ACCESS_TOKEN_SECRET,
@@ -74,6 +137,7 @@ const authenticateJwt = [
   }),
   rejectTwoFactorChallenge,
   requireActiveProviderMembership,
+  enforceDeactivationGuard,
 ];
 
 // Used by public endpoints that behave differently for signed-in users
@@ -87,6 +151,7 @@ const optionalAuthenticateJwt = [
   }),
   rejectTwoFactorChallenge,
   requireActiveProviderMembership,
+  enforceDeactivationGuard,
 ];
 
 function verifyRefreshToken(token) {

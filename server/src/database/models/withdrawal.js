@@ -23,7 +23,14 @@ Withdrawal.init(
     amount: {
       type: DataTypes.DECIMAL(10, 2),
       allowNull: false,
-      validate: { min: { args: [50], msg: "Minimum withdrawal is €50" } },
+      // The €50 minimum is enforced for normal withdrawals in the service
+      // layer; final-balance withdrawals from a closing account may be below
+      // €50 and are marked with isFinalBalance.
+    },
+    isFinalBalance: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
     },
     currency: {
       type: DataTypes.STRING(3),

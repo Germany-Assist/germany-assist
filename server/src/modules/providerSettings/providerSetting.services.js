@@ -152,6 +152,7 @@ export async function setupTwoFactor(serviceProviderId) {
     twoFactorRecoveryCodes: null,
     twoFactorEnabled: false,
     twoFactorMethod: "none",
+    twoFactorUpdatedAt: new Date(),
   });
 
   return { secret, otpauthUrl };
@@ -189,6 +190,7 @@ export async function enableTwoFactor(serviceProviderId, code) {
     twoFactorEnabled: true,
     twoFactorMethod: "authenticator",
     twoFactorRecoveryCodes: await totpUtil.hashRecoveryCodes(recoveryCodes),
+    twoFactorUpdatedAt: new Date(),
   });
 
   return { success: true, recoveryCodes };
@@ -222,6 +224,7 @@ export async function disableTwoFactor(serviceProviderId, code) {
     twoFactorMethod: "none",
     twoFactorSecret: null,
     twoFactorRecoveryCodes: null,
+    twoFactorUpdatedAt: new Date(),
   });
 
   return { success: true };
@@ -254,7 +257,10 @@ export async function verifySecondFactor(
   if (consumeRecoveryCode) {
     const remaining = [...setting.twoFactorRecoveryCodes];
     remaining.splice(index, 1);
-    await setting.update({ twoFactorRecoveryCodes: remaining });
+    await setting.update({
+      twoFactorRecoveryCodes: remaining,
+      twoFactorUpdatedAt: new Date(),
+    });
   }
   return true;
 }

@@ -55,6 +55,13 @@ ProviderSetting.init(
       type: DataTypes.STRING,
       allowNull: true,
     },
+    // Only updated when a real 2FA change happens (setup/enable/disable or a
+    // recovery-code use). Ordinary setting changes must not trigger the
+    // 24-hour account-deletion auth lock.
+    twoFactorUpdatedAt: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
     twoFactorRecoveryCodes: {
       type: DataTypes.JSONB,
       allowNull: true,

@@ -82,9 +82,14 @@ const ADMIN_DASHBOARD_TABS = new Set([
   "support-reports",
   "changelog",
   "report",
+  "account-deletions",
 ]);
 
-const SUPER_ADMIN_DASHBOARD_TABS = new Set(["analytics", "documentation"]);
+const SUPER_ADMIN_DASHBOARD_TABS = new Set([
+  "analytics",
+  "documentation",
+  "account-deletions",
+]);
 
 const PROVIDER_DASHBOARD_TABS = new Set([
   "getting-started",
@@ -263,6 +268,7 @@ const normalizeLink = (link, userType) => {
 
 const linkTypeFor = (link) => {
   if (!link) return null;
+  if (link.includes("/account-deletions")) return "account";
   if (link.includes("/orders")) return "order";
   if (link.includes("/disputes")) return "dispute";
   if (link.includes("/messages")) return "message";

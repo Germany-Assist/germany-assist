@@ -49,6 +49,7 @@ import {
   initialsOf,
 } from "../../profile/profileUi";
 import ProviderEditModal from "../../profile/ProviderEditModal";
+import AccountDeletionSection from "../../profile/AccountDeletionSection";
 import { useSnack } from "../ui";
 import useProviderOnboarding from "../useProviderOnboarding";
 
@@ -968,6 +969,8 @@ export default function Profile() {
           )}
         </div>
       </div>
+
+      <AccountDeletionSection role={profile?.role || "client"} />
 
       <ProviderEditModal
         open={editOpen}

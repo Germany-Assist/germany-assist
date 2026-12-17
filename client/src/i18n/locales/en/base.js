@@ -334,6 +334,28 @@ const messages = {
   "common.notif.category.finance": "Finance",
   "common.notif.category.verification": "Verification",
   "common.notif.category.system": "System",
+  "common.notif.category.account": "Account",
+  "common.notif.tag.account_deletion": "Account deletion",
+  "common.notif.event.accountDeletion.requested.title":
+    "Account deletion requested",
+  "common.notif.event.accountDeletion.requested.body":
+    "Account deletion request {requestId} was scheduled for a 14-day waiting period.",
+  "common.notif.event.accountDeletion.cancelled.title":
+    "Account deletion cancelled",
+  "common.notif.event.accountDeletion.cancelled.body":
+    "Account deletion request {requestId} was cancelled.",
+  "common.notif.event.accountDeletion.cancelledByAdmin.title":
+    "Account deletion cancelled by admin",
+  "common.notif.event.accountDeletion.cancelledByAdmin.body":
+    "Account deletion request {requestId} was cancelled by an administrator.",
+  "common.notif.event.accountDeletion.blocked.title":
+    "Account deletion blocked",
+  "common.notif.event.accountDeletion.blocked.body":
+    "Account deletion request {requestId} was blocked because some preconditions are not clear.",
+  "common.notif.event.accountDeletion.completed.title":
+    "Account deletion completed",
+  "common.notif.event.accountDeletion.completed.body":
+    "Account deletion request {requestId} completed and the account was anonymized.",
   "common.notif.tag.dispute": "Dispute",
   "common.notif.tag.dispute_deadline": "Dispute deadline",
   "common.notif.tag.dispute_updated": "Dispute update",

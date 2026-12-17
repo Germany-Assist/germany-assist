@@ -32,6 +32,7 @@ import {
   ProfileSection,
 } from "../../../profile/profileUi";
 import AdminTwoFactorCard from "./AdminTwoFactorCard";
+import AccountDeletionSection from "../../../profile/AccountDeletionSection";
 
 const AdminProfile = () => {
   const t = useT();
@@ -257,6 +258,8 @@ const AdminProfile = () => {
       </ProfileSection>
 
       <AdminTwoFactorCard />
+
+      <AccountDeletionSection role={profile.role || "admin"} />
     </div>
   );
 };

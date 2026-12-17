@@ -80,7 +80,15 @@ export const providerNavGroups = [
 
 const ADMIN_GROUPS = [
   ["General", "Analytics", "Support reports", "Notifications"],
-  ["Users", "Service Providers", "Service", "Orders", "Events", "Calls"],
+  [
+    "Users",
+    "Account deletions",
+    "Service Providers",
+    "Service",
+    "Orders",
+    "Events",
+    "Calls",
+  ],
   ["Finance"],
   ["Profile", "Changelog", "Documentation", "Report a problem"],
 ];

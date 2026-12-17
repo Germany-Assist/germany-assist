@@ -7,7 +7,13 @@ import {
 import { Select } from "../updatedDashboard/ui";
 import { notificationCategoryLabel } from "./notificationViewModel";
 
-const CATEGORY_OPTIONS = ["orders", "finance", "verification", "system"];
+const CATEGORY_OPTIONS = [
+  "orders",
+  "finance",
+  "verification",
+  "system",
+  "account",
+];
 const PERIOD_OPTIONS = [
   { value: "all", key: "common.notif.filters.allTime", fallback: "All time" },
   { value: "today", key: "common.notif.filters.today", fallback: "Today" },

@@ -327,6 +327,24 @@ const messages = {
   "common.notif.category.finance": "المالية",
   "common.notif.category.verification": "التحقق",
   "common.notif.category.system": "النظام",
+  "common.notif.category.account": "الحساب",
+  "common.notif.tag.account_deletion": "حذف الحساب",
+  "common.notif.event.accountDeletion.requested.title": "طلب حذف الحساب",
+  "common.notif.event.accountDeletion.requested.body":
+    "تمت جدولة طلب حذف الحساب {requestId} لفترة انتظار مدتها 14 يومًا.",
+  "common.notif.event.accountDeletion.cancelled.title": "تم إلغاء حذف الحساب",
+  "common.notif.event.accountDeletion.cancelled.body":
+    "تم إلغاء طلب حذف الحساب {requestId}.",
+  "common.notif.event.accountDeletion.cancelledByAdmin.title":
+    "ألغى المسؤول حذف الحساب",
+  "common.notif.event.accountDeletion.cancelledByAdmin.body":
+    "ألغى أحد المسؤولين طلب حذف الحساب {requestId}.",
+  "common.notif.event.accountDeletion.blocked.title": "تم إيقاف حذف الحساب",
+  "common.notif.event.accountDeletion.blocked.body":
+    "تم إيقاف طلب حذف الحساب {requestId} لأن بعض الشروط لم تُستوفَ.",
+  "common.notif.event.accountDeletion.completed.title": "اكتمل حذف الحساب",
+  "common.notif.event.accountDeletion.completed.body":
+    "اكتمل طلب حذف الحساب {requestId} وأصبح الحساب مجهول الهوية.",
   "common.notif.tag.dispute": "نزاع",
   "common.notif.tag.dispute_deadline": "مهلة النزاع",
   "common.notif.tag.dispute_updated": "تحديث النزاع",

@@ -1,5 +1,5 @@
 // models/Notification.js
-import { Model, DataTypes } from "sequelize";
+import { Model, DataTypes, QueryTypes } from "sequelize";
 import { sequelize } from "../../configs/database.js";
 import {
   NOTIFICATION_CATEGORIES,
@@ -81,6 +81,52 @@ Notification.init(
         if (!notification.tag) notification.tag = inferred.tag;
         if (notification.isUrgent === null || notification.isUrgent === undefined)
           notification.isUrgent = inferred.isUrgent;
+      },
+      // Outgoing notifications stop for accounts deactivated by the
+      // account-deletion grace period (ADR-0007 §4). Account-deletion admin
+      // notifications are unaffected. Suppressed rows are detached from every
+      // recipient scope so they never surface anywhere.
+      async beforeCreate(notification) {
+        if (notification.isAdmin || notification.category === "account") return;
+        let suppressed = false;
+        if (notification.userId) {
+          const rows = await sequelize.query(
+            `SELECT is_deactivated FROM users
+              WHERE id = :id AND deleted_at IS NULL LIMIT 1`,
+            {
+              replacements: { id: notification.userId },
+              type: QueryTypes.SELECT,
+            },
+          );
+          suppressed = Boolean(rows?.[0]?.is_deactivated);
+        }
+        if (!suppressed && notification.serviceProviderId) {
+          const rows = await sequelize.query(
+            `SELECT 1 FROM user_roles ur
+              JOIN users u ON u.id = ur.user_id
+             WHERE ur.related_type = 'ServiceProvider'
+               AND ur.related_id = :providerId
+               AND ur.role IN ('service_provider_root', 'service_provider_rep')
+               AND ur.is_active = true
+               AND u.is_deactivated = true
+               AND u.deleted_at IS NULL
+             LIMIT 1`,
+            {
+              replacements: { providerId: notification.serviceProviderId },
+              type: QueryTypes.SELECT,
+            },
+          );
+          suppressed = rows.length > 0;
+        }
+        if (suppressed) {
+          notification.userId = null;
+          notification.serviceProviderId = null;
+          notification.isRead = true;
+          notification.title = null;
+          notification.message = null;
+          notification.url = null;
+          notification.metadata = null;
+        }
       },
     },
   },

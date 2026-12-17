@@ -514,6 +514,30 @@
       "type": "feature",
       "hash": "cceac13766a53407",
       "baseline": false
+    },
+    "privacy-consent-and-recorded-call-controls": {
+      "date": "2026-12-17",
+      "type": "feature",
+      "hash": "6e55d03b54f42ef8",
+      "baseline": false
+    },
+    "signup-terms-and-age-evidence": {
+      "date": "2026-12-17",
+      "type": "improvement",
+      "hash": "5348a84a3b9a47a4",
+      "baseline": false
+    },
+    "retention-cleanup-and-privacy-gate": {
+      "date": "2026-12-17",
+      "type": "maintenance",
+      "hash": "765ef339fa8f1bd9",
+      "baseline": false
+    },
+    "account-deletion-grace-period": {
+      "date": "2026-12-17",
+      "type": "feature",
+      "hash": "a4c5b73afafa8003",
+      "baseline": false
     }
   },
   "adrs": {
@@ -655,6 +679,27 @@
       "title": "Dashboard Orders for all actors: one order truth, three role lenses",
       "date": "2026-12-17",
       "category": "accessibility",
+      "baseline": false
+    },
+    "docs/adr/engineering/0007-account-deletion-grace-period.md": {
+      "sha": "0429263a022d67b6",
+      "title": "Account deletion with a 14-day grace period, withdrawal gate and admin review",
+      "date": "2026-12-17",
+      "category": "product",
+      "baseline": false
+    },
+    "docs/adr/security/0001-gdpr-compliance-gap-assessment.md": {
+      "sha": "afd5e955bdfe1067",
+      "title": "Local security record",
+      "date": "2026-12-17",
+      "category": "security",
+      "baseline": false
+    },
+    "docs/adr/security/0002-account-deletion-privacy-review.md": {
+      "sha": "f1bc568f32de634f",
+      "title": "Local security record",
+      "date": "2026-12-17",
+      "category": "security",
       "baseline": false
     }
   }

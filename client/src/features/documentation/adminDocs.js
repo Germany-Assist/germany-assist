@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   ShoppingBag,
   UserRound,
+  UserX,
   Users,
   Wallet,
 } from "lucide-react";
@@ -203,6 +204,36 @@ export const adminDocsConfig = {
           ],
           link: { to: "/dashboard/users" },
           noteKey: "admin.docs.users.note",
+        },
+        {
+          id: "account-deletions",
+          icon: UserX,
+          titleKey: "admin.docs.accountDeletions.title",
+          summaryKey: "admin.docs.accountDeletions.summary",
+          steps: [
+            step(
+              "account-deletions-1",
+              "admin.docs.accountDeletions.s1Title",
+              "admin.docs.accountDeletions.s1Text",
+            ),
+            step(
+              "account-deletions-2",
+              "admin.docs.accountDeletions.s2Title",
+              "admin.docs.accountDeletions.s2Text",
+            ),
+            step(
+              "account-deletions-3",
+              "admin.docs.accountDeletions.s3Title",
+              "admin.docs.accountDeletions.s3Text",
+            ),
+            step(
+              "account-deletions-4",
+              "admin.docs.accountDeletions.s4Title",
+              "admin.docs.accountDeletions.s4Text",
+            ),
+          ],
+          link: { to: "/dashboard/account-deletions" },
+          noteKey: "admin.docs.accountDeletions.note",
         },
         {
           id: "providers",

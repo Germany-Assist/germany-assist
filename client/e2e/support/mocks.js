@@ -1984,6 +1984,21 @@ export async function installApiMocks(page, options = {}) {
   const role = options.teamRole
     ? TEAM_ROLE_ALIASES[options.teamRole] || options.role || "guest"
     : options.role || "guest";
+  // Signed-in dashboard/portal specs assume a returning visitor who has
+  // already answered the consent prompt. Guest specs can opt out with
+  // `consent: "undecided"` to exercise the first-visit banner.
+  if (role !== "guest" && options.consent !== "undecided") {
+    await page.addInitScript(() => {
+      try {
+        localStorage.setItem(
+          "ga:analytics:consent:v1",
+          JSON.stringify({ analytics: false, marketing: false, version: "1" }),
+        );
+      } catch {
+        // Storage may be unavailable; consent defaults remain untouched.
+      }
+    });
+  }
   const twoFactor = Boolean(options.twoFactor);
   const adminTwoFactorState = {
     enabled: Boolean(options.adminTwoFactor),
@@ -2108,6 +2123,8 @@ export async function installApiMocks(page, options = {}) {
     ) {
       return "finance";
     }
+    if (raw === "account") return "account";
+    if (/account-deletion|account_deletion/.test(text)) return "account";
     const linkType = String(item?.linkType || "").trim().toLowerCase();
     if (linkType === "finance") return "finance";
     if (linkType === "verification") return "verification";
@@ -2146,7 +2163,9 @@ export async function installApiMocks(page, options = {}) {
           continue;
         }
         if (
-          ["orders", "finance", "verification", "system"].includes(token) &&
+          ["orders", "finance", "verification", "system", "account"].includes(
+            token,
+          ) &&
           !categories.includes(token)
         ) {
           categories.push(token);
@@ -2173,6 +2192,7 @@ export async function installApiMocks(page, options = {}) {
       finance: 0,
       verification: 0,
       system: 0,
+      account: 0,
     };
     let unread = 0;
     visible.forEach((item) => {
@@ -2328,6 +2348,255 @@ export async function installApiMocks(page, options = {}) {
       const rightTime = new Date(right.createdAt).getTime() || 0;
       return rightTime - leftTime;
     });
+
+  // Account deletion (self-service grace period + admin review).
+  const ACCOUNT_DELETION_GRACE_DAYS = 14;
+  const ACCOUNT_DELETION_GRACE_HOURS = 336;
+  const ACCOUNT_DELETION_GRACE_MS =
+    ACCOUNT_DELETION_GRACE_HOURS * 60 * 60 * 1000;
+  const ACCOUNT_DELETION_PHRASES = {
+    en: "DELETE MY ACCOUNT",
+    de: "MEIN KONTO LÖSCHEN",
+    ar: "حذف حسابي",
+  };
+  const ACCOUNT_DELETION_REASONS = [
+    "no_longer_needed",
+    "privacy_concern",
+    "too_expensive",
+    "switched_service",
+    "other",
+  ];
+  const ACCOUNT_DELETION_ACTIVE_STATUSES = ["scheduled", "blocked"];
+  const accountDeletionLog = Array.isArray(options.accountDeletionLog)
+    ? options.accountDeletionLog
+    : null;
+  const adminAccountDeletionLog = Array.isArray(
+    options.adminAccountDeletionLog,
+  )
+    ? options.adminAccountDeletionLog
+    : null;
+  const logAccountDeletion = (entry) => {
+    if (accountDeletionLog) accountDeletionLog.push(clone(entry));
+  };
+  const logAdminAccountDeletion = (entry) => {
+    if (adminAccountDeletionLog) adminAccountDeletionLog.push(clone(entry));
+  };
+  const isActiveDeletionRequest = (request) =>
+    Boolean(
+      request &&
+        ACCOUNT_DELETION_ACTIVE_STATUSES.includes(String(request.status || "")),
+    );
+  const isAdminAccountDeletion = isAdminRole;
+  const isSignedInMockUser = role !== "guest" && options.authenticated !== false;
+  const accountDeletionIso = (offsetMs = 0) =>
+    new Date(Date.now() + offsetMs).toISOString();
+  const normaliseDeletionRequest = (raw, defaults = {}) => {
+    if (!raw || typeof raw !== "object") return null;
+    const source = clone(raw);
+    const requestedAt =
+      source.requestedAt || defaults.requestedAt || accountDeletionIso(0);
+    const requestedTime = new Date(requestedAt).getTime();
+    const scheduledFor =
+      source.scheduledFor ||
+      defaults.scheduledFor ||
+      new Date(
+        (Number.isFinite(requestedTime) ? requestedTime : Date.now()) +
+          ACCOUNT_DELETION_GRACE_MS,
+      ).toISOString();
+    const status = source.status || defaults.status || "scheduled";
+    const active = ACCOUNT_DELETION_ACTIVE_STATUSES.includes(status);
+    const scheduledTime = new Date(scheduledFor).getTime();
+    const computedRemaining =
+      active && Number.isFinite(scheduledTime)
+        ? Math.max(0, scheduledTime - Date.now())
+        : 0;
+    return {
+      ...source,
+      id: source.id || defaults.id || "adr_self_1",
+      status,
+      reasonCategory:
+        source.reasonCategory ?? defaults.reasonCategory ?? null,
+      reasonText: source.reasonText ?? defaults.reasonText ?? null,
+      requestedAt,
+      scheduledFor,
+      blockedAt: source.blockedAt ?? null,
+      blockedReason: source.blockedReason ?? null,
+      cancelledAt: source.cancelledAt ?? null,
+      cancelledBy: source.cancelledBy ?? null,
+      cancelledByAdminId: source.cancelledByAdminId ?? null,
+      completedAt: source.completedAt ?? null,
+      adminNote: source.adminNote ?? null,
+      adminNotes: Array.isArray(source.adminNotes)
+        ? clone(source.adminNotes)
+        : [],
+      reminderSentAt: source.reminderSentAt ?? null,
+      timeRemainingMs:
+        source.timeRemainingMs !== undefined &&
+        source.timeRemainingMs !== null
+          ? source.timeRemainingMs
+          : computedRemaining,
+      createdAt: source.createdAt || requestedAt,
+      updatedAt: source.updatedAt || requestedAt,
+    };
+  };
+  let currentDeletionRequest = normaliseDeletionRequest(
+    options.accountDeletion,
+    { id: "adr_self_1" },
+  );
+  const defaultPrecheckPayload = () => ({
+    eligibility: {
+      canRequest: true,
+      adminExcluded: false,
+      recentAuthLockUntil: null,
+    },
+    blockers: [],
+    availableBalance: 0,
+    currency: "eur",
+    financeLink: null,
+    finalBalanceWithdrawal: {
+      eligible: false,
+      amount: 0,
+      currency: "eur",
+      canWithdraw: false,
+    },
+    currentRequest: null,
+    reAuth: {
+      requiresPassword: true,
+      requiresEmailCode: false,
+      requiresTotp: false,
+    },
+  });
+  const configuredAccountDeletionPrecheck = () => {
+    const base = defaultPrecheckPayload();
+    const raw =
+      options.accountDeletionPrecheck &&
+      typeof options.accountDeletionPrecheck === "object"
+        ? clone(options.accountDeletionPrecheck)
+        : {};
+    const blockers = Array.isArray(raw.blockers)
+      ? clone(raw.blockers)
+      : base.blockers;
+    const eligibility = {
+      ...base.eligibility,
+      ...(raw.eligibility && typeof raw.eligibility === "object"
+        ? clone(raw.eligibility)
+        : {}),
+    };
+    if (raw.eligibility?.canRequest === undefined) {
+      eligibility.canRequest =
+        blockers.length === 0 && !eligibility.adminExcluded;
+    }
+    return {
+      ...base,
+      ...raw,
+      eligibility,
+      blockers,
+      finalBalanceWithdrawal: {
+        ...base.finalBalanceWithdrawal,
+        ...(raw.finalBalanceWithdrawal &&
+        typeof raw.finalBalanceWithdrawal === "object"
+          ? clone(raw.finalBalanceWithdrawal)
+          : {}),
+      },
+      reAuth: {
+        ...base.reAuth,
+        ...(raw.reAuth && typeof raw.reAuth === "object"
+          ? clone(raw.reAuth)
+          : {}),
+      },
+    };
+  };
+  const currentAccountDeletionPrecheck = () => {
+    const configured = configuredAccountDeletionPrecheck();
+    return {
+      ...configured,
+      currentRequest: currentDeletionRequest
+        ? clone(currentDeletionRequest)
+        : configured.currentRequest ?? null,
+    };
+  };
+  const seedAccountDeletionTime = Date.now();
+  const seedDeletionRequestedAt = new Date(
+    seedAccountDeletionTime - 2 * 24 * 60 * 60 * 1000,
+  ).toISOString();
+  const seedDeletionScheduledFor = new Date(
+    seedAccountDeletionTime + 12 * 24 * 60 * 60 * 1000,
+  ).toISOString();
+  const normaliseAdminDeletionRow = (raw, index) => {
+    const source = raw && typeof raw === "object" ? clone(raw) : {};
+    const id = source.id || `adr_admin_${index + 1}`;
+    const baseRequest = normaliseDeletionRequest(
+      {
+        ...source,
+        id,
+        requestedAt: source.requestedAt || seedDeletionRequestedAt,
+        scheduledFor: source.scheduledFor || seedDeletionScheduledFor,
+      },
+      { id },
+    );
+    const user =
+      source.user && typeof source.user === "object"
+        ? clone(source.user)
+        : {
+            id: `usr_admin_${index + 1}`,
+            name: source.userName || source.email || "Unknown user",
+            email: source.email || null,
+            role: source.role || "client",
+          };
+    const blockers = Array.isArray(source.blockers)
+      ? clone(source.blockers)
+      : [];
+    const related =
+      source.related && typeof source.related === "object"
+        ? clone(source.related)
+        : {};
+    return {
+      ...baseRequest,
+      user,
+      blockers,
+      blockersCount:
+        typeof source.blockersCount === "number"
+          ? source.blockersCount
+          : blockers.length,
+      auditHistory: Array.isArray(source.auditHistory)
+        ? clone(source.auditHistory)
+        : [],
+      related: {
+        user: related.user ? clone(related.user) : clone(user),
+        withdrawals: Array.isArray(related.withdrawals)
+          ? clone(related.withdrawals)
+          : [],
+        orders: Array.isArray(related.orders) ? clone(related.orders) : [],
+      },
+    };
+  };
+  const adminAccountDeletionRows = Array.isArray(options.accountDeletionAdmin)
+    ? options.accountDeletionAdmin.map((row, index) =>
+        normaliseAdminDeletionRow(row, index),
+      )
+    : [];
+  const adminDeletionRemainingMs = (row) => {
+    if (!row || row.status !== "scheduled") return 0;
+    const target = row.scheduledFor
+      ? new Date(row.scheduledFor).getTime()
+      : Number.NaN;
+    return Number.isFinite(target) ? Math.max(0, target - Date.now()) : 0;
+  };
+  const adminDeletionRowPayload = (row) => {
+    const payload = clone(row);
+    payload.timeRemainingMs = adminDeletionRemainingMs(row);
+    payload.blockersCount =
+      typeof payload.blockersCount === "number" && payload.blockers.length === 0
+        ? payload.blockersCount
+        : Array.isArray(payload.blockers)
+          ? payload.blockers.length
+          : 0;
+    return payload;
+  };
+  const findAdminDeletionRow = (rawId) =>
+    adminAccountDeletionRows.find(
+      (row) => String(row.id) === String(rawId),
+    ) || null;
 
   const addedTimelinePosts = [];
   const addedTimelineComments = [];
@@ -2617,6 +2886,11 @@ export async function installApiMocks(page, options = {}) {
   await page.route("**/api/**", async (route) => {
     const request = route.request();
     const url = new URL(request.url());
+    // The glob also matches dev-server module URLs such as /src/api/client.js.
+    // Only API calls under /api/ belong to these mocks.
+    if (url.pathname !== "/api" && !url.pathname.startsWith("/api/")) {
+      return route.continue();
+    }
     const path = url.pathname.replace(/^\/api/, "");
     const method = request.method();
 
@@ -4465,7 +4739,32 @@ export async function installApiMocks(page, options = {}) {
     ) {
       return json(route, { success: true });
     }
-    if (path === "/payouts/provider/withdrawals") return routeList(route, []);
+    if (path === "/payouts/provider/withdrawals") {
+      if (method === "POST") {
+        const payload = request.postDataJSON() || {};
+        if (payload.isFinalBalance === true) {
+          logAccountDeletion({ type: "final-withdrawal", payload });
+          const amount = Number(payload.amount);
+          const timestamp = new Date().toISOString();
+          const withdrawal = {
+            id: `wd_final_${Date.now()}`,
+            serviceProviderId: teamProvider.id,
+            amount: Number.isFinite(amount) ? amount : 0,
+            currency: configuredAccountDeletionPrecheck().currency || "eur",
+            status: "requested",
+            destination: null,
+            reference: null,
+            payoutReference: null,
+            adminNote: null,
+            isFinalBalance: true,
+            createdAt: timestamp,
+            updatedAt: timestamp,
+          };
+          return json(route, withdrawal, 201);
+        }
+      }
+      return routeList(route, []);
+    }
     if (path === "/settings/provider" || path === "/settings/provider/security") {
       if (options.failProviderSettings) {
         return json(route, { message: "Settings unavailable" }, 500);
@@ -4832,6 +5131,458 @@ export async function installApiMocks(page, options = {}) {
       return json(route, { success: true, updated });
     }
     if (path.startsWith("/notification/")) return json(route, { success: true });
+
+    // Account deletion: self-service grace period, precheck and cancellation
+    if (
+      (path === "/user/account-deletion" ||
+        path === "/user/account-deletion/") &&
+      method === "GET"
+    ) {
+      if (!isSignedInMockUser) {
+        return json(route, { success: false, message: "Unauthorized" }, 401);
+      }
+      const request = currentDeletionRequest
+        ? clone(currentDeletionRequest)
+        : null;
+      return json(route, {
+        success: true,
+        data: {
+          request,
+          gracePeriodDays: ACCOUNT_DELETION_GRACE_DAYS,
+          gracePeriodHours: ACCOUNT_DELETION_GRACE_HOURS,
+          deactivated: isActiveDeletionRequest(request),
+        },
+      });
+    }
+    if (
+      (path === "/user/account-deletion/precheck" ||
+        path === "/user/account-deletion/precheck/") &&
+      method === "GET"
+    ) {
+      if (!isSignedInMockUser) {
+        return json(route, { success: false, message: "Unauthorized" }, 401);
+      }
+      return json(route, {
+        success: true,
+        data: currentAccountDeletionPrecheck(),
+      });
+    }
+    if (
+      (path === "/user/account-deletion/reauth-code" ||
+        path === "/user/account-deletion/reauth-code/") &&
+      method === "POST"
+    ) {
+      if (!isSignedInMockUser) {
+        return json(route, { success: false, message: "Unauthorized" }, 401);
+      }
+      const payload = request.postDataJSON() || {};
+      logAccountDeletion({ type: "reauth-code", payload });
+      return json(route, {
+        success: true,
+        message: "Verification code sent to your email.",
+      });
+    }
+    if (
+      (path === "/user/account-deletion/cancel" ||
+        path === "/user/account-deletion/cancel/") &&
+      method === "POST"
+    ) {
+      if (!isSignedInMockUser) {
+        return json(route, { success: false, message: "Unauthorized" }, 401);
+      }
+      const payload = request.postDataJSON() || {};
+      logAccountDeletion({ type: "cancel", payload });
+      if (!isActiveDeletionRequest(currentDeletionRequest)) {
+        return json(
+          route,
+          { success: false, message: "No active account deletion request" },
+          404,
+        );
+      }
+      const timestamp = new Date().toISOString();
+      const cancelled = normaliseDeletionRequest({
+        ...currentDeletionRequest,
+        status: "cancelled",
+        cancelledAt: timestamp,
+        cancelledBy: "user",
+        updatedAt: timestamp,
+        timeRemainingMs: 0,
+      });
+      currentDeletionRequest = null;
+      return json(route, { success: true, data: clone(cancelled) });
+    }
+    if (
+      (path === "/user/account-deletion" ||
+        path === "/user/account-deletion/") &&
+      method === "POST"
+    ) {
+      if (!isSignedInMockUser) {
+        return json(route, { success: false, message: "Unauthorized" }, 401);
+      }
+      if (isAdminAccountDeletion) {
+        return json(
+          route,
+          {
+            success: false,
+            code: "ADMIN_NOT_ELIGIBLE",
+            message:
+              "Administrator accounts cannot use self-service account deletion.",
+          },
+          403,
+        );
+      }
+      const payload = request.postDataJSON() || {};
+      logAccountDeletion({ type: "submit", payload });
+      const locale = ["en", "de", "ar"].includes(payload.locale)
+        ? payload.locale
+        : "en";
+      const reasonCategory =
+        typeof payload.reasonCategory === "string"
+          ? payload.reasonCategory.trim()
+          : "";
+      const reasonText =
+        typeof payload.reasonText === "string" ? payload.reasonText.trim() : "";
+      const confirmationPhrase =
+        typeof payload.confirmationPhrase === "string"
+          ? payload.confirmationPhrase.trim()
+          : "";
+      const precheck = configuredAccountDeletionPrecheck();
+      if (!ACCOUNT_DELETION_REASONS.includes(reasonCategory)) {
+        return json(
+          route,
+          { success: false, message: "Invalid reason category" },
+          422,
+        );
+      }
+      if (reasonCategory === "other" && !reasonText) {
+        return json(
+          route,
+          { success: false, message: "Please describe your reason" },
+          422,
+        );
+      }
+      if (reasonText.length > 500) {
+        return json(
+          route,
+          {
+            success: false,
+            message: "Reason text must be 500 characters or fewer",
+          },
+          422,
+        );
+      }
+      if (
+        !confirmationPhrase ||
+        confirmationPhrase !==
+          (ACCOUNT_DELETION_PHRASES[locale] ||
+            ACCOUNT_DELETION_PHRASES.en)
+      ) {
+        return json(
+          route,
+          {
+            success: false,
+            message: "Please type the exact confirmation phrase.",
+          },
+          422,
+        );
+      }
+      const acknowledgements = payload.acknowledgements;
+      if (
+        !acknowledgements ||
+        acknowledgements.gracePeriod !== true ||
+        acknowledgements.immediateDeactivation !== true ||
+        acknowledgements.financialRecordsRetained !== true
+      ) {
+        return json(
+          route,
+          { success: false, message: "All acknowledgements must be accepted" },
+          422,
+        );
+      }
+      if (
+        precheck.reAuth.requiresPassword &&
+        (typeof payload.password !== "string" || !payload.password)
+      ) {
+        return json(
+          route,
+          { success: false, message: "Enter your current password." },
+          422,
+        );
+      }
+      if (
+        precheck.reAuth.requiresEmailCode &&
+        (typeof payload.emailCode !== "string" || !payload.emailCode.trim())
+      ) {
+        return json(
+          route,
+          { success: false, message: "Enter the email verification code." },
+          422,
+        );
+      }
+      if (
+        precheck.reAuth.requiresTotp &&
+        (typeof payload.totpCode !== "string" ||
+          !/^\d{6}$/.test(payload.totpCode.trim()))
+      ) {
+        return json(
+          route,
+          { success: false, message: "Enter a valid authenticator code." },
+          422,
+        );
+      }
+      if (isActiveDeletionRequest(currentDeletionRequest)) {
+        return json(route, {
+          success: true,
+          duplicate: true,
+          data: clone(currentDeletionRequest),
+        });
+      }
+      if (precheck.blockers.length > 0) {
+        return json(
+          route,
+          {
+            success: false,
+            message: "Resolve the blockers below before requesting deletion.",
+            blockers: precheck.blockers,
+          },
+          409,
+        );
+      }
+      const timestamp = new Date();
+      const requestedAt = timestamp.toISOString();
+      const scheduledFor = new Date(
+        timestamp.getTime() + ACCOUNT_DELETION_GRACE_MS,
+      ).toISOString();
+      const created = normaliseDeletionRequest(
+        {
+          id: `adr_self_${Date.now()}`,
+          status: "scheduled",
+          reasonCategory,
+          reasonText,
+          requestedAt,
+          scheduledFor,
+          timeRemainingMs: ACCOUNT_DELETION_GRACE_MS,
+          createdAt: requestedAt,
+          updatedAt: requestedAt,
+        },
+        { id: "adr_self_new" },
+      );
+      currentDeletionRequest = created;
+      return json(route, { success: true, data: clone(created) }, 201);
+    }
+
+    // Account deletion: admin queue and detail actions
+    if (
+      (path === "/admin/account-deletions" ||
+        path === "/admin/account-deletions/") &&
+      method === "GET"
+    ) {
+      if (!isAdminAccountDeletion) {
+        return json(route, { success: false, message: "Improper Role" }, 403);
+      }
+      const statusFilter = (url.searchParams.get("status") || "").trim();
+      const search = (url.searchParams.get("search") || "")
+        .trim()
+        .toLowerCase();
+      const page = Math.max(Number(url.searchParams.get("page")) || 1, 1);
+      const limit = Math.min(
+        Math.max(Number(url.searchParams.get("limit")) || 20, 1),
+        100,
+      );
+      const counts = {
+        scheduled: 0,
+        blocked: 0,
+        completed: 0,
+        cancelled: 0,
+      };
+      adminAccountDeletionRows.forEach((row) => {
+        if (Object.prototype.hasOwnProperty.call(counts, row.status)) {
+          counts[row.status] += 1;
+        }
+      });
+      const filtered = adminAccountDeletionRows.filter((row) => {
+        if (
+          statusFilter &&
+          statusFilter !== "all" &&
+          row.status !== statusFilter
+        ) {
+          return false;
+        }
+        if (!search) return true;
+        const haystack = [
+          row.id,
+          row.user?.name,
+          row.user?.email,
+          row.reasonText,
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+        return haystack.includes(search);
+      });
+      const start = (page - 1) * limit;
+      const rows = filtered
+        .slice(start, start + limit)
+        .map(adminDeletionRowPayload);
+      return json(route, {
+        success: true,
+        data: rows,
+        meta: {
+          page,
+          limit,
+          total: filtered.length,
+          totalPages: Math.max(Math.ceil(filtered.length / limit), 1),
+          counts,
+        },
+      });
+    }
+    if (
+      /^\/admin\/account-deletions\/[^/]+\/note$/.test(path) &&
+      method === "POST"
+    ) {
+      if (!isAdminAccountDeletion) {
+        return json(route, { success: false, message: "Improper Role" }, 403);
+      }
+      const id = decodeURIComponent(path.split("/")[3]);
+      const payload = request.postDataJSON() || {};
+      logAdminAccountDeletion({ type: "note", id, payload });
+      const row = findAdminDeletionRow(id);
+      if (!row) {
+        return json(
+          route,
+          { success: false, message: "Account deletion request not found" },
+          404,
+        );
+      }
+      const note = typeof payload.note === "string" ? payload.note.trim() : "";
+      if (!note || note.length > 1000) {
+        return json(
+          route,
+          {
+            success: false,
+            message: "Note is required and must be 1000 characters or fewer",
+          },
+          422,
+        );
+      }
+      const timestamp = new Date().toISOString();
+      const adminId = profile.id ?? 1;
+      const existingNotes = Array.isArray(row.adminNotes)
+        ? clone(row.adminNotes)
+        : [];
+      const noteEntry = { note, adminId, createdAt: timestamp };
+      row.adminNotes = [...existingNotes, noteEntry];
+      row.adminNote = note;
+      row.updatedAt = timestamp;
+      row.auditHistory = [
+        ...(Array.isArray(row.auditHistory) ? row.auditHistory : []),
+        {
+          id: `audit_note_${Date.now()}`,
+          action: "ACCOUNT_DELETION_NOTE_ADDED",
+          reason: note,
+          actorType: profile.role === "super_admin" ? "super_admin" : "admin",
+          actorId: adminId,
+          oldValue: { adminNotes: existingNotes },
+          newValue: { adminNotes: row.adminNotes },
+          entityType: "account_deletion_request",
+          entityId: row.id,
+          createdAt: timestamp,
+        },
+      ];
+      return json(route, { success: true, data: clone(row) });
+    }
+    if (
+      /^\/admin\/account-deletions\/[^/]+\/cancel$/.test(path) &&
+      method === "POST"
+    ) {
+      if (!isAdminAccountDeletion) {
+        return json(route, { success: false, message: "Improper Role" }, 403);
+      }
+      const id = decodeURIComponent(path.split("/")[3]);
+      const payload = request.postDataJSON() || {};
+      logAdminAccountDeletion({ type: "cancel", id, payload });
+      const row = findAdminDeletionRow(id);
+      if (!row) {
+        return json(
+          route,
+          { success: false, message: "Account deletion request not found" },
+          404,
+        );
+      }
+      const note = typeof payload.note === "string" ? payload.note.trim() : "";
+      if (!note || note.length > 1000) {
+        return json(
+          route,
+          {
+            success: false,
+            message: "Note is required and must be 1000 characters or fewer",
+          },
+          422,
+        );
+      }
+      if (!isActiveDeletionRequest(row)) {
+        return json(
+          route,
+          {
+            success: false,
+            message: "This request can no longer be cancelled.",
+          },
+          409,
+        );
+      }
+      const timestamp = new Date().toISOString();
+      const adminId = profile.id ?? 1;
+      const previousStatus = row.status;
+      row.status = "cancelled";
+      row.cancelledAt = timestamp;
+      row.cancelledBy = "admin";
+      row.cancelledByAdminId = adminId;
+      row.adminNote = note;
+      row.blockers = [];
+      row.blockersCount = 0;
+      row.timeRemainingMs = 0;
+      row.updatedAt = timestamp;
+      row.auditHistory = [
+        ...(Array.isArray(row.auditHistory) ? row.auditHistory : []),
+        {
+          id: `audit_cancel_${Date.now()}`,
+          action: "ACCOUNT_DELETION_CANCELLED_BY_ADMIN",
+          reason: note,
+          actorType: profile.role === "super_admin" ? "super_admin" : "admin",
+          actorId: adminId,
+          oldValue: { status: previousStatus },
+          newValue: { status: "cancelled" },
+          entityType: "account_deletion_request",
+          entityId: row.id,
+          createdAt: timestamp,
+        },
+      ];
+      return json(route, {
+        success: true,
+        data: adminDeletionRowPayload(row),
+      });
+    }
+    if (
+      /^\/admin\/account-deletions\/[^/]+$/.test(path) &&
+      method === "GET"
+    ) {
+      if (!isAdminAccountDeletion) {
+        return json(route, { success: false, message: "Improper Role" }, 403);
+      }
+      const id = decodeURIComponent(path.split("/").pop());
+      const row = findAdminDeletionRow(id);
+      if (!row) {
+        return json(
+          route,
+          { success: false, message: "Account deletion request not found" },
+          404,
+        );
+      }
+      return json(route, {
+        success: true,
+        data: adminDeletionRowPayload(row),
+      });
+    }
 
     // Support reports: reporter composer, reporter history and admin queue
     if ((path === "/reports" || path === "/reports/") && method === "POST") {

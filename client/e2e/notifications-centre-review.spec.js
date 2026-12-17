@@ -107,6 +107,7 @@ const categoryCountsFor = (items) => {
     finance: 0,
     verification: 0,
     system: 0,
+    account: 0,
   };
   for (const item of items) {
     const category = String(item?.category || "").trim().toLowerCase();
@@ -783,6 +784,7 @@ test("counts, URL-backed filters, urgent intersection and reload/back restore st
     "finance",
     "verification",
     "system",
+    "account",
   ]);
   expect(categoryOptions.map((option) => option.text)).toEqual([
     "All categories (4)",
@@ -790,6 +792,7 @@ test("counts, URL-backed filters, urgent intersection and reload/back restore st
     "Finance (1)",
     "Verification (0)",
     "System (0)",
+    "Account (0)",
   ]);
   expect(
     categoryOptions.some(

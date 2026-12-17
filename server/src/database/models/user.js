@@ -96,6 +96,14 @@ User.init(
       defaultValue: false,
     },
 
+    // Set while an account-deletion request is inside its grace period (or
+    // blocked awaiting resolution). The user can still sign in to cancel.
+    isDeactivated: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
+
     // Incremented on password change, password reset and logout to revoke
     // outstanding refresh tokens. Existing tokens without a `tv` claim map to
     // version 0 so deploying this column does not log every session out.

@@ -50,6 +50,7 @@ export const getCounts = async (recipientFilters) => {
     finance: 0,
     verification: 0,
     system: 0,
+    account: 0,
   };
   let unread = 0;
 

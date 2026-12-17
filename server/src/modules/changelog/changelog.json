@@ -2,6 +2,115 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "account-deletion-grace-period",
+      "date": "2026-12-17",
+      "type": "feature",
+      "title": "People can request account deletion with a 14-day grace period and financial safeguards",
+      "summary": "Clients and service providers can delete their account from Profile after a fixed 14-day waiting period. The account is deactivated immediately, money and open obligations must be settled first, and admins get a dedicated review queue and notifications.",
+      "highlights": [
+        "Profile now has a Danger zone with a four-step deletion flow: reason, financial and obligation blockers, typed confirmation with re-authentication (password, email code for Google-only accounts or TOTP when 2FA is on), and final review.",
+        "Deletion is blocked server-side while a provider still has an available balance, a requested or processing withdrawal, open orders or disputes, pending earnings, or active organisation members, services or events; clients are blocked while they have open orders or disputes, and recent password or 2FA changes add a 24-hour lock.",
+        "Providers with a balance below €50 can request a final-balance withdrawal for the full amount from the deletion flow; deletion stays blocked until that withdrawal is paid.",
+        "Accepting a request deactivates the account immediately, pauses public services and blocks new orders, chats, bookings and events, while the user can still sign in, see a persistent dashboard banner with the exact deletion date and cancel at any time.",
+        "An hourly worker re-checks blockers, marks requests blocked when new obligations appear, and after 14 days anonymizes profile and private content while keeping financial and audit records pseudonymized for legal retention; confirmation, reminder, cancellation and completion emails are localized.",
+        "Admins and super admins get a new Account deletions dashboard (/dashboard/account-deletions) with scheduled, blocked, completed and cancelled queues, blocker and audit detail, related user/withdrawal/order links, a required-note cancel action and internal notes, plus account-category notifications; admins cannot shorten or execute a deletion.",
+        "Admin and provider guides plus EN, DE and AR copy document the flow, and API and browser tests cover blockers, re-authentication, the worker, anonymization, admin guards and the dashboard."
+      ],
+      "where": [
+        {
+          "label": "Profile",
+          "to": "/dashboard/profile"
+        },
+        {
+          "label": "Account deletions",
+          "to": "/dashboard/account-deletions"
+        },
+        {
+          "label": "Finance",
+          "to": "/dashboard/finance"
+        },
+        {
+          "label": "Admin documentation",
+          "to": "/dashboard/documentation"
+        },
+        {
+          "label": "Provider guide",
+          "to": "/dashboard/guide"
+        }
+      ],
+      "actors": [
+        "client",
+        "service_provider_root",
+        "service_provider_rep",
+        "admin",
+        "super_admin"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Account deletion service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/accountDeletion/accountDeletion.service.js"
+        },
+        {
+          "label": "Account deletion constants",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/accountDeletion/accountDeletion.constants.js"
+        },
+        {
+          "label": "Account deletion routes",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/accountDeletion/accountDeletion.routes.js"
+        },
+        {
+          "label": "Account deletion worker",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/cron/accountDeletion.cron.js"
+        },
+        {
+          "label": "Account deletion migration",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/database/migrations/versions/0015_account_deletion_requests.js"
+        },
+        {
+          "label": "Account deletion request model",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/database/models/accountDeletionRequest.js"
+        },
+        {
+          "label": "Profile danger zone",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/profile/AccountDeletionSection.jsx"
+        },
+        {
+          "label": "Deletion dialog",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/profile/AccountDeletionDialog.jsx"
+        },
+        {
+          "label": "Dashboard deletion banner",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/profile/AccountDeletionBanner.jsx"
+        },
+        {
+          "label": "Admin account deletions dashboard",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/admin/AdminAccountDeletions.jsx"
+        },
+        {
+          "label": "Admin account deletion detail",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/admin/AdminAccountDeletionDetail.jsx"
+        },
+        {
+          "label": "Admin documentation",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/documentation/adminDocs.js"
+        },
+        {
+          "label": "API tests",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/tests/routes/accountDeletion.e2e.test.js"
+        },
+        {
+          "label": "Browser tests",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/e2e/account-deletion.spec.js"
+        }
+      ]
+    },
+    {
       "id": "orders-dashboard-one-truth-role-lenses",
       "date": "2026-12-17",
       "type": "feature",

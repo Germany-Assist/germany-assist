@@ -1518,6 +1518,133 @@
       "userMessages": 1
     },
     {
+      "id": "ses_d7ce1005effea0gi1wigppxzxQ",
+      "date": "2026-12-17",
+      "updatedDate": "2026-12-17",
+      "topic": "Google signup role selection bug",
+      "fingerprint": "bfb5166daeb82b636f9b",
+      "categories": [
+        "security",
+        "deployment"
+      ],
+      "requirements": [
+        "Make sure users cannot use the platfrom until they have chosen a certain role"
+      ],
+      "outcome": "I investigated staging (deployed at 3d4fba1) and the account [email removed].",
+      "userMessages": 2
+    },
+    {
+      "id": "ses_d7ce84d70ffeGB65vu0lncZzSf",
+      "date": "2026-12-17",
+      "updatedDate": "2026-12-17",
+      "topic": "OpenCode LSP plugin failure",
+      "fingerprint": "3d1007227c2bb2a41b68",
+      "categories": [
+        "deployment"
+      ],
+      "requirements": [
+        "Error: Plugin must export a default definition with an id and an effect or setup function.",
+        "If the server logs are not accessible from this session, say so and ask for the matching log entry; do not infer the cause from the reference alone.",
+        "Inspect the relevant project and global OpenCode configuration, startup or loading behavior, required environment variables or credentials, dependencies, and logs.",
+        "Identify the root cause and recommend a fix."
+      ],
+      "outcome": "Removed the \"lsp\" plugin entry from ~/.config/opencode/opencode.jsonc.",
+      "userMessages": 2
+    },
+    {
+      "id": "ses_d7ce9cc06ffeuMIArLSaoSkhBB",
+      "date": "2026-12-17",
+      "updatedDate": "2026-12-17",
+      "topic": "Act on ADR 0002-account-deletion-privacy-review",
+      "fingerprint": "dab0f78bd3bad3f71130",
+      "categories": [
+        "deployment",
+        "truthfulness",
+        "verification"
+      ],
+      "requirements": [
+        "Reconcile their work, run the required checks, and",
+        "complete the repository workflow required by AGENTS.md.",
+        "If you cannot complete it, mark it failed with a short reason:",
+        "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
+      ],
+      "outcome": "Local verification so far:",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d7cfc1b7cffeZbJsoUlR31UDTX",
+      "date": "2026-12-17",
+      "updatedDate": "2026-12-17",
+      "topic": "Act on ADR 0001-gdpr-compliance-gap-assessment",
+      "fingerprint": "1af5b8014971d578a3a1",
+      "categories": [
+        "deployment",
+        "events"
+      ],
+      "requirements": [
+        "Reconcile their work, run the required checks, and",
+        "complete the repository workflow required by AGENTS.md.",
+        "If you cannot complete it, mark it failed with a short reason:",
+        "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
+      ],
+      "outcome": "Analytics/consent slice is complete: query strings/fragments stripped in client and server paths, stored-path audit/purge helper, server events gated on active consent, consent rows linked to userId with purpose/version, no IDs before consent, withdrawal clears identifiers,…",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d7d0e6afbffe2iTUT2Eb3lCCb6",
+      "date": "2026-12-17",
+      "updatedDate": "2026-12-17",
+      "topic": "Act on ADR 0007-account-deletion-grace-period",
+      "fingerprint": "7235aea655bb6ebb7da1",
+      "categories": [
+        "deployment",
+        "profile",
+        "verification"
+      ],
+      "requirements": [
+        "Reconcile their work, run the required checks, and",
+        "complete the repository workflow required by AGENTS.md.",
+        "If you cannot complete it, mark it failed with a short reason:",
+        "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
+      ],
+      "outcome": "Full verification results so far:",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d7d100689ffetxkuDAuXJzwhB7",
+      "date": "2026-12-17",
+      "updatedDate": "2026-12-17",
+      "topic": "GDPR compliance requirements ADR",
+      "fingerprint": "083eacb4dea10be4626c",
+      "categories": [
+        "design"
+      ],
+      "requirements": [
+        "Make sure it goes through all the GDPR requirements and that it is thought throw"
+      ],
+      "outcome": "Created the local ADR at:",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d7d10e950ffeLm8Z0ce4zdjH5g",
+      "date": "2026-12-17",
+      "updatedDate": "2026-12-17",
+      "topic": "14-day account deletion workflow",
+      "fingerprint": "f46f30d7c74fc9c32cda",
+      "categories": [
+        "analytics",
+        "deployment",
+        "design"
+      ],
+      "requirements": [
+        "It should take 14 days until until it is deleted",
+        "Their should be safe guards so that they cannot delete the account so easily.",
+        "Admins should get notified about this and have a dashboard for this"
+      ],
+      "outcome": "Created the local ADR and completed the required eval knowledge loop.",
+      "userMessages": 1
+    },
+    {
       "id": "ses_d7e61293fffermmbUpXzb1bvcC",
       "date": "2026-12-17",
       "updatedDate": "2026-12-17",
@@ -1560,11 +1687,10 @@
       "date": "2026-12-17",
       "updatedDate": "2026-12-17",
       "topic": "Act on ADR 0005-report-problem-support-ux-review",
-      "fingerprint": "d5b27dc49bee971ce1a0",
+      "fingerprint": "db861761542dcf53539b",
       "categories": [
         "deployment",
-        "design",
-        "product"
+        "design"
       ],
       "requirements": [
         "Reconcile their work, run the required checks, and",
@@ -1572,7 +1698,7 @@
         "If you cannot complete it, mark it failed with a short reason:",
         "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
       ],
-      "outcome": "The final clean-room commit (60 files, ADR-only changes + knowledge) is built and focused browser coverage is green (136 passed, including light-mode, report, profile, guide, onboarding, admin docs and provider settings).",
+      "outcome": "Implemented and shipped ADR-DESIGN-REPORT-01 (Phase 1 + Phase 2; D6 attachments intentionally deferred to Phase 3).",
       "userMessages": 1
     },
     {
@@ -1599,11 +1725,10 @@
       "date": "2026-12-17",
       "updatedDate": "2026-12-17",
       "topic": "Act on ADR 0005-provider-dashboard-ux-review",
-      "fingerprint": "78bb5fe101381c086101",
+      "fingerprint": "81275de87bf0ed2d9a37",
       "categories": [
         "deployment",
-        "analytics",
-        "orders"
+        "analytics"
       ],
       "requirements": [
         "Reconcile their work, run the required checks, and",
@@ -1611,7 +1736,7 @@
         "If you cannot complete it, mark it failed with a short reason:",
         "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
       ],
-      "outcome": "The independent review found no blocking ADR 0005 gaps; I applied its P3 fixes (shared dispute status labels, RTL arrow flips and Finance arrow glyph removal, guide sentence for Order Detail header actions, sentence-case link copy, unused-key cleanup, broader prose-link audit)…",
+      "outcome": "ADR docs/adr/design/0005-provider-dashboard-ux-review.md is implemented, verified, deployed to staging, and marked acted.",
       "userMessages": 1
     },
     {

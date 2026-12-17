@@ -27,6 +27,7 @@ import {
   History,
   Inbox,
   ListChecks,
+  UserX,
 } from "lucide-react";
 
 // Updated Dashboard
@@ -168,6 +169,12 @@ const AdminSupportReports = lazy(
 );
 const AdminSupportReportDetail = lazy(
   () => import("../features/Dashboard/tabs/admin/AdminSupportReportDetail"),
+);
+const AdminAccountDeletions = lazy(
+  () => import("../features/Dashboard/tabs/admin/AdminAccountDeletions"),
+);
+const AdminAccountDeletionDetail = lazy(
+  () => import("../features/Dashboard/tabs/admin/AdminAccountDeletionDetail"),
 );
 const AdminDocumentation = lazy(
   () => import("../features/Dashboard/tabs/admin/AdminDocumentation"),
@@ -482,6 +489,19 @@ export const routesConfig = [
             path: ":reportId",
             element: AdminSupportReportDetail,
             handle: { label: "Support reports", icon: Inbox },
+          },
+        ],
+      },
+      {
+        path: "account-deletions",
+        element: AdminAccountDeletions,
+        handle: { label: "Account deletions", icon: UserX },
+        roles: ["admin", "super_admin"],
+        children: [
+          {
+            path: ":requestId",
+            element: AdminAccountDeletionDetail,
+            handle: { label: "Account deletions", icon: UserX },
           },
         ],
       },

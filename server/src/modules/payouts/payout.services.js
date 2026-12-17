@@ -26,14 +26,16 @@ function serializeWithdrawal(withdrawal) {
     reference: plain.reference,
     payoutReference: plain.payoutReference || null,
     adminNote: plain.adminNote,
+    isFinalBalance: Boolean(plain.isFinalBalance),
     createdAt: plain.createdAt,
     updatedAt: plain.updatedAt,
   };
 }
 
-async function sumWithdrawals(serviceProviderId, statuses) {
+async function sumWithdrawals(serviceProviderId, statuses, transaction) {
   const value = await db.Withdrawal.sum("amount", {
     where: { serviceProviderId, status: { [Op.in]: statuses } },
+    transaction,
   });
   return Number(value) || 0;
 }
@@ -142,7 +144,7 @@ function buildOrderBreakdown(orders) {
   };
 }
 
-export async function getSummary(serviceProviderId) {
+export async function getSummary(serviceProviderId, { transaction } = {}) {
   const monthStart = new Date();
   monthStart.setDate(1);
   monthStart.setHours(0, 0, 0, 0);
@@ -161,6 +163,7 @@ export async function getSummary(serviceProviderId) {
   ] = await Promise.all([
     db.Payout.sum("amountToPay", {
       where: { serviceProviderId, status: "pending" },
+      transaction,
     }),
     db.Payout.sum("amountToPay", {
       where: {
@@ -168,18 +171,22 @@ export async function getSummary(serviceProviderId) {
         status: "pending",
         createdAt: { [Op.gte]: monthStart },
       },
+      transaction,
     }),
     db.Dispute.count({
       where: { serviceProviderId, status: { [Op.in]: OPEN_DISPUTE_STATUSES } },
+      transaction,
     }),
     db.Service.count({
       where: { serviceProviderId, status: "approved", isPaused: false },
+      transaction,
     }),
     db.Order.count({
       where: {
         serviceProviderId,
         status: { [Op.in]: ["active", "pending_completion", "completed"] },
       },
+      transaction,
     }),
     db.Order.count({
       distinct: true,
@@ -188,10 +195,11 @@ export async function getSummary(serviceProviderId) {
         serviceProviderId,
         status: { [Op.in]: ["active", "pending_completion"] },
       },
+      transaction,
     }),
-    sumWithdrawals(serviceProviderId, ["requested"]),
-    sumWithdrawals(serviceProviderId, ["processing"]),
-    sumWithdrawals(serviceProviderId, ["paid"]),
+    sumWithdrawals(serviceProviderId, ["requested"], transaction),
+    sumWithdrawals(serviceProviderId, ["processing"], transaction),
+    sumWithdrawals(serviceProviderId, ["paid"], transaction),
     db.Order.findAll({
       where: { serviceProviderId },
       attributes: [
@@ -210,6 +218,7 @@ export async function getSummary(serviceProviderId) {
           required: false,
         },
       ],
+      transaction,
     }),
   ]);
 
@@ -355,16 +364,113 @@ export async function listWithdrawals(serviceProviderId, filters = {}) {
   };
 }
 
-export async function requestWithdrawal(serviceProviderId, payload) {
-  const amount = Number(payload.amount);
-  if (!Number.isFinite(amount) || amount < 50) {
+export async function requestWithdrawal(
+  serviceProviderId,
+  payload = {},
+  options = {},
+) {
+  const amount = Number(payload?.amount);
+  const isFinalBalance = payload?.isFinalBalance === true;
+  const finalBalanceErrorMessage =
+    "Final-balance withdrawal is only available during an active deletion request for your full available balance below €50";
+
+  if (!isFinalBalance) {
+    if (!Number.isFinite(amount) || amount < 50) {
+      throw new AppError(
+        422,
+        "Minimum withdrawal is €50",
+        true,
+        "Minimum withdrawal is €50",
+      );
+    }
+  } else if (!Number.isFinite(amount) || amount <= 0) {
     throw new AppError(
       422,
-      "Minimum withdrawal is €50",
+      finalBalanceErrorMessage,
       true,
-      "Minimum withdrawal is €50",
+      finalBalanceErrorMessage,
     );
   }
+
+  if (isFinalBalance) {
+    const userId = options?.userId;
+    if (!userId) {
+      throw new AppError(
+        422,
+        finalBalanceErrorMessage,
+        true,
+        finalBalanceErrorMessage,
+      );
+    }
+    const userRole = await db.UserRole.findOne({
+      where: {
+        userId,
+        role: "service_provider_root",
+        relatedId: serviceProviderId,
+      },
+      attributes: ["id", "role", "relatedId", "isActive"],
+    });
+    if (!userRole || userRole.isActive === false) {
+      throw new AppError(
+        422,
+        finalBalanceErrorMessage,
+        true,
+        finalBalanceErrorMessage,
+      );
+    }
+    // An active scheduled deletion request unlocks the sub-€50 final-balance
+    // withdrawal path (ADR-0007 §2/§7). The deletion flow's precheck happens
+    // before a request row exists, so a provider whose only deletion blockers
+    // are a sub-€50 available balance / its pending earnings may also settle
+    // that balance from the flow. Any other blocker still rejects the request.
+    const deletionRequest = db.AccountDeletionRequest
+      ? await db.AccountDeletionRequest.findOne({
+          where: {
+            userId,
+            status: "scheduled",
+            scheduledFor: { [Op.gt]: new Date() },
+          },
+          attributes: ["id", "userId", "status", "scheduledFor"],
+        })
+      : null;
+    if (!deletionRequest) {
+      const user = await db.User.findByPk(userId, {
+        attributes: ["id"],
+        include: [{ model: db.UserRole, required: false }],
+      });
+      let deletionFlowEligible = false;
+      if (user) {
+        try {
+          const { computeBlockers } = await import(
+            "../accountDeletion/accountDeletion.service.js"
+          );
+          const blockers = await computeBlockers(user, {});
+          const nonFinancialBlockers = Array.from(blockers).filter(
+            (blocker) =>
+              blocker?.code !== "available_balance" &&
+              blocker?.code !== "pending_earnings" &&
+              blocker?.code !== "pending_request",
+          );
+          deletionFlowEligible = nonFinancialBlockers.length === 0;
+          if (deletionFlowEligible) {
+            const amount = Number(blockers.availableBalance ?? 0);
+            deletionFlowEligible = amount > 0 && amount < 50;
+          }
+        } catch (error) {
+          errorLogger("Failed to evaluate final-balance deletion precheck:", error);
+        }
+      }
+      if (!deletionFlowEligible) {
+        throw new AppError(
+          422,
+          finalBalanceErrorMessage,
+          true,
+          finalBalanceErrorMessage,
+        );
+      }
+    }
+  }
+
   const transaction = await sequelize.transaction();
   try {
     // Serialise withdrawal requests per provider so two concurrent requests
@@ -402,8 +508,21 @@ export async function requestWithdrawal(serviceProviderId, payload) {
       String(payoutMethod.bank || "Bank").trim() || "Bank"
     } · ••••${iban.slice(-4)}`;
 
-    const summary = await getSummary(serviceProviderId);
-    if (amount > summary.available) {
+    const summary = await getSummary(serviceProviderId, { transaction });
+    if (isFinalBalance) {
+      if (
+        !(summary.available > 0) ||
+        summary.available >= 50 ||
+        Math.abs(amount - summary.available) > 0.005
+      ) {
+        throw new AppError(
+          422,
+          finalBalanceErrorMessage,
+          true,
+          finalBalanceErrorMessage,
+        );
+      }
+    } else if (amount > summary.available) {
       throw new AppError(
         422,
         `Insufficient available balance. Available: €${summary.available.toFixed(2)}`,
@@ -419,6 +538,7 @@ export async function requestWithdrawal(serviceProviderId, payload) {
         destination,
         reference: `WD-${uuidv4().slice(0, 8).toUpperCase()}`,
         status: "requested",
+        ...(isFinalBalance ? { isFinalBalance: true } : {}),
       },
       { transaction },
     );

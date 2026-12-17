@@ -11,6 +11,7 @@ import { useLanguage, useT } from "../../i18n";
 import { reconcileProviderLanguage } from "./providerLanguage";
 import { getProviderSettings } from "../../api/providerPortalApi";
 import { scheduleHomePrefetch } from "../../utils/routePrefetch";
+import AccountDeletionBanner from "../profile/AccountDeletionBanner";
 
 export default function UpdatedDashboardLayout() {
   const t = useT();
@@ -136,6 +137,7 @@ export default function UpdatedDashboardLayout() {
           className="ga-portal-content"
           style={{ padding: "22px 24px 32px" }}
         >
+          <AccountDeletionBanner role={profile?.role} className="mb-4" />
           <Outlet />
         </div>
       </main>

@@ -1048,6 +1048,206 @@ const messages = {
   "admin.supportReports.detail.statusError":
     "We could not update the report status. Please try again.",
   "admin.supportReports.detail.replyByEmail": "Reply by email",
+
+  "route.account-deletions": "Account deletions",
+
+  "admin.accountDeletions.title": "Account deletions",
+  "admin.accountDeletions.subtitle":
+    "Review account deletion requests during the 14-day grace period. Open a request to inspect blockers, history and internal notes.",
+  "admin.accountDeletions.tabsLabel": "Account deletion request status",
+  "admin.accountDeletions.tab.scheduled": "Scheduled",
+  "admin.accountDeletions.tab.blocked": "Blocked",
+  "admin.accountDeletions.tab.completed": "Completed",
+  "admin.accountDeletions.tab.cancelled": "Cancelled",
+  "admin.accountDeletions.status.scheduled": "Scheduled",
+  "admin.accountDeletions.status.blocked": "Blocked",
+  "admin.accountDeletions.status.completed": "Completed",
+  "admin.accountDeletions.status.cancelled": "Cancelled",
+  "admin.accountDeletions.reason.noLongerNeeded": "No longer needed",
+  "admin.accountDeletions.reason.privacyConcern": "Privacy concern",
+  "admin.accountDeletions.reason.tooExpensive": "Too expensive",
+  "admin.accountDeletions.reason.switchedService": "Switched service",
+  "admin.accountDeletions.reason.other": "Other",
+  "admin.accountDeletions.actor.admin": "Admin",
+  "admin.accountDeletions.actor.superAdmin": "Super admin",
+  "admin.accountDeletions.actor.user": "User",
+  "admin.accountDeletions.actor.provider": "Service provider",
+  "admin.accountDeletions.actor.system": "System",
+  "admin.accountDeletions.withdrawalStatus.requested": "Requested",
+  "admin.accountDeletions.withdrawalStatus.processing": "Processing",
+  "admin.accountDeletions.withdrawalStatus.paid": "Paid",
+  "admin.accountDeletions.withdrawalStatus.failed": "Failed",
+  "admin.accountDeletions.withdrawalStatus.cancelled": "Cancelled",
+  "admin.accountDeletions.withdrawalStatus.pending": "Pending",
+  "admin.accountDeletions.searchLabel": "Search requests",
+  "admin.accountDeletions.searchPlaceholder": "Search by name or email",
+  "admin.accountDeletions.searchSubmit": "Search",
+  "admin.accountDeletions.table.caption": "Account deletion requests",
+  "admin.accountDeletions.column.account": "Account",
+  "admin.accountDeletions.column.requested": "Requested",
+  "admin.accountDeletions.column.scheduledFor": "Scheduled for",
+  "admin.accountDeletions.column.timeRemaining": "Time remaining",
+  "admin.accountDeletions.column.reason": "Reason",
+  "admin.accountDeletions.column.blockers": "Blockers",
+  "admin.accountDeletions.column.status": "Status",
+  "admin.accountDeletions.openRequest": "Open deletion request for {name}",
+  "admin.accountDeletions.openRequestAction": "Open request",
+  "admin.accountDeletions.loading": "Loading account deletion requests…",
+  "admin.accountDeletions.loadError":
+    "We could not load account deletion requests. Please try again.",
+  "admin.accountDeletions.emptyTitle": "No account deletion requests",
+  "admin.accountDeletions.emptyBody":
+    "New requests appear here as soon as a user starts the deletion flow.",
+  "admin.accountDeletions.emptyFilteredTitle":
+    "No requests match these filters",
+  "admin.accountDeletions.emptyFilteredBody":
+    "Try another status or search term.",
+  "admin.accountDeletions.clearFilters": "Clear filters",
+  "admin.accountDeletions.userFallback": "Unknown user",
+  "admin.accountDeletions.time.dueNow": "Due now",
+  "admin.accountDeletions.duration.daysHours": "{days}d {hours}h",
+  "admin.accountDeletions.duration.hoursMinutes": "{hours}h {minutes}m",
+  "admin.accountDeletions.duration.minutes": "{minutes}m",
+  "admin.accountDeletions.duration.underMinute": "<1m",
+
+  "admin.accountDeletions.detail.heading": "Account deletion request",
+  "admin.accountDeletions.detail.loading": "Loading deletion request…",
+  "admin.accountDeletions.detail.loadError":
+    "We could not load this deletion request. Please try again.",
+  "admin.accountDeletions.detail.back": "Back to Account deletions",
+  "admin.accountDeletions.detail.requestSummary": "Request summary",
+  "admin.accountDeletions.detail.requestId": "Request ID",
+  "admin.accountDeletions.detail.timeRemaining": "Time remaining",
+  "admin.accountDeletions.detail.reasonCategory": "Reason category",
+  "admin.accountDeletions.detail.reasonText": "User's reason",
+  "admin.accountDeletions.detail.reasonEmpty":
+    "No free-text reason was provided.",
+  "admin.accountDeletions.detail.blockedReason": "Blocked reason",
+  "admin.accountDeletions.detail.cancelledBy": "Cancelled by",
+  "admin.accountDeletions.detail.cancelledByUser": "User",
+  "admin.accountDeletions.detail.cancelledByAdmin": "Admin (ID {id})",
+  "admin.accountDeletions.detail.cancelledByAdminNoId": "Admin",
+  "admin.accountDeletions.detail.cancelledBySystem": "System",
+  "admin.accountDeletions.detail.blockers": "Blockers",
+  "admin.accountDeletions.detail.blockersEmpty":
+    "No active blockers recorded.",
+  "admin.accountDeletions.detail.blockerAmount": "Amount",
+  "admin.accountDeletions.detail.blockerCount": "Count",
+  "admin.accountDeletions.detail.blockerDetails": "Details",
+  "admin.accountDeletions.detail.blockerFinanceLinkLabel": "Finance page",
+  "admin.accountDeletions.detail.blockerFinanceLink": "Open finance page",
+  "admin.accountDeletions.detail.actions.heading": "Admin actions",
+  "admin.accountDeletions.detail.actions.policy":
+    "Admins cannot approve, execute, shorten the 14-day window or restore a completed deletion. A pending request can only be cancelled with a note.",
+  "admin.accountDeletions.detail.actions.cancel": "Cancel request",
+  "admin.accountDeletions.detail.actions.cancelUnavailable":
+    "This request cannot be cancelled because it is already {status}.",
+  "admin.accountDeletions.detail.actions.cancelDialogTitle":
+    "Cancel account deletion request",
+  "admin.accountDeletions.detail.actions.cancelDialogBody":
+    "Cancelling restores the account and emails the user. The 14-day window cannot be shortened; the user can start a new request later. The note is required and stored in the audit log.",
+  "admin.accountDeletions.detail.actions.cancelNoteLabel":
+    "Cancellation note",
+  "admin.accountDeletions.detail.actions.cancelNoteHint":
+    "Required. Explain why the request is being cancelled; this is stored in the audit log.",
+  "admin.accountDeletions.detail.actions.cancelNotePlaceholder":
+    "Why is this deletion request being cancelled?",
+  "admin.accountDeletions.detail.actions.cancelNoteRequired":
+    "Enter a note before cancelling the request.",
+  "admin.accountDeletions.detail.actions.cancelConfirm": "Cancel request",
+  "admin.accountDeletions.detail.actions.cancelConfirming": "Cancelling…",
+  "admin.accountDeletions.detail.actions.cancelClose": "Keep request",
+  "admin.accountDeletions.detail.actions.cancelSuccess":
+    "Deletion request cancelled. The user has been emailed.",
+  "admin.accountDeletions.detail.actions.cancelError":
+    "We could not cancel this deletion request. Please try again.",
+  "admin.accountDeletions.detail.actions.cancelConflict":
+    "This request can no longer be cancelled.",
+  "admin.accountDeletions.detail.note.heading": "Internal notes",
+  "admin.accountDeletions.detail.note.description":
+    "Only admins can see internal notes. Each note is saved with your admin ID and a timestamp.",
+  "admin.accountDeletions.detail.note.label": "Add internal note",
+  "admin.accountDeletions.detail.note.hint":
+    "Required. Never paste passwords, card numbers or secrets.",
+  "admin.accountDeletions.detail.note.placeholder":
+    "Add context for the admin team",
+  "admin.accountDeletions.detail.note.required":
+    "Enter a note before saving.",
+  "admin.accountDeletions.detail.note.save": "Save note",
+  "admin.accountDeletions.detail.note.saving": "Saving…",
+  "admin.accountDeletions.detail.note.saved": "Internal note saved.",
+  "admin.accountDeletions.detail.note.error":
+    "We could not save the note. Please try again.",
+  "admin.accountDeletions.detail.note.historyHeading": "Saved notes",
+  "admin.accountDeletions.detail.note.empty": "No internal notes yet.",
+  "admin.accountDeletions.detail.note.undated": "Date not recorded",
+  "admin.accountDeletions.detail.note.adminId": "Admin ID {id}",
+  "admin.accountDeletions.detail.dates.heading": "Key dates",
+  "admin.accountDeletions.detail.dates.requestedAt": "Requested",
+  "admin.accountDeletions.detail.dates.scheduledFor": "Scheduled for",
+  "admin.accountDeletions.detail.dates.blockedAt": "Blocked",
+  "admin.accountDeletions.detail.dates.cancelledAt": "Cancelled",
+  "admin.accountDeletions.detail.dates.completedAt": "Completed",
+  "admin.accountDeletions.detail.dates.reminderSentAt": "Reminder sent",
+  "admin.accountDeletions.detail.timeline.heading": "Request timeline",
+  "admin.accountDeletions.detail.timeline.empty": "No events recorded yet.",
+  "admin.accountDeletions.detail.timeline.requested": "Deletion requested",
+  "admin.accountDeletions.detail.timeline.scheduledFor":
+    "Scheduled deletion date",
+  "admin.accountDeletions.detail.timeline.reminderSent":
+    "48-hour reminder sent",
+  "admin.accountDeletions.detail.timeline.blocked": "Request blocked",
+  "admin.accountDeletions.detail.timeline.cancelled": "Request cancelled",
+  "admin.accountDeletions.detail.timeline.completed":
+    "Account anonymized and deletion completed",
+  "admin.accountDeletions.detail.notifications.heading": "Notification history",
+  "admin.accountDeletions.detail.notifications.empty":
+    "No admin notifications recorded for this request.",
+  "admin.accountDeletions.detail.notifications.untitled":
+    "Account deletion notification",
+  "admin.accountDeletions.detail.audit.heading": "Audit history",
+  "admin.accountDeletions.detail.audit.empty": "No audit entries recorded.",
+  "admin.accountDeletions.detail.audit.entryLabel": "Audit: {action}",
+  "admin.accountDeletions.detail.audit.actor": "Actor",
+  "admin.accountDeletions.detail.audit.reason": "Reason",
+  "admin.accountDeletions.detail.audit.oldValue": "Before",
+  "admin.accountDeletions.detail.audit.newValue": "After",
+  "admin.accountDeletions.detail.related.user": "User record",
+  "admin.accountDeletions.detail.related.openUsers": "Open user records",
+  "admin.accountDeletions.detail.related.name": "Name",
+  "admin.accountDeletions.detail.related.email": "Email",
+  "admin.accountDeletions.detail.related.role": "Role",
+  "admin.accountDeletions.detail.related.id": "User ID",
+  "admin.accountDeletions.detail.related.withdrawals": "Withdrawals",
+  "admin.accountDeletions.detail.related.openWithdrawals":
+    "Open withdrawals",
+  "admin.accountDeletions.detail.related.noWithdrawals":
+    "No withdrawals found for this account.",
+  "admin.accountDeletions.detail.related.finalBalance": "Final balance",
+  "admin.accountDeletions.detail.related.orders": "Orders",
+  "admin.accountDeletions.detail.related.openOrders": "Open orders",
+  "admin.accountDeletions.detail.related.noOrders":
+    "No orders found for this account.",
+  "admin.accountDeletions.detail.related.orderLink": "Open order {id}",
+
+  "admin.docs.accountDeletions.title": "Review account deletion requests",
+  "admin.docs.accountDeletions.summary":
+    "See deletion requests during the fixed 14-day grace period, inspect blockers and cancel a pending request with a note.",
+  "admin.docs.accountDeletions.s1Title": "Open Account deletions.",
+  "admin.docs.accountDeletions.s1Text":
+    "Open Account deletions from the dashboard sidebar; the page is available to admins and super admins. Use the Scheduled, Blocked, Completed and Cancelled tabs, and search by name or email. Scheduled is the default tab.",
+  "admin.docs.accountDeletions.s2Title": "Read the request.",
+  "admin.docs.accountDeletions.s2Text":
+    "Open a request to see the reason category and text, key dates, blockers with amounts and finance links, the request timeline, audit history, internal notes and a related-records area with shortcuts to Users, Withdrawals and Orders; each listed order links to its order view.",
+  "admin.docs.accountDeletions.s3Title": "Know what blocks a deletion.",
+  "admin.docs.accountDeletions.s3Text":
+    "Deletion is blocked while any of these apply: available provider balance, a requested or processing withdrawal, unsettled pending earnings, open orders or disputes, a provider-root organisation with remaining team members, active approved services or active events, another pending request, or a password or two-factor change in the last 24 hours. Withdrawals must be marked paid before deletion can run. Provider balances under €50 can use a final-balance withdrawal from the deletion flow. The hourly worker re-checks blockers at the scheduled time and blocks instead of anonymizing if any remain, so nothing is deleted while money is owed; admins cannot approve or execute deletion.",
+  "admin.docs.accountDeletions.s4Title":
+    "Cancel only when needed and add internal notes.",
+  "admin.docs.accountDeletions.s4Text":
+    "Cancel request is available only for Scheduled and Blocked requests and requires a note (up to 1000 characters); cancelling restores the account, unpauses services paused by the request, emails the user and is audit logged. Add internal note saves a timestamped note with the admin ID that only admins can see.",
+  "admin.docs.accountDeletions.note":
+    "Admins cannot approve, execute or shorten a deletion and cannot restore a completed request. The 14-day window is fixed; the hourly worker anonymizes accounts when it ends while financial and audit records stay attached to the internal user id; cancelled, blocked and completed requests stay on record. A blocked request keeps its original dates, and the user must resolve the blockers and resubmit to start a fresh 14-day window. Never paste passwords, card numbers or secrets into notes.",
 };
 
 export default messages;

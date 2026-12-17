@@ -1074,6 +1074,221 @@ const messages = {
   "admin.supportReports.detail.statusError":
     "Der Berichtsstatus konnte nicht aktualisiert werden. Bitte versuche es erneut.",
   "admin.supportReports.detail.replyByEmail": "Per E-Mail antworten",
+
+  "route.account-deletions": "Kontolöschungen",
+
+  "admin.accountDeletions.title": "Kontolöschungen",
+  "admin.accountDeletions.subtitle":
+    "Prüfe Anträge auf Kontolöschung während der 14-tägigen Wartezeit. Öffne einen Antrag, um Blockaden, Verlauf und interne Notizen zu sehen.",
+  "admin.accountDeletions.tabsLabel": "Status der Kontolöschungsanträge",
+  "admin.accountDeletions.tab.scheduled": "Geplant",
+  "admin.accountDeletions.tab.blocked": "Blockiert",
+  "admin.accountDeletions.tab.completed": "Abgeschlossen",
+  "admin.accountDeletions.tab.cancelled": "Storniert",
+  "admin.accountDeletions.status.scheduled": "Geplant",
+  "admin.accountDeletions.status.blocked": "Blockiert",
+  "admin.accountDeletions.status.completed": "Abgeschlossen",
+  "admin.accountDeletions.status.cancelled": "Storniert",
+  "admin.accountDeletions.reason.noLongerNeeded": "Nicht mehr benötigt",
+  "admin.accountDeletions.reason.privacyConcern": "Datenschutzbedenken",
+  "admin.accountDeletions.reason.tooExpensive": "Zu teuer",
+  "admin.accountDeletions.reason.switchedService": "Dienst gewechselt",
+  "admin.accountDeletions.reason.other": "Sonstiges",
+  "admin.accountDeletions.actor.admin": "Admin",
+  "admin.accountDeletions.actor.superAdmin": "Super-Admin",
+  "admin.accountDeletions.actor.user": "Nutzer:in",
+  "admin.accountDeletions.actor.provider": "Dienstleister:in",
+  "admin.accountDeletions.actor.system": "System",
+  "admin.accountDeletions.withdrawalStatus.requested": "Angefordert",
+  "admin.accountDeletions.withdrawalStatus.processing": "In Bearbeitung",
+  "admin.accountDeletions.withdrawalStatus.paid": "Ausgezahlt",
+  "admin.accountDeletions.withdrawalStatus.failed": "Fehlgeschlagen",
+  "admin.accountDeletions.withdrawalStatus.cancelled": "Storniert",
+  "admin.accountDeletions.withdrawalStatus.pending": "Ausstehend",
+  "admin.accountDeletions.searchLabel": "Anträge durchsuchen",
+  "admin.accountDeletions.searchPlaceholder": "Nach Name oder E-Mail suchen",
+  "admin.accountDeletions.searchSubmit": "Suchen",
+  "admin.accountDeletions.table.caption": "Kontolöschungsanträge",
+  "admin.accountDeletions.column.account": "Konto",
+  "admin.accountDeletions.column.requested": "Angefordert",
+  "admin.accountDeletions.column.scheduledFor": "Geplant für",
+  "admin.accountDeletions.column.timeRemaining": "Verbleibende Zeit",
+  "admin.accountDeletions.column.reason": "Grund",
+  "admin.accountDeletions.column.blockers": "Blockaden",
+  "admin.accountDeletions.column.status": "Status",
+  "admin.accountDeletions.openRequest":
+    "Kontolöschungsantrag für {name} öffnen",
+  "admin.accountDeletions.openRequestAction": "Antrag öffnen",
+  "admin.accountDeletions.loading":
+    "Kontolöschungsanträge werden geladen…",
+  "admin.accountDeletions.loadError":
+    "Kontolöschungsanträge konnten nicht geladen werden. Bitte versuche es erneut.",
+  "admin.accountDeletions.emptyTitle": "Keine Kontolöschungsanträge",
+  "admin.accountDeletions.emptyBody":
+    "Neue Anträge erscheinen hier, sobald eine Person den Löschvorgang startet.",
+  "admin.accountDeletions.emptyFilteredTitle":
+    "Keine Anträge passen zu diesen Filtern",
+  "admin.accountDeletions.emptyFilteredBody":
+    "Versuche einen anderen Status oder Suchbegriff.",
+  "admin.accountDeletions.clearFilters": "Filter zurücksetzen",
+  "admin.accountDeletions.userFallback": "Unbekannte Person",
+  "admin.accountDeletions.time.dueNow": "Jetzt fällig",
+  "admin.accountDeletions.duration.daysHours":
+    "{days} T {hours} Std.",
+  "admin.accountDeletions.duration.hoursMinutes":
+    "{hours} Std. {minutes} Min.",
+  "admin.accountDeletions.duration.minutes": "{minutes} Min.",
+  "admin.accountDeletions.duration.underMinute": "<1 Min.",
+
+  "admin.accountDeletions.detail.heading": "Kontolöschungsantrag",
+  "admin.accountDeletions.detail.loading": "Löschantrag wird geladen…",
+  "admin.accountDeletions.detail.loadError":
+    "Dieser Löschantrag konnte nicht geladen werden. Bitte versuche es erneut.",
+  "admin.accountDeletions.detail.back": "Zurück zu Kontolöschungen",
+  "admin.accountDeletions.detail.requestSummary": "Antragsübersicht",
+  "admin.accountDeletions.detail.requestId": "Antrags-ID",
+  "admin.accountDeletions.detail.timeRemaining": "Verbleibende Zeit",
+  "admin.accountDeletions.detail.reasonCategory": "Grundkategorie",
+  "admin.accountDeletions.detail.reasonText": "Grund der Person",
+  "admin.accountDeletions.detail.reasonEmpty":
+    "Es wurde kein Freitext-Grund angegeben.",
+  "admin.accountDeletions.detail.blockedReason": "Blockadegrund",
+  "admin.accountDeletions.detail.cancelledBy": "Storniert von",
+  "admin.accountDeletions.detail.cancelledByUser": "Nutzer:in",
+  "admin.accountDeletions.detail.cancelledByAdmin": "Admin (ID {id})",
+  "admin.accountDeletions.detail.cancelledByAdminNoId": "Admin",
+  "admin.accountDeletions.detail.cancelledBySystem": "System",
+  "admin.accountDeletions.detail.blockers": "Blockaden",
+  "admin.accountDeletions.detail.blockersEmpty":
+    "Keine aktiven Blockaden erfasst.",
+  "admin.accountDeletions.detail.blockerAmount": "Betrag",
+  "admin.accountDeletions.detail.blockerCount": "Anzahl",
+  "admin.accountDeletions.detail.blockerDetails": "Details",
+  "admin.accountDeletions.detail.blockerFinanceLinkLabel": "Finanzseite",
+  "admin.accountDeletions.detail.blockerFinanceLink":
+    "Finanzseite öffnen",
+  "admin.accountDeletions.detail.actions.heading": "Admin-Aktionen",
+  "admin.accountDeletions.detail.actions.policy":
+    "Admins können eine Löschung nicht genehmigen, ausführen, die 14-tägige Frist verkürzen oder eine abgeschlossene Löschung rückgängig machen. Ein ausstehender Antrag kann nur mit einer Notiz storniert werden.",
+  "admin.accountDeletions.detail.actions.cancel": "Antrag stornieren",
+  "admin.accountDeletions.detail.actions.cancelUnavailable":
+    "Dieser Antrag kann nicht storniert werden, da er bereits den Status {status} hat.",
+  "admin.accountDeletions.detail.actions.cancelDialogTitle":
+    "Kontolöschungsantrag stornieren",
+  "admin.accountDeletions.detail.actions.cancelDialogBody":
+    "Durch das Stornieren wird das Konto wiederhergestellt und die Person per E-Mail informiert. Die 14-tägige Frist kann nicht verkürzt werden; die Person kann später einen neuen Antrag starten. Die Notiz ist erforderlich und wird im Audit-Protokoll gespeichert.",
+  "admin.accountDeletions.detail.actions.cancelNoteLabel": "Storno-Notiz",
+  "admin.accountDeletions.detail.actions.cancelNoteHint":
+    "Erforderlich. Erkläre, warum der Antrag storniert wird; dies wird im Audit-Protokoll gespeichert.",
+  "admin.accountDeletions.detail.actions.cancelNotePlaceholder":
+    "Warum wird dieser Löschantrag storniert?",
+  "admin.accountDeletions.detail.actions.cancelNoteRequired":
+    "Gib eine Notiz ein, bevor du den Antrag stornierst.",
+  "admin.accountDeletions.detail.actions.cancelConfirm": "Antrag stornieren",
+  "admin.accountDeletions.detail.actions.cancelConfirming":
+    "Wird storniert…",
+  "admin.accountDeletions.detail.actions.cancelClose": "Antrag behalten",
+  "admin.accountDeletions.detail.actions.cancelSuccess":
+    "Löschantrag storniert. Die Person wurde per E-Mail informiert.",
+  "admin.accountDeletions.detail.actions.cancelError":
+    "Dieser Löschantrag konnte nicht storniert werden. Bitte versuche es erneut.",
+  "admin.accountDeletions.detail.actions.cancelConflict":
+    "Dieser Antrag kann nicht mehr storniert werden.",
+  "admin.accountDeletions.detail.note.heading": "Interne Notizen",
+  "admin.accountDeletions.detail.note.description":
+    "Nur Admins sehen interne Notizen. Jede Notiz wird mit deiner Admin-ID und einem Zeitstempel gespeichert.",
+  "admin.accountDeletions.detail.note.label": "Interne Notiz hinzufügen",
+  "admin.accountDeletions.detail.note.hint":
+    "Erforderlich. Füge niemals Passwörter, Kartennummern oder Geheimnisse ein.",
+  "admin.accountDeletions.detail.note.placeholder":
+    "Kontext für das Admin-Team hinzufügen",
+  "admin.accountDeletions.detail.note.required":
+    "Gib eine Notiz ein, bevor du speicherst.",
+  "admin.accountDeletions.detail.note.save": "Notiz speichern",
+  "admin.accountDeletions.detail.note.saving": "Wird gespeichert…",
+  "admin.accountDeletions.detail.note.saved": "Interne Notiz gespeichert.",
+  "admin.accountDeletions.detail.note.error":
+    "Die Notiz konnte nicht gespeichert werden. Bitte versuche es erneut.",
+  "admin.accountDeletions.detail.note.historyHeading":
+    "Gespeicherte Notizen",
+  "admin.accountDeletions.detail.note.empty":
+    "Noch keine internen Notizen.",
+  "admin.accountDeletions.detail.note.undated": "Datum nicht erfasst",
+  "admin.accountDeletions.detail.note.adminId": "Admin-ID {id}",
+  "admin.accountDeletions.detail.dates.heading": "Wichtige Daten",
+  "admin.accountDeletions.detail.dates.requestedAt": "Angefordert",
+  "admin.accountDeletions.detail.dates.scheduledFor": "Geplant für",
+  "admin.accountDeletions.detail.dates.blockedAt": "Blockiert",
+  "admin.accountDeletions.detail.dates.cancelledAt": "Storniert",
+  "admin.accountDeletions.detail.dates.completedAt": "Abgeschlossen",
+  "admin.accountDeletions.detail.dates.reminderSentAt":
+    "Erinnerung gesendet",
+  "admin.accountDeletions.detail.timeline.heading": "Antragsverlauf",
+  "admin.accountDeletions.detail.timeline.empty":
+    "Noch keine Ereignisse erfasst.",
+  "admin.accountDeletions.detail.timeline.requested":
+    "Löschung angefordert",
+  "admin.accountDeletions.detail.timeline.scheduledFor":
+    "Geplantes Löschdatum",
+  "admin.accountDeletions.detail.timeline.reminderSent":
+    "48-Stunden-Erinnerung gesendet",
+  "admin.accountDeletions.detail.timeline.blocked": "Antrag blockiert",
+  "admin.accountDeletions.detail.timeline.cancelled": "Antrag storniert",
+  "admin.accountDeletions.detail.timeline.completed":
+    "Konto anonymisiert und Löschung abgeschlossen",
+  "admin.accountDeletions.detail.notifications.heading":
+    "Benachrichtigungsverlauf",
+  "admin.accountDeletions.detail.notifications.empty":
+    "Für diese Anfrage wurden keine Admin-Benachrichtigungen gespeichert.",
+  "admin.accountDeletions.detail.notifications.untitled":
+    "Kontolöschungs-Benachrichtigung",
+  "admin.accountDeletions.detail.audit.heading": "Audit-Verlauf",
+  "admin.accountDeletions.detail.audit.empty":
+    "Keine Audit-Einträge erfasst.",
+  "admin.accountDeletions.detail.audit.entryLabel": "Audit: {action}",
+  "admin.accountDeletions.detail.audit.actor": "Akteur",
+  "admin.accountDeletions.detail.audit.reason": "Grund",
+  "admin.accountDeletions.detail.audit.oldValue": "Vorher",
+  "admin.accountDeletions.detail.audit.newValue": "Nachher",
+  "admin.accountDeletions.detail.related.user": "Nutzerkonto",
+  "admin.accountDeletions.detail.related.openUsers":
+    "Nutzerkonten öffnen",
+  "admin.accountDeletions.detail.related.name": "Name",
+  "admin.accountDeletions.detail.related.email": "E-Mail",
+  "admin.accountDeletions.detail.related.role": "Rolle",
+  "admin.accountDeletions.detail.related.id": "Nutzer-ID",
+  "admin.accountDeletions.detail.related.withdrawals": "Auszahlungen",
+  "admin.accountDeletions.detail.related.openWithdrawals":
+    "Auszahlungen öffnen",
+  "admin.accountDeletions.detail.related.noWithdrawals":
+    "Für dieses Konto wurden keine Auszahlungen gefunden.",
+  "admin.accountDeletions.detail.related.finalBalance": "Restguthaben",
+  "admin.accountDeletions.detail.related.orders": "Bestellungen",
+  "admin.accountDeletions.detail.related.openOrders":
+    "Bestellungen öffnen",
+  "admin.accountDeletions.detail.related.noOrders":
+    "Für dieses Konto wurden keine Bestellungen gefunden.",
+  "admin.accountDeletions.detail.related.orderLink":
+    "Bestellung {id} öffnen",
+
+  "admin.docs.accountDeletions.title": "Kontolöschungsanträge prüfen",
+  "admin.docs.accountDeletions.summary":
+    "Sieh dir Löschanträge während der festen 14-tägigen Wartezeit an, prüfe Blockaden und storniere einen ausstehenden Antrag mit einer Notiz.",
+  "admin.docs.accountDeletions.s1Title": "Kontolöschungen öffnen.",
+  "admin.docs.accountDeletions.s1Text":
+    "Öffne Kontolöschungen in der Dashboard-Seitenleiste; die Seite ist für Admins und Super-Admins verfügbar. Nutze die Tabs Geplant, Blockiert, Abgeschlossen und Storniert und suche nach Name oder E-Mail. Geplant ist der Standard-Tab.",
+  "admin.docs.accountDeletions.s2Title": "Antrag lesen.",
+  "admin.docs.accountDeletions.s2Text":
+    "Öffne einen Antrag, um Grundkategorie und -text, wichtige Daten, Blockaden mit Beträgen und Finanzlinks, den Antragsverlauf, das Audit-Protokoll, interne Notizen und einen Bereich mit Verknüpfungen zu Nutzerkonten, Auszahlungen und Bestellungen zu sehen; jede Bestellung führt zur jeweiligen Bestellansicht.",
+  "admin.docs.accountDeletions.s3Title": "Blockaden vor einer Löschung kennen.",
+  "admin.docs.accountDeletions.s3Text":
+    "Die Löschung ist blockiert, solange eines davon zutrifft: verfügbares Anbieterguthaben, eine angeforderte oder in Bearbeitung befindliche Auszahlung, noch nicht ausgezahlte ausstehende Einnahmen, offene Bestellungen oder Streitfälle, eine Anbieter-Organisation mit verbleibenden Teammitgliedern, aktiven freigegebenen Leistungen oder aktiven Veranstaltungen, ein weiterer ausstehender Antrag oder eine Passwort- oder Zwei-Faktor-Änderung in den letzten 24 Stunden. Auszahlungen müssen als bezahlt markiert werden, bevor die Löschung ausgeführt werden kann. Anbieterguthaben unter 50 € können über eine Restguthaben-Auszahlung aus dem Löschablauf beglichen werden. Der stündliche Worker prüft die Blockaden zum geplanten Zeitpunkt erneut und blockiert statt zu anonymisieren, wenn noch welche bestehen – es wird also nichts gelöscht, solange Geld geschuldet wird; Admins können eine Löschung weder genehmigen noch ausführen.",
+  "admin.docs.accountDeletions.s4Title":
+    "Nur bei Bedarf stornieren und interne Notizen hinzufügen.",
+  "admin.docs.accountDeletions.s4Text":
+    "Antrag stornieren ist nur für geplante und blockierte Anträge verfügbar und erfordert eine Notiz (bis 1000 Zeichen); das Stornieren stellt das Konto wieder her, hebt durch den Antrag pausierte Leistungen auf, informiert die Person per E-Mail und wird im Audit-Protokoll erfasst. Interne Notiz hinzufügen speichert eine mit Zeitstempel und Admin-ID versehene Notiz, die nur Admins sehen.",
+  "admin.docs.accountDeletions.note":
+    "Admins können eine Löschung nicht genehmigen, ausführen oder verkürzen und einen abgeschlossenen Antrag nicht rückgängig machen. Die 14-tägige Frist ist fest; der stündliche Worker anonymisiert Konten nach Ablauf der Frist, während Finanz- und Auditdaten mit der internen Nutzer-ID verknüpft bleiben; stornierte, blockierte und abgeschlossene Anträge bleiben dokumentiert. Ein blockierter Antrag behält seine ursprünglichen Daten, und die Person muss die Blockaden klären und neu beantragen, damit eine neue 14-tägige Frist beginnt. Füge niemals Passwörter, Kartennummern oder Geheimnisse in Notizen ein.",
 };
 
 export default messages;

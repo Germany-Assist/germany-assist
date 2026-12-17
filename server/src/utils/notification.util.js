@@ -11,6 +11,7 @@ export const NOTIFICATION_CATEGORIES = [
   "finance",
   "verification",
   "system",
+  "account",
 ];
 
 export const NOTIFICATION_TYPES = ["info", "warning", "alert", "system"];
@@ -126,7 +127,11 @@ const URGENT_PATTERN =
 
 const has = (text, pattern) => pattern.test(text);
 
+const ACCOUNT_DELETION_PATTERN =
+  /account deletion|delete (my )?account|account-delet/i;
+
 export function inferNotificationTag(text, category) {
+  if (has(text, ACCOUNT_DELETION_PATTERN)) return "account_deletion";
   if (has(text, /dispute/)) {
     if (has(text, /(deadline|days left|remaining|respond)/))
       return "dispute_deadline";
@@ -180,6 +185,7 @@ export function inferNotificationTag(text, category) {
 }
 
 export function inferNotificationCategory(text, metadata = {}) {
+  if (has(text, ACCOUNT_DELETION_PATTERN)) return "account";
   if (has(text, /(verif|identity|kyc|credential|document)/))
     return "verification";
   if (

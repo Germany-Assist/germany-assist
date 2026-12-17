@@ -49,6 +49,7 @@ import {
   ProfilePhotoButton,
   ProfileSection,
 } from "../../../profile/profileUi";
+import AccountDeletionSection from "../../../profile/AccountDeletionSection";
 
 const VERIFICATION_STATUS = {
   approved: {
@@ -914,6 +915,8 @@ export default function ClientProfile() {
           </ProfileSection>
         </div>
       </div>
+
+      <AccountDeletionSection role={profile.role || "client"} />
     </div>
   );
 }

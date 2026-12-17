@@ -341,6 +341,28 @@ const messages = {
   "common.notif.category.finance": "Finanzen",
   "common.notif.category.verification": "Verifizierung",
   "common.notif.category.system": "System",
+  "common.notif.category.account": "Konto",
+  "common.notif.tag.account_deletion": "Kontolöschung",
+  "common.notif.event.accountDeletion.requested.title":
+    "Kontolöschung angefordert",
+  "common.notif.event.accountDeletion.requested.body":
+    "Die Kontolöschungsanfrage {requestId} wurde mit einer 14-tägigen Wartefrist geplant.",
+  "common.notif.event.accountDeletion.cancelled.title":
+    "Kontolöschung storniert",
+  "common.notif.event.accountDeletion.cancelled.body":
+    "Die Kontolöschungsanfrage {requestId} wurde storniert.",
+  "common.notif.event.accountDeletion.cancelledByAdmin.title":
+    "Kontolöschung durch Admin storniert",
+  "common.notif.event.accountDeletion.cancelledByAdmin.body":
+    "Die Kontolöschungsanfrage {requestId} wurde von einem Administrator storniert.",
+  "common.notif.event.accountDeletion.blocked.title":
+    "Kontolöschung blockiert",
+  "common.notif.event.accountDeletion.blocked.body":
+    "Die Kontolöschungsanfrage {requestId} wurde blockiert, weil einige Voraussetzungen nicht erfüllt sind.",
+  "common.notif.event.accountDeletion.completed.title":
+    "Kontolöschung abgeschlossen",
+  "common.notif.event.accountDeletion.completed.body":
+    "Die Kontolöschungsanfrage {requestId} wurde abgeschlossen und das Konto anonymisiert.",
   "common.notif.tag.dispute": "Streitfall",
   "common.notif.tag.dispute_deadline": "Frist für Streitfall",
   "common.notif.tag.dispute_updated": "Streitfall-Update",

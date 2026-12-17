@@ -34,6 +34,8 @@ Token.init(
         "emailVerification",
         "passwordReset",
         "passwordChange",
+        "accountDeletionOtp",
+        "accountDeletionCancel",
       ),
       allowNull: false,
     },

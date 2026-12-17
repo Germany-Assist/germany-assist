@@ -3,6 +3,50 @@
   "updatedAt": "2026-12-17",
   "lessons": [
     {
+      "id": "change-account-deletion-grace-period",
+      "kind": "change",
+      "category": "orders",
+      "statement": "People can request account deletion with a 14-day grace period and financial safeguards",
+      "details": [
+        "Clients and service providers can delete their account from Profile after a fixed 14-day waiting period. The account is deactivated immediately, money and open obligations must be settled first, and admins get a…",
+        "Profile now has a Danger zone with a four-step deletion flow: reason, financial and obligation blockers, typed confirmation with re-authentication (password, email code for Google-only accounts or TOTP when 2FA is on),…",
+        "Deletion is blocked server-side while a provider still has an available balance, a requested or processing withdrawal, open orders or disputes, pending earnings, or active organisation members, services or events;…"
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "account-deletion-grace-period",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "account-deletion-grace-period",
+          "date": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "id": "adr-engineering-0007-account-deletion-grace-period",
+      "kind": "adr",
+      "category": "product",
+      "statement": "ADR: Account deletion with a 14-day grace period, withdrawal gate and admin review",
+      "details": [
+        "Self-service deletion is available to client and service_provider_rep accounts, and to service_provider_root accounts only after the organisation has no remaining team members, no active published services and no open…",
+        "admin and super_admin accounts cannot use the self-service flow. They are privileged console accounts; removing them stays a manual super_admin/ops procedure with audit logging so nobody can lock the console out.",
+        "Deletion requests are scoped to the authenticated account only. There is no endpoint to request deletion on behalf of another user."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "account-deletion-grace-period",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "engineering/0007-account-deletion-grace-period.md",
+          "date": "2026-12-17"
+        }
+      ]
+    },
+    {
       "id": "change-admin-changelog",
       "kind": "change",
       "category": "deployment",

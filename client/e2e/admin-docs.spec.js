@@ -5,6 +5,15 @@ import {
 } from "./support/mocks.js";
 
 test.describe("platform documentation", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        "ga:analytics:consent:v1",
+        JSON.stringify({ analytics: false, marketing: false, version: "1" }),
+      );
+    });
+  });
+
   test("super admin reads the operations manual", async ({ page }) => {
     await installApiMocks(page, { role: "super_admin" });
     await page.goto("/dashboard/documentation");
@@ -66,7 +75,7 @@ test.describe("platform documentation", () => {
       }),
     ).toHaveCount(0);
     await expect(
-      page.getByRole("status").filter({ hasText: /1 of 13 guides match/i }),
+      page.getByRole("status").filter({ hasText: /1 of 14 guides match/i }),
     ).toBeVisible();
 
     await page.getByLabel(/search the guide/i).fill("no-such-action");

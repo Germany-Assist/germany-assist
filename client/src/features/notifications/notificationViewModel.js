@@ -11,6 +11,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   Star,
+  UserRound,
   Wallet,
   XCircle,
 } from "lucide-react";
@@ -25,6 +26,7 @@ const CATEGORY_VALUES = new Set([
   "finance",
   "verification",
   "system",
+  "account",
 ]);
 const PERIOD_VALUES = new Set(["all", "today", "yesterday", "earlier"]);
 
@@ -51,6 +53,7 @@ const CATEGORY_META = {
   finance: { icon: Wallet, tone: "green" },
   verification: { icon: ShieldCheck, tone: "purple" },
   system: { icon: Bell, tone: "blue" },
+  account: { icon: UserRound, tone: "warn" },
 };
 
 const TAG_ICONS = {

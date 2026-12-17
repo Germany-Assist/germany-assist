@@ -65,6 +65,7 @@ export async function requestWithdrawal(req, res, next) {
     const withdrawal = await payoutService.requestWithdrawal(
       req.auth.relatedId,
       req.body,
+      { userId: req.auth.id },
     );
     res.status(201).json(withdrawal);
   } catch (error) {

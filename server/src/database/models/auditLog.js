@@ -11,7 +11,17 @@ AuditLog.init(
     },
     orderId: {
       type: DataTypes.BIGINT,
-      allowNull: false,
+      allowNull: true,
+    },
+    // Non-order entities (for example account_deletion_request) are attached
+    // through these columns so their audit trail stays queryable.
+    entityType: {
+      type: DataTypes.STRING(64),
+      allowNull: true,
+    },
+    entityId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
     },
     action: {
       type: DataTypes.STRING,
@@ -47,6 +57,10 @@ AuditLog.init(
     indexes: [
       {
         fields: ["order_id", "action"],
+      },
+      {
+        name: "audit_logs_entity_type_entity_id",
+        fields: ["entity_type", "entity_id"],
       },
     ],
     timestamps: true,

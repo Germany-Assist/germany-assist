@@ -508,8 +508,35 @@ export const createServiceProvider = async (body = {}) => {
   }
 };
 
+async function getDeactivatedProviderIds(ids = []) {
+  const providerIds = [...new Set(ids.map(Number).filter(Number.isInteger))];
+  if (providerIds.length === 0) return new Set();
+  const rows = await db.UserRole.findAll({
+    where: {
+      relatedType: "ServiceProvider",
+      relatedId: { [Op.in]: providerIds },
+      role: { [Op.in]: ["service_provider_root", "service_provider_rep"] },
+      isActive: true,
+    },
+    include: [
+      {
+        model: db.User,
+        attributes: ["id", "isDeactivated"],
+        where: { isDeactivated: true },
+        required: true,
+      },
+    ],
+    attributes: ["relatedId"],
+  });
+  return new Set(
+    rows
+      .map((row) => Number(row.relatedId))
+      .filter((id) => Number.isInteger(id)),
+  );
+}
+
 export const getAllServiceProvider = async () => {
-  return await db.ServiceProvider.findAll({
+  const providers = await db.ServiceProvider.findAll({
     attributes: [
       "id",
       "name",
@@ -523,6 +550,10 @@ export const getAllServiceProvider = async () => {
       "country",
     ],
   });
+  const deactivated = await getDeactivatedProviderIds(
+    providers.map((provider) => provider.id),
+  );
+  return providers.filter((provider) => !deactivated.has(Number(provider.id)));
 };
 
 export const getMyProviderProfile = async (id) => {
@@ -584,6 +615,15 @@ export const getServiceProviderById = async (
       true,
       "Service Provider not found",
     );
+  const deactivated = await getDeactivatedProviderIds([profile.id]);
+  if (deactivated.has(Number(profile.id))) {
+    throw new AppError(
+      404,
+      "Service Provider not found",
+      true,
+      "Service Provider not found",
+    );
+  }
   const data = profile.toJSON();
   data.badges = await badgeService.getPublicBadges(profile.id);
   return data;

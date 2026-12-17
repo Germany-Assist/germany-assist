@@ -536,6 +536,11 @@ export const providerDocsConfig = {
               "provider.docs.profile.s4Title",
               "provider.docs.profile.s4Text",
             ),
+            step(
+              "profile-5",
+              "provider.docs.profile.s5Title",
+              "provider.docs.profile.s5Text",
+            ),
           ],
           link: { to: "/dashboard/profile" },
           noteKey: "provider.docs.profile.note",
