@@ -83,6 +83,10 @@
           "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/tests/routes/authHardening.e2e.test.js"
         },
         {
+          "label": "JWT token tests",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/tests/utils/jwt.test.js"
+        },
+        {
           "label": "Signup contract eval check",
           "href": "https://github.com/Germany-Assist/germany-assist/blob/main/scripts/evals/checks/signup.mjs"
         }

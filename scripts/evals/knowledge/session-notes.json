@@ -1522,10 +1522,9 @@
       "date": "2026-12-17",
       "updatedDate": "2026-12-17",
       "topic": "Act on ADR 0003-google-signup-ticket-privacy",
-      "fingerprint": "ee98bd8cd034cf755d16",
+      "fingerprint": "fc75a743fae4a962170a",
       "categories": [
         "deployment",
-        "quality",
         "truthfulness"
       ],
       "requirements": [
@@ -1534,7 +1533,7 @@
         "If you cannot complete it, mark it failed with a short reason:",
         "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
       ],
-      "outcome": "Launched three parallel slices (server hardening/tests, client privacy/e2e, changelog/evals/guide).",
+      "outcome": "The ADR implementation is shipped and verified on staging (d776354, /health healthy, home 200), CI verify + deploy-staging succeeded, working tree is clean, npm run eval and secret scan pass.",
       "userMessages": 1
     },
     {
@@ -1542,7 +1541,7 @@
       "date": "2026-12-17",
       "updatedDate": "2026-12-17",
       "topic": "Act on ADR 0008-google-signup-role-selection",
-      "fingerprint": "0fabb5a2e91665497138",
+      "fingerprint": "86861d7842e4233110ba",
       "categories": [
         "deployment",
         "security"
@@ -1553,7 +1552,7 @@
         "If you cannot complete it, mark it failed with a short reason:",
         "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
       ],
-      "outcome": "The frontend audit passed with no new gaps.",
+      "outcome": "The shared changes (including the backend role-validation fix, OpenAPI ref fix, and the concurrent security ADR work) have been committed and pushed as 1f7fa1c with the changelog link d776354, CI is green, and staging is healthy at d776354.",
       "userMessages": 1
     },
     {
@@ -1561,11 +1560,10 @@
       "date": "2026-12-17",
       "updatedDate": "2026-12-17",
       "topic": "Act on ADR 0008-google-signup-role-chooser",
-      "fingerprint": "eb8e13a4bb6b9e9a7def",
+      "fingerprint": "4b7d84eedd5e210fd691",
       "categories": [
         "deployment",
-        "security",
-        "verification"
+        "security"
       ],
       "requirements": [
         "Reconcile their work, run the required checks, and",
@@ -1573,7 +1571,7 @@
         "If you cannot complete it, mark it failed with a short reason:",
         "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
       ],
-      "outcome": "Verification is still running in the background (full Playwright suite and independent ADR review).",
+      "outcome": "Completed and marked acted: docs/adr/design/0008-google-signup-role-chooser.md.",
       "userMessages": 1
     },
     {
@@ -1615,10 +1613,9 @@
       "date": "2026-12-17",
       "updatedDate": "2026-12-17",
       "topic": "Act on ADR 0002-account-deletion-privacy-review",
-      "fingerprint": "8f0b655eea76b19858dc",
+      "fingerprint": "010ff028f8757226c296",
       "categories": [
         "deployment",
-        "design",
         "truthfulness"
       ],
       "requirements": [
@@ -1627,7 +1624,7 @@
         "If you cannot complete it, mark it failed with a short reason:",
         "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
       ],
-      "outcome": "Remaining full-suite Playwright failures are fixed:",
+      "outcome": "ADR 0002 is implemented, verified, deployed to staging, and marked acted.",
       "userMessages": 1
     },
     {

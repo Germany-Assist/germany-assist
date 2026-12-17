@@ -607,6 +607,50 @@ describe("Google signup role selection and account linking", () => {
     assert.equal(emailStub.callCount, 0);
   });
 
+  it("rejects a company Google signup ticket whose subject is already bound to another account", async () => {
+    const owner = await createClient({
+      email: "google-sub-company-owner@hardening.test",
+    });
+    await owner.user.update({ googleId: "google-sub-bound-company" });
+    const ticket = jwtUtils.generateGoogleSignupTicket({
+      sub: "google-sub-bound-company",
+      email: "google-bound-company-new@hardening.test",
+      firstName: "Greta",
+      lastName: "Company",
+      picture: null,
+    });
+
+    const signup = await request(app)
+      .post("/api/serviceProvider/company/signup")
+      .field("firstName", "Greta")
+      .field("lastName", "Company")
+      .field("companyName", "Greta GmbH")
+      .field("email", "google-bound-company-new@hardening.test")
+      .field("phone", "+4915112345678")
+      .field("nationality", "Germany")
+      .field("countryOfResidence", "Germany")
+      .field("termsAccepted", "true")
+      .field("ageConfirmed", "true")
+      .field("termsVersion", SIGNUP_LEGAL_VERSIONS.termsVersion)
+      .field("privacyVersion", SIGNUP_LEGAL_VERSIONS.privacyVersion)
+      .field("googleSignupTicket", ticket);
+
+    assert.equal(signup.status, 409, JSON.stringify(signup.body));
+    assert.equal(
+      await db.User.findOne({
+        where: { email: "google-bound-company-new@hardening.test" },
+      }),
+      null,
+    );
+    assert.equal(
+      await db.ServiceProvider.findOne({
+        where: { email: "google-bound-company-new@hardening.test" },
+      }),
+      null,
+    );
+    assert.equal(emailStub.callCount, 0);
+  });
+
   it("rejects an access token supplied as a Google signup ticket", async () => {
     const client = await createClient({
       email: "google-ticket-type@hardening.test",
