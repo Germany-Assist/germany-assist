@@ -2,6 +2,37 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "events-registration-test-locator",
+      "date": "2026-12-17",
+      "type": "maintenance",
+      "title": "Events dashboard browser test is stable across layouts",
+      "summary": "The client events browser test now checks the registration list card directly, so the dashboard events check no longer collides with the Next session card on desktop.",
+      "highlights": [
+        "Scoped the My registrations assertion in the client events browser test to the registration card so both desktop and mobile runs pass."
+      ],
+      "where": [
+        {
+          "label": "Events",
+          "to": "/dashboard/events"
+        }
+      ],
+      "actors": [
+        "client"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Events browser spec",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/e2e/events-unified.spec.js"
+        }
+      ]
+    },
+    {
       "id": "dashboard-sidebar-unread-counts",
       "date": "2026-12-17",
       "type": "feature",

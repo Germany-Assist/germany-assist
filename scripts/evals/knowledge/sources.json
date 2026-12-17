@@ -568,6 +568,12 @@
       "type": "fix",
       "hash": "c0af21687abbbfea",
       "baseline": false
+    },
+    "events-registration-test-locator": {
+      "date": "2026-12-17",
+      "type": "maintenance",
+      "hash": "b580e36a2fe2752b",
+      "baseline": false
     }
   },
   "adrs": {

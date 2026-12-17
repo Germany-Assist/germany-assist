@@ -15,8 +15,8 @@
 ## Summary
 
 - Active standards: **42** (38 automated, 4 manual)
-- Captured lessons: **111** (0 awaiting triage)
-- Session notes: **122**
+- Captured lessons: **112** (0 awaiting triage)
+- Session notes: **123**
 
 ## Active standards
 
@@ -720,6 +720,9 @@
   - Event schedules now reject end times that are not after the start time, so sessions cannot cross midnight. Capacity is capped at 500 and registration is blocked once 500 attendees have joined.
   - Start and end times must belong to the same day: end times equal to or earlier than the start time are rejected on create and edit in the form and API.
   - The capacity field now accepts 1 to 500 participants, with clear validation in the admin and provider event forms.
+- [captured] **change-events-registration-test-locator** — Events dashboard browser test is stable across layouts
+  - The client events browser test now checks the registration list card directly, so the dashboard events check no longer collides with the Next session card on desktop.
+  - Scoped the My registrations assertion in the client events browser test to the registration card so both desktop and mobile runs pass.
 - [captured] **change-events-unified-hub-and-lifecycle** — Events and Event Library are now one Events hub with recordings, reminders and registrant tools
   - Events, past sessions and recordings live under one Events page for providers and clients, with a public session page, calendar invites, lifecycle emails, registrant management and truthful recording states.
   - Providers manage events and browse past sessions from one Events page; the separate Event Library sidebar entry is gone and /dashboard/event-library redirects to /dashboard/events?view=library.
@@ -876,10 +879,11 @@
 
 ## Session notes
 
-- **2026-12-17** · Act on ADR 0009-applied-migrations-immutable · _deployment, events_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
+- **2026-12-17** · Update production version · _deployment, quality_ — Update prod with the latest version we have
+- **2026-12-17** · Act on ADR 0009-applied-migrations-immutable · _deployment_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
 - **2026-12-17** · Act on ADR 0010-dashboard-sidebar-unread-counts · _deployment, notifications_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
 - **2026-12-17** · Staging services loading error · _deployment, product, quality_ — I get this error on the homepage as a guest or as any actor:; See why this issue happens, fix it, and evolve the evals so it catches it next time or prevent it or something similar from happening again
-- **2026-12-17** · Dashboard unread notification and message counts · _notifications_
+- **2026-12-17** · Dashboard unread notification and message counts · _deployment, notifications_
 - **2026-12-17** · Act on ADR 0009-dashboard-privacy-settings-sidebar-entry · _deployment, truthfulness_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
 - **2026-12-17** · Privacy Settings button overlap across user types · _deployment, quality, truthfulness_ — Fix this issue in all different user types; See why this happened and update the evals so a mistake like this never happens again in the UI
 - **2026-12-17** · Update production to current version · _deployment_ — Update prod with the existing current version
@@ -1001,7 +1005,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 82
+- Changelog entries indexed: 83
 - Local ADRs indexed: 29
-- Lessons: 111
-- Session notes: 122
+- Lessons: 112
+- Session notes: 123

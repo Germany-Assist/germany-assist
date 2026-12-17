@@ -1518,14 +1518,29 @@
       "userMessages": 1
     },
     {
+      "id": "ses_d7a9dae81ffeISTIOkna6BTBEM",
+      "date": "2026-12-17",
+      "updatedDate": "2026-12-17",
+      "topic": "Update production version",
+      "fingerprint": "7e9d13b2065188a9870c",
+      "categories": [
+        "deployment",
+        "quality"
+      ],
+      "requirements": [
+        "Update prod with the latest version we have"
+      ],
+      "outcome": "Production is updated to the latest version on main:",
+      "userMessages": 1
+    },
+    {
       "id": "ses_d7abfe679ffeJgPXijvBQ0qqYG",
       "date": "2026-12-17",
       "updatedDate": "2026-12-17",
       "topic": "Act on ADR 0009-applied-migrations-immutable",
-      "fingerprint": "2f4d8c03c1a27c6fe472",
+      "fingerprint": "5cb212f217ad7c5dea6d",
       "categories": [
-        "deployment",
-        "events"
+        "deployment"
       ],
       "requirements": [
         "Reconcile their work, run the required checks, and",
@@ -1533,7 +1548,7 @@
         "If you cannot complete it, mark it failed with a short reason:",
         "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
       ],
-      "outcome": "One Playwright test failed with a strict-mode locator collision on the events page (Registered Session matched two elements) — unrelated to the dashboard/migration changes.",
+      "outcome": "A concurrent session already committed and pushed ADR 0009's implementation and the unread-counts work to main, and staging deploys for both are green.",
       "userMessages": 1
     },
     {
@@ -1541,7 +1556,7 @@
       "date": "2026-12-17",
       "updatedDate": "2026-12-17",
       "topic": "Act on ADR 0010-dashboard-sidebar-unread-counts",
-      "fingerprint": "8cc45c658fb70bfe32c0",
+      "fingerprint": "f612763e98995de004ac",
       "categories": [
         "deployment",
         "notifications"
@@ -1552,7 +1567,7 @@
         "If you cannot complete it, mark it failed with a short reason:",
         "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
       ],
-      "outcome": "Both worker slices and the independent adr-reviewer passed with no blocking issues.",
+      "outcome": "## ADR 0010 — Dashboard sidebar unread counts: completed",
       "userMessages": 1
     },
     {
@@ -1560,7 +1575,7 @@
       "date": "2026-12-17",
       "updatedDate": "2026-12-17",
       "topic": "Staging services loading error",
-      "fingerprint": "7da208e50ba131a215fe",
+      "fingerprint": "83b9c770cf90450fcaa9",
       "categories": [
         "deployment",
         "product",
@@ -1570,7 +1585,7 @@
         "I get this error on the homepage as a guest or as any actor:",
         "See why this issue happens, fix it, and evolve the evals so it catches it next time or prevent it or something similar from happening again"
       ],
-      "outcome": "I found the staging failure: GET /api/service is returning 500 because staging's service_providers table is missing the is_anonymized column.",
+      "outcome": "Fixed and deployed to staging (production untouched).",
       "userMessages": 1
     },
     {
@@ -1578,12 +1593,13 @@
       "date": "2026-12-17",
       "updatedDate": "2026-12-17",
       "topic": "Dashboard unread notification and message counts",
-      "fingerprint": "e7195b63affbb12fae2f",
+      "fingerprint": "cc6bd5873b29919b246d",
       "categories": [
+        "deployment",
         "notifications"
       ],
       "requirements": [],
-      "outcome": null,
+      "outcome": "Implemented and shipped to staging.",
       "userMessages": 1
     },
     {

@@ -465,6 +465,27 @@
       ]
     },
     {
+      "id": "change-events-registration-test-locator",
+      "kind": "change",
+      "category": "events",
+      "statement": "Events dashboard browser test is stable across layouts",
+      "details": [
+        "The client events browser test now checks the registration list card directly, so the dashboard events check no longer collides with the Next session card on desktop.",
+        "Scoped the My registrations assertion in the client events browser test to the registration card so both desktop and mobile runs pass."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "events-registration-test-locator",
+          "date": "2026-12-17"
+        }
+      ]
+    },
+    {
       "id": "change-events-unified-hub-and-lifecycle",
       "kind": "change",
       "category": "events",

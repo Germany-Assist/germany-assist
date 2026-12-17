@@ -717,7 +717,9 @@ test("client events hub has upcoming, my registrations and past recordings with 
   await expect(page.getByText(/^Recorded$/i)).toHaveCount(0);
 
   await page.getByRole("button", { name: /my registrations/i }).click();
-  await expect(page.getByText("Registered Session")).toBeVisible();
+  await expect(
+    page.getByRole("article").getByText("Registered Session"),
+  ).toBeVisible();
   await page.getByRole("button", { name: /cancel registration/i }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByText(/Cancel your registration/i)).toBeVisible();
