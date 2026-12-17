@@ -876,7 +876,7 @@
 
 ## Session notes
 
-- **2026-12-17** · Act on ADR 0009-applied-migrations-immutable · _deployment, quality_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
+- **2026-12-17** · Act on ADR 0009-applied-migrations-immutable · _deployment, events_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
 - **2026-12-17** · Act on ADR 0010-dashboard-sidebar-unread-counts · _deployment, notifications_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
 - **2026-12-17** · Staging services loading error · _deployment, product, quality_ — I get this error on the homepage as a guest or as any actor:; See why this issue happens, fix it, and evolve the evals so it catches it next time or prevent it or something similar from happening again
 - **2026-12-17** · Dashboard unread notification and message counts · _notifications_

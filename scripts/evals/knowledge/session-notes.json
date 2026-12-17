@@ -1522,10 +1522,10 @@
       "date": "2026-12-17",
       "updatedDate": "2026-12-17",
       "topic": "Act on ADR 0009-applied-migrations-immutable",
-      "fingerprint": "325aaa68b7067a84392a",
+      "fingerprint": "2f4d8c03c1a27c6fe472",
       "categories": [
         "deployment",
-        "quality"
+        "events"
       ],
       "requirements": [
         "Reconcile their work, run the required checks, and",
@@ -1533,7 +1533,7 @@
         "If you cannot complete it, mark it failed with a short reason:",
         "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
       ],
-      "outcome": "All eval gates, manifest sealing, node --check, and the migration runner tests (3/3, including legacy backfill) pass.",
+      "outcome": "One Playwright test failed with a strict-mode locator collision on the events page (Registered Session matched two elements) — unrelated to the dashboard/migration changes.",
       "userMessages": 1
     },
     {
