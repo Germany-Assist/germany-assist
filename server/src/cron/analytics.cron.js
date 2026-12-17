@@ -26,22 +26,19 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const DIGEST_URL = "/dashboard/analytics";
 const EMAIL_BATCH_SIZE = 40;
 
-// Daily analytics recipients. Override with a comma-separated
-// ANALYTICS_DIGEST_RECIPIENTS env var; the defaults are the two requested
-// operations inboxes.
-const DEFAULT_DAILY_RECIPIENTS = [
-  "amer@germany-assist.de",
-  "amr@germany-assist.de",
-];
-
+// Daily analytics recipients come from the comma-separated
+// ANALYTICS_DIGEST_RECIPIENTS env var. There are no hardcoded staff addresses:
+// when unset this returns [] and the digest falls back to verified super-admin
+// accounts (or is skipped when there are none).
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function getConfiguredDailyRecipients() {
   const raw = String(process.env.ANALYTICS_DIGEST_RECIPIENTS || "").trim();
-  const source = raw ? raw.split(",") : DEFAULT_DAILY_RECIPIENTS;
+  if (!raw) return [];
   return [
     ...new Set(
-      source
+      raw
+        .split(",")
         .map((value) => String(value).trim().toLowerCase())
         .filter((value) => EMAIL_PATTERN.test(value)),
     ),
@@ -171,6 +168,13 @@ async function sendDigest(kind, data) {
     } catch (error) {
       errorLogger(`analytics digest (${kind}): recipient lookup failed`, error);
     }
+  }
+
+  if (recipients.length === 0) {
+    infoLogger(
+      `analytics digest (${kind}) skipped: no recipients configured or available`,
+    );
+    return { kind, delivered: 0, recipients: [], date: data.date, skipped: true };
   }
 
   let delivered = 0;

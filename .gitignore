@@ -26,6 +26,11 @@ coverage/
 client/playwright-report/
 client/test-results/
 client/.playwright/
+# Local audit artifacts, product notes, database dumps and root logs.
+.impeccable/
+PRODUCT.md
+dump.rdb
+logs/
 # Architecture decision records (ADRs) are local engineering records.
 # Categories: docs/adr/engineering/, docs/adr/design/, docs/adr/security/.
 # Never commit or publish ADR files to Git/GitHub.

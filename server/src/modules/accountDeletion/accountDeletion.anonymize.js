@@ -113,23 +113,16 @@ function clearAttachmentList(value, keys) {
  * Recursively collect S3 keys from attachment JSON (disputes/history) and
  * replace attachment arrays with empty arrays so names/keys do not survive.
  */
+const REDACTABLE_TEXT_KEY_SUFFIX =
+  /(?:body|text|content|message|caption|description|note|response|reason)$/i;
+
 function redactTextFields(value) {
   if (Array.isArray(value)) return value.map(redactTextFields);
   if (!value || typeof value !== "object") return value;
   const next = {};
   for (const [key, child] of Object.entries(value)) {
     if (
-      [
-        "body",
-        "text",
-        "content",
-        "message",
-        "caption",
-        "description",
-        "note",
-        "response",
-        "reason",
-      ].includes(key) &&
+      REDACTABLE_TEXT_KEY_SUFFIX.test(key) &&
       typeof child === "string"
     ) {
       next[key] = REDACTED_MARKER;
@@ -895,6 +888,7 @@ export async function anonymizeAccount(
           phoneNumber: null,
           image: null,
           isVerified: false,
+          isAnonymized: true,
           legalName: null,
           registrationNumber: null,
           vatId: null,
@@ -923,7 +917,35 @@ export async function anonymizeAccount(
         },
       );
       counts.providerSettings = Number(providerSettingUpdated) || 0;
+      // Retained withdrawal rows keep their financial fields but must not keep
+      // the payout holder name and IBAN suffix.
+      await db.Withdrawal.update(
+        { destination: "Deleted payout method" },
+        {
+          where: { serviceProviderId: providerId },
+          transaction: t,
+        },
+      );
     }
+
+    // Retained order/audit rows may embed a full user snapshot in
+    // actor_snapshot (often with actor_id null). Keep the financial old/new
+    // values but reduce the actor snapshot to a minimal redacted identity.
+    await sequelize.query(
+      `UPDATE audit_logs
+          SET actor_snapshot = jsonb_build_object(
+                'id', CAST(:userId AS INTEGER),
+                'role', CAST(:role AS TEXT),
+                'redacted', true
+              )
+        WHERE actor_id = CAST(:userId AS BIGINT)
+           OR actor_snapshot->>'id' = CAST(:userId AS TEXT)
+           OR actor_snapshot->>'userId' = CAST(:userId AS TEXT)`,
+      {
+        replacements: { userId, role },
+        transaction: t,
+      },
+    );
 
     counts.twoFactorSettings =
       Number(

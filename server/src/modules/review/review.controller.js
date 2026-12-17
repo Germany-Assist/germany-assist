@@ -56,6 +56,14 @@ export async function updateReview(req, res, next) {
     next(error);
   }
 }
+const reviewAuthorName = (user) => {
+  const name = [user?.firstName, user?.lastName]
+    .filter(Boolean)
+    .join(" ")
+    .trim();
+  return name || "Deleted user";
+};
+
 //TODO this needs to be updated
 export const getReviewByServiceId = async (req, res, next) => {
   try {
@@ -63,13 +71,16 @@ export const getReviewByServiceId = async (req, res, next) => {
     if (!serviceId) {
       return res.status(404).send({ message: "Service not found" });
     }
-    const reviewMapper = (review) => ({
-      ...review,
-      user: {
-        name: `${review.user.firstName} ${review.user.lastName}`,
-        id: hashIdUtil.hashIdEncode(review.user.id),
-      },
-    });
+    const reviewMapper = (review) => {
+      const author = review.user || null;
+      return {
+        ...review,
+        user: {
+          name: reviewAuthorName(author),
+          id: author?.id ? hashIdUtil.hashIdEncode(author.id) : null,
+        },
+      };
+    };
     const reviews = await reviewServices.getReviews(serviceId);
     res.status(200).send(reviews.map((r) => reviewMapper(r)));
   } catch (error) {

@@ -29,16 +29,23 @@ describe("security headers / CSP", () => {
         "https://apis.google.com",
         "https://hooks.stripe.com",
         "https://api.stripe.com",
+      ]) {
+        assert.ok(csp.includes(source), `CSP should keep ${source}`);
+      }
+      for (const removed of [
         "https://restcountries.com",
         "https://fonts.googleapis.com",
         "https://fonts.gstatic.com",
       ]) {
-        assert.ok(csp.includes(source), `CSP should keep ${source}`);
+        assert.ok(
+          !csp.includes(removed),
+          `CSP must no longer allow ${removed}`,
+        );
       }
       assert.match(csp, /script-src[^;]*'self'/);
-      assert.match(csp, /style-src[^;]*https:\/\/fonts\.googleapis\.com/);
       assert.match(csp, /style-src[^;]*https:\/\/accounts\.google\.com/);
-      assert.match(csp, /font-src[^;]*https:\/\/fonts\.gstatic\.com/);
+      assert.match(csp, /font-src[^;]*'self'/);
+      assert.match(csp, /font-src[^;]*data:/);
       // HSTS is owned by nginx; Helmet must not emit a second policy.
       assert.equal(headers["strict-transport-security"], undefined);
     });

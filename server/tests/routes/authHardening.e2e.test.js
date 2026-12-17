@@ -16,6 +16,7 @@ import totpUtil from "../../src/utils/totp.util.js";
 import emailQueue from "../../src/jobs/queues/email.queue.js";
 import authServices from "../../src/modules/auth/auth.service.js";
 import authRepository from "../../src/modules/auth/auth.repository.js";
+import { SIGNUP_LEGAL_VERSIONS } from "../../src/modules/auth/signupLegal.js";
 import { AppError } from "../../src/utils/error.class.js";
 
 const CLIENT_PASSWORD = "Client@2026";
@@ -302,6 +303,10 @@ describe("Google signup role selection and account linking", () => {
       .field("phone", "+4915112345678")
       .field("nationality", "Germany")
       .field("countryOfResidence", "Germany")
+      .field("termsAccepted", "true")
+      .field("ageConfirmed", "true")
+      .field("termsVersion", SIGNUP_LEGAL_VERSIONS.termsVersion)
+      .field("privacyVersion", SIGNUP_LEGAL_VERSIONS.privacyVersion)
       .field("googleSignupTicket", start.body.signupTicket);
 
     assert.equal(signup.status, 201, JSON.stringify(signup.body));
@@ -319,6 +324,10 @@ describe("Google signup role selection and account linking", () => {
     assert.equal(user.password, null);
     assert.equal(user.isVerified, true);
     assert.equal(user.UserRole.role, "client");
+    assert.ok(user.termsAcceptedAt, "Google signup must record Terms acceptance");
+    assert.ok(user.ageConfirmedAt, "Google signup must record 18+ confirmation");
+    assert.equal(user.termsVersion, SIGNUP_LEGAL_VERSIONS.termsVersion);
+    assert.equal(user.privacyVersion, SIGNUP_LEGAL_VERSIONS.privacyVersion);
   });
 
   it("creates a provider with the explicit chosen role and a verified Google email", async () => {
@@ -338,6 +347,10 @@ describe("Google signup role selection and account linking", () => {
       .field("phone", "+4915112345678")
       .field("nationality", "Germany")
       .field("countryOfResidence", "Germany")
+      .field("termsAccepted", "true")
+      .field("ageConfirmed", "true")
+      .field("termsVersion", SIGNUP_LEGAL_VERSIONS.termsVersion)
+      .field("privacyVersion", SIGNUP_LEGAL_VERSIONS.privacyVersion)
       .field("googleSignupTicket", ticket);
 
     assert.equal(signup.status, 201, JSON.stringify(signup.body));
@@ -364,6 +377,10 @@ describe("Google signup role selection and account linking", () => {
       phone: "+4915112345678",
       nationality: "Germany",
       countryOfResidence: "Germany",
+      termsAccepted: "true",
+      ageConfirmed: "true",
+      termsVersion: SIGNUP_LEGAL_VERSIONS.termsVersion,
+      privacyVersion: SIGNUP_LEGAL_VERSIONS.privacyVersion,
     };
     const requestBuilder = () => {
       const req = request(app).post("/api/user/");

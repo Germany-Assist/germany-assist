@@ -30,7 +30,10 @@ test("provider: the call screen opens immediately when the call button is presse
   await expect(dialog).toBeVisible();
   await expect(dialog.getByText(/carla client/i)).toBeVisible();
   await expect(dialog.getByText(/calling…/i)).toBeVisible();
-  await expect(dialog.getByText(/this call is recorded/i)).toBeVisible();
+  await expect(dialog.getByText(/recording is optional/i)).toBeVisible();
+  await expect(
+    dialog.getByRole("switch", { name: /allow recording this call/i }),
+  ).toBeVisible();
 
   await dialog.getByRole("button", { name: /cancel call/i }).click();
   await expect(dialog).toBeHidden();

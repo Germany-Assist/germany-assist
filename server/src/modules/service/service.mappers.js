@@ -6,6 +6,14 @@ import { summarizeSessions } from "../../utils/session.util.js";
 
 const encodeId = (id) => hashIdUtil.hashIdEncode(id);
 
+const reviewAuthorName = (user) => {
+  const name = [user?.firstName, user?.lastName]
+    .filter(Boolean)
+    .join(" ")
+    .trim();
+  return name || "Deleted user";
+};
+
 const orderAssets = (assets = [], mediaOrder = []) => {
   if (!Array.isArray(assets)) return [];
   const order = Array.isArray(mediaOrder) ? mediaOrder : [];
@@ -290,14 +298,17 @@ export const sanitizeServiceProfile = async (service) => {
 
     /* -------- reviews -------- */
     reviews:
-      service.Reviews?.map((r) => ({
-        body: r.body,
-        rating: r.rating,
-        user: {
-          id: encodeId(r.user.id),
-          name: `${r.user.firstName} ${r.user.lastName}`,
-        },
-      })) ?? [],
+      service.Reviews?.map((r) => {
+        const author = r.user || null;
+        return {
+          body: r.body,
+          rating: r.rating,
+          user: {
+            id: author?.id ? encodeId(author.id) : null,
+            name: reviewAuthorName(author),
+          },
+        };
+      }) ?? [],
 
     /* -------- assets -------- */
     assets,

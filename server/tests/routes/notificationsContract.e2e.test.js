@@ -634,6 +634,21 @@ describe("E2E: live producer template metadata", () => {
       type: "company",
       isVerified: true,
     });
+    await db.User.create(
+      {
+        firstName: "Mara",
+        lastName: "Member",
+        email: "metadata-provider-root@notifications.test",
+        password: bcryptUtil.hashPassword("Provider@2026"),
+        isVerified: true,
+        UserRole: {
+          role: "service_provider_root",
+          relatedType: "ServiceProvider",
+          relatedId: provider.id,
+        },
+      },
+      { include: [db.UserRole] },
+    );
 
     const withdrawal = await db.Withdrawal.create({
       serviceProviderId: provider.id,

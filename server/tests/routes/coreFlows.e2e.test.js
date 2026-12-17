@@ -22,6 +22,7 @@ import notificationQueue from "../../src/jobs/queues/notification.queue.js";
 import emailQueue from "../../src/jobs/queues/email.queue.js";
 import handleVerificationStatusUpdated from "../../src/jobs/processors/notification.handlers/verification/verification.statusUpdated.js";
 import { NOTIFICATION_EVENTS } from "../../src/configs/constants.js";
+import { SIGNUP_LEGAL_VERSIONS } from "../../src/modules/auth/signupLegal.js";
 
 const PROVIDER_PASSWORD = "Provider@2026";
 const CLIENT_PASSWORD = "Client@2026";
@@ -1330,6 +1331,10 @@ describe("E2E: provider signup documents", () => {
         .field("password", "Frida@2026")
         .field("nationality", "DE")
         .field("countryOfResidence", "DE")
+        .field("termsAccepted", "true")
+        .field("ageConfirmed", "true")
+        .field("termsVersion", SIGNUP_LEGAL_VERSIONS.termsVersion)
+        .field("privacyVersion", SIGNUP_LEGAL_VERSIONS.privacyVersion)
         .attach("proofOfResidence", Buffer.from("test"), "proof.pdf");
 
       assert.equal(res.status, 201);

@@ -233,6 +233,8 @@ const messages = {
   "auth.terms.privacyLabel": "سياسة الخصوصية",
   "auth.signup.termsRequired":
     "يجب أن توافق على شروط الخدمة وسياسة الخصوصية.",
+  "auth.terms.ageConfirm": "أقرّ بأن عمري 18 عامًا على الأقل.",
+  "auth.signup.ageRequired": "يجب أن تؤكد أن عمرك 18 عامًا على الأقل.",
 };
 
 export default messages;

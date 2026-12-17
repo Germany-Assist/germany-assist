@@ -16,6 +16,12 @@ import { validateField, validateEmail } from "../utils/validation";
 
 const EMAIL_EXISTS_ERROR = "auth.validation.emailExists";
 const TERMS_REQUIRED_ERROR = "auth.signup.termsRequired";
+const AGE_REQUIRED_ERROR = "auth.signup.ageRequired";
+
+// Current legal document versions sent with signup acceptance evidence.
+// Keep in sync with server/src/modules/auth/signupLegal.js.
+const SIGNUP_TERMS_VERSION = "2026-12-17";
+const SIGNUP_PRIVACY_VERSION = "2026-12-17";
 
 const EMPTY_FORM = {
   firstName: "",
@@ -38,6 +44,7 @@ const EMPTY_ERRORS = {
   countryOfResidence: "",
   companyName: "",
   terms: "",
+  age: "",
 };
 
 const VALIDATION_ORDER = [
@@ -61,7 +68,9 @@ const VALIDATION_ORDER_WITH_COMPANY = [
 ];
 
 const normalizeInitialValues = (source) => {
-  if (!source) return { values: {}, termsAccepted: false };
+  if (!source) {
+    return { values: {}, termsAccepted: false, ageConfirmed: false };
+  }
   const raw =
     typeof FormData !== "undefined" && source instanceof FormData
       ? Object.fromEntries(source.entries())
@@ -75,6 +84,7 @@ const normalizeInitialValues = (source) => {
   return {
     values,
     termsAccepted: raw.termsAccepted === true || raw.termsAccepted === "true",
+    ageConfirmed: raw.ageConfirmed === true || raw.ageConfirmed === "true",
   };
 };
 
@@ -139,6 +149,7 @@ const BasicInfoForm = ({
       : {}),
   }));
   const [agreedToTerms, setAgreedToTerms] = useState(initial.termsAccepted);
+  const [ageConfirmed, setAgeConfirmed] = useState(initial.ageConfirmed);
   const [errors, setErrors] = useState(EMPTY_ERRORS);
   const [submitError, setSubmitError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -160,11 +171,16 @@ const BasicInfoForm = ({
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, [formData.password, isGoogleSignup, isSubmitting]);
 
-  const persistValues = (nextValues, nextTerms = agreedToTerms) => {
+  const persistValues = (
+    nextValues,
+    nextTerms = agreedToTerms,
+    nextAge = ageConfirmed,
+  ) => {
     onDraftChange?.({
       ...nextValues,
       companyName: isCompany ? nextValues.companyName : "",
       termsAccepted: nextTerms,
+      ageConfirmed: nextAge,
     });
   };
 
@@ -230,6 +246,11 @@ const BasicInfoForm = ({
       isValid = false;
     }
 
+    if (!ageConfirmed) {
+      nextErrors.age = AGE_REQUIRED_ERROR;
+      isValid = false;
+    }
+
     setErrors(nextErrors);
 
     if (!isValid) {
@@ -242,7 +263,9 @@ const BasicInfoForm = ({
         if (target?.focus) {
           target.focus();
         } else if (!agreedToTerms) {
-          document.querySelector('input[type="checkbox"]')?.focus();
+          document.querySelector('input[name="termsAccepted"]')?.focus();
+        } else if (!ageConfirmed) {
+          document.querySelector('input[name="ageConfirmed"]')?.focus();
         }
       });
     }
@@ -281,7 +304,10 @@ const BasicInfoForm = ({
       countryOfResidence: formData.countryOfResidence,
       password: isGoogleSignup ? undefined : formData.password,
       companyName: isCompany ? formData.companyName.trim() : "",
-      termsAccepted: true,
+      termsAccepted: agreedToTerms === true,
+      ageConfirmed: ageConfirmed === true,
+      termsVersion: SIGNUP_TERMS_VERSION,
+      privacyVersion: SIGNUP_PRIVACY_VERSION,
     };
     if (isGoogleSignup) {
       payload.googleSignupTicket = googleSignupIntent.signupTicket;
@@ -296,6 +322,14 @@ const BasicInfoForm = ({
       const unmatched = [];
       details.forEach((detail) => {
         const path = String(detail.path || "").split(".").pop();
+        if (path === "termsAccepted") {
+          mappedErrors.terms = TERMS_REQUIRED_ERROR;
+          return;
+        }
+        if (path === "ageConfirmed") {
+          mappedErrors.age = AGE_REQUIRED_ERROR;
+          return;
+        }
         if (
           VALIDATION_ORDER.includes(path) ||
           VALIDATION_ORDER_WITH_COMPANY.includes(path)
@@ -538,13 +572,23 @@ const BasicInfoForm = ({
           checked={agreedToTerms}
           onChange={(value) => {
             setAgreedToTerms(value);
-            persistValues(formData, value);
+            persistValues(formData, value, ageConfirmed);
             setErrors((prev) => ({
               ...prev,
               terms: value ? "" : TERMS_REQUIRED_ERROR,
             }));
           }}
           error={errors.terms ? t(errors.terms) : ""}
+          ageConfirmed={ageConfirmed}
+          onAgeChange={(value) => {
+            setAgeConfirmed(value);
+            persistValues(formData, agreedToTerms, value);
+            setErrors((prev) => ({
+              ...prev,
+              age: value ? "" : AGE_REQUIRED_ERROR,
+            }));
+          }}
+          ageError={errors.age ? t(errors.age) : ""}
         />
 
         <button

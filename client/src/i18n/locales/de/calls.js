@@ -22,7 +22,17 @@ const messages = {
   "calls.dialogLabel": "Sprachanruf",
   "calls.recordingActive": "Aufnahme",
   "calls.recordingNotice":
-    "Dieser Anruf wird aufgezeichnet. Die Audiodatei wird mit dieser Unterhaltung gespeichert und ist für Plattform-Administratoren zugänglich.",
+    "Die Aufnahme ist optional und standardmäßig ausgeschaltet. Sie startet nur, wenn beide Teilnehmenden ausdrücklich zustimmen, und die Audiodatei wird privat mit dieser Unterhaltung gespeichert. Du kannst die Aufnahme ablehnen, ohne dass sich das auf den Anruf auswirkt.",
+  "calls.recordingChoiceLabel": "Aufnahme dieses Anrufs erlauben",
+  "calls.recordingConsentSaving": "Auswahl wird gespeichert…",
+  "calls.recordingConsentError":
+    "Deine Auswahl zur Aufnahme konnte nicht gespeichert werden.",
+  "calls.recordingReady":
+    "Beide Teilnehmenden haben die Aufnahme erlaubt. Sie startet, sobald der Anruf verbunden ist.",
+  "calls.recordingWaitPeer":
+    "Warte auf die Zustimmung der anderen Person zur Aufnahme.",
+  "calls.recordingPeerAllowed":
+    "Die andere Person hat der Aufnahme zugestimmt. Sie startet nur, wenn du ebenfalls zustimmst.",
   "calls.recordingUploading": "Aufnahme wird gespeichert…",
   "calls.recordingFailed": "Die Aufnahme konnte nicht hochgeladen werden.",
   "calls.recordingUnsupported":

@@ -1256,6 +1256,42 @@
       "since": "2026-12-17"
     },
     {
+      "id": "privacy-by-design-gate",
+      "title": "Personal-data, vendor, tracking, retention and automated-decision changes pass the privacy-by-design gate",
+      "category": "security",
+      "severity": "error",
+      "status": "active",
+      "statement": "Every change that adds or changes personal data, a processor/region, tracking/consent, retention/erasure, a collection surface or an automated decision is reviewed against docs/privacy-by-design.md (purpose/legal basis, minimisation, special categories, transparency, consent/withdrawal, processors/transfers, retention/erasure, access/security, DPIA screening, automated decisions, rights operations, ROPA/records); AGENTS.md points contributors to the checklist and npm run eval:standards plus CI and the pre-push hook enforce it.",
+      "rationale": "The 2026-12-17 GDPR gap assessment found no privacy review gate in the engineering workflow, so new fields, vendors, tracking and retention kept arriving without ROPA, DPIA, notice, retention or processor/transfer checks. The tracked checklist, contributor instruction and automated contract check add that gate without publishing the local security ADR.",
+      "enforcement": {
+        "type": "automated",
+        "check": "privacy-by-design-gate"
+      },
+      "evidence": [
+        {
+          "kind": "doc",
+          "ref": "docs/privacy-by-design.md",
+          "date": "2026-12-17"
+        },
+        {
+          "kind": "adr",
+          "ref": "security/0001-gdpr-compliance-gap-assessment.md",
+          "date": "2026-12-17"
+        },
+        {
+          "kind": "changelog",
+          "ref": "privacy-consent-and-recorded-call-controls",
+          "date": "2026-12-17"
+        },
+        {
+          "kind": "changelog",
+          "ref": "signup-terms-and-age-evidence",
+          "date": "2026-12-17"
+        }
+      ],
+      "since": "2026-12-17"
+    },
+    {
       "id": "account-deletion-grace-period",
       "title": "Account deletion keeps a fixed 14-day grace period, server-side blockers and admin-only review",
       "category": "privacy",

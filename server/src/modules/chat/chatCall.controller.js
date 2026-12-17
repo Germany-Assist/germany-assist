@@ -40,6 +40,43 @@ export async function get(req, res, next) {
   }
 }
 
+export async function setRecordingConsent(req, res, next) {
+  try {
+    const recording = req.body?.recording;
+    if (typeof recording !== "boolean") {
+      throw new AppError(
+        422,
+        "A boolean recording consent is required",
+        true,
+        "Invalid recording consent",
+      );
+    }
+    const call = await callService.setRecordingConsent(
+      req.params.callId,
+      req.auth.id,
+      recording,
+    );
+    const data = await callService.serializeCall(call);
+    // Best-effort realtime update so the other participant's overlay knows
+    // when recording becomes allowed or is withdrawn. Tests and early boot
+    // have no socket server, so failures are ignored.
+    try {
+      const { getIO } = await import("../../sockets/index.js");
+      const namespace = getIO().of("/calls");
+      for (const participant of data.participants || []) {
+        namespace
+          .to(`user:${participant.id}`)
+          .emit("call:recording-consent", { call: data });
+      }
+    } catch {
+      // Realtime broadcast unavailable; clients still get state via GET.
+    }
+    res.status(200).json(data);
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function uploadRecording(req, res, next) {
   try {
     const file = req.file;
@@ -134,6 +171,7 @@ const chatCallController = {
   ice,
   listForConversation,
   get,
+  setRecordingConsent,
   uploadRecording,
   listRecordings,
   recordingUrl,

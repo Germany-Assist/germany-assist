@@ -5,6 +5,10 @@ import {
   FORBIDDEN_PROP_KEYS,
   ANALYTICS_SCHEMA_VERSION,
 } from "../analytics.constants.js";
+import {
+  sanitizeAnalyticsPath,
+  MAX_ANALYTICS_PATH_LENGTH,
+} from "../pathSanitizer.js";
 
 /**
  * Event registry: the single allow-list for event names, plus prop sanitation.
@@ -23,7 +27,7 @@ import {
 
 export const MAX_PROPS_BYTES = 4096;
 export const MAX_STRING = 500;
-export const MAX_PATH_LENGTH = 1000;
+export const MAX_PATH_LENGTH = MAX_ANALYTICS_PATH_LENGTH;
 export const MAX_REFERRER_LENGTH = 500;
 export const MAX_EVENT_NAME_LENGTH = 80;
 export const MAX_PROPS_DEPTH = 3;
@@ -74,9 +78,17 @@ function isForbiddenKey(key) {
   return FORBIDDEN_KEYS.has(normalizeKey(key));
 }
 
-function sanitizeValue(value, depth = 0) {
+const isPathPropKey = (key) => normalizeKey(key).endsWith("path");
+
+function sanitizeValue(value, depth = 0, key = "") {
   if (value === null || value === undefined) return undefined;
-  if (typeof value === "string") return value.slice(0, MAX_STRING);
+  if (typeof value === "string") {
+    if (isPathPropKey(key)) {
+      const sanitizedPath = sanitizeAnalyticsPath(value);
+      return sanitizedPath ? sanitizedPath.slice(0, MAX_STRING) : undefined;
+    }
+    return value.slice(0, MAX_STRING);
+  }
   if (typeof value === "number") {
     return Number.isFinite(value) ? value : undefined;
   }
@@ -85,16 +97,16 @@ function sanitizeValue(value, depth = 0) {
   if (Array.isArray(value)) {
     return value
       .slice(0, MAX_ARRAY_LENGTH)
-      .map((item) => sanitizeValue(item, depth + 1));
+      .map((item) => sanitizeValue(item, depth + 1, key));
   }
   if (typeof value === "object") {
     const out = {};
-    for (const [key, item] of Object.entries(value)) {
-      if (isForbiddenKey(key)) continue;
+    for (const [itemKey, item] of Object.entries(value)) {
+      if (isForbiddenKey(itemKey)) continue;
       // Keys that look like internals are not part of the public contract.
-      if (String(key).startsWith("_")) continue;
-      const sanitized = sanitizeValue(item, depth + 1);
-      if (sanitized !== undefined) out[key] = sanitized;
+      if (String(itemKey).startsWith("_")) continue;
+      const sanitized = sanitizeValue(item, depth + 1, itemKey);
+      if (sanitized !== undefined) out[itemKey] = sanitized;
     }
     return out;
   }
@@ -145,7 +157,7 @@ export function sanitizeEvent(event = {}, options = {}) {
     name,
     path:
       typeof event.path === "string"
-        ? event.path.slice(0, MAX_PATH_LENGTH)
+        ? sanitizeAnalyticsPath(event.path)?.slice(0, MAX_PATH_LENGTH) || null
         : null,
     referrer:
       typeof event.referrer === "string"
@@ -159,6 +171,8 @@ export function sanitizeEvent(event = {}, options = {}) {
   };
 }
 
+export { sanitizeAnalyticsPath };
+
 export default {
   isKnownEvent,
   isClientEvent,
@@ -167,6 +181,7 @@ export default {
   toUuid,
   sanitizeProps,
   sanitizeEvent,
+  sanitizeAnalyticsPath,
   MAX_PROPS_BYTES,
   MAX_EVENTS_PER_BATCH,
 };

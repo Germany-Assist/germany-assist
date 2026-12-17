@@ -15,6 +15,7 @@ import permissionServices from "../../src/modules/permission/permission.services
 import { roleTemplates } from "../../src/database/templates.js";
 import AssetService from "../../src/services/assts.services.js";
 import s3Utils from "../../src/configs/s3Configs.js";
+import { CALL_RECORDING_CONSENT_VERSION } from "../../src/configs/constants.js";
 import { UPLOAD_TEMP_DIR } from "../../src/configs/multer.config.js";
 
 const PROVIDER_PASSWORD = "Provider@2026";
@@ -618,6 +619,11 @@ describe("SEC-04 upload route ordering and recording cleanup", () => {
       },
     });
     const now = new Date().toISOString();
+    const explicitConsent = {
+      recording: true,
+      version: CALL_RECORDING_CONSENT_VERSION,
+      at: now,
+    };
     const endedCall = await db.Call.create({
       chatId: chat.id,
       initiatedBy: client.id,
@@ -625,7 +631,7 @@ describe("SEC-04 upload route ordering and recording cleanup", () => {
       status: "ended",
       startedAt: new Date(),
       endedAt: new Date(),
-      consent: { [client.id]: now, [partner.id]: now },
+      consent: { [client.id]: explicitConsent, [partner.id]: explicitConsent },
     });
     const activeCall = await db.Call.create({
       chatId: chat.id,
@@ -633,7 +639,7 @@ describe("SEC-04 upload route ordering and recording cleanup", () => {
       participants: [client.id, partner.id],
       status: "active",
       startedAt: new Date(),
-      consent: { [client.id]: now, [partner.id]: now },
+      consent: { [client.id]: explicitConsent, [partner.id]: explicitConsent },
     });
     const noConsentCall = await db.Call.create({
       chatId: chat.id,
@@ -642,7 +648,7 @@ describe("SEC-04 upload route ordering and recording cleanup", () => {
       status: "ended",
       startedAt: new Date(),
       endedAt: new Date(),
-      consent: { [client.id]: now },
+      consent: { [client.id]: explicitConsent },
     });
 
     const unauth = await request(app)

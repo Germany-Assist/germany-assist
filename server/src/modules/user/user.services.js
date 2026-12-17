@@ -9,6 +9,7 @@ import hashIdUtil from "../../utils/hashId.util.js";
 import { errorLogger } from "../../utils/loggers.js";
 import AssetRepository from "../assets/assets.repository.js";
 import authServices from "../auth/auth.service.js";
+import { normalizeSignupLegalAcceptance } from "../auth/signupLegal.js";
 import permissionServices from "../permission/permission.services.js";
 import verificationRequestRepository from "../verificationRequests/verificationRequest.repository.js";
 import userDomain from "./user.domain.js";
@@ -45,6 +46,7 @@ const processCategoryFiles = (body, files) => {
 
 export const registerClient = async (body, files) => {
   const googleIdentity = authServices.resolveGoogleSignupIdentity(body);
+  const legalAcceptance = normalizeSignupLegalAcceptance(body);
   const t = await sequelize.transaction();
   try {
     const {
@@ -69,6 +71,7 @@ export const registerClient = async (body, files) => {
       googleId: googleIdentity ? googleIdentity.googleId : null,
       dob,
       isVerified: Boolean(googleIdentity),
+      ...legalAcceptance,
       UserRole: {
         role: "client",
         relatedType: "client",

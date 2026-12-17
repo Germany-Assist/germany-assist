@@ -5170,7 +5170,7 @@ export async function installApiMocks(page, options = {}) {
         path === "/user/account-deletion/") &&
       method === "GET"
     ) {
-      if (!isSignedInMockUser) {
+      if (role === "guest") {
         return json(route, { success: false, message: "Unauthorized" }, 401);
       }
       const request = currentDeletionRequest
@@ -5191,7 +5191,7 @@ export async function installApiMocks(page, options = {}) {
         path === "/user/account-deletion/precheck/") &&
       method === "GET"
     ) {
-      if (!isSignedInMockUser) {
+      if (role === "guest") {
         return json(route, { success: false, message: "Unauthorized" }, 401);
       }
       return json(route, {
@@ -5204,7 +5204,7 @@ export async function installApiMocks(page, options = {}) {
         path === "/user/account-deletion/reauth-code/") &&
       method === "POST"
     ) {
-      if (!isSignedInMockUser) {
+      if (role === "guest") {
         return json(route, { success: false, message: "Unauthorized" }, 401);
       }
       const payload = request.postDataJSON() || {};
@@ -5219,7 +5219,7 @@ export async function installApiMocks(page, options = {}) {
         path === "/user/account-deletion/cancel/") &&
       method === "POST"
     ) {
-      if (!isSignedInMockUser) {
+      if (role === "guest") {
         return json(route, { success: false, message: "Unauthorized" }, 401);
       }
       const payload = request.postDataJSON() || {};
@@ -5248,7 +5248,7 @@ export async function installApiMocks(page, options = {}) {
         path === "/user/account-deletion/") &&
       method === "POST"
     ) {
-      if (!isSignedInMockUser) {
+      if (role === "guest") {
         return json(route, { success: false, message: "Unauthorized" }, 401);
       }
       if (isAdminAccountDeletion) {

@@ -13,6 +13,7 @@ import {
   createFreelancerValidator,
 } from "../../src/modules/serviceProvider/serviceProvider.validators.js";
 import verificationEmailTemplate from "../../src/services/email/templates/verificationEmailTemplate.js";
+import { SIGNUP_LEGAL_VERSIONS } from "../../src/modules/auth/signupLegal.js";
 
 function validationApp(validators) {
   const app = express();
@@ -37,6 +38,13 @@ const adminApp = validationApp(createAdminValidators);
 const freelancerApp = validationApp(createFreelancerValidator);
 const companyApp = validationApp(createCompanyValidator);
 
+const legalDefaults = () => ({
+  termsAccepted: true,
+  ageConfirmed: true,
+  termsVersion: SIGNUP_LEGAL_VERSIONS.termsVersion,
+  privacyVersion: SIGNUP_LEGAL_VERSIONS.privacyVersion,
+});
+
 const clientPayload = (overrides = {}) => ({
   firstName: "Amina",
   lastName: "Client",
@@ -45,6 +53,7 @@ const clientPayload = (overrides = {}) => ({
   password: "Strong@2026",
   nationality: "DE",
   countryOfResidence: "DE",
+  ...legalDefaults(),
   ...overrides,
 });
 
@@ -64,6 +73,7 @@ const freelancerPayload = (overrides = {}) => ({
   password: "Strong@2026",
   nationality: "DE",
   countryOfResidence: "DE",
+  ...legalDefaults(),
   ...overrides,
 });
 
@@ -76,6 +86,7 @@ const companyPayload = (overrides = {}) => ({
   password: "Strong@2026",
   nationality: "DE",
   countryOfResidence: "DE",
+  ...legalDefaults(),
   ...overrides,
 });
 

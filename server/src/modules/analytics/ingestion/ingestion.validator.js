@@ -22,6 +22,7 @@ import {
 
 const MAX_OCCURRED_AT_SKEW_MS = 7 * 24 * 60 * 60 * 1000;
 const MAX_CONSENT_VERSION_LENGTH = 24;
+const MAX_PURPOSE_HASH_LENGTH = 64;
 const MAX_ERRORS = 25;
 
 const isPlainObject = (value) =>
@@ -173,6 +174,16 @@ export function validateConsentBody(body) {
     }
   }
 
+  if (body.purposeHash !== undefined && body.purposeHash !== null) {
+    if (typeof body.purposeHash !== "string") {
+      pushError(errors, "purposeHash");
+    } else if (body.purposeHash.length > MAX_PURPOSE_HASH_LENGTH) {
+      pushError(errors, "purposeHash_length");
+    } else if (!/^[a-z0-9_-]+$/i.test(body.purposeHash)) {
+      pushError(errors, "purposeHash_format");
+    }
+  }
+
   return { ok: errors.length === 0, errors };
 }
 
@@ -182,6 +193,7 @@ export const VALIDATION_LIMITS = Object.freeze({
   maxPropsBytes: MAX_PROPS_BYTES,
   maxOccurredAtSkewMs: MAX_OCCURRED_AT_SKEW_MS,
   maxConsentVersionLength: MAX_CONSENT_VERSION_LENGTH,
+  maxPurposeHashLength: MAX_PURPOSE_HASH_LENGTH,
 });
 
 export default { validateCollectBody, validateConsentBody };

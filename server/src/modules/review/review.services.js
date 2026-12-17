@@ -43,6 +43,11 @@ export const getReviews = async (serviceId) => {
       model: db.User,
       attributes: ["firstName", "lastName", "id"],
       as: "user",
+      // Deleted accounts are anonymized and paranoid soft-deleted; keep the
+      // removed author attached so retained reviews still render as
+      // "Deleted user" instead of disappearing or crashing.
+      paranoid: false,
+      required: false,
     },
   });
 };

@@ -524,7 +524,25 @@
     "google-signup-role-chooser-verified-account": {
       "date": "2026-12-17",
       "type": "fix",
-      "hash": "8907790941000607",
+      "hash": "41bf93c8b2de757e",
+      "baseline": false
+    },
+    "privacy-consent-and-recorded-call-controls": {
+      "date": "2026-12-17",
+      "type": "feature",
+      "hash": "6e55d03b54f42ef8",
+      "baseline": false
+    },
+    "signup-terms-and-age-evidence": {
+      "date": "2026-12-17",
+      "type": "improvement",
+      "hash": "5348a84a3b9a47a4",
+      "baseline": false
+    },
+    "retention-cleanup-and-privacy-gate": {
+      "date": "2026-12-17",
+      "type": "maintenance",
+      "hash": "765ef339fa8f1bd9",
       "baseline": false
     }
   },

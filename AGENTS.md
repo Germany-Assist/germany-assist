@@ -86,6 +86,16 @@ How ADRs are routed into day-to-day development:
 4. After changing a decision, update the local ADR in the same working session
    and summarize the decision in the delivery message.
 
+## Privacy-by-design gate
+
+Before shipping any change that adds or changes personal data, a processor, a
+storage region, tracking/consent, retention, a collection surface or an
+automated decision, run the checklist in `docs/privacy-by-design.md`. Record
+durable privacy decisions in the local `docs/adr/security/` folder (never
+committed) and keep the ROPA, retention schedule and in-app notices in lockstep
+with the code. Do not claim Germany Assist is "GDPR compliant" while open
+security/privacy blockers remain.
+
 ## Standards evals evolve with every change
 
 The living standards and eval suite is part of the repository:

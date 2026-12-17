@@ -86,6 +86,17 @@ rebuilding, and checks `/ready` locally. The workflow then checks `/ready` and
 - Production leaves `EMAIL_ALLOWLIST` empty so all recipients are delivered.
 - Staging uses an isolated demo database; an account from production must be
   created on staging (or signed up there) before password reset can email it.
+- `SUPPORT_REPORT_EMAILS` is a comma-separated list of operations inboxes that
+  receive new support reports. No staff addresses are hardcoded in source;
+  when unset (or empty) the operations copy is skipped, the report is still
+  stored for the admin dashboard, and the reporter acknowledgement still sends.
+- `ANALYTICS_DIGEST_RECIPIENTS` is a comma-separated list of recipients for the
+  daily analytics pulse email. When unset the daily digest falls back to
+  verified super-admin account emails; weekly review emails always go to
+  verified super admins. If no recipients are available the digest is skipped
+  and logged without failing the cron task. Configure it in the app
+  environment; the deploy environment must forward the variable to the app
+  container for it to reach the server process.
 
 ## Application security
 
@@ -112,12 +123,22 @@ rebuilding, and checks `/ready` locally. The workflow then checks `/ready` and
 - **CSP/Helmet:** `server/src/configs/securityHeaders.js` removes both
   `'unsafe-eval'` and `'unsafe-inline'` from `script-src` (the two pre-paint
   bootstrap scripts live in the same-origin `/theme-init.js`), keeps the
-  required Stripe/Google/font origins, sets COOP
-  `same-origin-allow-popups` and CORP `same-origin`, enables
-  `upgrade-insecure-requests` in staging/production, and leaves HSTS to nginx.
-  Public `/media` serving is restricted to explicit public image prefixes;
-  cohort attachments and verification documents remain behind authenticated
-  endpoints.
+  required Stripe/Google OAuth and Google Identity Services origins, allows
+  fonts only from `'self'`/`data:`, sets COOP `same-origin-allow-popups` and
+  CORP `same-origin`, enables `upgrade-insecure-requests` in
+  staging/production, and leaves HSTS to nginx. Public `/media` serving is
+  restricted to explicit public image prefixes; cohort attachments and
+  verification documents remain behind authenticated endpoints.
+- **Third-party assets:** Instrument Sans, Instrument Serif and Geist Mono are
+  self-hosted as latin/latin-ext WOFF2 files under `client/public/fonts/` and
+  declared in `client/src/fonts.css`; `client/index.html` no longer links
+  Google Fonts or preconnects to `fonts.googleapis.com`/`fonts.gstatic.com`
+  (that referrer disclosed visitor IPs on every page). Google Identity
+  Services is lazy-loaded by `GoogleLoginButton.jsx` only when an auth screen
+  mounts it, so other pages do not contact `accounts.google.com`. The admin
+  service preview no longer hotlinks `via.placeholder.com`; it shows the
+  local empty-gallery state when a service has no media. The unused
+  `restcountries.com` CSP origin has been removed.
 - **Auth/session hardening:** Google sign-in requires `email_verified` and
   enforces provider/admin 2FA; one-time verification/reset tokens are 128-bit
   with attempt caps; refresh tokens carry a `tokenVersion` revoked on password
@@ -340,3 +361,43 @@ Current external/human items:
 
 Also change the temporary password for `admin@germany-assist.com` after first
 login (stored root-only in `/root/germany-assist-admin-credentials.txt`).
+
+## Retention and purge jobs (optional overrides)
+
+The API's daily retention sweep (`server/src/cron/retention.cron.js`) purges
+operational categories by default:
+expired auth tokens (30d grace), notifications (read 90d / unread 180d),
+analytics events/sessions (395d), analytics consents (1095d), inactive path
+progress (730d), ended provider team invites (30d) and old raw Stripe webhook
+payloads (90d; new events store only the minimised payload). It never touches
+orders, invoices, ledger entries, payouts, withdrawals, disputes or audit logs.
+
+Legal-sensitive categories (verification document binaries 30d after decision,
+call recordings 60d, resolved support reports 730d, event registrations and
+comments 365d after the event) are implemented but stay in dry-run mode until
+`RETENTION_SENSITIVE_ENABLED=true` is set after legal-counsel sign-off. Legal
+holds and open disputes are skipped. Every run logs counts only (no row data),
+supports `RETENTION_DRY_RUN=true`, and a failure in one category is logged via
+the error logger without stopping the other categories.
+
+All values are optional env overrides (defaults shown):
+
+| Env var | Default | Purpose |
+|---|---|---|
+| `RETENTION_DRY_RUN` | `false` | Report counts without deleting/updating |
+| `RETENTION_SENSITIVE_ENABLED` | `false` | Allow destructive sensitive purges |
+| `RETENTION_CRON_ENABLED` | `true` | Schedule the daily cron task |
+| `RETENTION_CRON_SCHEDULE` | `30 3 * * *` | Cron expression |
+| `RETENTION_CRON_TIMEZONE` | `Europe/Berlin` | Cron timezone |
+| `RETENTION_TOKEN_GRACE_DAYS` | `30` | Days past expiry before token deletion |
+| `RETENTION_NOTIFICATION_READ_DAYS` | `90` | Read notifications retention |
+| `RETENTION_NOTIFICATION_UNREAD_DAYS` | `180` | Unread notifications retention |
+| `RETENTION_ANALYTICS_DAYS` | `395` | Analytics events/sessions retention |
+| `RETENTION_ANALYTICS_CONSENT_DAYS` | `1095` | Analytics consent retention |
+| `RETENTION_PATH_PROGRESS_DAYS` | `730` | Inactive path progress retention |
+| `RETENTION_INVITE_DAYS` | `30` | Ended/expired provider team invite retention |
+| `RETENTION_STRIPE_PAYLOAD_DAYS` | `90` | Raw Stripe payload stripping age |
+| `RETENTION_VERIFICATION_DOCS_DAYS` | `30` | Days after verification decision |
+| `RETENTION_CALL_RECORDING_DAYS` | `60` | Call recording retention (clamped 30-90) |
+| `RETENTION_SUPPORT_REPORT_DAYS` | `730` | Resolved support report retention |
+| `RETENTION_EVENT_CONTENT_DAYS` | `365` | Event registrations/comments age after event |

@@ -690,6 +690,13 @@ describe("Support reports: analytics and aggregation", () => {
       relatedType: "admin",
     });
 
+    // Server-side events are gated on an active analytics consent row.
+    await db.AnalyticsConsent.create({
+      userId: client.user.id,
+      analytics: true,
+      version: "1",
+    });
+
     const secretPhrase = "my-private-message-body-marker";
     const created = await request(app)
       .post("/api/reports")

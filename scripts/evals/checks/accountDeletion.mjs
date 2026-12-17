@@ -6,7 +6,7 @@ import {
 } from "../lib/checkUtils.mjs";
 
 /**
- * Contract check for ADR-0007 account deletion grace period.
+ * Contract check for the account deletion grace-period flow.
  * Fast, deterministic and DB-free: verifies the fixed 14-day window,
  * server-side precondition enforcement, anonymization worker, admin-only
  * dashboard/route/notification wiring, truthful locale copy and test coverage.

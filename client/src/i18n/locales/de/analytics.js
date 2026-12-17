@@ -144,13 +144,39 @@ const analytics = {
   "analytics.alerts.severity.warning": "Warnung",
   "analytics.alerts.severity.info": "Info",
 
-  "analytics.consent.title": "Analyse-Cookies",
+  "analytics.consent.title": "Analyse-Speicher",
   "analytics.consent.body":
-    "Wir nutzen datenschutzfreundliche First-Party-Analyse, um zu verstehen, aus welchen Ländern Besucher kommen und wie sie Hilfe finden. Vor Ihrer Zustimmung wird nichts erfasst.",
+    "Mit deiner Zustimmung nutzen wir First-Party-Analyse, die im localStorage deines Browsers gespeichert wird. Wir erfassen Seitenpfade ohne Abfrageparameter, grobe Geräteklasse, verweisende Website, UTM-Kampagnenparameter, grobes Land und – wenn du angemeldet bist – eine Verknüpfung zu deinem Konto. Rohdaten der Analyse werden höchstens 13 Monate aufbewahrt. Nichts wird erfasst, bevor du zustimmst.",
   "analytics.consent.bodyShort":
-    "Nichts wird erfasst, bevor du zustimmst.",
+    "Nichts wird erfasst, bevor du zustimmst. First-Party-Analyse wird im localStorage gespeichert.",
   "analytics.consent.accept": "Analyse akzeptieren",
   "analytics.consent.decline": "Ablehnen",
+  "analytics.consent.manage": "Einstellungen",
+  "analytics.consent.settingsEntry": "Datenschutzeinstellungen",
+  "analytics.consent.openSettingsAria": "Datenschutzeinstellungen öffnen",
+  "analytics.consent.dialogTitle": "Datenschutzeinstellungen",
+  "analytics.consent.dialogIntro":
+    "Wähle, ob Germany Assist Analyse-Kennungen auf diesem Gerät speichern und First-Party-Nutzungsdaten senden darf. Ablehnen oder Widerrufen ist genauso einfach wie Zustimmen.",
+  "analytics.consent.necessary": "Unbedingt erforderlicher Speicher",
+  "analytics.consent.necessaryBody":
+    "Anmeldung, Sprache und Sicherheitseinstellungen, die auf diesem Gerät gespeichert werden. Immer aktiv.",
+  "analytics.consent.analyticsLabel": "Analyse-Speicher",
+  "analytics.consent.analyticsBody":
+    "Speichert zufällige anonyme und Sitzungs-IDs im localStorage und sendet Seitenpfade (niemals Abfrageparameter oder Fragmente), grobe Geräteklasse, verweisende Website, UTM-Parameter, grobes Land und – bei Anmeldung – eine Verknüpfung zu deinem Konto. Rohdaten und Sitzungen werden höchstens 13 Monate aufbewahrt, Einwilligungsnachweise bis zu 3 Jahre.",
+  "analytics.consent.noCookies":
+    "Es werden keine Analyse-Cookies gesetzt; wir nutzen stattdessen den localStorage des Browsers.",
+  "analytics.consent.noMarketing":
+    "Wir nutzen keinen Marketing- oder Werbespeicher.",
+  "analytics.consent.currentChoice": "Aktuelle Auswahl: {choice}",
+  "analytics.consent.choiceAccepted": "Akzeptiert",
+  "analytics.consent.choiceDeclined": "Abgelehnt",
+  "analytics.consent.choiceUndecided": "Nicht entschieden",
+  "analytics.consent.save": "Auswahl speichern",
+  "analytics.consent.cancel": "Abbrechen",
+  "analytics.consent.withdrawNote":
+    "Wenn du die Analyse deaktivierst, widerrufst du deine Einwilligung, löschst die in diesem Browser gespeicherten Analyse-Kennungen und stoppst die künftige Erfassung. Der Widerruf berührt nicht die Rechtmäßigkeit der bisherigen Verarbeitung.",
+  "analytics.consent.retention":
+    "Aufbewahrung: Rohdaten der Analyse bis zu 13 Monate; Einwilligungsnachweise bis zu 3 Jahre.",
 
   "analytics.common.count": "Anzahl",
   "analytics.common.orders": "Bestellungen",

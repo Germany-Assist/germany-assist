@@ -119,10 +119,10 @@ const requestPathname = (req) => {
   return path.length > 1 ? path.replace(/\/+$/, "") : path;
 };
 
-// Deactivated accounts (pending deletion or anonymized) may still sign in and
-// read status/finance/settings, cancel deletion and withdraw their remaining
-// balance, but must not create orders, chats, bookings, events or other
-// new content while the grace period runs (ADR-0007 §4).
+// Deactivated accounts may still sign in and read status/finance/settings,
+// cancel deletion and withdraw their remaining balance, but must not create
+// orders, chats, bookings, events or other new content while the grace period
+// runs.
 const isAllowedDeactivatedMutation = (method, pathname) => {
   if (method === "POST") {
     if (
@@ -141,24 +141,35 @@ const isAllowedDeactivatedMutation = (method, pathname) => {
 
 const enforceDeactivationGuard = async (req, res, next) => {
   if (!req.auth || !req.auth.id) return next();
-  const method = String(req.method || "").toUpperCase();
-  if (!MUTATING_METHODS.has(method)) return next();
   // Admin accounts cannot enter the self-service deletion flow.
   if (req.auth.role === "admin" || req.auth.role === "super_admin") {
     return next();
   }
-  if (isAllowedDeactivatedMutation(method, requestPathname(req))) {
-    return next();
-  }
+  const method = String(req.method || "").toUpperCase();
   try {
     const user = await db.User.findOne({
       where: { id: req.auth.id },
       attributes: ["id", "isDeactivated", "deletedAt"],
       paranoid: false,
     });
-    // Fail closed for deactivated accounts and for tokens that outlive a
-    // completed (anonymized + soft-deleted) account.
-    if (!user || user.isDeactivated === true || user.deletedAt) {
+    // Fail closed for every method once the account is missing or has
+    // completed deletion (anonymized + soft-deleted); stale access tokens must
+    // not keep reading data.
+    if (!user || user.deletedAt) {
+      return next(
+        new AppError(
+          403,
+          "Account is no longer active",
+          true,
+          "This account is no longer active.",
+        ),
+      );
+    }
+    if (!MUTATING_METHODS.has(method)) return next();
+    if (isAllowedDeactivatedMutation(method, requestPathname(req))) {
+      return next();
+    }
+    if (user.isDeactivated === true) {
       return next(
         new AppError(
           403,

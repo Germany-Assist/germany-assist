@@ -795,6 +795,28 @@
       ]
     },
     {
+      "id": "change-privacy-consent-and-recorded-call-controls",
+      "kind": "change",
+      "category": "security",
+      "statement": "Privacy settings give people real control over analytics and call recording",
+      "details": [
+        "Visitors and signed-in users can accept, decline or withdraw analytics consent from any screen, and voice calls are no longer recorded by default — recording only starts when both participants explicitly opt in.…",
+        "The consent banner now appears on every route, says accurately that analytics uses browser localStorage rather than cookies, offers equal Accept/Decline choices, and opens a Privacy settings dialog from the public…",
+        "Analytics events and sessions store only the pathname (no query strings, fragments or tokens), and user-linked server analytics events are only written when the user has active analytics consent."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "privacy-by-design-gate",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "privacy-consent-and-recorded-call-controls",
+          "date": "2026-12-17"
+        }
+      ]
+    },
+    {
       "id": "change-profile-home-ux-flow",
       "kind": "change",
       "category": "verification",
@@ -1191,6 +1213,28 @@
       ]
     },
     {
+      "id": "change-retention-cleanup-and-privacy-gate",
+      "kind": "change",
+      "category": "security",
+      "statement": "Automatic data clean-up, minimised Stripe payloads and a privacy-by-design review gate",
+      "details": [
+        "Old expired tokens, notifications, analytics rows, path progress, team invites and raw Stripe webhook payloads are now purged on a schedule, while sensitive categories run dry-run-only until legal retention sign-off. A…",
+        "Daily retention sweeps purge expired tokens, old read/unread notifications, analytics events and sessions older than 13 months, consent records older than 3 years, inactive path progress, expired team invites and raw…",
+        "Verification documents, call recordings, support reports and event content have dry-run purge jobs behind an explicit sensitive-retention flag pending legal retention confirmation."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "retention-cleanup-and-privacy-gate",
+          "date": "2026-12-17"
+        }
+      ]
+    },
+    {
       "id": "change-review-request-on-order-completion",
       "kind": "change",
       "category": "orders",
@@ -1495,6 +1539,28 @@
           "kind": "changelog",
           "ref": "signup-journey-role-first-verification-truthful",
           "date": "2026-12-16"
+        }
+      ]
+    },
+    {
+      "id": "change-signup-terms-and-age-evidence",
+      "kind": "change",
+      "category": "truthfulness",
+      "statement": "Signup now requires and records Terms, Privacy and 18+ confirmation",
+      "details": [
+        "Clients and providers must accept the Terms and Privacy Policy and confirm they are 18 or older before creating an account. The server validates the acceptance, stores the versions and timestamp, and rejects stale or…",
+        "Signup forms show two separate required checkboxes — Terms/Privacy acceptance and an 18+ attestation — with accessible labels and localized error messages in EN, DE and AR.",
+        "Client, freelancer and company signup APIs require both confirmations, accept the current Terms and Privacy versions, and reject missing, false or stale values with a clear validation error."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "privacy-by-design-gate",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "signup-terms-and-age-evidence",
+          "date": "2026-12-17"
         }
       ]
     },

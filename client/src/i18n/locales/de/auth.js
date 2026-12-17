@@ -243,6 +243,9 @@ const messages = {
   "auth.terms.privacyLabel": "Datenschutzerklärung",
   "auth.signup.termsRequired":
     "Du musst den Nutzungsbedingungen und der Datenschutzerklärung zustimmen.",
+  "auth.terms.ageConfirm": "Ich bestätige, dass ich mindestens 18 Jahre alt bin.",
+  "auth.signup.ageRequired":
+    "Du musst bestätigen, dass du mindestens 18 Jahre alt bist.",
 };
 
 export default messages;

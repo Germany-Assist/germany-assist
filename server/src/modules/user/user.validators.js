@@ -1,4 +1,5 @@
 import { body } from "express-validator";
+import { signupLegalValidators } from "../auth/signupLegal.js";
 
 // Keep in sync with client/src/features/auth/utils/validation.js.
 // Unicode-aware: letters from any script (Latin with umlauts/accents, Arabic,
@@ -145,4 +146,6 @@ export const createUserValidators = [
       require_tld: true,
     })
     .withMessage("Profile image URL must be a valid https URL"),
+
+  ...signupLegalValidators,
 ];

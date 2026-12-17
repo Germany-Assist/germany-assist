@@ -419,10 +419,10 @@ export async function requestWithdrawal(
       );
     }
     // An active scheduled deletion request unlocks the sub-€50 final-balance
-    // withdrawal path (ADR-0007 §2/§7). The deletion flow's precheck happens
-    // before a request row exists, so a provider whose only deletion blockers
-    // are a sub-€50 available balance / its pending earnings may also settle
-    // that balance from the flow. Any other blocker still rejects the request.
+    // withdrawal path. The deletion flow's precheck happens before a request
+    // row exists, so a provider whose only deletion blockers are a sub-€50
+    // available balance / its pending earnings may also settle that balance
+    // from the flow. Any other blocker still rejects the request.
     const deletionRequest = db.AccountDeletionRequest
       ? await db.AccountDeletionRequest.findOne({
           where: {

@@ -57,6 +57,7 @@ const SignupRolePage = () => {
     return {
       ...draftForRole.values,
       termsAccepted: draftForRole.values.termsAccepted,
+      ageConfirmed: draftForRole.values.ageConfirmed,
     };
   }, [draftForRole]);
 
@@ -120,6 +121,13 @@ const SignupRolePage = () => {
       if (payload.googleSignupTicket) {
         formData.append("googleSignupTicket", payload.googleSignupTicket);
       }
+      ["termsAccepted", "ageConfirmed", "termsVersion", "privacyVersion"].forEach(
+        (field) => {
+          if (payload[field] !== undefined && payload[field] !== null) {
+            formData.append(field, String(payload[field]));
+          }
+        },
+      );
 
       const result = await roleConfig.signup(formData);
       if (result?.accessToken) {

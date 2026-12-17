@@ -23,6 +23,11 @@ export default {
     `);
 
     await sequelize.query(`
+      ALTER TABLE IF EXISTS service_providers
+        ADD COLUMN IF NOT EXISTS is_anonymized BOOLEAN NOT NULL DEFAULT false
+    `);
+
+    await sequelize.query(`
       ALTER TABLE IF EXISTS provider_settings
         ADD COLUMN IF NOT EXISTS two_factor_updated_at TIMESTAMP WITH TIME ZONE
     `);

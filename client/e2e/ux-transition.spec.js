@@ -51,10 +51,10 @@ test("analytics consent banner is a compact bottom-right card with 44px controls
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await installApiMocks(page, { role: "client" });
+  await installApiMocks(page, { role: "client", consent: "undecided" });
   await page.goto("/");
 
-  const banner = page.getByRole("region", { name: /analytics cookies/i });
+  const banner = page.getByRole("region", { name: /analytics storage/i });
   await expect(banner).toBeVisible();
 
   const box = await banner.boundingBox();
@@ -83,10 +83,10 @@ test("analytics consent banner fits small screens with 12px insets", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await installApiMocks(page, { role: "client" });
+  await installApiMocks(page, { role: "client", consent: "undecided" });
   await page.goto("/");
 
-  const banner = page.getByRole("region", { name: /analytics cookies/i });
+  const banner = page.getByRole("region", { name: /analytics storage/i });
   await expect(banner).toBeVisible();
 
   const box = await banner.boundingBox();

@@ -1518,19 +1518,38 @@
       "userMessages": 1
     },
     {
+      "id": "ses_d7c9bfa1effeOl7P3D2zIau7Iw",
+      "date": "2026-12-17",
+      "updatedDate": "2026-12-17",
+      "topic": "Act on ADR 0008-google-signup-role-chooser",
+      "fingerprint": "0b8e5f5cd62b2d1df1da",
+      "categories": [
+        "deployment",
+        "security"
+      ],
+      "requirements": [
+        "Reconcile their work, run the required checks, and",
+        "complete the repository workflow required by AGENTS.md.",
+        "If you cannot complete it, mark it failed with a short reason:",
+        "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
+      ],
+      "outcome": null,
+      "userMessages": 1
+    },
+    {
       "id": "ses_d7ce1005effea0gi1wigppxzxQ",
       "date": "2026-12-17",
       "updatedDate": "2026-12-17",
       "topic": "Google signup role selection bug",
-      "fingerprint": "4605470a557936237cdd",
+      "fingerprint": "a0c5083ccde3900a50a8",
       "categories": [
         "security",
-        "documentation"
+        "deployment"
       ],
       "requirements": [
         "Make sure users cannot use the platfrom until they have chosen a certain role"
       ],
-      "outcome": "The Google sign-up flow, role enforcement, provider guide copy, changelog, and staging account fix are implemented.",
+      "outcome": "Implemented and deployed to staging.",
       "userMessages": 2
     },
     {
@@ -1556,10 +1575,10 @@
       "date": "2026-12-17",
       "updatedDate": "2026-12-17",
       "topic": "Act on ADR 0002-account-deletion-privacy-review",
-      "fingerprint": "4a6b75c5bf81302c47d7",
+      "fingerprint": "8f0b655eea76b19858dc",
       "categories": [
         "deployment",
-        "quality",
+        "design",
         "truthfulness"
       ],
       "requirements": [
@@ -1568,7 +1587,7 @@
         "If you cannot complete it, mark it failed with a short reason:",
         "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
       ],
-      "outcome": "I fixed the Playwright regressions found in the full run:",
+      "outcome": "Remaining full-suite Playwright failures are fixed:",
       "userMessages": 1
     },
     {
@@ -1576,7 +1595,7 @@
       "date": "2026-12-17",
       "updatedDate": "2026-12-17",
       "topic": "Act on ADR 0001-gdpr-compliance-gap-assessment",
-      "fingerprint": "86b0d060f99bcfa5ba79",
+      "fingerprint": "c11bdf9aa8b6ca372911",
       "categories": [
         "deployment",
         "quality"
@@ -1587,7 +1606,7 @@
         "If you cannot complete it, mark it failed with a short reason:",
         "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
       ],
-      "outcome": "All code slices are reconciled and verified outside the browser suite: static node --check across 67 changed JS files, server unit tests 48/48, server route/API e2e tests 74/74, client unit tests 77/77, i18n parity, eslint, secret scan, build, and npm run eval all pass.",
+      "outcome": "Server verification is green again after the final integration details: 95/95 route e2e tests, 48/48 unit tests, all changed JS files pass node --check, and npm run eval passes.",
       "userMessages": 1
     },
     {

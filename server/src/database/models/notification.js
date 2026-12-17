@@ -82,41 +82,81 @@ Notification.init(
         if (notification.isUrgent === null || notification.isUrgent === undefined)
           notification.isUrgent = inferred.isUrgent;
       },
-      // Outgoing notifications stop for accounts deactivated by the
-      // account-deletion grace period (ADR-0007 §4). Account-deletion admin
-      // notifications are unaffected. Suppressed rows are detached from every
-      // recipient scope so they never surface anywhere.
+      // Outgoing notifications stop for accounts deactivated/completed by
+      // account deletion and for closing or deleted provider organisations.
+      // Only admin notifications are exempt. Suppressed rows are detached from
+      // every recipient scope so they never surface anywhere.
       async beforeCreate(notification) {
-        if (notification.isAdmin || notification.category === "account") return;
+        if (notification.isAdmin) return;
         let suppressed = false;
         if (notification.userId) {
           const rows = await sequelize.query(
-            `SELECT is_deactivated FROM users
-              WHERE id = :id AND deleted_at IS NULL LIMIT 1`,
+            `SELECT id, is_deactivated, deleted_at FROM users
+              WHERE id = :id LIMIT 1`,
             {
               replacements: { id: notification.userId },
               type: QueryTypes.SELECT,
             },
           );
-          suppressed = Boolean(rows?.[0]?.is_deactivated);
+          const user = rows?.[0];
+          // Fail closed: a missing or soft-deleted/completed user, or a
+          // grace-period deactivated user, must not receive notifications.
+          suppressed = Boolean(
+            !user ||
+              user.is_deactivated === true ||
+              (user.deleted_at !== null && user.deleted_at !== undefined),
+          );
         }
         if (!suppressed && notification.serviceProviderId) {
-          const rows = await sequelize.query(
-            `SELECT 1 FROM user_roles ur
-              JOIN users u ON u.id = ur.user_id
-             WHERE ur.related_type = 'ServiceProvider'
-               AND ur.related_id = :providerId
-               AND ur.role IN ('service_provider_root', 'service_provider_rep')
-               AND ur.is_active = true
-               AND u.is_deactivated = true
-               AND u.deleted_at IS NULL
-             LIMIT 1`,
+          const providerRows = await sequelize.query(
+            `SELECT id, is_anonymized, deleted_at FROM service_providers
+              WHERE id = :providerId LIMIT 1`,
             {
               replacements: { providerId: notification.serviceProviderId },
               type: QueryTypes.SELECT,
             },
           );
-          suppressed = rows.length > 0;
+          const provider = providerRows?.[0];
+          if (
+            !provider ||
+            provider.is_anonymized === true ||
+            (provider.deleted_at !== null && provider.deleted_at !== undefined)
+          ) {
+            suppressed = true;
+          } else {
+            const memberRows = await sequelize.query(
+              `SELECT ur.role, u.is_deactivated, u.deleted_at
+                 FROM user_roles ur
+                 JOIN users u ON u.id = ur.user_id
+                WHERE ur.related_type = 'ServiceProvider'
+                  AND ur.related_id = :providerId
+                  AND ur.role IN ('service_provider_root', 'service_provider_rep')
+                  AND ur.is_active = true`,
+              {
+                replacements: { providerId: notification.serviceProviderId },
+                type: QueryTypes.SELECT,
+              },
+            );
+            const activeMembers = (memberRows || []).filter(
+              (row) =>
+                row.deleted_at === null || row.deleted_at === undefined,
+            );
+            if (activeMembers.length === 0) {
+              suppressed = true;
+            } else if (
+              activeMembers.some(
+                (row) =>
+                  row.role === "service_provider_root" &&
+                  row.is_deactivated === true,
+              )
+            ) {
+              suppressed = true;
+            } else if (
+              activeMembers.every((row) => row.is_deactivated === true)
+            ) {
+              suppressed = true;
+            }
+          }
         }
         if (suppressed) {
           notification.userId = null;

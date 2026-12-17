@@ -22,6 +22,7 @@ import {
   CONSENT_VERSION,
   EVENTS,
 } from "../analytics.constants.js";
+import { sanitizeAnalyticsPath } from "../pathSanitizer.js";
 
 /**
  * Ingestion service.
@@ -83,7 +84,7 @@ function toRow(event, context = {}) {
     country: context.country || null,
     region: context.region || null,
     locale: context.locale || null,
-    path: event.path,
+    path: sanitizeAnalyticsPath(event.path),
     referrer: normalizeReferrer(event.referrer),
     utmSource: utm?.source || null,
     utmMedium: utm?.medium || null,
@@ -113,6 +114,9 @@ async function touchSession({
 }) {
   if (!sessionId || !anonId) return;
 
+  const safeEntryPath = sanitizeAnalyticsPath(entryPath);
+  const safeExitPath = sanitizeAnalyticsPath(exitPath);
+
   const [session, created] = await db.AnalyticsSession.findOrCreate({
     where: { id: sessionId },
     defaults: {
@@ -121,8 +125,8 @@ async function touchSession({
       userId: userId || null,
       startedAt: firstAt,
       endedAt: lastAt,
-      entryPath: entryPath || null,
-      exitPath: exitPath || null,
+      entryPath: safeEntryPath,
+      exitPath: safeExitPath,
       country: country || null,
       referrer: normalizeReferrer(referrer),
       utm: parseUtm(referrer),
@@ -139,7 +143,7 @@ async function touchSession({
 
   await session.update({
     endedAt,
-    exitPath: exitPath || session.exitPath,
+    exitPath: safeExitPath || session.exitPath,
     pageviews: Number(session.pageviews || 0) + Math.max(1, pageviewCount),
     userId: userId || session.userId,
     country: session.country || country || null,
@@ -328,18 +332,36 @@ export async function recordClientEvents(req, events = [], options = {}) {
 }
 
 /**
+ * Compose the stored consent version from the version constant and an
+ * optional purpose-text hash so both fit in the existing VARCHAR(24) column.
+ */
+export function composeConsentVersion(version, purposeHash = null) {
+  const base = String(version || CONSENT_VERSION).trim().slice(0, 12) ||
+    CONSENT_VERSION;
+  const hash =
+    typeof purposeHash === "string" &&
+    /^[a-z0-9_-]{4,40}$/i.test(purposeHash)
+      ? purposeHash.slice(0, 12)
+      : "";
+  return (hash ? `${base}:${hash}` : base).slice(0, 24);
+}
+
+/**
  * Record a consent decision. The latest row is authoritative; history is kept.
  * Only a salted hash of the user agent is stored, never the raw string.
+ * `purposeHash` (when supplied by the client) is stored in the version column
+ * alongside the version constant.
  */
-export async function recordConsent(req, payload = {}) {
+export async function recordConsent(req, payload = {}, options = {}) {
+  const modelDb = options?.db || db;
   const userAgent = req?.headers?.["user-agent"] || "";
-  const row = await db.AnalyticsConsent.create({
+  const row = await modelDb.AnalyticsConsent.create({
     anonymousId: asUuid(payload.anonId || payload.anonymousId),
     userId: req?.auth?.id || null,
     necessary: true,
     analytics: payload.analytics === true,
     marketing: payload.marketing === true,
-    version: String(payload.version || CONSENT_VERSION).slice(0, 24),
+    version: composeConsentVersion(payload.version, payload.purposeHash),
     userAgentHash: hashUserAgent(userAgent),
     country: resolveCountry(req),
   });
@@ -369,15 +391,49 @@ function buildServerRow(name, payload = {}) {
 }
 
 /**
+ * A user-linked server event is only allowed when the latest consent record
+ * for that user says `analytics: true`. Pure helper for tests and callers.
+ */
+export function latestConsentAllowsAnalytics(consentRow) {
+  return Boolean(consentRow && consentRow.analytics === true);
+}
+
+/**
+ * Look up the latest consent row for a user. Fails closed: lookup errors are
+ * logged without the user's data and return `false`, so an un-consented
+ * user-linked event can never be written.
+ */
+export async function hasActiveAnalyticsConsent(userId, options = {}) {
+  if (!Number.isInteger(userId)) return false;
+  const modelDb = options?.db || db;
+  try {
+    const latest = await modelDb.AnalyticsConsent.findOne({
+      where: { userId },
+      order: [["id", "DESC"]],
+      attributes: ["id", "analytics"],
+    });
+    return latestConsentAllowsAnalytics(latest);
+  } catch (error) {
+    errorLogger("analytics: consent lookup failed", error);
+    return false;
+  }
+}
+
+/**
  * Fire-and-forget emitter for authoritative business facts.
  *
- * Only names in `SERVER_EVENTS` are accepted. The function never throws and
- * never returns a rejecting promise, so domain code can call it without
+ * Only names in `SERVER_EVENTS` are accepted. User-linked events are gated on
+ * an active (latest row `analytics === true`) consent record for that user;
+ * without consent the event is dropped with `{ accepted: 0, reason: "no_consent" }`.
+ * Aggregate events without a `userId` are allowed. The function never throws
+ * and never returns a rejecting promise, so domain code can call it without
  * awaiting and without a try/catch.
+ *
+ * `options.db` injects a model container for tests.
  *
  * @example recordServerEvent(EVENTS.ORDER_COMPLETED, { userId, props: { order_id } })
  */
-export function recordServerEvent(name, payload = {}) {
+export function recordServerEvent(name, payload = {}, options = {}) {
   try {
     const normalized = normalizeEventName(name);
     if (!isServerEvent(normalized)) {
@@ -388,12 +444,22 @@ export function recordServerEvent(name, payload = {}) {
     const row = buildServerRow(normalized, payload);
     if (!row) return Promise.resolve({ accepted: 0, reason: "invalid_event" });
 
-    return db.AnalyticsEvent.create(row, { validate: false })
-      .then(() => ({ accepted: 1 }))
-      .catch((error) => {
-        errorLogger(`analytics: failed to record ${normalized}`, error);
-        return { accepted: 0, reason: "error" };
-      });
+    const modelDb = options?.db || db;
+    const write = async () => {
+      if (Number.isInteger(row.userId)) {
+        const allowed = await hasActiveAnalyticsConsent(row.userId, {
+          db: modelDb,
+        });
+        if (!allowed) return { accepted: 0, reason: "no_consent" };
+      }
+      await modelDb.AnalyticsEvent.create(row, { validate: false });
+      return { accepted: 1 };
+    };
+
+    return write().catch((error) => {
+      errorLogger(`analytics: failed to record ${normalized}`, error);
+      return { accepted: 0, reason: "error" };
+    });
   } catch (error) {
     errorLogger("analytics: recordServerEvent failed", error);
     return Promise.resolve({ accepted: 0, reason: "error" });
@@ -402,9 +468,10 @@ export function recordServerEvent(name, payload = {}) {
 
 /**
  * Bulk variant of `recordServerEvent`. Accepts either `{ name, ...payload }`
- * objects or `[name, payload]` tuples. Invalid entries are skipped.
+ * objects or `[name, payload]` tuples. Invalid entries are skipped and
+ * un-consented user-linked rows are dropped.
  */
-export function recordServerEvents(items = []) {
+export function recordServerEvents(items = [], options = {}) {
   try {
     const rows = [];
 
@@ -434,12 +501,48 @@ export function recordServerEvents(items = []) {
       return Promise.resolve({ accepted: 0, reason: "no_valid_events" });
     }
 
-    return db.AnalyticsEvent.bulkCreate(rows, { validate: false })
-      .then(() => ({ accepted: rows.length }))
-      .catch((error) => {
-        errorLogger("analytics: bulk server event insert failed", error);
-        return { accepted: 0, reason: "error" };
-      });
+    const modelDb = options?.db || db;
+    const write = async () => {
+      const consentCache = new Map();
+      const allowedRows = [];
+      let droppedForConsent = 0;
+
+      for (const row of rows) {
+        if (Number.isInteger(row.userId)) {
+          if (!consentCache.has(row.userId)) {
+            consentCache.set(
+              row.userId,
+              await hasActiveAnalyticsConsent(row.userId, { db: modelDb }),
+            );
+          }
+          if (!consentCache.get(row.userId)) {
+            droppedForConsent += 1;
+            continue;
+          }
+        }
+        allowedRows.push(row);
+      }
+
+      if (allowedRows.length === 0) {
+        return {
+          accepted: 0,
+          reason: droppedForConsent > 0 ? "no_consent" : "no_valid_events",
+        };
+      }
+
+      await modelDb.AnalyticsEvent.bulkCreate(allowedRows, { validate: false });
+      return {
+        accepted: allowedRows.length,
+        ...(droppedForConsent > 0
+          ? { dropped: droppedForConsent, reason: "no_consent" }
+          : {}),
+      };
+    };
+
+    return write().catch((error) => {
+      errorLogger("analytics: bulk server event insert failed", error);
+      return { accepted: 0, reason: "error" };
+    });
   } catch (error) {
     errorLogger("analytics: recordServerEvents failed", error);
     return Promise.resolve({ accepted: 0, reason: "error" });
@@ -451,4 +554,7 @@ export default {
   recordConsent,
   recordServerEvent,
   recordServerEvents,
+  hasActiveAnalyticsConsent,
+  latestConsentAllowsAnalytics,
+  composeConsentVersion,
 };

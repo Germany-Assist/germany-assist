@@ -84,6 +84,13 @@ export const SERVICE_ACTIONS = {
   RESUME: "resume",
 };
 
+// Voice-call recording policy (interim Wave 0): recording is off by default
+// and requires explicit, versioned consent from every participant. Setting
+// CALL_RECORDING_ENABLED=false disables consent updates and uploads entirely.
+export const CALL_RECORDING_CONSENT_VERSION = "v2";
+export const CALL_RECORDING_ENABLED =
+  process.env.CALL_RECORDING_ENABLED !== "false";
+
 export const PROVIDER_TYPES = {
   freelancer: "freelancer",
   company: "company",

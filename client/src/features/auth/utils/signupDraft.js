@@ -29,6 +29,7 @@ const normalizeValues = (values = {}) => {
     next[field] = typeof value === "string" ? value : "";
   });
   next.termsAccepted = Boolean(values?.termsAccepted);
+  next.ageConfirmed = Boolean(values?.ageConfirmed);
   return next;
 };
 
@@ -39,6 +40,7 @@ const pickSharedValues = (values = {}) => {
   });
   next.companyName = "";
   next.termsAccepted = false;
+  next.ageConfirmed = false;
   return next;
 };
 

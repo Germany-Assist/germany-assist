@@ -1,0 +1,596 @@
+import test, { describe } from "node:test";
+import assert from "node:assert/strict";
+import { Op } from "sequelize";
+import {
+  getRetentionConfig,
+  RETENTION_DEFAULTS,
+} from "../../src/modules/retention/retention.config.js";
+import {
+  runRetentionSweep,
+} from "../../src/modules/retention/retention.service.js";
+import { OPERATIONAL_CATEGORIES } from "../../src/modules/retention/retention.operational.js";
+import { SENSITIVE_CATEGORIES } from "../../src/modules/retention/retention.sensitive.js";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const NOW = new Date("2026-12-17T12:00:00.000Z");
+const ago = (days) => new Date(NOW.getTime() - days * DAY_MS);
+
+function extractMatchedIds(where = {}, field) {
+  const value = where?.[field];
+  if (value && typeof value === "object" && Op.in in value) return value[Op.in];
+  if (value !== undefined) return [value];
+  return null;
+}
+
+function rowMatchesWhere(row, where = {}) {
+  for (const [field, value] of Object.entries(where || {})) {
+    if (value === null && row[field] === null) continue;
+    if (value === null) continue;
+    if (value && typeof value === "object" && Op.in in value) {
+      const ids = value[Op.in] || [];
+      if (!ids.map(String).includes(String(row[field]))) return false;
+      continue;
+    }
+    if (value !== undefined && String(row[field]) !== String(value)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+function createFakeModel(rows = []) {
+  const model = {
+    rows: rows.map((row) => ({ ...row })),
+    findAllCalls: [],
+    destroyCalls: [],
+    updateCalls: [],
+    async findAll(options = {}) {
+      model.findAllCalls.push(options);
+      return model.rows.slice();
+    },
+    async destroy(options = {}) {
+      model.destroyCalls.push(options);
+      const where = options?.where || {};
+      const before = model.rows.length;
+      model.rows = model.rows.filter((row) => !rowMatchesWhere(row, where));
+      return before - model.rows.length;
+    },
+    async update(values, options = {}) {
+      model.updateCalls.push({ values, options });
+      const where = options?.where || {};
+      let count = 0;
+      model.rows = model.rows.map((row) => {
+        if (!rowMatchesWhere(row, where)) return row;
+        count += 1;
+        return { ...row, ...values };
+      });
+      return [count];
+    },
+  };
+  return model;
+}
+
+const modelNames = [
+  "Token",
+  "Notification",
+  "AnalyticsEvent",
+  "AnalyticsSession",
+  "AnalyticsConsent",
+  "PathProgress",
+  "ProviderTeamInvite",
+  "StripeEvent",
+  "VerificationRequest",
+  "VerificationRequestAsset",
+  "Asset",
+  "CallRecording",
+  "Call",
+  "Dispute",
+  "SupportReport",
+  "ProviderEvent",
+  "EventRegistration",
+  "Comment",
+];
+
+function buildModels(overrides = {}) {
+  const models = {};
+  for (const name of modelNames) {
+    models[name] = createFakeModel(overrides[name] || []);
+  }
+  return models;
+}
+
+const operationalConfig = () => ({
+  ...getRetentionConfig({}),
+  sensitiveEnabled: false,
+});
+
+const minimalStoredPayload = {
+  id: "evt_min",
+  type: "payment_intent.created",
+  created: 1700000000,
+  data: { object: { id: "pi_min", object: "payment_intent" } },
+};
+
+describe("retention config", () => {
+  test("defaults match the proposed schedule and env overrides are parsed", () => {
+    const defaults = getRetentionConfig({});
+    assert.equal(defaults.dryRun, RETENTION_DEFAULTS.dryRun);
+    assert.equal(defaults.sensitiveEnabled, false);
+    assert.equal(defaults.cronEnabled, true);
+    assert.equal(defaults.tokensGraceDays, 30);
+    assert.equal(defaults.notificationReadDays, 90);
+    assert.equal(defaults.notificationUnreadDays, 180);
+    assert.equal(defaults.analyticsDays, 395);
+    assert.equal(defaults.analyticsConsentDays, 1095);
+    assert.equal(defaults.pathProgressDays, 730);
+    assert.equal(defaults.inviteDays, 30);
+    assert.equal(defaults.stripePayloadDays, 90);
+    assert.equal(defaults.verificationDocsDays, 30);
+    assert.equal(defaults.callRecordingDays, 60);
+    assert.equal(defaults.supportReportDays, 730);
+    assert.equal(defaults.eventContentDays, 365);
+
+    const overridden = getRetentionConfig({
+      RETENTION_DRY_RUN: "yes",
+      RETENTION_SENSITIVE_ENABLED: "true",
+      RETENTION_CRON_ENABLED: "false",
+      RETENTION_CRON_SCHEDULE: "0 4 * * *",
+      RETENTION_CRON_TIMEZONE: "UTC",
+      RETENTION_TOKEN_GRACE_DAYS: "45",
+      RETENTION_NOTIFICATION_READ_DAYS: "10",
+      RETENTION_NOTIFICATION_UNREAD_DAYS: "20",
+      RETENTION_ANALYTICS_DAYS: "100",
+      RETENTION_ANALYTICS_CONSENT_DAYS: "200",
+      RETENTION_PATH_PROGRESS_DAYS: "300",
+      RETENTION_INVITE_DAYS: "5",
+      RETENTION_STRIPE_PAYLOAD_DAYS: "15",
+      RETENTION_VERIFICATION_DOCS_DAYS: "7",
+      RETENTION_CALL_RECORDING_DAYS: "45",
+      RETENTION_SUPPORT_REPORT_DAYS: "400",
+      RETENTION_EVENT_CONTENT_DAYS: "180",
+    });
+    assert.equal(overridden.dryRun, true);
+    assert.equal(overridden.sensitiveEnabled, true);
+    assert.equal(overridden.cronEnabled, false);
+    assert.equal(overridden.cronSchedule, "0 4 * * *");
+    assert.equal(overridden.cronTimezone, "UTC");
+    assert.equal(overridden.tokensGraceDays, 45);
+    assert.equal(overridden.notificationReadDays, 10);
+    assert.equal(overridden.notificationUnreadDays, 20);
+    assert.equal(overridden.analyticsDays, 100);
+    assert.equal(overridden.analyticsConsentDays, 200);
+    assert.equal(overridden.pathProgressDays, 300);
+    assert.equal(overridden.inviteDays, 5);
+    assert.equal(overridden.stripePayloadDays, 15);
+    assert.equal(overridden.verificationDocsDays, 7);
+    assert.equal(overridden.callRecordingDays, 45);
+    assert.equal(overridden.supportReportDays, 400);
+    assert.equal(overridden.eventContentDays, 180);
+  });
+
+  test("recording days stay inside the 30-90 day window and invalid values fall back", () => {
+    assert.equal(
+      getRetentionConfig({ RETENTION_CALL_RECORDING_DAYS: "1" }).callRecordingDays,
+      30,
+    );
+    assert.equal(
+      getRetentionConfig({ RETENTION_CALL_RECORDING_DAYS: "500" }).callRecordingDays,
+      90,
+    );
+    assert.equal(
+      getRetentionConfig({ RETENTION_TOKEN_GRACE_DAYS: "not-a-number" }).tokensGraceDays,
+      30,
+    );
+    assert.equal(
+      getRetentionConfig({ RETENTION_DRY_RUN: "maybe" }).dryRun,
+      false,
+    );
+  });
+});
+
+describe("operational retention sweep", () => {
+  function buildOperationalModels() {
+    return buildModels({
+      Token: [
+        { id: 1, expiresAt: ago(40) },
+        { id: 2, expiresAt: ago(10) },
+        { id: 3, expiresAt: null },
+      ],
+      Notification: [
+        { id: 1, isRead: true, createdAt: ago(100) },
+        { id: 2, isRead: false, createdAt: ago(100) },
+        { id: 3, isRead: false, createdAt: ago(200) },
+        { id: 4, isRead: true, createdAt: ago(10) },
+      ],
+      AnalyticsEvent: [
+        { id: 1, occurredAt: ago(400) },
+        { id: 2, occurredAt: ago(300) },
+      ],
+      AnalyticsSession: [
+        { id: 1, startedAt: ago(400) },
+        { id: 2, startedAt: ago(100) },
+      ],
+      AnalyticsConsent: [
+        { id: 1, createdAt: ago(1100) },
+        { id: 2, createdAt: ago(1000) },
+      ],
+      PathProgress: [
+        { id: 1, updatedAt: ago(800) },
+        { id: 2, updatedAt: ago(700) },
+        { id: 3, updatedAt: null, startedAt: ago(800) },
+      ],
+      ProviderTeamInvite: [
+        { id: 1, status: "expired", expiresAt: ago(40), updatedAt: ago(40) },
+        { id: 2, status: "pending", expiresAt: ago(10), updatedAt: ago(10) },
+        { id: 3, status: "accepted", acceptedAt: ago(40), updatedAt: ago(40) },
+        { id: 4, status: "revoked", expiresAt: ago(100), updatedAt: ago(40) },
+        { id: 5, status: "accepted", acceptedAt: ago(10), updatedAt: ago(10) },
+      ],
+      StripeEvent: [
+        {
+          id: "evt_old_raw",
+          type: "payment_intent.succeeded",
+          objectId: "pi_old",
+          createdAt: ago(100),
+          payload: {
+            id: "evt_old_raw",
+            type: "payment_intent.succeeded",
+            created: 1700000000,
+            data: {
+              object: {
+                id: "pi_old",
+                status: "succeeded",
+                amount: 1200,
+                currency: "eur",
+                receipt_email: "secret@example.com",
+                metadata: { userId: "7", orderId: "9", email: "secret@example.com" },
+              },
+            },
+          },
+        },
+      ],
+    });
+  }
+
+  test("deletes/anonymises only rows past their configured age", async () => {
+    const models = buildOperationalModels();
+    const result = await runRetentionSweep({
+      now: NOW,
+      models,
+      config: operationalConfig(),
+      categories: OPERATIONAL_CATEGORIES,
+    });
+
+    assert.deepEqual(Object.keys(result).sort(), [...OPERATIONAL_CATEGORIES].sort());
+    assert.deepEqual(result.expired_tokens, {
+      found: 1,
+      deleted: 1,
+      anonymized: 0,
+      skipped: 0,
+      dryRun: false,
+    });
+    assert.deepEqual(result.notifications, {
+      found: 2,
+      deleted: 2,
+      anonymized: 0,
+      skipped: 0,
+      dryRun: false,
+    });
+    assert.equal(result.analytics_events.deleted, 1);
+    assert.equal(result.analytics_sessions.deleted, 1);
+    assert.equal(result.analytics_consents.deleted, 1);
+    assert.equal(result.path_progress.found, 2);
+    assert.equal(result.path_progress.deleted, 2);
+    assert.equal(result.provider_team_invites.found, 3);
+    assert.equal(result.provider_team_invites.deleted, 3);
+    assert.equal(result.stripe_event_payloads.found, 1);
+    assert.equal(result.stripe_event_payloads.anonymized, 1);
+    assert.equal(result.stripe_event_payloads.deleted, 0);
+
+    assert.deepEqual(
+      models.Token.rows.map((row) => row.id),
+      [2, 3],
+    );
+    assert.deepEqual(
+      models.Notification.rows.map((row) => row.id),
+      [2, 4],
+    );
+    assert.deepEqual(
+      models.AnalyticsEvent.rows.map((row) => row.id),
+      [2],
+    );
+    assert.deepEqual(
+      models.AnalyticsSession.rows.map((row) => row.id),
+      [2],
+    );
+    assert.deepEqual(
+      models.AnalyticsConsent.rows.map((row) => row.id),
+      [2],
+    );
+    assert.deepEqual(
+      models.PathProgress.rows.map((row) => row.id),
+      [2],
+    );
+    assert.deepEqual(
+      models.ProviderTeamInvite.rows.map((row) => row.id),
+      [2, 5],
+    );
+    assert.equal(models.StripeEvent.updateCalls.length, 1);
+    const storedPayload = models.StripeEvent.rows[0].payload;
+    assert.equal(storedPayload.data.object.receipt_email, undefined);
+    assert.equal(storedPayload.data.object.metadata.email, undefined);
+    assert.equal(storedPayload.data.object.metadata.userId, "7");
+    assert.equal(storedPayload.data.object.metadata.orderId, "9");
+
+    // Second run is idempotent: nothing left to purge.
+    const second = await runRetentionSweep({
+      now: NOW,
+      models,
+      config: operationalConfig(),
+      categories: OPERATIONAL_CATEGORIES,
+    });
+    for (const category of OPERATIONAL_CATEGORIES) {
+      assert.equal(second[category].found, 0, `${category} found`);
+      assert.equal(second[category].deleted, 0, `${category} deleted`);
+      assert.equal(second[category].anonymized, 0, `${category} anonymized`);
+    }
+  });
+
+  test("dry-run reports counts without deleting or updating rows", async () => {
+    const models = buildOperationalModels();
+    const result = await runRetentionSweep({
+      now: NOW,
+      dryRun: true,
+      models,
+      config: operationalConfig(),
+      categories: ["expired_tokens", "notifications", "stripe_event_payloads"],
+    });
+
+    assert.equal(result.expired_tokens.found, 1);
+    assert.equal(result.expired_tokens.deleted, 0);
+    assert.equal(result.expired_tokens.dryRun, true);
+    assert.equal(result.notifications.found, 2);
+    assert.equal(result.notifications.deleted, 0);
+    assert.equal(result.notifications.dryRun, true);
+    assert.equal(result.stripe_event_payloads.found, 1);
+    assert.equal(result.stripe_event_payloads.anonymized, 0);
+    assert.equal(result.stripe_event_payloads.dryRun, true);
+
+    assert.equal(models.Token.destroyCalls.length, 0);
+    assert.equal(models.Notification.destroyCalls.length, 0);
+    assert.equal(models.StripeEvent.updateCalls.length, 0);
+    assert.equal(models.Token.rows.length, 3);
+    assert.equal(models.Notification.rows.length, 4);
+  });
+
+  test("a failing category is isolated and does not block other categories", async () => {
+    const models = buildOperationalModels();
+    models.Token.findAll = async () => {
+      throw new Error("token query failed");
+    };
+    const result = await runRetentionSweep({
+      now: NOW,
+      models,
+      config: operationalConfig(),
+      categories: ["expired_tokens", "notifications"],
+    });
+
+    assert.deepEqual(result.expired_tokens, {
+      found: 0,
+      deleted: 0,
+      anonymized: 0,
+      skipped: 0,
+      dryRun: false,
+    });
+    assert.equal(result.notifications.found, 2);
+    assert.equal(result.notifications.deleted, 2);
+    assert.equal(models.Notification.rows.length, 2);
+  });
+});
+
+describe("sensitive retention categories", () => {
+  function buildSensitiveModels(overrides = {}) {
+    return buildModels({
+      VerificationRequest: [
+        { id: 1, status: "approved", updatedAt: ago(40) },
+        { id: 2, status: "rejected", updatedAt: ago(40), legalHold: true },
+        { id: 3, status: "approved", updatedAt: ago(5) },
+      ],
+      VerificationRequestAsset: [
+        { id: 1, verificationRequestId: 1, assetId: 10 },
+        { id: 2, verificationRequestId: 2, assetId: 11 },
+        { id: 3, verificationRequestId: 3, assetId: 12 },
+      ],
+      Asset: [
+        {
+          id: 10,
+          key: "verification/documents/10.pdf",
+          isLocal: true,
+          userId: 1,
+        },
+        {
+          id: 11,
+          key: "verification/documents/11.pdf",
+          isLocal: true,
+          userId: 2,
+        },
+        {
+          id: 12,
+          key: "verification/documents/12.pdf",
+          isLocal: true,
+          userId: 3,
+        },
+      ],
+      CallRecording: [
+        { id: "rec-old", callId: "call-1", key: "chat-calls/call-1/old.webm", createdAt: ago(70) },
+        { id: "rec-held", callId: "call-2", key: "chat-calls/call-2/held.webm", createdAt: ago(70) },
+        { id: "rec-dispute", callId: "call-3", key: "chat-calls/call-3/dispute.webm", createdAt: ago(70) },
+        { id: "rec-new", callId: "call-4", key: "chat-calls/call-4/new.webm", createdAt: ago(10) },
+      ],
+      Call: [
+        { id: "call-1", orderId: 100, metadata: {} },
+        { id: "call-2", orderId: 101, metadata: { legalHold: true } },
+        { id: "call-3", orderId: 102, metadata: {} },
+        { id: "call-4", orderId: 103, metadata: {} },
+      ],
+      Dispute: [
+        { id: 1, orderId: 102, status: "open" },
+        { id: 2, orderId: 103, status: "resolved" },
+      ],
+      SupportReport: [
+        { id: 1, status: "resolved", resolvedAt: ago(800) },
+        { id: 2, status: "resolved", resolvedAt: ago(100) },
+        { id: 3, status: "received", createdAt: ago(900) },
+      ],
+      ProviderEvent: [
+        { id: 1, eventDate: "2024-01-01", registeredCount: 2 },
+        { id: 2, eventDate: "2026-11-01", registeredCount: 1 },
+      ],
+      EventRegistration: [
+        { id: 1, eventId: 1, email: "a@example.com" },
+        { id: 2, eventId: 1, email: "b@example.com" },
+        { id: 3, eventId: 2, email: "c@example.com" },
+      ],
+      Comment: [
+        { id: 1, eventId: 1, body: "old comment" },
+        { id: 2, eventId: 2, body: "new comment" },
+      ],
+      ...overrides,
+    });
+  }
+
+  const enabledConfig = () => ({
+    ...getRetentionConfig({}),
+    sensitiveEnabled: true,
+  });
+
+  test("sensitive categories stay in dry-run mode unless explicitly enabled", async () => {
+    const models = buildSensitiveModels();
+    const deletedKeys = [];
+    const result = await runRetentionSweep({
+      now: NOW,
+      dryRun: false,
+      models,
+      config: operationalConfig(),
+      categories: SENSITIVE_CATEGORIES,
+      deleteObject: async (key) => deletedKeys.push(key),
+    });
+
+    for (const category of SENSITIVE_CATEGORIES) {
+      assert.equal(result[category].dryRun, true, `${category} dryRun`);
+      assert.equal(result[category].deleted, 0, `${category} deleted`);
+    }
+    assert.equal(result.verification_credentials.found, 2);
+    assert.equal(result.verification_credentials.skipped, 1);
+    assert.equal(result.call_recordings.found, 3);
+    assert.equal(result.call_recordings.skipped, 2);
+    assert.equal(result.support_reports.found, 1);
+    assert.equal(result.event_content.found, 3);
+
+    assert.equal(deletedKeys.length, 0);
+    assert.equal(models.Asset.rows.length, 3);
+    assert.equal(models.CallRecording.rows.length, 4);
+    assert.equal(models.SupportReport.rows.length, 3);
+    assert.equal(models.EventRegistration.rows.length, 3);
+    assert.equal(models.Comment.rows.length, 2);
+  });
+
+  test("enabled sweep deletes verification documents after decision + appeal while keeping reviewer records and honouring legal hold", async () => {
+    const models = buildSensitiveModels();
+    const deletedKeys = [];
+    const result = await runRetentionSweep({
+      now: NOW,
+      models,
+      config: enabledConfig(),
+      categories: ["verification_credentials"],
+      deleteObject: async (key) => deletedKeys.push(key),
+    });
+
+    assert.deepEqual(result.verification_credentials, {
+      found: 2,
+      deleted: 1,
+      anonymized: 0,
+      skipped: 1,
+      dryRun: false,
+    });
+    assert.deepEqual(deletedKeys, ["verification/documents/10.pdf"]);
+    assert.deepEqual(
+      models.Asset.rows.map((row) => row.id),
+      [11, 12],
+    );
+    assert.deepEqual(
+      models.VerificationRequestAsset.rows.map((row) => row.assetId),
+      [11, 12],
+    );
+    // Outcome/reviewer rows are retained.
+    assert.equal(models.VerificationRequest.rows.length, 3);
+    assert.equal(models.VerificationRequest.destroyCalls.length, 0);
+  });
+
+  test("enabled sweep deletes old call recordings unless dispute or legal hold", async () => {
+    const models = buildSensitiveModels();
+    const deletedKeys = [];
+    const result = await runRetentionSweep({
+      now: NOW,
+      models,
+      config: enabledConfig(),
+      categories: ["call_recordings"],
+      deleteObject: async (key) => deletedKeys.push(key),
+    });
+
+    assert.deepEqual(result.call_recordings, {
+      found: 3,
+      deleted: 1,
+      anonymized: 0,
+      skipped: 2,
+      dryRun: false,
+    });
+    assert.deepEqual(deletedKeys, ["chat-calls/call-1/old.webm"]);
+    assert.deepEqual(
+      models.CallRecording.rows.map((row) => row.id),
+      ["rec-held", "rec-dispute", "rec-new"],
+    );
+  });
+
+  test("enabled sweep deletes old resolved support reports and old event registrations/comments while keeping aggregates", async () => {
+    const models = buildSensitiveModels();
+    const result = await runRetentionSweep({
+      now: NOW,
+      models,
+      config: enabledConfig(),
+      categories: ["support_reports", "event_content"],
+    });
+
+    assert.deepEqual(result.support_reports, {
+      found: 1,
+      deleted: 1,
+      anonymized: 0,
+      skipped: 0,
+      dryRun: false,
+    });
+    assert.deepEqual(result.event_content, {
+      found: 3,
+      deleted: 3,
+      anonymized: 0,
+      skipped: 0,
+      dryRun: false,
+    });
+    assert.deepEqual(
+      models.SupportReport.rows.map((row) => row.id),
+      [2, 3],
+    );
+    assert.deepEqual(
+      models.EventRegistration.rows.map((row) => row.id),
+      [3],
+    );
+    assert.deepEqual(
+      models.Comment.rows.map((row) => row.id),
+      [2],
+    );
+    assert.deepEqual(
+      models.ProviderEvent.rows.map((row) => row.id),
+      [1, 2],
+    );
+    assert.equal(models.ProviderEvent.rows[0].registeredCount, 2);
+  });
+});

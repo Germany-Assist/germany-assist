@@ -5,6 +5,7 @@ import {
   getCallIceServers,
   uploadCallRecording,
 } from "../../api/providerPortalApi";
+import { api } from "../../api/client";
 
 const ENDED_STATUSES = ["ended", "declined", "missed", "cancelled", "failed"];
 const DEFAULT_ACK_TIMEOUT_MS = 12000;
@@ -48,6 +49,25 @@ function isProvisionalId(id) {
   return String(id || "").startsWith("pending-");
 }
 
+function participantConsentAllowed(call, userId) {
+  const participants = call?.recordingConsent?.participants;
+  if (!participants || typeof participants !== "object") return false;
+  const entry = participants[userId] ?? participants[String(userId)];
+  return Boolean(entry && entry.recording === true);
+}
+
+function otherParticipantsConsented(call, userId) {
+  const participants = call?.recordingConsent?.participants;
+  if (!participants || typeof participants !== "object") return false;
+  const others = Object.keys(participants).filter(
+    (key) => Number(key) !== Number(userId),
+  );
+  return (
+    others.length > 0 &&
+    others.every((key) => participants[key]?.recording === true)
+  );
+}
+
 /**
  * Places and receives WebRTC voice calls for the current conversation list.
  *
@@ -67,6 +87,9 @@ export default function useVoiceCall({ token, currentUserId, onCallEnded }) {
   const [elapsed, setElapsed] = useState(0);
   const [muted, setMuted] = useState(false);
   const [recordingState, setRecordingState] = useState("idle");
+  const [recordingConsent, setRecordingConsentState] = useState(false);
+  const [recordingConsentSaving, setRecordingConsentSaving] = useState(false);
+  const [recordingConsentError, setRecordingConsentError] = useState("");
   const [error, setError] = useState("");
   const [remoteStreamReady, setRemoteStreamReady] = useState(false);
   const [peerDisconnected, setPeerDisconnected] = useState(false);
@@ -94,6 +117,11 @@ export default function useVoiceCall({ token, currentUserId, onCallEnded }) {
   const currentUserRef = useRef(currentUserId);
   const onEndedRef = useRef(onCallEnded);
   const mountedRef = useRef(true);
+  const consentRequestRef = useRef(0);
+  const consentSavingRef = useRef(false);
+  const desiredConsentRef = useRef(false);
+  const pendingConsentRef = useRef(null);
+  const recordingControlRef = useRef({ sync: null });
 
   tokenRef.current = token;
   currentUserRef.current = currentUserId;
@@ -118,6 +146,123 @@ export default function useVoiceCall({ token, currentUserId, onCallEnded }) {
     incomingRef.current = next;
     setIncoming(next);
   }, []);
+
+  const resetRecordingConsentUi = useCallback(() => {
+    consentRequestRef.current += 1;
+    consentSavingRef.current = false;
+    desiredConsentRef.current = false;
+    pendingConsentRef.current = null;
+    if (mountedRef.current) {
+      setRecordingConsentState(false);
+      setRecordingConsentSaving(false);
+      setRecordingConsentError("");
+    }
+  }, []);
+
+  const mergeCallData = useCallback(
+    (next) => {
+      if (!next?.id) return;
+      const current = callRef.current;
+      if (current && String(current.id) === String(next.id)) {
+        syncCall({
+          ...current,
+          ...next,
+          direction: current.direction,
+          peer: current.peer,
+        });
+      }
+      const pending = incomingRef.current;
+      if (pending && String(pending.id) === String(next.id)) {
+        syncIncoming({
+          ...pending,
+          ...next,
+          direction: pending.direction,
+          peer: pending.peer,
+        });
+      }
+      if (!consentSavingRef.current) {
+        const nextConsent = participantConsentAllowed(
+          next,
+          currentUserRef.current,
+        );
+        desiredConsentRef.current = nextConsent;
+        if (mountedRef.current) setRecordingConsentState(nextConsent);
+      }
+      recordingControlRef.current.sync?.();
+    },
+    [syncCall, syncIncoming],
+  );
+
+  const sendRecordingConsent = useCallback(
+    async (callId, allow) => {
+      const requestId = consentRequestRef.current + 1;
+      consentRequestRef.current = requestId;
+      consentSavingRef.current = true;
+      if (mountedRef.current) {
+        setRecordingConsentSaving(true);
+        setRecordingConsentError("");
+      }
+      try {
+        const response = await api.post(
+          `/chat/calls/${callId}/recording-consent`,
+          { recording: Boolean(allow) },
+        );
+        if (!mountedRef.current || requestId !== consentRequestRef.current) {
+          return;
+        }
+        const data = response?.data;
+        mergeCallData(data);
+        const serverConsent = participantConsentAllowed(
+          data,
+          currentUserRef.current,
+        );
+        desiredConsentRef.current = serverConsent;
+        setRecordingConsentState(serverConsent);
+      } catch {
+        if (!mountedRef.current || requestId !== consentRequestRef.current) {
+          return;
+        }
+        const source = callRef.current || incomingRef.current;
+        const serverConsent = participantConsentAllowed(
+          source,
+          currentUserRef.current,
+        );
+        desiredConsentRef.current = serverConsent;
+        setRecordingConsentState(serverConsent);
+        setRecordingConsentError("consentFailed");
+      } finally {
+        if (requestId === consentRequestRef.current) {
+          consentSavingRef.current = false;
+          if (mountedRef.current) setRecordingConsentSaving(false);
+          recordingControlRef.current.sync?.();
+        }
+      }
+    },
+    [mergeCallData],
+  );
+
+  const setRecordingConsent = useCallback(
+    (allow) => {
+      const next = Boolean(allow);
+      desiredConsentRef.current = next;
+      if (mountedRef.current) {
+        setRecordingConsentState(next);
+        setRecordingConsentError("");
+      }
+      const active = callRef.current;
+      const targetId =
+        active && !isProvisionalId(active.id)
+          ? active.id
+          : incomingRef.current?.id || null;
+      if (!targetId) {
+        pendingConsentRef.current = next;
+        return;
+      }
+      pendingConsentRef.current = null;
+      sendRecordingConsent(targetId, next);
+    },
+    [sendRecordingConsent],
+  );
 
   const attachRemoteAudio = useCallback((stream) => {
     const element = remoteAudioRef.current;
@@ -219,9 +364,14 @@ export default function useVoiceCall({ token, currentUserId, onCallEnded }) {
 
     const maybeStartRecording = () => {
       if (recorderRef.current) return;
+      const activeCall = callRef.current;
+      if (!activeCall || activeCall.recordingAllowed !== true) return;
+      if (ENDED_STATUSES.includes(activeCall.status)) return;
       const localStream = localStreamRef.current;
       const remoteStream = remoteStreamRef.current;
       if (!localStream) return;
+      const pc = pcRef.current;
+      if (!remoteStream && pc?.connectionState !== "connected") return;
       if (typeof window.MediaRecorder === "undefined") {
         setRecordingState("unsupported");
         return;
@@ -254,7 +404,33 @@ export default function useVoiceCall({ token, currentUserId, onCallEnded }) {
       }
     };
 
+    const discardRecording = async () => {
+      const recorder = recorderRef.current;
+      recorderRef.current = null;
+      if (recorder) {
+        await new Promise((resolve) => {
+          recorder.onstop = resolve;
+          try {
+            if (recorder.state !== "inactive") recorder.stop();
+            else resolve();
+          } catch {
+            resolve();
+          }
+        });
+      }
+      chunksRef.current = [];
+      if (audioContextRef.current) {
+        audioContextRef.current.close?.().catch(() => {});
+        audioContextRef.current = null;
+      }
+      if (mountedRef.current) setRecordingState("idle");
+    };
+
     const stopRecording = async (callId, durationMs) => {
+      if (callRef.current?.recordingAllowed !== true) {
+        await discardRecording();
+        return;
+      }
       const recorder = recorderRef.current;
       recorderRef.current = null;
       if (recorder) {
@@ -306,6 +482,20 @@ export default function useVoiceCall({ token, currentUserId, onCallEnded }) {
           setRecordingState("failed");
         }
       }
+    };
+
+    recordingControlRef.current = {
+      sync: () => {
+        const activeCall = callRef.current;
+        if (
+          activeCall?.recordingAllowed === true &&
+          !ENDED_STATUSES.includes(activeCall.status)
+        ) {
+          maybeStartRecording();
+        } else if (recorderRef.current) {
+          discardRecording().catch(() => {});
+        }
+      },
     };
 
     const teardownPeer = () => {
@@ -498,6 +688,13 @@ export default function useVoiceCall({ token, currentUserId, onCallEnded }) {
       if (callRef.current) return;
       setError("");
       setRecordingState("idle");
+      resetRecordingConsentUi();
+      const serverConsent = participantConsentAllowed(
+        incomingCall,
+        currentUserRef.current,
+      );
+      desiredConsentRef.current = serverConsent;
+      if (mountedRef.current) setRecordingConsentState(serverConsent);
       syncIncoming({
         ...incomingCall,
         direction: "incoming",
@@ -525,10 +722,22 @@ export default function useVoiceCall({ token, currentUserId, onCallEnded }) {
         direction: current.direction,
         peer: current.peer,
       });
+      if (!consentSavingRef.current) {
+        const serverConsent = participantConsentAllowed(
+          acceptedCall,
+          currentUserRef.current,
+        );
+        desiredConsentRef.current = serverConsent;
+        if (mountedRef.current) setRecordingConsentState(serverConsent);
+      }
       setStatus("connecting");
       if (current.direction === "outgoing") {
         beginPeer(true);
       }
+    });
+
+    socket.on("call:recording-consent", ({ call: updatedCall } = {}) => {
+      mergeCallData(updatedCall);
     });
 
     const clearIncomingIfMatches = (endedCall) => {
@@ -589,12 +798,22 @@ export default function useVoiceCall({ token, currentUserId, onCallEnded }) {
         ).catch(() => {});
       }
       teardownPeer();
+      recordingControlRef.current = { sync: null };
       socket.removeAllListeners();
       socket.disconnect();
       socketRef.current = null;
       if (mountedRef.current) setSocketConnected(false);
     };
-  }, [token, attachRemoteAudio, peerOf, syncCall, syncIncoming]);
+  }, [
+    token,
+    attachRemoteAudio,
+    peerOf,
+    syncCall,
+    syncIncoming,
+    mergeCallData,
+    sendRecordingConsent,
+    resetRecordingConsentUi,
+  ]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -613,6 +832,7 @@ export default function useVoiceCall({ token, currentUserId, onCallEnded }) {
       clearTimeout(noticeTimerRef.current);
       setError("");
       setRecordingState("idle");
+      resetRecordingConsentUi();
       setPeerDisconnected(false);
       setElapsed(0);
       answeredAtRef.current = null;
@@ -670,11 +890,27 @@ export default function useVoiceCall({ token, currentUserId, onCallEnded }) {
             direction: "outgoing",
             peer: peerOf(started),
           });
+          const pendingConsent = pendingConsentRef.current;
+          pendingConsentRef.current = null;
+          if (pendingConsent === true) {
+            sendRecordingConsent(started.id, true);
+          } else if (pendingConsent === false) {
+            // Default false is already recorded by createCall; no extra call.
+            desiredConsentRef.current = false;
+            if (mountedRef.current) setRecordingConsentState(false);
+          } else {
+            const serverConsent = participantConsentAllowed(
+              started,
+              currentUserRef.current,
+            );
+            desiredConsentRef.current = serverConsent;
+            if (mountedRef.current) setRecordingConsentState(serverConsent);
+          }
           setStatus("calling");
         },
       );
     },
-    [incoming, peerOf, syncCall],
+    [incoming, peerOf, resetRecordingConsentUi, sendRecordingConsent, syncCall],
   );
 
   const accept = useCallback(() => {
@@ -683,10 +919,12 @@ export default function useVoiceCall({ token, currentUserId, onCallEnded }) {
     if (!socket || !pending) return;
     clearTimeout(noticeTimerRef.current);
     setError("");
+    setRecordingConsentError("");
     socket.emit("call:accept", { callId: pending.id }, (response) => {
       if (!mountedRef.current) return;
       if (!response?.success) {
         syncIncoming(null);
+        resetRecordingConsentUi();
         setError(response?.message || "callFailed");
         return;
       }
@@ -703,10 +941,24 @@ export default function useVoiceCall({ token, currentUserId, onCallEnded }) {
         direction: "incoming",
         peer: peerOf(response.call),
       });
+      if (!consentSavingRef.current) {
+        const serverConsent = participantConsentAllowed(
+          response.call,
+          currentUserRef.current,
+        );
+        desiredConsentRef.current = serverConsent;
+        setRecordingConsentState(serverConsent);
+      }
       syncIncoming(null);
       setStatus("connecting");
     });
-  }, [incoming, peerOf, syncCall, syncIncoming]);
+  }, [
+    incoming,
+    peerOf,
+    resetRecordingConsentUi,
+    syncCall,
+    syncIncoming,
+  ]);
 
   const decline = useCallback(() => {
     const socket = socketRef.current;
@@ -714,9 +966,10 @@ export default function useVoiceCall({ token, currentUserId, onCallEnded }) {
     if (!socket || !pending) return;
     socket.emit("call:decline", { callId: pending.id });
     syncIncoming(null);
+    resetRecordingConsentUi();
     setStatus("idle");
     setError("");
-  }, [incoming, syncIncoming]);
+  }, [incoming, resetRecordingConsentUi, syncIncoming]);
 
   const end = useCallback(() => {
     const socket = socketRef.current;
@@ -751,7 +1004,8 @@ export default function useVoiceCall({ token, currentUserId, onCallEnded }) {
     setStatus("idle");
     setError("");
     setRecordingState("idle");
-  }, []);
+    resetRecordingConsentUi();
+  }, [resetRecordingConsentUi]);
 
   const toggleMute = useCallback(() => {
     const stream = localStreamRef.current;
@@ -774,7 +1028,8 @@ export default function useVoiceCall({ token, currentUserId, onCallEnded }) {
     setRecordingState("idle");
     setPeerDisconnected(false);
     uploadedForRef.current = null;
-  }, [syncIncoming]);
+    resetRecordingConsentUi();
+  }, [resetRecordingConsentUi, syncIncoming]);
 
   const retry = useCallback(() => {
     const conversation = lastConversationRef.current;
@@ -787,11 +1042,18 @@ export default function useVoiceCall({ token, currentUserId, onCallEnded }) {
     setRecordingState("idle");
     setPeerDisconnected(false);
     uploadedForRef.current = null;
+    resetRecordingConsentUi();
     startCall(conversation);
-  }, [startCall]);
+  }, [resetRecordingConsentUi, startCall]);
 
   const hasEnded =
     call && (ENDED_STATUSES.includes(status) || status === "ending");
+  const consentSource = call || incoming;
+  const recordingAllowed = Boolean(consentSource?.recordingAllowed);
+  const peerRecordingConsent = otherParticipantsConsented(
+    consentSource,
+    currentUserId,
+  );
 
   return {
     call,
@@ -800,6 +1062,11 @@ export default function useVoiceCall({ token, currentUserId, onCallEnded }) {
     elapsed,
     muted,
     recordingState,
+    recordingConsent,
+    recordingAllowed,
+    peerRecordingConsent,
+    recordingConsentSaving,
+    recordingConsentError,
     error,
     peerDisconnected,
     remoteStreamReady,
@@ -815,6 +1082,7 @@ export default function useVoiceCall({ token, currentUserId, onCallEnded }) {
     retry,
     toggleMute,
     dismiss,
+    setRecordingConsent,
     active: Boolean(call || incoming),
   };
 }

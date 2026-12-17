@@ -11,7 +11,7 @@ import {
  * Account deletion worker: runs hourly.
  * - Sends the 48h reminder for requests entering the final 48 hours.
  * - Executes due scheduled requests inside transactions after re-checking all
- *   preconditions (ADR-0007 §5).
+ *   deletion preconditions.
  *
  * Logs contain counts only, never personal data.
  */

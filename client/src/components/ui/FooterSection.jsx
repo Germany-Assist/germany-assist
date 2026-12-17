@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { useProfile } from "../../contexts/ProfileContext";
 import { useT } from "../../i18n";
+import { openPrivacySettings } from "../../features/analytics/components/consentSettingsBus";
 import BrandLogo from "./BrandLogo";
 
 const FOOTER_LINKS = [
@@ -21,6 +22,11 @@ const FOOTER_LINKS = [
       { key: "footer.terms", to: "/legal/terms" },
       { key: "footer.privacy", to: "/legal/privacy" },
       { key: "footer.imprint", to: "/legal/imprint" },
+      {
+        key: "analytics.consent.settingsEntry",
+        fallback: "Privacy settings",
+        action: "privacy-settings",
+      },
     ],
   },
 ];
@@ -62,17 +68,27 @@ function FooterSection() {
                   .filter((link) => link.to !== "/paths" || canSeePlans)
                   .map((link) => (
                     <li key={link.key}>
-                      <Link
-                        to={link.to}
-                        className="inline-flex min-h-11 items-center gap-2 rounded text-sm text-ink-600 transition-colors hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
-                      >
-                        {t(link.key, link.fallback)}
-                        {link.noteKey && (
-                          <span className="font-sans text-xs font-medium text-ink-500">
-                            {t(link.noteKey)}
-                          </span>
-                        )}
-                      </Link>
+                      {link.action === "privacy-settings" ? (
+                        <button
+                          type="button"
+                          onClick={openPrivacySettings}
+                          className="inline-flex min-h-11 items-center gap-2 rounded text-start text-sm text-ink-600 transition-colors hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                        >
+                          {t(link.key, link.fallback)}
+                        </button>
+                      ) : (
+                        <Link
+                          to={link.to}
+                          className="inline-flex min-h-11 items-center gap-2 rounded text-sm text-ink-600 transition-colors hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                        >
+                          {t(link.key, link.fallback)}
+                          {link.noteKey && (
+                            <span className="font-sans text-xs font-medium text-ink-500">
+                              {t(link.noteKey)}
+                            </span>
+                          )}
+                        </Link>
+                      )}
                     </li>
                   ))}
               </ul>

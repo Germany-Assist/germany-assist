@@ -279,15 +279,7 @@ const ServiceProfileAdmin = () => {
 
   /* -------------------- Data Normalization -------------------- */
   // Handle both lowercase 'assets' and uppercase 'Assets' from Sequelize aliases
-  const galleryAssets =
-    (data.assets || data.Assets || []).length > 0
-      ? data.assets || data.Assets
-      : [
-          {
-            url: "https://via.placeholder.com/1200x600?text=No+Media+Uploaded",
-            mediaType: "image",
-          },
-        ];
+  const galleryAssets = data.assets || data.Assets || [];
 
   const options =
     data.type === "oneTime"
@@ -458,7 +450,7 @@ const ServiceProfileAdmin = () => {
 
         {/* Media Section - The Gallery works here now */}
         <div className="rounded-2xl overflow-hidden border border-paper-line mb-16 aspect-video lg:aspect-auto">
-          <ImageGallery assets={galleryAssets} />
+          <ImageGallery assets={galleryAssets} showEmpty />
         </div>
 
         {/* Content Grid */}

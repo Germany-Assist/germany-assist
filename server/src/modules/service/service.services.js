@@ -19,6 +19,7 @@ import qualityGateService from "../../services/qualityGate.service.js";
 import { assertServiceReadyForApproval } from "./serviceApproval.validation.js";
 import badgeService from "../../services/badge.service.js";
 import { startOfUtcDay } from "../../utils/date.util.js";
+import { getHiddenProviderIds } from "../serviceProvider/serviceProvider.services.js";
 
 function parseRequirements(value) {
   if (Array.isArray(value)) {
@@ -630,6 +631,23 @@ async function getAllServices(filters, authority) {
   if (filters.type) where.type = filters.type;
   if (filters.serviceProvider && authority !== "serviceProvider")
     where.serviceProviderId = filters.serviceProvider;
+  const isPublicCatalogue =
+    authority !== "admin" && authority !== "serviceProvider";
+  if (isPublicCatalogue) {
+    const hiddenProviderIds = await getHiddenProviderIds();
+    if (hiddenProviderIds.size > 0) {
+      if (
+        where.serviceProviderId !== undefined &&
+        where.serviceProviderId !== null
+      ) {
+        if (hiddenProviderIds.has(Number(where.serviceProviderId))) {
+          where.serviceProviderId = { [Op.in]: [] };
+        }
+      } else {
+        where.serviceProviderId = { [Op.notIn]: [...hiddenProviderIds] };
+      }
+    }
+  }
   if (filters.orderBy === "recommended") {
     // Quality-aware default for the public catalogue: established listings
     // with reviews and a real rating rank before brand-new/empty listings.
@@ -687,6 +705,9 @@ async function getAllServices(filters, authority) {
     {
       model: db.ServiceProvider,
       attributes: ["id", "name", "isVerified", "type"],
+      ...(isPublicCatalogue
+        ? { where: { isAnonymized: false }, required: true }
+        : {}),
     },
     {
       model: db.Subcategory,
@@ -858,16 +879,24 @@ async function getServiceByIdPublic(id) {
           model: db.User,
           attributes: ["firstName", "lastName", "id"],
           as: "user",
+          paranoid: false,
+          required: false,
         },
       },
       {
         model: db.ServiceProvider,
         attributes: ["id", "name", "isVerified", "type"],
+        where: { isAnonymized: false },
+        required: true,
       },
     ],
   });
 
   if (!service) throw new AppError(404, "Service not found");
+  const hiddenProviders = await getHiddenProviderIds([service.serviceProviderId]);
+  if (hiddenProviders.has(Number(service.serviceProviderId))) {
+    throw new AppError(404, "Service not found");
+  }
   await service.increment("views");
   const data = service.toJSON();
   const reviewSummary = await getActiveReviewSummary(service.id ?? data.id);
@@ -936,6 +965,8 @@ async function getServiceProfileForAdminAndSP(
           model: db.User,
           attributes: ["firstName", "lastName", "id"],
           as: "user",
+          paranoid: false,
+          required: false,
         },
       },
       {

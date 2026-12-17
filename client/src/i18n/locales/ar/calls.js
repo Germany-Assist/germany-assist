@@ -22,7 +22,15 @@ const messages = {
   "calls.dialogLabel": "مكالمة صوتية",
   "calls.recordingActive": "جارٍ التسجيل",
   "calls.recordingNotice":
-    "يتم تسجيل هذه المكالمة. يُحفظ الصوت مع هذه المحادثة ويمكن لمسؤولي المنصة الوصول إليه.",
+    "التسجيل اختياري ومتوقف افتراضيًا. لا يبدأ إلا إذا وافق كلا المشاركين صراحةً، ويُحفظ الصوت بشكل خاص مع هذه المحادثة. يمكنك رفض التسجيل دون أي تأثير على المكالمة.",
+  "calls.recordingChoiceLabel": "السماح بتسجيل هذه المكالمة",
+  "calls.recordingConsentSaving": "جارٍ حفظ اختيارك…",
+  "calls.recordingConsentError": "تعذّر حفظ اختيارك بخصوص التسجيل.",
+  "calls.recordingReady":
+    "وافق كلا المشاركين على التسجيل. سيبدأ عند اتصال المكالمة.",
+  "calls.recordingWaitPeer": "بانتظار موافقة الطرف الآخر على التسجيل.",
+  "calls.recordingPeerAllowed":
+    "وافق الطرف الآخر على التسجيل. لا يبدأ إلا إذا وافقت أنت أيضًا.",
   "calls.recordingUploading": "جارٍ حفظ التسجيل…",
   "calls.recordingFailed": "تعذّر رفع التسجيل.",
   "calls.recordingUnsupported": "التسجيل غير مدعوم في هذا المتصفح.",

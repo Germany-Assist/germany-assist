@@ -35,13 +35,16 @@ async function fillBasicInfo(page, { email, companyName } = {}) {
   }
 
   await page.getByLabel(/^password/i).fill("Frida@2026");
-  const checkbox = page.getByRole("checkbox");
-  if (!(await checkbox.isChecked())) {
-    await page
-      .locator('label:has(input[type="checkbox"])')
-      .click({ position: { x: 20, y: 20 } });
+  const checkboxes = page.getByRole("checkbox");
+  const count = await checkboxes.count();
+  const labels = page.locator('label:has(input[type="checkbox"])');
+  for (let index = 0; index < count; index += 1) {
+    const checkbox = checkboxes.nth(index);
+    if (!(await checkbox.isChecked())) {
+      await labels.nth(index).click({ position: { x: 20, y: 20 } });
+    }
+    await expect(checkbox).toBeChecked();
   }
-  await expect(checkbox).toBeChecked();
 }
 
 const FORBIDDEN_SIGNUP_FIELDS =
@@ -166,9 +169,16 @@ test.describe("provider signup", () => {
       .getByRole("textbox", { name: /^phone number/i })
       .fill("+4915112345678");
     await page.getByLabel(/^password/i).fill("Frida@2026");
-    await page
-      .locator('label:has(input[type="checkbox"])')
-      .click({ position: { x: 20, y: 20 } });
+    const companyCheckboxes = page.getByRole("checkbox");
+    const companyLabels = page.locator(
+      'label:has(input[type="checkbox"])',
+    );
+    for (let index = 0; index < (await companyCheckboxes.count()); index += 1) {
+      const checkbox = companyCheckboxes.nth(index);
+      if (!(await checkbox.isChecked())) {
+        await companyLabels.nth(index).click({ position: { x: 20, y: 20 } });
+      }
+    }
     await page
       .getByRole("button", { name: /^create my account$/i })
       .click();

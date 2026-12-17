@@ -11,7 +11,15 @@ const analyticsRouter = Router();
 /* ----------------------------- public capture ---------------------------- */
 
 analyticsRouter.get("/config", ingestion.configController);
-analyticsRouter.post("/consent", analyticsRateLimit, ingestion.consentController);
+// Rate-limit before optional auth so unauthenticated floods cannot force
+// token verification or user lookups. Optional auth attaches `req.auth.id`
+// so signed-in consent rows are linked to the user.
+analyticsRouter.post(
+  "/consent",
+  analyticsRateLimit,
+  jwtUtils.optionalAuthenticateJwt,
+  ingestion.consentController,
+);
 analyticsRouter.post(
   "/collect",
   jwtUtils.optionalAuthenticateJwt,

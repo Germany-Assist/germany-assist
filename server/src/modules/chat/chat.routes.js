@@ -18,7 +18,8 @@ const chatRouter = Router();
 const uploadChatFiles = multerChatAttachmentUpload.array("files", 5);
 
 // Refuse to buffer a recording before checking that the call exists, has
-// ended, the caller participated and every participant consented.
+// ended, the caller participated and every participant explicitly consented
+// under the current consent version.
 const authorizeRecordingUpload = async (req, res, next) => {
   try {
     await callService.assertRecordingUploadAllowed(
@@ -99,6 +100,11 @@ chatRouter.get(
   "/calls/:callId",
   jwtUtils.authenticateJwt,
   chatCallController.get,
+);
+chatRouter.post(
+  "/calls/:callId/recording-consent",
+  jwtUtils.authenticateJwt,
+  chatCallController.setRecordingConsent,
 );
 chatRouter.get(
   "/calls/:callId/recordings",

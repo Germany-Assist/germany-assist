@@ -1128,8 +1128,8 @@ export async function precheckAccountDeletion(auth) {
   });
 
   // A blocked request can be replaced by a fresh request once the user has
-  // resolved its blockers (ADR-0007 §4). A scheduled request still shows the
-  // pending duplicate blocker.
+  // resolved its blockers. A scheduled request still shows the pending
+  // duplicate blocker.
   const excludeRequestId =
     currentRequest?.status === "blocked" ? currentRequest.id : null;
   const transaction = await sequelize.transaction();
@@ -1343,15 +1343,23 @@ export async function submitAccountDeletion(auth, payload = {}) {
       now: requestedAt,
     });
 
+    const isProviderRoot = role === "service_provider_root";
     let carriedPausedServiceIds = [];
     if (existing && existing.status === "blocked") {
       const oldMetadata = normalizeMetadata(existing.metadata);
       const oldSnapshot = buildAuditSnapshot(existing);
-      carriedPausedServiceIds = Array.isArray(oldMetadata.pausedServiceIds)
+      const oldPausedServiceIds = Array.isArray(oldMetadata.pausedServiceIds)
         ? oldMetadata.pausedServiceIds
             .map((id) => Number(id))
             .filter((id) => Number.isInteger(id) && id > 0)
         : [];
+      if (isProviderRoot) {
+        carriedPausedServiceIds = oldPausedServiceIds;
+      } else if (oldPausedServiceIds.length > 0) {
+        // A representative closing only their own account must never leave
+        // the active organisation's services paused.
+        await unpauseProviderServices(oldPausedServiceIds, { transaction });
+      }
       await existing.update(
         {
           status: "cancelled",
@@ -1359,6 +1367,7 @@ export async function submitAccountDeletion(auth, payload = {}) {
           cancelledBy: "system",
           metadata: {
             ...oldMetadata,
+            ...(isProviderRoot ? {} : { pausedServiceIds: [] }),
             cancelTokenHash: null,
             cancelTokenExpiresAt: null,
             supersededByNewRequest: true,
@@ -1378,8 +1387,10 @@ export async function submitAccountDeletion(auth, payload = {}) {
       });
     }
 
-    let pausedServiceIds = carriedPausedServiceIds;
-    if (isProviderRole(role) && roleRow?.relatedId) {
+    // Only an organisation owner pauses the organisation's services; a
+    // representative deletion leaves the active organisation online.
+    let pausedServiceIds = isProviderRoot ? carriedPausedServiceIds : [];
+    if (isProviderRoot && roleRow?.relatedId) {
       const newlyPaused = await pauseProviderServices(roleRow.relatedId, {
         transaction,
       });
@@ -2349,6 +2360,17 @@ export async function processDueDeletions({ now = new Date() } = {}) {
         const originalEmail = user.email;
         const originalName = userDisplayName(user);
         const oldSnapshot = buildAuditSnapshot(request);
+        // Legacy/rep requests must never leave organisation services paused;
+        // root deletion keeps the org hidden via the anonymized provider flag.
+        if (
+          workerRoleRow?.role !== "service_provider_root" &&
+          Array.isArray(metadata.pausedServiceIds) &&
+          metadata.pausedServiceIds.length > 0
+        ) {
+          await unpauseProviderServices(metadata.pausedServiceIds, {
+            transaction,
+          });
+        }
         const erasureCounts = await anonymizeAccount(user, {
           transaction,
           now,

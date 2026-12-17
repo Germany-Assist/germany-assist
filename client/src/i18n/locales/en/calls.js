@@ -22,7 +22,17 @@ const messages = {
   "calls.dialogLabel": "Voice call",
   "calls.recordingActive": "Recording",
   "calls.recordingNotice":
-    "This call is recorded. The audio is stored with this conversation and can be accessed by platform admins.",
+    "Recording is optional and off by default. It only starts if both participants explicitly allow it, and the audio is stored privately with this conversation. You can decline with no effect on the call.",
+  "calls.recordingChoiceLabel": "Allow recording this call",
+  "calls.recordingConsentSaving": "Saving your choice…",
+  "calls.recordingConsentError":
+    "Your recording choice could not be saved.",
+  "calls.recordingReady":
+    "Both participants allowed recording. It starts when the call connects.",
+  "calls.recordingWaitPeer":
+    "Waiting for the other person to allow recording.",
+  "calls.recordingPeerAllowed":
+    "The other person allowed recording. It starts only if you also allow it.",
   "calls.recordingUploading": "Saving the recording…",
   "calls.recordingFailed": "The recording could not be uploaded.",
   "calls.recordingUnsupported":

@@ -1,4 +1,5 @@
 import { createRoot } from "react-dom/client";
+import "./fonts.css";
 import "./index.css";
 import React, { useEffect, useState } from "react";
 import { BrowserRouter } from "react-router-dom";

@@ -426,6 +426,45 @@ export const securityChecks = {
     assert.match(authRoutes, /\/admin\/2fa\/disable/);
   },
 
+  async "privacy-by-design-gate"(repoRoot) {
+    assertFilesExist(
+      repoRoot,
+      [
+        "docs/privacy-by-design.md",
+        "scripts/evals/checks/security.mjs",
+      ],
+      "privacy-by-design gate",
+    );
+    const checklist = readText(repoRoot, "docs/privacy-by-design.md");
+    for (const clause of [
+      /personal data/i,
+      /legal basis/i,
+      /special categories/i,
+      /privacy notice/i,
+      /consent/i,
+      /withdrawal/i,
+      /processors? and transfers/i,
+      /retention/i,
+      /erasure/i,
+      /DPIA screening/i,
+      /automated decision/i,
+      /ROPA/i,
+    ]) {
+      assert.match(
+        checklist,
+        clause,
+        `privacy-by-design checklist is missing clause ${clause}`,
+      );
+    }
+    const agents = readText(repoRoot, "AGENTS.md");
+    assert.match(agents, /docs\/privacy-by-design\.md/);
+    assert.match(agents, /Privacy-by-design gate/i);
+    const prePush = readText(repoRoot, ".githooks/pre-push");
+    assert.match(prePush, /scripts\/evals\/standards\.eval\.mjs/);
+    const workflow = readText(repoRoot, ".github/workflows/deploy.yml");
+    assert.match(workflow, /npm run eval:standards/);
+  },
+
   async "provider-team-access"(repoRoot) {
     const clientRoutes = readText(
       repoRoot,

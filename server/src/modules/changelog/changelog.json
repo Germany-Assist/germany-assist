@@ -12,7 +12,8 @@
         "The role chooser shows the connected Google email, and the chosen role form pre-fills and locks that email, hides the password field, creates an email-verified account bound to the Google account, and skips the verification screen.",
         "Signing in with Google for an existing unverified account verifies it, links the Google account, clears the unproven password and revokes old sessions; a different Google account on the same email is rejected.",
         "Platform tokens cannot be generated or accepted without a role, and a pending Google signup attempting a private route is returned to the role chooser instead of entering the app.",
-        "The provider Getting started guide explains Google signup and email signup truthfully in English, German and Arabic."
+        "The provider Getting started guide explains Google signup and email signup truthfully in English, German and Arabic.",
+        "Google sign-up role forms still require the Terms/Privacy acceptance and 18+ confirmation; the server records the accepted versions and timestamps on the new account."
       ],
       "where": [
         {
@@ -85,6 +86,228 @@
         {
           "label": "Provider Google account creation",
           "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/serviceProvider/serviceProvider.services.js"
+        },
+        {
+          "label": "Signup legal validation",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/auth/signupLegal.js"
+        }
+      ]
+    },
+    {
+      "id": "privacy-consent-and-recorded-call-controls",
+      "date": "2026-12-17",
+      "type": "feature",
+      "title": "Privacy settings give people real control over analytics and call recording",
+      "summary": "Visitors and signed-in users can accept, decline or withdraw analytics consent from any screen, and voice calls are no longer recorded by default — recording only starts when both participants explicitly opt in. Analytics paths never store query strings or tokens, and fonts/Google sign-in scripts no longer load from third-party hosts on every page.",
+      "highlights": [
+        "The consent banner now appears on every route, says accurately that analytics uses browser localStorage rather than cookies, offers equal Accept/Decline choices, and opens a Privacy settings dialog from the public footer, dashboard shells and auth/portal pages where consent can be changed or withdrawn; withdrawing stops collection and clears local identifiers.",
+        "Analytics events and sessions store only the pathname (no query strings, fragments or tokens), and user-linked server analytics events are only written when the user has active analytics consent.",
+        "Call recording is off by default and requires explicit versioned consent from every participant; the call overlay shows an accessible opt-in switch and a recording indicator only while recording is active, and uploads are rejected server-side without both consents.",
+        "Instrument Sans, Instrument Serif and Geist Mono are self-hosted from the app, Google Identity Services loads only on auth screens, the dead restcountries CSP origin and external placeholder image are removed, and staff/ops email recipients come from environment configuration.",
+        "EN, DE and AR copy covers the new privacy settings, consent withdrawal and optional recording controls."
+      ],
+      "where": [
+        {
+          "label": "Home",
+          "to": "/"
+        },
+        {
+          "label": "Privacy policy",
+          "to": "/legal/privacy"
+        },
+        {
+          "label": "Profile",
+          "to": "/dashboard/profile"
+        },
+        {
+          "label": "Provider guide",
+          "to": "/dashboard/guide"
+        }
+      ],
+      "actors": [
+        "guest",
+        "client",
+        "service_provider_root",
+        "service_provider_rep",
+        "admin",
+        "super_admin"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Analytics tracker",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/utils/analytics.js"
+        },
+        {
+          "label": "Consent banner and settings",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/analytics/components/ConsentBanner.jsx"
+        },
+        {
+          "label": "Analytics server ingestion",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/analytics/ingestion/ingestion.service.js"
+        },
+        {
+          "label": "Analytics path sanitizer",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/analytics/pathSanitizer.js"
+        },
+        {
+          "label": "Call recording service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/chat/chatCall.services.js"
+        },
+        {
+          "label": "Call overlay",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/chat/CallOverlay.jsx"
+        },
+        {
+          "label": "Self-hosted fonts",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/fonts.css"
+        },
+        {
+          "label": "Security headers",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/configs/securityHeaders.js"
+        },
+        {
+          "label": "Voice call guide",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/docs/voice-calls.md"
+        }
+      ]
+    },
+    {
+      "id": "signup-terms-and-age-evidence",
+      "date": "2026-12-17",
+      "type": "improvement",
+      "title": "Signup now requires and records Terms, Privacy and 18+ confirmation",
+      "summary": "Clients and providers must accept the Terms and Privacy Policy and confirm they are 18 or older before creating an account. The server validates the acceptance, stores the versions and timestamp, and rejects stale or missing confirmations.",
+      "highlights": [
+        "Signup forms show two separate required checkboxes — Terms/Privacy acceptance and an 18+ attestation — with accessible labels and localized error messages in EN, DE and AR.",
+        "Client, freelancer and company signup APIs require both confirmations, accept the current Terms and Privacy versions, and reject missing, false or stale values with a clear validation error.",
+        "The users table records termsAcceptedAt, termsVersion, privacyAcceptedAt, privacyVersion and ageConfirmedAt through an idempotent migration."
+      ],
+      "where": [
+        {
+          "label": "Client signup",
+          "to": "/signup/client"
+        },
+        {
+          "label": "Provider signup",
+          "to": "/signup/provider"
+        },
+        {
+          "label": "Terms of service",
+          "to": "/legal/terms"
+        }
+      ],
+      "actors": [
+        "guest",
+        "client",
+        "service_provider_root",
+        "service_provider_rep"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Signup legal validation",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/auth/signupLegal.js"
+        },
+        {
+          "label": "Client signup service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/user/user.services.js"
+        },
+        {
+          "label": "Provider signup service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/serviceProvider/serviceProvider.services.js"
+        },
+        {
+          "label": "Signup legal migration",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/database/migrations/versions/0016_signup_legal_acceptance.js"
+        },
+        {
+          "label": "Signup terms checkbox",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/auth/components/TermsCheckbox.jsx"
+        },
+        {
+          "label": "Signup form",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/auth/components/BasicInfoForm.jsx"
+        },
+        {
+          "label": "Signup legal tests",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/tests/routes/signupLegal.test.js"
+        }
+      ]
+    },
+    {
+      "id": "retention-cleanup-and-privacy-gate",
+      "date": "2026-12-17",
+      "type": "maintenance",
+      "title": "Automatic data clean-up, minimised Stripe payloads and a privacy-by-design review gate",
+      "summary": "Old expired tokens, notifications, analytics rows, path progress, team invites and raw Stripe webhook payloads are now purged on a schedule, while sensitive categories run dry-run-only until legal retention sign-off. A tracked privacy-by-design checklist and eval gate now require every personal-data, vendor, tracking, retention or automated-decision change to be reviewed.",
+      "highlights": [
+        "Daily retention sweeps purge expired tokens, old read/unread notifications, analytics events and sessions older than 13 months, consent records older than 3 years, inactive path progress, expired team invites and raw Stripe payloads older than 90 days, logging counts only and never touching financial or audit records.",
+        "Verification documents, call recordings, support reports and event content have dry-run purge jobs behind an explicit sensitive-retention flag pending legal retention confirmation.",
+        "Stripe webhook events now store only the minimal reconciliation and idempotency references instead of the full raw payload.",
+        "docs/privacy-by-design.md and the new privacy-by-design-gate standard require purpose/legal basis, minimisation, transparency, consent, processors/transfers, retention/erasure, DPIA screening, automated-decision and rights checks before changes ship."
+      ],
+      "where": [
+        {
+          "label": "Admin documentation",
+          "to": "/dashboard/documentation"
+        },
+        {
+          "label": "Provider guide",
+          "to": "/dashboard/guide"
+        }
+      ],
+      "actors": [
+        "admin",
+        "super_admin",
+        "client",
+        "service_provider_root",
+        "service_provider_rep"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Retention service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/retention/retention.service.js"
+        },
+        {
+          "label": "Retention cron",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/cron/retention.cron.js"
+        },
+        {
+          "label": "Stripe payload minimiser",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/database/models/stripe_event.js"
+        },
+        {
+          "label": "Stripe service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/services/stripe.service.js"
+        },
+        {
+          "label": "Privacy-by-design checklist",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/docs/privacy-by-design.md"
+        },
+        {
+          "label": "Privacy-by-design eval check",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/scripts/evals/checks/security.mjs"
+        },
+        {
+          "label": "Retention tests",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/tests/utils/retention.test.js"
         }
       ]
     },

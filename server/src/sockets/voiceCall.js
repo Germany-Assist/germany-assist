@@ -104,6 +104,7 @@ export default function voiceCallNamespace(io) {
               socket.handshake.headers?.["user-agent"] || "",
             ).slice(0, 200),
           },
+          { recordingConsent: payload?.recordingConsent },
         );
         socket.join(`call:${call.id}`);
         socketCalls.set(socket.id, call.id);
@@ -128,7 +129,9 @@ export default function voiceCallNamespace(io) {
         if (!callId) {
           throw new AppError(422, "Call id required", true, "Call id required");
         }
-        const call = await callService.acceptCall(callId, userId);
+        const call = await callService.acceptCall(callId, userId, {
+          recordingConsent: payload?.recordingConsent,
+        });
         clearTimer(ringTimers, callId);
         socket.join(`call:${call.id}`);
         socketCalls.set(socket.id, call.id);

@@ -14,9 +14,9 @@
 
 ## Summary
 
-- Active standards: **38** (34 automated, 4 manual)
-- Captured lessons: **101** (0 awaiting triage)
-- Session notes: **112**
+- Active standards: **39** (35 automated, 4 manual)
+- Captured lessons: **104** (0 awaiting triage)
+- Session notes: **113**
 
 ## Active standards
 
@@ -135,6 +135,14 @@
 - **Enforced by:** automated check `email-delivery-allowlist`
 - **Why:** Staging password reset and verification emails were silently skipped because staging had SEND_EMAILS=false and no Resend key, while enabling all staging emails unguarded could reach demo or unintended addresses and the production Resend key cannot be reused.
 - **Evidence:** changelog:staging-email-delivery-allowlist 2026-12-17, adr:engineering/0006-staging-email-allowlist.md 2026-12-17, test:server/tests/utils/emailAllowlist.test.js 2026-12-17
+
+#### `privacy-by-design-gate` — Personal-data, vendor, tracking, retention and automated-decision changes pass the privacy-by-design gate
+
+- **Statement:** Every change that adds or changes personal data, a processor/region, tracking/consent, retention/erasure, a collection surface or an automated decision is reviewed against docs/privacy-by-design.md (purpose/legal basis, minimisation, special categories, transparency, consent/withdrawal, processors/transfers, retention/erasure, access/security, DPIA screening, automated decisions, rights operations, ROPA/records); AGENTS.md points contributors to the checklist and npm run eval:standards plus CI and the pre-push hook enforce it.
+- **Severity:** error
+- **Enforced by:** automated check `privacy-by-design-gate`
+- **Why:** The 2026-12-17 GDPR gap assessment found no privacy review gate in the engineering workflow, so new fields, vendors, tracking and retention kept arriving without ROPA, DPIA, notice, retention or processor/transfer checks. The tracked checklist, contributor instruction and automated contract check add that gate without publishing the local security ADR.
+- **Evidence:** doc:docs/privacy-by-design.md 2026-12-17, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, changelog:privacy-consent-and-recorded-call-controls 2026-12-17, changelog:signup-terms-and-age-evidence 2026-12-17
 
 ### data
 
@@ -419,6 +427,14 @@
   - Continuing with Google proves the Google email first, then opens the role chooser so people explicitly pick Client, Freelancer or Company before any account or session exists.
   - Google sign-up no longer pre-fills a password form or assumes a provider account: an unknown Google email receives only a short-lived signup ticket and must choose a role on /signup.
   - The role chooser shows the connected Google email, and the chosen role form pre-fills and locks that email, hides the password field, creates an email-verified account bound to the Google account, and skips the…
+- [linked] → `privacy-by-design-gate` **change-privacy-consent-and-recorded-call-controls** — Privacy settings give people real control over analytics and call recording
+  - Visitors and signed-in users can accept, decline or withdraw analytics consent from any screen, and voice calls are no longer recorded by default — recording only starts when both participants explicitly opt in.…
+  - The consent banner now appears on every route, says accurately that analytics uses browser localStorage rather than cookies, offers equal Accept/Decline choices, and opens a Privacy settings dialog from the public…
+  - Analytics events and sessions store only the pathname (no query strings, fragments or tokens), and user-linked server analytics events are only written when the user has active analytics consent.
+- [captured] **change-retention-cleanup-and-privacy-gate** — Automatic data clean-up, minimised Stripe payloads and a privacy-by-design review gate
+  - Old expired tokens, notifications, analytics rows, path progress, team invites and raw Stripe webhook payloads are now purged on a schedule, while sensitive categories run dry-run-only until legal retention sign-off. A…
+  - Daily retention sweeps purge expired tokens, old read/unread notifications, analytics events and sessions older than 13 months, consent records older than 3 years, inactive path progress, expired team invites and raw…
+  - Verification documents, call recordings, support reports and event content have dry-run purge jobs behind an explicit sensitive-retention flag pending legal retention confirmation.
 - [captured] **change-security-audit-remediation** — Security hardening across sign-in, payments, uploads and access controls
   - Completed a platform-wide security remediation covering authentication, sessions, uploads, payment integrity, access checks, logging and dependency supply chain without changing normal user workflows.
   - Sign-in now enforces verified Google emails, two-factor challenges for enrolled providers and admins, 128-bit one-time codes, rate limits and refresh-token revocation after password changes or logout.
@@ -453,6 +469,10 @@
   - The public homepage now describes payment protection honestly, keeps the hero visible on first visit and on phones, and fixes header overlap, touch-target and micro-type problems across English, German and Arabic.…
   - Guest homepage hero, trust strip and plan panel no longer claim escrow; they explain that payment is protected until delivery is confirmed and released after the 14-day review window. Events copy no longer mentions a…
   - The public desktop navigation starts at 1280px and never overlaps header controls at 1024–1440px in EN, DE and AR; header/footer links, logos, theme toggle, language select and consent buttons are at least 44px tall,…
+- [linked] → `privacy-by-design-gate` **change-signup-terms-and-age-evidence** — Signup now requires and records Terms, Privacy and 18+ confirmation
+  - Clients and providers must accept the Terms and Privacy Policy and confirm they are 18 or older before creating an account. The server validates the acceptance, stores the versions and timestamp, and rejects stale or…
+  - Signup forms show two separate required checkboxes — Terms/Privacy acceptance and an 18+ attestation — with accessible labels and localized error messages in EN, DE and AR.
+  - Client, freelancer and company signup APIs require both confirmations, accept the current Terms and Privacy versions, and reject missing, false or stale values with a clear validation error.
 - [linked] → `signup-journey-truthful-and-accessible` **adr-design-0002-signup-journey-ux-review** — ADR: Signup Journey UX/UI Review (Client · Freelancer · Company)
   - payment-protection-copy-truthful and product-claims-match-backend — no escrow/Treuhand/الضمان claims, no invented statistics/reach/ranking claims, no actions or statuses the backend does not enforce.
   - platform-changelog-required, evals-run-before-deploy, eval-knowledge-evolves — changelog + eval evolution/triage before push.
@@ -804,9 +824,10 @@
 
 ## Session notes
 
-- **2026-12-17** · Google signup role selection bug · _security, documentation_ — Make sure users cannot use the platfrom until they have chosen a certain role
+- **2026-12-17** · Act on ADR 0008-google-signup-role-chooser · _deployment, security_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
+- **2026-12-17** · Google signup role selection bug · _security, deployment_ — Make sure users cannot use the platfrom until they have chosen a certain role
 - **2026-12-17** · OpenCode LSP plugin failure · _deployment_ — Error: Plugin must export a default definition with an id and an effect or setup function.; If the server logs are not accessible from this session, say so and ask for the matching log entry; do not infer the cause from the reference alone.; Inspect the relevant project and global OpenCode configuration, startup or loading behavior, required environment variables or credentials, dependencies, and logs.; Identify the root cause and recommend a fix.
-- **2026-12-17** · Act on ADR 0002-account-deletion-privacy-review · _deployment, quality, truthfulness_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
+- **2026-12-17** · Act on ADR 0002-account-deletion-privacy-review · _deployment, design, truthfulness_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
 - **2026-12-17** · Act on ADR 0001-gdpr-compliance-gap-assessment · _deployment, quality_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
 - **2026-12-17** · Act on ADR 0007-account-deletion-grace-period · _deployment, profile_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
 - **2026-12-17** · GDPR compliance requirements ADR · _design_ — Make sure it goes through all the GDPR requirements and that it is thought throw
@@ -919,7 +940,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 75
+- Changelog entries indexed: 78
 - Local ADRs indexed: 26
-- Lessons: 101
-- Session notes: 112
+- Lessons: 104
+- Session notes: 113

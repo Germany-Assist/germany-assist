@@ -6,6 +6,7 @@ import { AppError } from "../../utils/error.class.js";
 import userRepository from "../user/user.repository.js";
 import serviceProviderRepository from "./serviceProvider.repository .js";
 import authServices from "../auth/auth.service.js";
+import { normalizeSignupLegalAcceptance } from "../auth/signupLegal.js";
 import userDomain from "../user/user.domain.js";
 import permissionServices from "../permission/permission.services.js";
 import { roleTemplates } from "../../database/templates.js";
@@ -67,6 +68,7 @@ const processCategoryFiles = (body, files) => {
 
 export const registerFreelancer = async (body, files) => {
   const googleIdentity = authServices.resolveGoogleSignupIdentity(body);
+  const legalAcceptance = normalizeSignupLegalAcceptance(body);
   const t = await sequelize.transaction();
   try {
     const {
@@ -112,6 +114,7 @@ export const registerFreelancer = async (body, files) => {
         password: hashedPassword,
         googleId: googleIdentity ? googleIdentity.googleId : null,
         isVerified: Boolean(googleIdentity),
+        ...legalAcceptance,
         UserRole: {
           role: rootRole,
           relatedType: rootRelatedType,
@@ -244,6 +247,7 @@ export const registerFreelancer = async (body, files) => {
 
 export const registerCompany = async (body, files) => {
   const googleIdentity = authServices.resolveGoogleSignupIdentity(body);
+  const legalAcceptance = normalizeSignupLegalAcceptance(body);
   const t = await sequelize.transaction();
   try {
     const {
@@ -291,6 +295,7 @@ export const registerCompany = async (body, files) => {
         password: hashedPassword,
         googleId: googleIdentity ? googleIdentity.googleId : null,
         isVerified: Boolean(googleIdentity),
+        ...legalAcceptance,
         UserRole: {
           role: rootRole,
           relatedType: rootRelatedType,
@@ -518,22 +523,33 @@ export const createServiceProvider = async (body = {}) => {
   }
 };
 
-async function getDeactivatedProviderIds(ids = []) {
-  const providerIds = [...new Set(ids.map(Number).filter(Number.isInteger))];
-  if (providerIds.length === 0) return new Set();
+async function getDeactivatedRootProviderIds(ids = null) {
+  const hasFilter = Array.isArray(ids);
+  const providerIds = hasFilter
+    ? [...new Set(ids.map(Number).filter(Number.isInteger))]
+    : null;
+  if (hasFilter && providerIds.length === 0) return new Set();
   const rows = await db.UserRole.findAll({
     where: {
       relatedType: "ServiceProvider",
-      relatedId: { [Op.in]: providerIds },
-      role: { [Op.in]: ["service_provider_root", "service_provider_rep"] },
+      ...(hasFilter ? { relatedId: { [Op.in]: providerIds } } : {}),
+      // Only an active organisation owner closing their account hides the
+      // org; a deactivated representative must leave the active org visible.
+      role: "service_provider_root",
       isActive: true,
     },
     include: [
       {
         model: db.User,
-        attributes: ["id", "isDeactivated"],
-        where: { isDeactivated: true },
+        attributes: [],
+        where: {
+          [Op.or]: [
+            { isDeactivated: true },
+            { deletedAt: { [Op.ne]: null } },
+          ],
+        },
         required: true,
+        paranoid: false,
       },
     ],
     attributes: ["relatedId"],
@@ -545,8 +561,42 @@ async function getDeactivatedProviderIds(ids = []) {
   );
 }
 
+export async function getHiddenProviderIds(ids = null) {
+  const hasFilter = Array.isArray(ids);
+  const providerIds = hasFilter
+    ? [...new Set(ids.map(Number).filter(Number.isInteger))]
+    : null;
+  if (hasFilter && providerIds.length === 0) return new Set();
+
+  const providerWhere = hasFilter ? { id: { [Op.in]: providerIds } } : {};
+  const [providers, deactivatedRoots] = await Promise.all([
+    db.ServiceProvider.findAll({
+      where: providerWhere,
+      attributes: ["id", "isAnonymized", "deletedAt"],
+      paranoid: false,
+      raw: true,
+    }),
+    getDeactivatedRootProviderIds(providerIds),
+  ]);
+
+  const hidden = new Set(deactivatedRoots);
+  for (const provider of providers) {
+    if (provider.isAnonymized === true || provider.deletedAt) {
+      hidden.add(Number(provider.id));
+    }
+  }
+  return hidden;
+}
+
+export async function getDeactivatedProviderIds(ids = []) {
+  const providerIds = [...new Set(ids.map(Number).filter(Number.isInteger))];
+  if (providerIds.length === 0) return new Set();
+  return getHiddenProviderIds(providerIds);
+}
+
 export const getAllServiceProvider = async () => {
   const providers = await db.ServiceProvider.findAll({
+    where: { isAnonymized: false },
     attributes: [
       "id",
       "name",
@@ -560,7 +610,7 @@ export const getAllServiceProvider = async () => {
       "country",
     ],
   });
-  const deactivated = await getDeactivatedProviderIds(
+  const deactivated = await getDeactivatedRootProviderIds(
     providers.map((provider) => provider.id),
   );
   return providers.filter((provider) => !deactivated.has(Number(provider.id)));

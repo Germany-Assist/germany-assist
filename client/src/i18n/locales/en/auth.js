@@ -233,6 +233,8 @@ const messages = {
   "auth.terms.privacyLabel": "Privacy Policy",
   "auth.signup.termsRequired":
     "You must agree to the Terms of Service and the Privacy Policy.",
+  "auth.terms.ageConfirm": "I confirm that I am at least 18 years old.",
+  "auth.signup.ageRequired": "You must confirm that you are 18 or older.",
 };
 
 export default messages;

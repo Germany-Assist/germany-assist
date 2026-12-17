@@ -175,10 +175,18 @@ describe("SEC-14: timeline call and recording access follows live membership", (
 
     const { call } = await callService.createCall(revoked.user.id, chat.id);
     await callService.acceptCall(call.id, provider.user.id);
+    const consentAt = new Date().toISOString();
     const consent = Object.fromEntries(
       callService
         .participantIds(call)
-        .map((id) => [id, new Date().toISOString()]),
+        .map((id) => [
+          id,
+          {
+            recording: true,
+            version: callService.CALL_RECORDING_CONSENT_VERSION,
+            at: consentAt,
+          },
+        ]),
     );
     await db.Call.update({ consent }, { where: { id: call.id } });
     await callService.endCall(call.id, revoked.user.id, "hangup");

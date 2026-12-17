@@ -1,4 +1,5 @@
 import { body } from "express-validator";
+import { signupLegalValidators } from "../auth/signupLegal.js";
 
 // Keep in sync with client/src/features/auth/utils/validation.js.
 // Unicode-aware: letters from any script (Latin with umlauts/accents, Arabic,
@@ -81,6 +82,8 @@ export const createFreelancerValidator = [
     .trim()
     .isLength({ max: 600 })
     .withMessage("About must not exceed 600 characters"),
+
+  ...signupLegalValidators,
 ];
 
 export const createCompanyValidator = [
@@ -147,6 +150,8 @@ export const createCompanyValidator = [
     .trim()
     .isLength({ max: 500 })
     .withMessage("Bio must not exceed 500 characters"),
+
+  ...signupLegalValidators,
 ];
 
 export const updateServiceProviderValidator = [

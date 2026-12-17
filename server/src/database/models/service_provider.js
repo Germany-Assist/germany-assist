@@ -63,6 +63,13 @@ ServiceProvider.init(
       type: DataTypes.BOOLEAN,
       defaultValue: false,
     },
+    // Set when the organisation owner completes account deletion. Keeps
+    // public provider/service queries hidden even after roles are deactivated.
+    isAnonymized: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
     rating: {
       type: DataTypes.FLOAT,
       allowNull: true,

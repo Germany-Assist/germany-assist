@@ -82,9 +82,22 @@ export const designChecks = {
     assert.ok(contrast(control, subtle) >= 3.0, "ink-300 control border on subtle >= 3:1");
 
     const html = readText(repoRoot, "client/index.html");
-    assert.match(html, /Instrument\+Sans/, "index.html loads Instrument Sans");
-    assert.match(html, /Instrument\+Serif/, "index.html loads Instrument Serif");
-    assert.match(html, /Geist\+Mono/, "index.html loads Geist Mono");
+    assert.ok(
+      !/fonts\.googleapis\.com|fonts\.gstatic\.com/.test(html),
+      "index.html must self-host fonts instead of loading Google Fonts",
+    );
+    const fontsCss = readText(repoRoot, "client/src/fonts.css");
+    assert.match(fontsCss, /Instrument Sans/, "fonts.css declares Instrument Sans");
+    assert.match(fontsCss, /Instrument Serif/, "fonts.css declares Instrument Serif");
+    assert.match(fontsCss, /Geist Mono/, "fonts.css declares Geist Mono");
+    for (const family of ["instrument-sans", "instrument-serif", "geist-mono"]) {
+      const dir = path.join(repoRoot, "client/public/fonts", family);
+      assert.ok(
+        fs.existsSync(dir) &&
+          fs.readdirSync(dir).some((name) => name.endsWith(".woff2")),
+        `self-hosted ${family} WOFF2 files must exist`,
+      );
+    }
     assert.ok(!/family=Inter\b/.test(html), "index.html must not load Inter");
     assert.match(html, /background-color:\s*#DCE6D7/i, "pre-paint background is sage paper");
     assert.match(html, /name="theme-color"\s+content="#DCE6D7"/i, "light theme-color is #DCE6D7");

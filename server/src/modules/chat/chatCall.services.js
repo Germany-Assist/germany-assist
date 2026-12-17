@@ -24,6 +24,12 @@ import {
   getLiveChatMemberIds,
   syncTimelineParticipants,
 } from "./chat.services.js";
+import {
+  CALL_RECORDING_CONSENT_VERSION,
+  CALL_RECORDING_ENABLED,
+} from "../../configs/constants.js";
+
+export { CALL_RECORDING_CONSENT_VERSION };
 
 const PROVIDER_ROLES = ["service_provider_root", "service_provider_rep"];
 const ADMIN_ROLES = ["admin", "super_admin"];
@@ -50,6 +56,71 @@ export function participantIds(call) {
 
 export function isCallParticipant(call, userId) {
   return participantIds(call).includes(toId(userId));
+}
+
+function consentMap(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  return { ...raw };
+}
+
+function isVersionedConsentEntry(entry) {
+  return Boolean(
+    entry &&
+      typeof entry === "object" &&
+      !Array.isArray(entry) &&
+      typeof entry.recording === "boolean" &&
+      typeof entry.version === "string",
+  );
+}
+
+export function buildRecordingConsentEntry(recording, at = new Date()) {
+  const date = at instanceof Date ? at : new Date(at);
+  return {
+    recording: recording === true,
+    version: CALL_RECORDING_CONSENT_VERSION,
+    at: (Number.isNaN(date.getTime()) ? new Date() : date).toISOString(),
+  };
+}
+
+/**
+ * Effective recording consent for one participant. Legacy timestamp strings
+ * and booleans are deliberately ignored: only an explicit `recording: true`
+ * entry under the current consent version counts.
+ */
+function effectiveConsentState(raw) {
+  if (!isVersionedConsentEntry(raw)) {
+    return { recording: false, version: null, at: null };
+  }
+  return {
+    recording:
+      raw.recording === true &&
+      raw.version === CALL_RECORDING_CONSENT_VERSION,
+    version: raw.version,
+    at: typeof raw.at === "string" ? raw.at : null,
+  };
+}
+
+/**
+ * Recording is allowed only when every call participant has an explicit
+ * current-version opt-in and the recording feature is enabled.
+ */
+export function getRecordingConsentState(call) {
+  const ids = participantIds(call);
+  const rawMap = consentMap(call?.consent);
+  const participants = {};
+  for (const id of ids) {
+    participants[id] = effectiveConsentState(rawMap[id]);
+  }
+  return {
+    version: CALL_RECORDING_CONSENT_VERSION,
+    required: true,
+    enabled: CALL_RECORDING_ENABLED,
+    allowed:
+      CALL_RECORDING_ENABLED &&
+      ids.length > 0 &&
+      ids.every((id) => participants[id].recording === true),
+    participants,
+  };
 }
 
 function requireParticipant(call, userId) {
@@ -188,6 +259,7 @@ export async function serializeCall(call, options = {}) {
       }
     );
   });
+  const recordingConsent = getRecordingConsentState(plain);
   return {
     id: plain.id,
     chatId: plain.chatId,
@@ -203,7 +275,9 @@ export async function serializeCall(call, options = {}) {
     durationSeconds: Number(plain.durationSeconds || 0),
     endedBy: plain.endedBy ? Number(plain.endedBy) : null,
     endReason: plain.endReason || null,
-    consent: plain.consent || {},
+    consent: recordingConsent.participants,
+    recordingAllowed: recordingConsent.allowed,
+    recordingConsent,
     recordings,
     recordingCount: recordings.length,
     createdAt: plain.createdAt,
@@ -282,10 +356,12 @@ export async function getIceServers(userId, options = {}) {
 }
 
 /**
- * Create the ringing call row. The caller is the only participant who has
- * consented so far; the callee consents when accepting the call.
+ * Create the ringing call row. Recording is off by default: the caller only
+ * gets a recording consent record if they explicitly pass recordingConsent.
+ * The callee records their own explicit choice on accept (or via the consent
+ * endpoint while ringing/active).
  */
-export async function createCall(userId, chatId, metadata = {}) {
+export async function createCall(userId, chatId, metadata = {}, options = {}) {
   const callerId = toId(userId);
   if (!callerId) throw new AppError(401, "Unauthorized", true, "Unauthorized");
   const chat = await loadChat(chatId);
@@ -341,6 +417,14 @@ export async function createCall(userId, chatId, metadata = {}) {
   }
 
   const now = new Date();
+  const requestedConsent =
+    typeof options.recordingConsent === "boolean"
+      ? options.recordingConsent
+      : typeof metadata?.recordingConsent === "boolean"
+        ? metadata.recordingConsent
+        : false;
+  const storedMetadata = metadata ? { ...metadata } : null;
+  if (storedMetadata) delete storedMetadata.recordingConsent;
   const call = await db.Call.create({
     chatId: chat.id,
     orderId: chat.orderId || null,
@@ -348,8 +432,16 @@ export async function createCall(userId, chatId, metadata = {}) {
     participants: [callerId, ...inviteeIds],
     status: "ringing",
     startedAt: now,
-    consent: { [callerId]: now.toISOString() },
-    metadata: metadata || null,
+    consent: {
+      [callerId]: buildRecordingConsentEntry(
+        requestedConsent && CALL_RECORDING_ENABLED,
+        now,
+      ),
+    },
+    metadata:
+      storedMetadata && Object.keys(storedMetadata).length
+        ? storedMetadata
+        : null,
   });
   return { call, inviteeIds };
 }
@@ -361,7 +453,7 @@ export async function getCall(callId, userId, { allowAdmin = false } = {}) {
   return call;
 }
 
-export async function acceptCall(callId, userId) {
+export async function acceptCall(callId, userId, options = {}) {
   const calleeId = toId(userId);
   const call = await db.Call.findByPk(callId);
   await requireCallAccess(call, calleeId);
@@ -376,12 +468,23 @@ export async function acceptCall(callId, userId) {
       "This call is no longer ringing",
     );
   }
-  const consent = { ...(call.consent || {}) };
-  consent[calleeId] = new Date().toISOString();
+  const now = new Date();
+  const consent = consentMap(call.consent);
+  const existingCalleeConsent = consent[calleeId];
+  if (typeof options?.recordingConsent === "boolean") {
+    consent[calleeId] = buildRecordingConsentEntry(
+      options.recordingConsent && CALL_RECORDING_ENABLED,
+      now,
+    );
+  } else if (!isVersionedConsentEntry(existingCalleeConsent)) {
+    // No explicit choice yet (or a legacy implicit timestamp): record an
+    // explicit versioned non-consent instead of treating accept as consent.
+    consent[calleeId] = buildRecordingConsentEntry(false, now);
+  }
   const [changed] = await db.Call.update(
     {
       status: "active",
-      answeredAt: new Date(),
+      answeredAt: now,
       answeredBy: calleeId,
       consent,
     },
@@ -396,6 +499,64 @@ export async function acceptCall(callId, userId) {
     );
   }
   return db.Call.findByPk(call.id);
+}
+
+/**
+ * Set or withdraw one participant's explicit recording consent while the call
+ * is ringing or active. Every change is recorded with the current consent
+ * version and timestamp.
+ */
+export async function setRecordingConsent(callId, userId, recording) {
+  const participantId = toId(userId);
+  if (typeof recording !== "boolean") {
+    throw new AppError(
+      422,
+      "A boolean recording consent is required",
+      true,
+      "Invalid recording consent",
+    );
+  }
+  const call = await db.Call.findByPk(callId);
+  await requireCallAccess(call, participantId);
+  if (!CALL_RECORDING_ENABLED) {
+    throw new AppError(
+      403,
+      "Recording is disabled",
+      true,
+      "Recording is disabled",
+    );
+  }
+  if (!OPEN_STATUSES.includes(call.status)) {
+    throw new AppError(
+      409,
+      "This call is no longer open",
+      true,
+      "Call is no longer open",
+    );
+  }
+  const transaction = await sequelize.transaction();
+  try {
+    const locked = await db.Call.findByPk(call.id, {
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+    if (!locked || !OPEN_STATUSES.includes(locked.status)) {
+      throw new AppError(
+        409,
+        "This call is no longer open",
+        true,
+        "Call is no longer open",
+      );
+    }
+    const consent = consentMap(locked.consent);
+    consent[participantId] = buildRecordingConsentEntry(recording);
+    await locked.update({ consent }, { transaction });
+    await transaction.commit();
+    return locked;
+  } catch (error) {
+    if (!transaction.finished) await transaction.rollback();
+    throw error;
+  }
 }
 
 async function transitionTo(
@@ -477,7 +638,8 @@ async function appendCallMessage(call) {
     durationSeconds: Number(call.durationSeconds || 0),
     initiatedBy: Number(call.initiatedBy),
     answeredBy: call.answeredBy ? Number(call.answeredBy) : null,
-    recorded: call.status === "ended",
+    recorded:
+      call.status === "ended" && getRecordingConsentState(call).allowed,
     timestamp: Date.now().toString(),
     senderId: Number(call.initiatedBy),
     conId: call.chatId,
@@ -677,6 +839,14 @@ export async function assertRecordingUploadAllowed(callId, userId) {
   const uploaderId = toId(userId);
   const call = await db.Call.findByPk(callId);
   await requireCallAccess(call, uploaderId);
+  if (!CALL_RECORDING_ENABLED) {
+    throw new AppError(
+      403,
+      "Recording is disabled",
+      true,
+      "Recording is disabled",
+    );
+  }
   if (call.status !== "ended") {
     throw new AppError(
       409,
@@ -685,13 +855,10 @@ export async function assertRecordingUploadAllowed(callId, userId) {
       "Call has not ended",
     );
   }
-  const missingConsent = participantIds(call).some(
-    (id) => !call.consent?.[id],
-  );
-  if (missingConsent) {
+  if (!getRecordingConsentState(call).allowed) {
     throw new AppError(
       403,
-      "All participants must consent before a recording can be stored",
+      "Recording requires explicit consent from all participants",
       true,
       "Recording consent missing",
     );
@@ -895,9 +1062,11 @@ export async function getCallForUser(callId, user) {
 }
 
 export default {
+  CALL_RECORDING_CONSENT_VERSION,
   createCall,
   getCall,
   acceptCall,
+  setRecordingConsent,
   declineCall,
   cancelCall,
   markMissed,
@@ -915,6 +1084,8 @@ export default {
   getIceServers,
   buildIceServers,
   buildTurnRestCredentials,
+  buildRecordingConsentEntry,
+  getRecordingConsentState,
   participantIds,
   isCallParticipant,
   getLiveCallParticipantIds,

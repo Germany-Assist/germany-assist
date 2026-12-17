@@ -591,7 +591,7 @@ describe("Account deletion user endpoints", () => {
     assert.equal(reuse.status, 403);
   });
 
-  it("pauses provider services on submit, unpauses on cancel, rejects invalid cancel tokens and never cancels twice", async () => {
+  it("keeps organisation services and public profile online for a provider rep request, rejects invalid cancel tokens and never cancels twice", async () => {
     const owner = await createProviderRoot();
     const rep = await createUser({
       email: "deletion-rep@test.local",
@@ -619,9 +619,18 @@ describe("Account deletion user endpoints", () => {
     assert.ok(requestRow);
     assert.equal(requestRow.status, "scheduled");
     assert.equal(requestRow.metadata.role, "service_provider_rep");
-    assert.ok(requestRow.metadata.pausedServiceIds.includes(service.id));
+    assert.deepEqual(requestRow.metadata.pausedServiceIds, []);
     assert.equal((await db.User.findByPk(rep.user.id)).isDeactivated, true);
-    assert.equal((await db.Service.findByPk(service.id)).isPaused, true);
+    assert.equal((await db.Service.findByPk(service.id)).isPaused, false);
+    const publicProvider = await request(app).get(
+      `/api/serviceProvider/${owner.provider.id}`,
+    );
+    assert.equal(publicProvider.status, 200);
+    assert.equal(publicProvider.body.name, owner.provider.name);
+    const publicService = await request(app).get(
+      `/api/service/${hashIdUtil.hashIdEncode(service.id)}`,
+    );
+    assert.equal(publicService.status, 200);
 
     const audit = await db.AuditLog.findOne({
       where: {
@@ -675,7 +684,7 @@ describe("Account deletion user endpoints", () => {
       .send({ cancelToken: "f".repeat(64) });
     assert.equal(invalidToken.status, 403);
     assert.equal((await db.User.findByPk(rep.user.id)).isDeactivated, true);
-    assert.equal((await db.Service.findByPk(service.id)).isPaused, true);
+    assert.equal((await db.Service.findByPk(service.id)).isPaused, false);
 
     const cancelled = await request(app)
       .post("/api/user/account-deletion/cancel")
@@ -2077,12 +2086,64 @@ describe("Account deletion worker and reminders", () => {
       description: "Order payment",
       reference: `ledger:${order.id}:payment`,
     });
+    const piiActorSnapshot = {
+      id: client.user.id,
+      userId: client.user.id,
+      firstName: "Marta",
+      lastName: "Map",
+      email: client.user.email,
+      phoneNumber: "+491701234567",
+      dob: "1990-01-02",
+      password: "hashed-password",
+      UserRole: { role: "client" },
+    };
+    const orderStyleAuditRows = await Promise.all([
+      db.AuditLog.create({
+        orderId: order.id,
+        action: "ORDER_UPDATE",
+        reason: "Order accepted by client",
+        actorType: "client",
+        actorId: client.user.id,
+        actorSnapshot: { ...piiActorSnapshot },
+        oldValue: { status: "pending_acceptance", amount: 25 },
+        newValue: { status: "active", amount: 25 },
+      }),
+      db.AuditLog.create({
+        orderId: order.id,
+        action: "ORDER_UPDATE",
+        reason: "Order delivered by provider on behalf of client snapshot",
+        actorType: "client",
+        actorId: null,
+        actorSnapshot: { ...piiActorSnapshot },
+        oldValue: { status: "active", amount: 25 },
+        newValue: { status: "pending_completion", amount: 25 },
+      }),
+      db.AuditLog.create({
+        orderId: order.id,
+        action: "ORDER_UPDATE",
+        reason: "Order confirmed with legacy userId snapshot",
+        actorType: "client",
+        actorId: null,
+        actorSnapshot: {
+          userId: client.user.id,
+          firstName: "Marta",
+          lastName: "Map",
+          email: client.user.email,
+          phoneNumber: "+491701234567",
+        },
+        oldValue: { status: "pending_completion", amount: 25 },
+        newValue: { status: "completed", amount: 25 },
+      }),
+    ]);
     const dispute = await db.Dispute.create({
       userId: client.user.id,
       serviceProviderId: provider.id,
       orderId: order.id,
       reason: "unfulfilled",
       description: "My dispute description",
+      providerResponse: "Provider private response",
+      clientResponse: "Client private reply",
+      resolutionNote: "Private resolution note",
       status: "resolved",
       resolution: "buyer_won",
       clientAttachments: [
@@ -2097,6 +2158,16 @@ describe("Account deletion worker and reminders", () => {
           attachments: [
             { key: "disputes/history/opened.png", name: "opened.png" },
           ],
+        },
+        {
+          type: "resolution_reverted",
+          previousStatus: "resolved",
+          previousDescription: "Sensitive previous description",
+          previousResolutionNote: "Sensitive previous resolution note",
+          previousProviderResponse: "Sensitive previous provider response",
+          previousClientResponse: "Sensitive previous client response",
+          previousReason: "Sensitive previous reason",
+          reason: "Sensitive reopen reason",
         },
       ],
     });
@@ -2283,6 +2354,19 @@ describe("Account deletion worker and reminders", () => {
     assert.deepEqual(scrubDispute.clientAttachments, []);
     assert.deepEqual(scrubDispute.providerResponseAttachments, []);
     assert.deepEqual(scrubDispute.history[0].attachments, []);
+    assert.equal(scrubDispute.description, "[removed]");
+    assert.equal(scrubDispute.providerResponse, "[removed]");
+    assert.equal(scrubDispute.clientResponse, "[removed]");
+    assert.equal(scrubDispute.resolutionNote, "[removed]");
+    assert.equal(scrubDispute.history.length, 2);
+    const reopenedHistory = scrubDispute.history[1];
+    assert.equal(reopenedHistory.previousStatus, "resolved");
+    assert.equal(reopenedHistory.previousDescription, "[removed]");
+    assert.equal(reopenedHistory.previousResolutionNote, "[removed]");
+    assert.equal(reopenedHistory.previousProviderResponse, "[removed]");
+    assert.equal(reopenedHistory.previousClientResponse, "[removed]");
+    assert.equal(reopenedHistory.previousReason, "[removed]");
+    assert.equal(reopenedHistory.reason, "[removed]");
 
     const scrubChat = await db.Chat.findByPk(chat.id);
     assert.equal(
@@ -2322,6 +2406,39 @@ describe("Account deletion worker and reminders", () => {
     const keptLedger = await db.LedgerEntry.findByPk(ledger.id);
     assert.ok(keptLedger);
     assert.equal(keptLedger.userId, client.user.id);
+
+    const expectedAuditValues = [
+      {
+        oldValue: { status: "pending_acceptance", amount: 25 },
+        newValue: { status: "active", amount: 25 },
+      },
+      {
+        oldValue: { status: "active", amount: 25 },
+        newValue: { status: "pending_completion", amount: 25 },
+      },
+      {
+        oldValue: { status: "pending_completion", amount: 25 },
+        newValue: { status: "completed", amount: 25 },
+      },
+    ];
+    for (let index = 0; index < orderStyleAuditRows.length; index += 1) {
+      const keptAudit = await db.AuditLog.findByPk(orderStyleAuditRows[index].id);
+      assert.ok(keptAudit);
+      assert.deepEqual(keptAudit.actorSnapshot, {
+        id: client.user.id,
+        role: "client",
+        redacted: true,
+      });
+      const snapshotText = JSON.stringify(keptAudit.actorSnapshot);
+      assert.ok(!snapshotText.includes("Marta"));
+      assert.ok(!snapshotText.includes("Map"));
+      assert.ok(!snapshotText.includes(client.user.email));
+      assert.ok(!snapshotText.includes("+491701234567"));
+      assert.ok(!snapshotText.includes("hashed-password"));
+      assert.equal(Number(keptAudit.orderId), order.id);
+      assert.deepEqual(keptAudit.oldValue, expectedAuditValues[index].oldValue);
+      assert.deepEqual(keptAudit.newValue, expectedAuditValues[index].newValue);
+    }
 
     const completed = await deletionRequest.reload();
     assert.equal(completed.status, "completed");
@@ -2489,13 +2606,14 @@ describe("Account deletion worker and reminders", () => {
     const paidWithdrawal = await db.Withdrawal.create({
       serviceProviderId: provider.provider.id,
       amount: 40,
-      destination: "Test Bank",
+      destination: "Petra Provider · Test Bank · ••••3000",
       reference: "WD-PROVIDER-KEEP-PAID",
+      payoutReference: "PAYOUT-REF-KEEP",
       status: "paid",
       isFinalBalance: true,
     });
 
-    const request = await createScheduledRequest(provider.user.id, {
+    const deletionRequest = await createScheduledRequest(provider.user.id, {
       metadata: {
         locale: "en",
         role: "service_provider_root",
@@ -2509,6 +2627,10 @@ describe("Account deletion worker and reminders", () => {
       { isDeactivated: true },
       { where: { id: provider.user.id } },
     );
+    const hiddenDuringGrace = await request(app).get(
+      `/api/serviceProvider/${provider.provider.id}`,
+    );
+    assert.equal(hiddenDuringGrace.status, 404);
 
     const summary = await processDueDeletions({ now: new Date() });
     assert.equal(summary.completed, 1, JSON.stringify(summary));
@@ -2527,6 +2649,7 @@ describe("Account deletion worker and reminders", () => {
     assert.equal(scrubProvider.registrationNumber, null);
     assert.equal(scrubProvider.vatId, null);
     assert.equal(scrubProvider.isVerified, false);
+    assert.equal(scrubProvider.isAnonymized, true);
 
     const setting = await db.ProviderSetting.findOne({
       where: { serviceProviderId: provider.provider.id },
@@ -2552,13 +2675,126 @@ describe("Account deletion worker and reminders", () => {
     assert.ok(keptWithdrawal);
     assert.equal(keptWithdrawal.serviceProviderId, provider.provider.id);
     assert.equal(Number(keptWithdrawal.amount), 40);
+    assert.equal(keptWithdrawal.currency, "eur");
     assert.equal(keptWithdrawal.isFinalBalance, true);
     assert.equal(keptWithdrawal.status, "paid");
+    assert.equal(keptWithdrawal.reference, "WD-PROVIDER-KEEP-PAID");
+    assert.equal(keptWithdrawal.payoutReference, "PAYOUT-REF-KEEP");
+    assert.equal(keptWithdrawal.destination, "Deleted payout method");
+    assert.ok(!String(keptWithdrawal.destination).includes("Petra"));
+    assert.ok(!String(keptWithdrawal.destination).includes("3000"));
+    assert.equal(
+      new Date(keptWithdrawal.createdAt).getTime(),
+      new Date(paidWithdrawal.createdAt).getTime(),
+    );
 
-    const completed = await request.reload();
+    // Even if a retained service row were approved/unpaused, public provider
+    // and service queries must hide the anonymized organisation.
+    await db.Service.update(
+      { status: "approved", isPaused: false },
+      { where: { id: service.id } },
+    );
+    const hiddenProviderProfile = await request(app).get(
+      `/api/serviceProvider/${provider.provider.id}`,
+    );
+    assert.equal(hiddenProviderProfile.status, 404);
+    const providerList = await request(app).get("/api/serviceProvider");
+    assert.equal(providerList.status, 200);
+    assert.ok(
+      !providerList.body.some(
+        (item) => Number(item.id) === Number(provider.provider.id),
+      ),
+    );
+    const hiddenServiceProfile = await request(app).get(
+      `/api/service/${hashIdUtil.hashIdEncode(service.id)}`,
+    );
+    assert.equal(hiddenServiceProfile.status, 404);
+    const publicCatalogue = await request(app)
+      .get("/api/service")
+      .query({ limit: 50 });
+    assert.equal(publicCatalogue.status, 200);
+    assert.ok(
+      !publicCatalogue.body.data.some(
+        (item) => item.id === hashIdUtil.hashIdEncode(service.id),
+      ),
+    );
+
+    const completed = await deletionRequest.reload();
     assert.equal(completed.status, "completed");
     assert.ok(completed.metadata.erasureCounts.providerRows >= 1);
     assert.ok(completed.metadata.erasureCounts.posts >= 1);
+  });
+
+  it("completes a provider rep deletion without pausing, hiding or deleting the active organisation", async () => {
+    const owner = await createProviderRoot();
+    const rep = await createUser({
+      email: nextEmail("rep-completion"),
+      role: "service_provider_rep",
+      relatedType: "ServiceProvider",
+      relatedId: owner.provider.id,
+      firstName: "Rita",
+      lastName: "Rep",
+      password: PROVIDER_PASSWORD,
+    });
+    const service = await createService(owner.provider, owner.user.id, {
+      status: "approved",
+      isPaused: true,
+    });
+    const deletionRequest = await createScheduledRequest(rep.user.id, {
+      metadata: {
+        locale: "en",
+        role: "service_provider_rep",
+        cancelTokenHash: null,
+        cancelTokenExpiresAt: null,
+        // Simulate a legacy request that paused organisation services.
+        pausedServiceIds: [service.id],
+        adminNotes: [],
+      },
+    });
+    await db.User.update(
+      { isDeactivated: true },
+      { where: { id: rep.user.id } },
+    );
+
+    const summary = await processDueDeletions({ now: new Date() });
+    assert.equal(summary.completed, 1, JSON.stringify(summary));
+    assert.equal(summary.errors, 0);
+
+    const freshService = await db.Service.findByPk(service.id);
+    assert.ok(freshService);
+    assert.equal(freshService.isPaused, false);
+    const freshProvider = await db.ServiceProvider.findByPk(owner.provider.id);
+    assert.ok(freshProvider);
+    assert.equal(freshProvider.isAnonymized, false);
+    assert.equal(freshProvider.name, owner.provider.name);
+    const anonymizedRep = await db.User.findByPk(rep.user.id, {
+      paranoid: false,
+    });
+    assert.ok(anonymizedRep);
+    assert.ok(anonymizedRep.deletedAt);
+    assert.equal(
+      anonymizedRep.email,
+      `deleted-${rep.user.id}@deleted.invalid`,
+    );
+    const completed = await deletionRequest.reload();
+    assert.equal(completed.status, "completed");
+
+    const providerProfile = await request(app).get(
+      `/api/serviceProvider/${owner.provider.id}`,
+    );
+    assert.equal(providerProfile.status, 200);
+    assert.equal(providerProfile.body.name, owner.provider.name);
+    const serviceProfile = await request(app).get(
+      `/api/service/${hashIdUtil.hashIdEncode(service.id)}`,
+    );
+    assert.equal(serviceProfile.status, 200);
+    const providerList = await request(app).get("/api/serviceProvider");
+    assert.equal(providerList.status, 200);
+    assert.ok(
+      providerList.body.some(
+        (item) => Number(item.id) === Number(owner.provider.id),
+      ),
+    );
   });
 
   it("blocks provider-root deletion while the organisation still has active obligations", async () => {
@@ -2803,5 +3039,235 @@ describe("Account deletion: additional contract coverage", () => {
       filtered.body.notifications.every((item) => item.category === "account"),
     );
     assert.ok(filtered.body.meta.categories.account >= 1);
+  });
+});
+
+describe("Account deletion: notification suppression and stale tokens", () => {
+  it("suppresses notifications for deactivated/deleted users and closing orgs without silencing an active org for one rep", async () => {
+    const owner = await createProviderRoot();
+    const rep = await createUser({
+      email: nextEmail("suppress-rep"),
+      role: "service_provider_rep",
+      relatedType: "ServiceProvider",
+      relatedId: owner.provider.id,
+      firstName: "Rita",
+      lastName: "Rep",
+    });
+    await db.User.update(
+      { isDeactivated: true },
+      { where: { id: rep.user.id } },
+    );
+
+    const orgNotice = await db.Notification.create({
+      serviceProviderId: owner.provider.id,
+      title: "Org notice",
+      message: "Still deliver to active organisation",
+      url: "/dashboard/notifications",
+      type: "info",
+      category: "orders",
+      tag: "order_accepted",
+      metadata: { org: "keep" },
+    });
+    assert.equal(orgNotice.serviceProviderId, owner.provider.id);
+    assert.equal(orgNotice.title, "Org notice");
+    assert.equal(orgNotice.message, "Still deliver to active organisation");
+    assert.equal(orgNotice.isRead, false);
+    assert.deepEqual(orgNotice.metadata, { org: "keep" });
+
+    await db.User.update(
+      { isDeactivated: true },
+      { where: { id: owner.user.id } },
+    );
+    const closingNotice = await db.Notification.create({
+      serviceProviderId: owner.provider.id,
+      title: "Closing org notice",
+      message: "Should be suppressed",
+      url: "/dashboard/notifications",
+      type: "info",
+      category: "orders",
+      metadata: { org: "hide" },
+    });
+    assert.equal(closingNotice.serviceProviderId, null);
+    assert.equal(closingNotice.isRead, true);
+    assert.equal(closingNotice.title, null);
+    assert.equal(closingNotice.message, null);
+    assert.equal(closingNotice.url, null);
+    assert.equal(closingNotice.metadata, null);
+
+    const flaggedOwner = await createProviderRoot();
+    await db.ServiceProvider.update(
+      { isAnonymized: true },
+      { where: { id: flaggedOwner.provider.id } },
+    );
+    const flaggedNotice = await db.Notification.create({
+      serviceProviderId: flaggedOwner.provider.id,
+      title: "Anonymized org notice",
+      message: "Should be suppressed",
+      category: "orders",
+    });
+    assert.equal(flaggedNotice.serviceProviderId, null);
+    assert.equal(flaggedNotice.title, null);
+
+    const emptyProvider = await createProviderRow(
+      nextEmail("empty-notification-provider"),
+    );
+    const emptyProviderNotice = await db.Notification.create({
+      serviceProviderId: emptyProvider.id,
+      title: "No active members",
+      message: "Fail closed when no active provider members exist",
+      category: "orders",
+    });
+    assert.equal(emptyProviderNotice.serviceProviderId, null);
+    assert.equal(emptyProviderNotice.title, null);
+
+    const deactivatedUser = await createUser({
+      email: nextEmail("suppress-user"),
+    });
+    await db.User.update(
+      { isDeactivated: true },
+      { where: { id: deactivatedUser.user.id } },
+    );
+    const suppressedUserNotice = await db.Notification.create({
+      userId: deactivatedUser.user.id,
+      title: "User notice",
+      message: "Should be suppressed",
+      url: "/dashboard/notifications",
+      type: "warning",
+      category: "orders",
+      tag: "order_update",
+      metadata: { secret: "hide" },
+    });
+    assert.equal(suppressedUserNotice.userId, null);
+    assert.equal(suppressedUserNotice.serviceProviderId, null);
+    assert.equal(suppressedUserNotice.isRead, true);
+    assert.equal(suppressedUserNotice.title, null);
+    assert.equal(suppressedUserNotice.message, null);
+    assert.equal(suppressedUserNotice.url, null);
+    assert.equal(suppressedUserNotice.metadata, null);
+
+    const nonAdminAccountNotice = await db.Notification.create({
+      userId: deactivatedUser.user.id,
+      title: "Account notice",
+      message: "Account category is not an exemption for users",
+      url: "/dashboard/account",
+      type: "info",
+      category: "account",
+      tag: "account_update",
+      metadata: { hide: true },
+    });
+    assert.equal(nonAdminAccountNotice.userId, null);
+    assert.equal(nonAdminAccountNotice.title, null);
+    assert.equal(nonAdminAccountNotice.isRead, true);
+    assert.equal(nonAdminAccountNotice.metadata, null);
+
+    const completedUser = await createUser({
+      email: nextEmail("suppress-completed"),
+    });
+    await completedUser.user.destroy();
+    const completedUserNotice = await db.Notification.create({
+      userId: completedUser.user.id,
+      title: "Completed user notice",
+      message: "Should be suppressed after soft delete",
+      category: "orders",
+    });
+    assert.equal(completedUserNotice.userId, null);
+    assert.equal(completedUserNotice.title, null);
+    assert.equal(completedUserNotice.isRead, true);
+
+    const missingUserNotice = await db.Notification.create({
+      userId: 987654321,
+      title: "Missing user notice",
+      message: "Fail closed for missing users",
+      category: "orders",
+    });
+    assert.equal(missingUserNotice.userId, null);
+    assert.equal(missingUserNotice.title, null);
+
+    const adminNotice = await db.Notification.create({
+      isAdmin: true,
+      title: "Admin account notice",
+      message: "Admin notifications are always kept",
+      url: "/dashboard/account-deletions",
+      type: "warning",
+      category: "account",
+      tag: "account_deletion",
+      metadata: { admin: "keep" },
+    });
+    assert.equal(adminNotice.isAdmin, true);
+    assert.equal(adminNotice.title, "Admin account notice");
+    assert.equal(adminNotice.message, "Admin notifications are always kept");
+    assert.equal(adminNotice.url, "/dashboard/account-deletions");
+    assert.deepEqual(adminNotice.metadata, { admin: "keep" });
+  });
+
+  it("rejects stale access tokens on reads after completion while grace-period reads and cancel still work", async () => {
+    const client = await createUser({ email: nextEmail("stale-token-client") });
+    const created = await request(app)
+      .post("/api/user/account-deletion")
+      .set("Authorization", `Bearer ${client.token}`)
+      .send(submitPayload());
+    assert.equal(created.status, 201, JSON.stringify(created.body));
+
+    const graceRead = await request(app)
+      .get("/api/user/account-deletion")
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(graceRead.status, 200);
+    assert.equal(graceRead.body.data.deactivated, true);
+
+    const cancelClient = await createUser({
+      email: nextEmail("grace-cancel-client"),
+    });
+    const cancelCreated = await request(app)
+      .post("/api/user/account-deletion")
+      .set("Authorization", `Bearer ${cancelClient.token}`)
+      .send(submitPayload());
+    assert.equal(cancelCreated.status, 201, JSON.stringify(cancelCreated.body));
+    const graceCancelRead = await request(app)
+      .get("/api/user/account-deletion")
+      .set("Authorization", `Bearer ${cancelClient.token}`);
+    assert.equal(graceCancelRead.status, 200);
+    const graceCancel = await request(app)
+      .post("/api/user/account-deletion/cancel")
+      .set("Authorization", `Bearer ${cancelClient.token}`)
+      .send({});
+    assert.equal(graceCancel.status, 200);
+    assert.equal(graceCancel.body.data.request.status, "cancelled");
+
+    const requestRow = await db.AccountDeletionRequest.findOne({
+      where: { userId: client.user.id, status: "scheduled" },
+    });
+    assert.ok(requestRow);
+    const dueNow = new Date(
+      new Date(requestRow.scheduledFor).getTime() + 60 * 1000,
+    );
+    const summary = await processDueDeletions({ now: dueNow });
+    assert.equal(summary.completed, 1, JSON.stringify(summary));
+
+    const staleRead = await request(app)
+      .get("/api/user/account-deletion")
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.ok([401, 403].includes(staleRead.status));
+    const staleProfileRead = await request(app)
+      .get("/api/auth/profile")
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.ok([401, 403].includes(staleProfileRead.status));
+    const staleMutation = await request(app)
+      .post("/api/reports")
+      .set("Authorization", `Bearer ${client.token}`)
+      .send({
+        category: "account",
+        subject: "Stale token mutation",
+        message: "Must not succeed after account completion",
+      });
+    assert.ok([401, 403].includes(staleMutation.status));
+
+    const ghostToken = tokenFor(
+      { id: 987654321 },
+      { role: "client", relatedType: "client", relatedId: null },
+    );
+    const ghostRead = await request(app)
+      .get("/api/user/account-deletion")
+      .set("Authorization", `Bearer ${ghostToken}`);
+    assert.ok([401, 403].includes(ghostRead.status));
   });
 });

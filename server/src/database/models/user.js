@@ -130,6 +130,29 @@ User.init(
       type: DataTypes.DATE,
       allowNull: true,
     },
+    // Signup legal acceptance evidence. Versions record which Terms/Privacy
+    // text was accepted; timestamps record when the user attested and agreed.
+    // Kept separate from analytics/marketing consent.
+    termsAcceptedAt: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
+    termsVersion: {
+      type: DataTypes.STRING(32),
+      allowNull: true,
+    },
+    privacyAcceptedAt: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
+    privacyVersion: {
+      type: DataTypes.STRING(32),
+      allowNull: true,
+    },
+    ageConfirmedAt: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
   },
   {
     sequelize,

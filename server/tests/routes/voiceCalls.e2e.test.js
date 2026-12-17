@@ -146,24 +146,203 @@ describe("voice calls", () => {
 
   test("ring, accept, end and append the call to the conversation", async () => {
     const created = await callService.createCall(client.id, chat.id);
-    call = created.call;
-    assert.equal(call.status, "ringing");
-    assert.equal(call.participants.length, 2);
+    const firstCall = created.call;
+    assert.equal(firstCall.status, "ringing");
+    assert.equal(firstCall.participants.length, 2);
 
-    const accepted = await callService.acceptCall(call.id, provider.id);
+    const accepted = await callService.acceptCall(firstCall.id, provider.id);
     assert.equal(accepted.status, "active");
     assert.equal(Number(accepted.answeredBy), provider.id);
 
-    const ended = await callService.endCall(call.id, client.id, "hangup");
+    const ended = await callService.endCall(firstCall.id, client.id, "hangup");
     assert.equal(ended.call.status, "ended");
 
     const fresh = await db.Chat.findByPk(chat.id);
     const message = (fresh.conversation || []).find(
-      (item) => item.callId === call.id,
+      (item) => item.callId === firstCall.id,
     );
     assert.ok(message, "call message is appended to the conversation");
     assert.equal(message.type, "call");
     assert.equal(message.callStatus, "ended");
+
+    // Ringing and accepting never imply recording consent.
+    const serializedFirst = await callService.serializeCall(ended.call);
+    assert.equal(serializedFirst.recordingAllowed, false);
+    assert.equal(serializedFirst.consent[client.id].recording, false);
+    assert.equal(serializedFirst.consent[provider.id].recording, false);
+    assert.equal(
+      serializedFirst.consent[client.id].version,
+      callService.CALL_RECORDING_CONSENT_VERSION,
+    );
+    await assert.rejects(
+      () => callService.assertRecordingUploadAllowed(firstCall.id, client.id),
+      (error) => error.httpCode === 403,
+    );
+
+    // Create a call where both participants explicitly opt in for the
+    // recording tests below.
+    const consented = await callService.createCall(client.id, chat.id, {}, {
+      recordingConsent: true,
+    });
+    call = consented.call;
+    const acceptedConsented = await callService.acceptCall(
+      call.id,
+      provider.id,
+      { recordingConsent: true },
+    );
+    assert.equal(acceptedConsented.status, "active");
+    const endedConsented = await callService.endCall(
+      call.id,
+      client.id,
+      "hangup",
+    );
+    assert.equal(endedConsented.call.status, "ended");
+
+    const serializedConsented = await callService.serializeCall(
+      endedConsented.call,
+    );
+    assert.equal(serializedConsented.recordingAllowed, true);
+    assert.equal(serializedConsented.consent[client.id].recording, true);
+    assert.equal(serializedConsented.consent[provider.id].recording, true);
+
+    const freshConsented = await db.Chat.findByPk(chat.id);
+    assert.ok(
+      (freshConsented.conversation || []).some(
+        (item) => item.callId === call.id,
+      ),
+    );
+  });
+
+  test("recording consent is explicit, versioned and enforced by the API", async () => {
+    const created = await callService.createCall(client.id, chat.id);
+    const callId = created.call.id;
+    try {
+      const initial = await request(app)
+        .get(`/api/chat/calls/${callId}`)
+        .set("Authorization", `Bearer ${clientToken}`);
+      assert.equal(initial.status, 200);
+      assert.equal(initial.body.recordingAllowed, false);
+      assert.equal(initial.body.consent[client.id].recording, false);
+      assert.equal(
+        initial.body.consent[client.id].version,
+        callService.CALL_RECORDING_CONSENT_VERSION,
+      );
+
+      const clientOn = await request(app)
+        .post(`/api/chat/calls/${callId}/recording-consent`)
+        .set("Authorization", `Bearer ${clientToken}`)
+        .send({ recording: true });
+      assert.equal(clientOn.status, 200, JSON.stringify(clientOn.body));
+      assert.equal(clientOn.body.recordingAllowed, false);
+      assert.equal(clientOn.body.consent[client.id].recording, true);
+      assert.equal(
+        clientOn.body.consent[client.id].version,
+        callService.CALL_RECORDING_CONSENT_VERSION,
+      );
+      assert.ok(clientOn.body.consent[client.id].at);
+
+      const invalid = await request(app)
+        .post(`/api/chat/calls/${callId}/recording-consent`)
+        .set("Authorization", `Bearer ${clientToken}`)
+        .send({ recording: "yes" });
+      assert.equal(invalid.status, 422);
+
+      const forbidden = await request(app)
+        .post(`/api/chat/calls/${callId}/recording-consent`)
+        .set("Authorization", `Bearer ${outsiderToken}`)
+        .send({ recording: true });
+      assert.equal(forbidden.status, 403);
+
+      const providerOn = await request(app)
+        .post(`/api/chat/calls/${callId}/recording-consent`)
+        .set("Authorization", `Bearer ${providerToken}`)
+        .send({ recording: true });
+      assert.equal(providerOn.status, 200, JSON.stringify(providerOn.body));
+      assert.equal(providerOn.body.recordingAllowed, true);
+      assert.equal(providerOn.body.consent[provider.id].recording, true);
+
+      const providerOff = await request(app)
+        .post(`/api/chat/calls/${callId}/recording-consent`)
+        .set("Authorization", `Bearer ${providerToken}`)
+        .send({ recording: false });
+      assert.equal(providerOff.status, 200, JSON.stringify(providerOff.body));
+      assert.equal(providerOff.body.recordingAllowed, false);
+
+      await callService.endCall(callId, client.id, "hangup");
+      const afterEnd = await request(app)
+        .post(`/api/chat/calls/${callId}/recording-consent`)
+        .set("Authorization", `Bearer ${clientToken}`)
+        .send({ recording: true });
+      assert.equal(afterEnd.status, 409);
+
+      await assert.rejects(
+        () => callService.assertRecordingUploadAllowed(callId, client.id),
+        (error) => error.httpCode === 403,
+      );
+
+      // Legacy implicit timestamps/booleans never count as consent.
+      const legacyTimestamp = new Date().toISOString();
+      await db.Call.update(
+        {
+          consent: {
+            [client.id]: legacyTimestamp,
+            [provider.id]: legacyTimestamp,
+          },
+        },
+        { where: { id: callId } },
+      );
+      const legacySerialized = await request(app)
+        .get(`/api/chat/calls/${callId}`)
+        .set("Authorization", `Bearer ${clientToken}`);
+      assert.equal(legacySerialized.status, 200);
+      assert.equal(legacySerialized.body.recordingAllowed, false);
+      assert.equal(legacySerialized.body.consent[client.id].recording, false);
+      assert.equal(legacySerialized.body.consent[client.id].version, null);
+
+      await db.Call.update(
+        {
+          consent: { [client.id]: true, [provider.id]: true },
+        },
+        { where: { id: callId } },
+      );
+      await assert.rejects(
+        () => callService.assertRecordingUploadAllowed(callId, client.id),
+        (error) => error.httpCode === 403,
+      );
+    } finally {
+      const current = await db.Call.findByPk(callId);
+      if (current && !["ended", "declined", "missed", "cancelled", "failed"].includes(current.status)) {
+        await callService.endCall(callId, client.id, "hangup");
+      }
+    }
+  });
+
+  test("accepting preserves a callee consent set while ringing", async () => {
+    const created = await callService.createCall(client.id, chat.id, {}, {
+      recordingConsent: true,
+    });
+    const callId = created.call.id;
+    try {
+      const setWhileRinging = await request(app)
+        .post(`/api/chat/calls/${callId}/recording-consent`)
+        .set("Authorization", `Bearer ${providerToken}`)
+        .send({ recording: true });
+      assert.equal(setWhileRinging.status, 200, JSON.stringify(setWhileRinging.body));
+      assert.equal(setWhileRinging.body.recordingAllowed, true);
+
+      // Accepting without a recordingConsent payload must not erase the
+      // explicit choice already recorded while ringing.
+      const accepted = await callService.acceptCall(callId, provider.id);
+      const serialized = await callService.serializeCall(accepted);
+      assert.equal(serialized.recordingAllowed, true);
+      assert.equal(serialized.consent[provider.id].recording, true);
+      await callService.endCall(callId, client.id, "hangup");
+    } finally {
+      const current = await db.Call.findByPk(callId);
+      if (current && !["ended", "declined", "missed", "cancelled", "failed"].includes(current.status)) {
+        await callService.endCall(callId, client.id, "hangup");
+      }
+    }
   });
 
   test("a user cannot be in two open calls at once", async () => {
@@ -384,6 +563,47 @@ describe("voice calls", () => {
       assert.equal(ended.success, true);
       const endedEvent = await endedPromise;
       assert.equal(endedEvent.call.status, "ended");
+
+      // Socket create/accept payloads may carry explicit recording consent;
+      // omitting it keeps recording off.
+      const defaultStart = await emitAck(caller, "call:start", {
+        conversationId: chat.id,
+      });
+      assert.equal(defaultStart.success, true);
+      assert.equal(defaultStart.call.recordingAllowed, false);
+      const defaultAccept = await emitAck(callee, "call:accept", {
+        callId: defaultStart.call.id,
+      });
+      assert.equal(defaultAccept.success, true);
+      assert.equal(defaultAccept.call.recordingAllowed, false);
+      const defaultEndedPromise = waitFor(caller, "call:ended");
+      const defaultEnded = await emitAck(caller, "call:end", {
+        callId: defaultStart.call.id,
+        reason: "hangup",
+      });
+      assert.equal(defaultEnded.success, true);
+      await defaultEndedPromise;
+
+      const consentStart = await emitAck(caller, "call:start", {
+        conversationId: chat.id,
+        recordingConsent: true,
+      });
+      assert.equal(consentStart.success, true);
+      assert.equal(consentStart.call.recordingAllowed, false);
+      const consentAccept = await emitAck(callee, "call:accept", {
+        callId: consentStart.call.id,
+        recordingConsent: true,
+      });
+      assert.equal(consentAccept.success, true);
+      assert.equal(consentAccept.call.recordingAllowed, true);
+      const consentEndedPromise = waitFor(caller, "call:ended");
+      const consentEnded = await emitAck(caller, "call:end", {
+        callId: consentStart.call.id,
+        reason: "hangup",
+      });
+      assert.equal(consentEnded.success, true);
+      const consentEndedEvent = await consentEndedPromise;
+      assert.equal(consentEndedEvent.call.recordingAllowed, true);
     } finally {
       caller.disconnect();
       callee.disconnect();

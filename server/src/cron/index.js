@@ -7,6 +7,7 @@ import badgeCron from "./badge.cron.js";
 import eventRemindersCron from "./eventReminders.cron.js";
 import orderDeadlineCron from "./orderDeadline.cron.js";
 import accountDeletionCron from "./accountDeletion.cron.js";
+import retentionCron from "./retention.cron.js";
 
 export async function shutdownCron() {
   infoLogger("shuting down the cron jobs");
@@ -18,4 +19,5 @@ export async function shutdownCron() {
   await eventRemindersCron.stop();
   await orderDeadlineCron.stop();
   await accountDeletionCron.stop();
+  await retentionCron.stop();
 }

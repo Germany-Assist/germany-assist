@@ -155,20 +155,8 @@ function App() {
     };
   }, [location.pathname, routeLabel, t]);
 
-  // The consent banner is a public-site surface. Auth screens and the
-  // authenticated portals keep their own layout and are covered by the
-  // privacy policy; tracking still honours any consent stored earlier.
-  const showConsentBanner = ![
-    /^\/dashboard(\/|$)/,
-    /^\/admin(\/|$)/,
-    /^\/provider(\/|$)/,
-    /^\/signin(\/|$)/,
-    /^\/signup(\/|$)/,
-    /^\/forgot-password(\/|$)/,
-    /^\/reset-password(\/|$)/,
-    /^\/join(\/|$)/,
-    /^\/timeline(\/|$)/,
-  ].some((pattern) => pattern.test(location.pathname));
+  // Consent UI is rendered on every route where collection can occur,
+  // including auth screens and authenticated portals.
 
   // Routes are filtered by role, but private paths still redirect cleanly when
   // there is no session instead of falling through to a 404 or a blank shell.
@@ -195,10 +183,10 @@ function App() {
   }, [filteredRoutes]);
   const element = useRoutes(finalRoutes);
 
-  // Consent-gated, first-party page view tracking.
+  // Consent-gated, first-party page view tracking (sanitised pathname only).
   useEffect(() => {
     trackPageView(location.pathname);
-  }, [location.pathname, location.search]);
+  }, [location.pathname]);
 
   const next = encodeURIComponent(`${location.pathname}${location.search}`);
 
@@ -222,7 +210,7 @@ function App() {
         {routeAnnouncement}
       </div>
       {element}
-      {showConsentBanner && <AnalyticsConsentBanner />}
+      <AnalyticsConsentBanner />
     </ErrorBoundary>
   );
 }

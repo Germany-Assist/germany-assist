@@ -144,13 +144,39 @@ const analytics = {
   "analytics.alerts.severity.warning": "Warning",
   "analytics.alerts.severity.info": "Info",
 
-  "analytics.consent.title": "Analytics cookies",
+  "analytics.consent.title": "Analytics storage",
   "analytics.consent.body":
-    "We use privacy-friendly, first-party analytics to understand which countries visit us and how people find help. Nothing is tracked until you accept.",
+    "With your consent we use first-party analytics stored in your browser's localStorage. We record page paths without query strings, coarse device class, referring site, UTM campaign parameters, coarse country and — when you are signed in — a link to your account. Raw analytics is kept for up to 13 months. Nothing is tracked until you accept.",
   "analytics.consent.bodyShort":
-    "Nothing is tracked until you accept.",
+    "Nothing is tracked until you accept. First-party analytics is stored in localStorage.",
   "analytics.consent.accept": "Accept analytics",
   "analytics.consent.decline": "Decline",
+  "analytics.consent.manage": "Settings",
+  "analytics.consent.settingsEntry": "Privacy settings",
+  "analytics.consent.openSettingsAria": "Open privacy settings",
+  "analytics.consent.dialogTitle": "Privacy settings",
+  "analytics.consent.dialogIntro":
+    "Choose whether Germany Assist may store analytics identifiers on this device and send first-party usage data. Declining or withdrawing is as easy as accepting.",
+  "analytics.consent.necessary": "Strictly necessary storage",
+  "analytics.consent.necessaryBody":
+    "Sign-in, language and security preferences stored on this device. Always active.",
+  "analytics.consent.analyticsLabel": "Analytics storage",
+  "analytics.consent.analyticsBody":
+    "Stores random anonymous and session IDs in localStorage and sends page paths (never query strings or fragments), coarse device class, referring site, UTM parameters, coarse country and — when signed in — your account link. Raw events and sessions are kept for up to 13 months; consent records for up to 3 years.",
+  "analytics.consent.noCookies":
+    "No analytics cookies are set; we use browser localStorage instead.",
+  "analytics.consent.noMarketing":
+    "We do not use marketing or advertising storage.",
+  "analytics.consent.currentChoice": "Current choice: {choice}",
+  "analytics.consent.choiceAccepted": "Accepted",
+  "analytics.consent.choiceDeclined": "Declined",
+  "analytics.consent.choiceUndecided": "Not decided",
+  "analytics.consent.save": "Save choices",
+  "analytics.consent.cancel": "Cancel",
+  "analytics.consent.withdrawNote":
+    "Turning analytics off withdraws your consent, deletes the analytics identifiers stored in this browser and stops future collection. Withdrawal does not affect earlier lawful processing.",
+  "analytics.consent.retention":
+    "Retention: raw analytics up to 13 months; consent records up to 3 years.",
 
   "analytics.common.count": "Count",
   "analytics.common.orders": "Orders",

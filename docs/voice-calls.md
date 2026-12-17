@@ -12,13 +12,54 @@ peer-to-peer WebRTC audio, signalled over a dedicated Socket.IO namespace.
 | Media | Browser-to-browser WebRTC (`RTCPeerConnection`). The server never sees the live audio. |
 | ICE | `GET /api/chat/calls/ice` returns public STUN servers and short-lived TURN REST credentials derived per signed-in user. |
 | Call history | `calls` table, one row per call (`ringing → active → ended / declined / missed / cancelled / failed`). A system message of type `call` is appended to the conversation when the call ends. |
-| Recording | Both participants record locally (microphone + remote track mixed with the Web Audio API) and upload the result when the call ends. Files live under `chat-calls/<chatId>/<callId>/` in S3 and metadata in `call_recordings`. |
+| Recording | Off by default and never started implicitly. Recording only starts while the call is active when **both** participants have explicitly allowed it for that call, and the call payload reports `recordingAllowed: true`. Each participant mixes the microphone and remote track locally with the Web Audio API and uploads the result after the call ends. Files live under `chat-calls/<chatId>/<callId>/` in S3 and metadata in `call_recordings`. |
 | Access | The two call participants and any `admin` / `super_admin` can request a short-lived download URL. Admins use **Dashboard → Calls** (`/dashboard/calls`). |
 
-Recording consent is shown in the call dialog to both sides before the media
-connects, and the accepting side records its consent timestamp on the `calls`
-row. Do not remove that notice: recording a private conversation without the
-participants' knowledge is unlawful in Germany (§ 201 StGB).
+## Consent and recording policy (interim)
+
+- **No automatic recording.** `createCall` no longer records a caller consent
+  timestamp and `acceptCall` no longer treats accepting a call as recording
+  consent. Recording is disabled by default.
+- **Explicit, versioned consent per participant.** `calls.consent` stores entries
+  shaped `{ recording: boolean, version: "v2", at: ISO-8601 }` (the current
+  version is `CALL_RECORDING_CONSENT_VERSION`). Legacy string/boolean timestamp
+  values are treated as *no* recording consent.
+- **Both sides must opt in.** Recording is allowed only when every participant
+  has an explicit `recording: true` entry under the current consent version.
+  Each participant can change their choice while the call is ringing or active
+  via `POST /api/chat/calls/:callId/recording-consent` with `{ "recording": true|false }`.
+  The serialized call exposes `recordingAllowed` and normalized per-participant
+  consent state, and consent changes are broadcast to participants on the
+  `/calls` socket namespace when available.
+- **The UI shows the choice and an honest indicator.** Both participants see an
+  optional recording switch (default off) with copy explaining that recording
+  requires both participants' explicit consent, is stored privately, and can be
+  declined with no effect on the call. The red Recording indicator appears only
+  while `MediaRecorder` is actually running. If either side declines or withdraws
+  consent, the client stops/discards the local recording and does not upload.
+- **Server-side enforcement.** `POST /api/chat/calls/:callId/recordings` is
+  rejected with `403` unless the call has ended, recording is enabled, and every
+  participant has explicit current-version recording consent. Error responses do
+  not include participant data.
+- **Disabling recording entirely.** Set `CALL_RECORDING_ENABLED=false` to reject
+  consent updates and uploads and keep `recordingAllowed` false. The default only
+  allows opt-in recording; it does not enable recording automatically.
+
+Recording a private conversation without the participants' knowledge is unlawful
+in Germany (§ 201 StGB). Do not weaken these checks or restore implicit consent
+while the DPIA and legal review are pending.
+
+## Retention (pending DPIA / legal counsel)
+
+Voice-call recordings are personal data. A final retention period, legal-hold
+process and deletion schedule are still pending DPIA and qualified counsel
+sign-off; indefinite storage is **not** the intended final state. Until that
+decision is recorded, keep the existing manual deletion path available and do
+not add longer retention or broader admin access. Deleting a call row cascades
+its `call_recordings` rows; remove the S3 objects (and noncurrent versions) with
+the same lifecycle rule you use for other user media, and honour deletion
+requests through the normal account-deletion flow once that flow covers
+recordings.
 
 ## Environment
 
@@ -39,6 +80,9 @@ CALL_TURN_TTL_SECONDS=3600
 
 # How long the callee has to answer, in milliseconds.
 CALL_RING_TIMEOUT_MS=45000
+
+# Set to false to disable voice-call recording consent and uploads entirely.
+CALL_RECORDING_ENABLED=true
 ```
 
 The variables are read by `server/src/configs/serverConfig.js` and passed to the
@@ -80,6 +124,7 @@ server environment changes are involved.
 | GET | `/api/chat/calls/ice` | Signed-in client/provider users (rate-limited) |
 | GET | `/api/chat/conversations/:id/calls` | Conversation participants |
 | GET | `/api/chat/calls/:callId` | Participants or admins |
+| POST | `/api/chat/calls/:callId/recording-consent` | Participants (body `{ "recording": true \| false }`, while ringing/active) |
 | GET | `/api/chat/calls/:callId/recordings` | Participants |
 | POST | `/api/chat/calls/:callId/recordings` | Participants (multipart `recording`, `durationMs`) |
 | GET | `/api/chat/recordings/:recordingId/url` | Participants or admins |
@@ -94,7 +139,10 @@ The admin list accepts `search`, `status`, `hasRecording`, `chatId`, `from`,
   file for that participant and deletes the old S3 object.
 - Recordings are capped at 200 MB per file and stored as `audio/webm` (Chrome,
   Firefox, Edge) or `audio/m4a` (Safari).
+- Retention is pending the DPIA/counsel decision recorded in the section above;
+  do not describe indefinite retention as intended.
 - Deleting a call row cascades its `call_recordings` rows; remove the S3 objects
   with the same lifecycle rule you use for other user media.
-- Recordings are personal data. Include them in the privacy policy retention
-  window and honour deletion requests through the normal account-deletion flow.
+- Recordings are personal data. Include them in the privacy notice retention
+  section once counsel sets the period, and honour deletion requests through
+  the normal account-deletion flow when it covers recordings.

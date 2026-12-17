@@ -143,13 +143,39 @@ const analytics = {
   "analytics.alerts.severity.warning": "تحذير",
   "analytics.alerts.severity.info": "معلومة",
 
-  "analytics.consent.title": "ملفات تعريف الارتباط التحليلية",
+  "analytics.consent.title": "تخزين التحليلات",
   "analytics.consent.body":
-    "نستخدم تحليلات خاصة بطرف أول تحترم الخصوصية لفهم الدول التي يزورنا منها الناس وكيف يجدون المساعدة. لا يتم تتبّع أي شيء قبل موافقتك.",
+    "بموافقتك نستخدم تحليلات خاصة بطرف أول مخزّنة في localStorage في متصفحك. نسجّل مسارات الصفحات دون سلاسل الاستعلام، وفئة الجهاز التقريبية، والموقع المُحيل، ومعلمات حملات UTM، والدولة التقريبية، ورابطًا إلى حسابك عند تسجيل الدخول. تُحفظ بيانات التحليلات الخام لمدة أقصاها 13 شهرًا. لا يتم تتبّع أي شيء قبل موافقتك.",
   "analytics.consent.bodyShort":
-    "لا يتم تتبّع أي شيء قبل موافقتك.",
+    "لا يتم تتبّع أي شيء قبل موافقتك. تُخزَّن تحليلات الطرف الأول في localStorage.",
   "analytics.consent.accept": "قبول التحليلات",
   "analytics.consent.decline": "رفض",
+  "analytics.consent.manage": "الإعدادات",
+  "analytics.consent.settingsEntry": "إعدادات الخصوصية",
+  "analytics.consent.openSettingsAria": "فتح إعدادات الخصوصية",
+  "analytics.consent.dialogTitle": "إعدادات الخصوصية",
+  "analytics.consent.dialogIntro":
+    "اختر ما إذا كان يجوز لـ Germany Assist تخزين معرّفات التحليلات على هذا الجهاز وإرسال بيانات استخدام خاصة بطرف أول. الرفض أو السحب بسيط بقدر الموافقة.",
+  "analytics.consent.necessary": "تخزين ضروري للغاية",
+  "analytics.consent.necessaryBody":
+    "تفضيلات تسجيل الدخول واللغة والأمان المخزّنة على هذا الجهاز. نشطة دائمًا.",
+  "analytics.consent.analyticsLabel": "تخزين التحليلات",
+  "analytics.consent.analyticsBody":
+    "يخزّن معرّفات عشوائية مجهولة الهوية ولمعرّف الجلسة في localStorage ويرسل مسارات الصفحات (بدون سلاسل استعلام أو أجزاء مرسلة)، وفئة الجهاز التقريبية، والموقع المُحيل، ومعلمات UTM، والدولة التقريبية، ورابط حسابك عند تسجيل الدخول. تُحفظ الأحداث والجلسات الخام لمدة أقصاها 13 شهرًا، وسجلات الموافقة حتى 3 سنوات.",
+  "analytics.consent.noCookies":
+    "لا نستخدم ملفات تعريف ارتباط تحليلية؛ نستخدم localStorage في المتصفح بدلاً منها.",
+  "analytics.consent.noMarketing":
+    "لا نستخدم تخزينًا تسويقيًا أو إعلانيًا.",
+  "analytics.consent.currentChoice": "الاختيار الحالي: {choice}",
+  "analytics.consent.choiceAccepted": "مقبول",
+  "analytics.consent.choiceDeclined": "مرفوض",
+  "analytics.consent.choiceUndecided": "لم يُحدَّد",
+  "analytics.consent.save": "حفظ الاختيارات",
+  "analytics.consent.cancel": "إلغاء",
+  "analytics.consent.withdrawNote":
+    "إيقاف التحليلات يسحب موافقتك ويحذف معرّفات التحليلات المخزّنة في هذا المتصفح ويوقف الجمع مستقبلاً. لا يؤثر السحب على مشروعية المعالجة السابقة.",
+  "analytics.consent.retention":
+    "الاحتفاظ: بيانات التحليلات الخام حتى 13 شهرًا؛ وسجلات الموافقة حتى 3 سنوات.",
 
   "analytics.common.count": "العدد",
   "analytics.common.orders": "الطلبات",
