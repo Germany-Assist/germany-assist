@@ -363,7 +363,8 @@
           "label": "Support report API tests",
           "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/tests/routes/supportReports.e2e.test.js"
         }
-      ]
+      ],
+      "commit": "0a82fa8"
     },
     {
       "id": "provider-dashboard-action-first-ux",
@@ -481,7 +482,8 @@
           "label": "Provider guide structure",
           "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/documentation/providerDocs.js"
         }
-      ]
+      ],
+      "commit": "0a82fa8"
     },
     {
       "id": "staging-email-delivery-allowlist",

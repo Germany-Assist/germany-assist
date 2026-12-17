@@ -1541,7 +1541,7 @@
       "date": "2026-12-17",
       "updatedDate": "2026-12-17",
       "topic": "Act on ADR 0005-events-dashboard-ux-review",
-      "fingerprint": "e9a66646cc99ddcf9087",
+      "fingerprint": "2d6d7937fecc6bf5c59a",
       "categories": [
         "deployment",
         "events"
@@ -1552,7 +1552,7 @@
         "If you cannot complete it, mark it failed with a short reason:",
         "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
       ],
-      "outcome": "The combined event changes are staged cleanly (isolating concurrent unrelated session edits) and the staged tree passes i18n parity and production build.",
+      "outcome": "Implemented and shipped ADR-DESIGN-EVENTS-01 (Events dashboard UX review) to staging.",
       "userMessages": 1
     },
     {
