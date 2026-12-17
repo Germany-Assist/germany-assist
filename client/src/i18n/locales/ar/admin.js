@@ -134,6 +134,7 @@ const messages = {
   "admin.events.statusFilterLabel": "حالة الفعالية",
   "admin.events.listLabel": "الفعاليات",
   "admin.events.guideLink": "دليل الفعاليات",
+  "admin.events.detail.tabsLabel": "أقسام الفعالية",
   "admin.events.detail.overview": "نظرة عامة",
   "admin.events.detail.comments": "التعليقات",
   "admin.events.ownership.platform": "المنصة",
@@ -151,7 +152,7 @@ const messages = {
   "admin.events.form.sectionSchedule": "الجدول",
   "admin.events.form.sectionJoin": "رابط الانضمام والملاحظات",
   "admin.events.form.sectionRecording": "التسجيل",
-  "admin.events.fields.title": "عنوان الفعالية",
+  "admin.events.fields.title": "العنوان",
   "admin.events.fields.titleHint": "{count}/80 حرفًا",
   "admin.events.fields.titlePlaceholder":
     "مثال: كيفية التقديم على تأشيرة طالب ألمانية",
@@ -160,18 +161,18 @@ const messages = {
     "{count}/2000 · 100 حرف على الأقل",
   "admin.events.fields.descriptionPlaceholder":
     "جدول الأعمال والجمهور المستهدف والنتيجة",
-  "admin.events.fields.date": "التاريخ",
-  "admin.events.fields.startTime": "وقت البداية",
+  "admin.events.fields.date": "تاريخ الفعالية",
+  "admin.events.fields.startTime": "وقت البدء",
   "admin.events.fields.timezone": "المنطقة الزمنية",
   "admin.events.fields.deadline": "موعد إغلاق التسجيل",
-  "admin.events.fields.capacity": "الحد الأقصى للمشاركين",
-  "admin.events.fields.link": "رابط الفعالية",
+  "admin.events.fields.capacity": "السعة",
+  "admin.events.fields.link": "رابط الانضمام",
   "admin.events.fields.linkHint":
-    "رابط Zoom أو Teams أو رابط جلسة آخر.",
+    "رابط Zoom أو Teams أو رابط جلسة آخر. يُرسل الرابط فقط إلى المسجّلين المؤكدين.",
   "admin.events.fields.thumbnail": "صورة الفعالية",
   "admin.events.fields.thumbnailHint":
     "اختياري · ارفع صورة JPG أو PNG أو WebP (بحد أقصى 5 ميغابايت، ونسبة 4:3 هي الأفضل).",
-  "admin.events.fields.notes": "ملاحظات للمشاركين",
+  "admin.events.fields.notes": "ملاحظات للحضور",
   "admin.events.fields.notesHint": "{count}/500 حرفًا",
   "admin.events.fields.recordingUrl": "رابط التسجيل",
   "admin.events.fields.recordingUrlHint":

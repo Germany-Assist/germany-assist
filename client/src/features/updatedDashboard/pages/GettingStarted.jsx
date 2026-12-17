@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { useProfile } from "../../../contexts/ProfileContext";
 import { useT } from "../../../i18n";
+import { reportProblemLink } from "../../support/reportProblemLink";
 import {
   PageHeader,
   Card,
@@ -363,7 +364,7 @@ export default function GettingStarted() {
             />
           </Link>
           <Link
-            to="/dashboard/report"
+            to={reportProblemLink({ from: "/dashboard/getting-started" })}
             className={helpLinkClass}
             style={{
               fontSize: `${TYPE_SCALE.body}px`,

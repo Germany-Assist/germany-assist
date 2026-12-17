@@ -134,13 +134,11 @@ export default function ServiceEditor() {
           />
         </Card>
       ) : (
-        <Card style={{ padding: "16px 12px 22px" }}>
-          <ServiceWizard
-            initialData={isEditMode ? service : null}
-            isEditMode={isEditMode}
-            priceLocked={Boolean(isEditMode && service?.priceLocked)}
-          />
-        </Card>
+        <ServiceWizard
+          initialData={isEditMode ? service : null}
+          isEditMode={isEditMode}
+          priceLocked={Boolean(isEditMode && service?.priceLocked)}
+        />
       )}
     </div>
   );

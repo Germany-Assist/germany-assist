@@ -74,6 +74,13 @@ const statusKey = (status) =>
 
 const TRANSACTION_STATUSES = ["pending", "processing", "paid", "failed"];
 
+const NON_EARNING_ORDER_STATES = new Set(["cancelled", "refunded"]);
+const ESTIMATED_ORDER_STATES = new Set([
+  "pending_acceptance",
+  "active",
+  "pending_completion",
+]);
+
 const thStyle = {
   padding: "9px 10px",
   fontSize: "12px",
@@ -403,7 +410,7 @@ export default function Finance() {
             : !hasPayoutMethod
               ? t(
                   "provider.finance.withdrawReasonPayout",
-                  "Add a payout account in Settings → Payment & billing first.",
+                  "Add a payout account in Settings – Payment & billing first.",
                 )
               : availableAmount <= 0
                 ? t(
@@ -438,7 +445,6 @@ export default function Finance() {
     };
   const disputedEarnings = breakdown?.disputedEarnings || null;
   const totalEarnings = breakdown?.totalEarnings || null;
-  const otherStates = breakdown?.otherStates || null;
   const byState = breakdown?.byState || null;
   const ORDER_STATE_KEYS = [
     "pending_acceptance",
@@ -671,8 +677,22 @@ export default function Finance() {
         title={t("home.finance")}
         subtitle={t("provider.finance.subtitle")}
         actions={
-          <>
-            <Button variant="secondary" icon={RefreshCw} onClick={refreshAll}>
+          <div
+            style={{
+              display: "flex",
+              alignItems: "flex-start",
+              gap: "8px",
+              flexWrap: "wrap",
+              maxWidth: "calc(100vw - 40px)",
+              minWidth: 0,
+            }}
+          >
+            <Button
+              variant="secondary"
+              icon={RefreshCw}
+              onClick={refreshAll}
+              style={{ alignSelf: "flex-start", flexShrink: 0 }}
+            >
               {t("provider.common.refresh")}
             </Button>
             {isOwner && (
@@ -682,7 +702,8 @@ export default function Finance() {
                   flexDirection: "column",
                   alignItems: "flex-end",
                   gap: "4px",
-                  maxWidth: "260px",
+                  maxWidth: "min(320px, calc(100vw - 40px))",
+                  minWidth: 0,
                 }}
               >
                 <Button
@@ -692,6 +713,7 @@ export default function Finance() {
                   aria-describedby={
                     !canWithdraw ? "withdraw-disabled-reason" : undefined
                   }
+                  style={{ alignSelf: "flex-end" }}
                 >
                   {t("provider.finance.withdraw")}
                 </Button>
@@ -700,15 +722,21 @@ export default function Finance() {
                     id="withdraw-disabled-reason"
                     style={{
                       fontSize: "12px",
-                      lineHeight: 1.4,
+                      lineHeight: 1.5,
                       color: C.muted,
-                      textAlign: "right",
+                      textAlign: "end",
+                      overflowWrap: "anywhere",
                     }}
                   >
                     {withdrawReason}{" "}
                     <Link
                       to="/dashboard/guide"
-                      style={{ color: C.blue, fontWeight: 600 }}
+                      className="ga-target-link"
+                      style={{
+                        color: C.blue,
+                        fontWeight: 600,
+                        maxWidth: "100%",
+                      }}
                     >
                       {t("provider.finance.withdrawGuide", "Withdrawal rules")}
                     </Link>
@@ -716,7 +744,7 @@ export default function Finance() {
                 )}
               </div>
             )}
-          </>
+          </div>
         }
       />
 
@@ -776,9 +804,14 @@ export default function Finance() {
             {t("provider.finance.noPayoutPrefix")}{" "}
             <Link
               to="/dashboard/settings?section=billing"
-              style={{ color: "rgb(var(--c-amber-800))", fontWeight: 700 }}
+              className="ga-target-link"
+              style={{
+                color: "rgb(var(--c-amber-800))",
+                fontWeight: 700,
+                maxWidth: "100%",
+              }}
             >
-              {t("provider.nav.settings")} → {t("provider.settings.billing")}
+              {t("provider.nav.settings")} · {t("provider.settings.billing")}
             </Link>{" "}
             {t("provider.finance.noPayoutSuffix")}
           </div>
@@ -840,14 +873,16 @@ export default function Finance() {
           label={t("provider.finance.totalEarnings", "Total earnings")}
           value={
             summary
-              ? money(totalEarnings?.net ?? summary.monthRevenue ?? 0)
+              ? totalEarnings
+                ? money(totalEarnings.net)
+                : "—"
               : summaryLoading
                 ? "…"
                 : "—"
           }
           hint={t(
             "provider.finance.totalEarningsHint",
-            "Released from completed orders, net of fees",
+            "Completed orders without an open dispute, net of fees",
           )}
           icon={TrendingUp}
           tone={C.blue}
@@ -925,6 +960,8 @@ export default function Finance() {
                 <tbody>
                   {ORDER_STATE_KEYS.map((state) => {
                     const row = byState?.[state];
+                    const isNonEarning = NON_EARNING_ORDER_STATES.has(state);
+                    const isEstimate = ESTIMATED_ORDER_STATES.has(state);
                     return (
                       <tr key={state} className="ga-row">
                         <td style={tdStyle}>
@@ -945,11 +982,15 @@ export default function Finance() {
                         <td
                           style={{
                             ...tdStyle,
-                            fontWeight: 700,
-                            color: C.green,
+                            fontWeight: isNonEarning ? 600 : 700,
+                            color: isNonEarning
+                              ? C.muted
+                              : isEstimate
+                                ? C.text
+                                : C.green,
                           }}
                         >
-                          {row ? money(row.net) : "—"}
+                          {row && !isNonEarning ? money(row.net) : "—"}
                         </td>
                       </tr>
                     );
@@ -962,6 +1003,8 @@ export default function Finance() {
             <div>
               {ORDER_STATE_KEYS.map((state) => {
                 const row = byState?.[state];
+                const isNonEarning = NON_EARNING_ORDER_STATES.has(state);
+                const isEstimate = ESTIMATED_ORDER_STATES.has(state);
                 return (
                   <div
                     key={state}
@@ -1002,8 +1045,17 @@ export default function Finance() {
                         {row ? money(row.gross) : "—"}
                       </span>
                       <span>{t("provider.finance.netColumn", "Net to you")}</span>
-                      <span style={{ color: C.green, fontWeight: 700 }}>
-                        {row ? money(row.net) : "—"}
+                      <span
+                        style={{
+                          color: isNonEarning
+                            ? C.muted
+                            : isEstimate
+                              ? C.text
+                              : C.green,
+                          fontWeight: isNonEarning ? 600 : 700,
+                        }}
+                      >
+                        {row && !isNonEarning ? money(row.net) : "—"}
                       </span>
                     </div>
                   </div>
@@ -1017,16 +1069,22 @@ export default function Finance() {
                 fontSize: "12px",
                 color: C.muted,
                 lineHeight: 1.5,
+                display: "grid",
+                gap: "4px",
               }}
             >
-              {t("provider.finance.otherOrders", "Other states")}:{" "}
-              {t(
-                "provider.finance.otherStatesHint",
-                "Awaiting acceptance, cancelled or refunded",
-              )}
-              {otherStates
-                ? ` · ${money(otherStates.net)}`
-                : ""}
+              <span>
+                {t(
+                  "provider.finance.nonEarningNote",
+                  "Cancelled and refunded orders are never paid out.",
+                )}
+              </span>
+              <span>
+                {t(
+                  "provider.finance.pendingEstimateNote",
+                  "Pending states show projected net estimates until the order is completed.",
+                )}
+              </span>
             </div>
           </>
         ) : null}
@@ -1820,7 +1878,12 @@ export default function Finance() {
                 {t("provider.finance.noPayoutInlinePrefix")}{" "}
                 <Link
                   to="/dashboard/settings?section=billing"
-                  style={{ color: "rgb(var(--c-amber-800))", fontWeight: 700 }}
+                  className="ga-target-link"
+                  style={{
+                    color: "rgb(var(--c-amber-800))",
+                    fontWeight: 700,
+                    maxWidth: "100%",
+                  }}
                 >
                   {t("provider.nav.settings")}
                 </Link>

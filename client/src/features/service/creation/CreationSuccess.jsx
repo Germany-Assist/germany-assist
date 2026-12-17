@@ -56,7 +56,7 @@ const CreationSuccess = ({ serviceId, isEditMode, status, schedule = null }) => 
       <p className="eyebrow">
         {t("service.create.success.eyebrow", "Complete")}
       </p>
-      <h2 className="mt-4 max-w-[18ch] font-display text-4xl leading-[1.02] tracking-[-0.01em] text-ink-950">
+      <h2 className="mt-4 max-w-[24ch] text-lg font-semibold leading-snug tracking-[-0.01em] text-ink-950">
         {content.title}
       </h2>
       <p className="mx-auto mt-4 max-w-sm text-[13.5px] leading-relaxed text-ink-500">
@@ -64,7 +64,7 @@ const CreationSuccess = ({ serviceId, isEditMode, status, schedule = null }) => 
       </p>
 
       {schedule?.sessionCount > 0 && (
-        <div className="mt-7 w-full max-w-sm rounded-xl border border-paper-line bg-paper-subtle p-4 text-left">
+        <div className="mt-7 w-full max-w-sm rounded-xl bg-paper-subtle p-4 text-left">
           <p className="m-0 flex items-center gap-1.5 font-sans text-[12px] font-medium text-ink-500">
             <CalendarDays size={12} strokeWidth={1.5} aria-hidden="true" />
             {t("service.create.review.courseSessionsRow")}
@@ -92,7 +92,7 @@ const CreationSuccess = ({ serviceId, isEditMode, status, schedule = null }) => 
           className="btn-primary"
         >
           {t("service.create.success.preview")}
-          <ArrowRight size={16} aria-hidden="true" />
+          <ArrowRight size={16} aria-hidden="true" className="rtl:rotate-180" />
         </button>
 
         <button

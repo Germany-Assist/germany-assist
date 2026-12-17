@@ -31,6 +31,7 @@ const tables = {
   reviews: `"${db.Review.tableName}"`,
   verifications: `"${db.VerificationRequest.tableName}"`,
   pathProgress: `"${db.PathProgress.tableName}"`,
+  supportReports: `"${db.SupportReport.tableName}"`,
 };
 
 // Values come from a frozen constant, never from user input.
@@ -1277,6 +1278,29 @@ export function operationsReviews(range) {
   );
 }
 
+export function operationsSupport(range) {
+  return runOne(
+    `
+    SELECT COUNT(*) FILTER (
+             WHERE sr.status IN ('received', 'in_review')
+           ) AS open_count,
+           COUNT(*) FILTER (WHERE sr.status = 'resolved') AS resolved,
+           (SELECT COALESCE(
+                     AVG(EXTRACT(EPOCH FROM (sr2.resolved_at - sr2.created_at)) / 3600),
+                     0
+                   )
+              FROM ${tables.supportReports} sr2
+             WHERE sr2.status = 'resolved'
+               AND sr2.resolved_at IS NOT NULL
+               AND sr2.created_at BETWEEN :from AND :to
+               AND sr2.resolved_at >= sr2.created_at) AS avg_resolution_hours
+      FROM ${tables.supportReports} sr
+     WHERE sr.created_at BETWEEN :from AND :to
+    `,
+    range,
+  );
+}
+
 const aggregationRepository = {
   overviewSummary,
   overviewSeries,
@@ -1315,6 +1339,7 @@ const aggregationRepository = {
   operationsVerification,
   operationsDisputes,
   operationsReviews,
+  operationsSupport,
 };
 
 export default aggregationRepository;

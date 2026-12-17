@@ -311,11 +311,45 @@ export async function createEvent(
   });
 }
 
-function searchCondition(search) {
+function todayUtcDate() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function searchCondition(search, hostProviderIds = []) {
+  const conditions = [
+    { title: { [Op.iLike]: `%${search}%` } },
+    { description: { [Op.iLike]: `%${search}%` } },
+  ];
+  if (hostProviderIds.length > 0) {
+    conditions.push({ serviceProviderId: { [Op.in]: hostProviderIds } });
+  }
+  return { [Op.or]: conditions };
+}
+
+// Search by host name via a provider-id subquery instead of joining
+// ServiceProvider, so the list, status-count and stats queries stay simple and
+// do not duplicate rows.
+async function matchingHostProviderIds(search) {
+  const providers = await db.ServiceProvider.findAll({
+    attributes: ["id"],
+    where: { name: { [Op.iLike]: `%${search}%` } },
+    raw: true,
+  });
+  return providers.map((provider) => provider.id);
+}
+
+// Events that need someone to look at them: active with a past event date or
+// past registration deadline, or completed without a recording URL (null or
+// empty string).
+function needsAttentionCondition(today) {
   return {
     [Op.or]: [
-      { title: { [Op.iLike]: `%${search}%` } },
-      { description: { [Op.iLike]: `%${search}%` } },
+      { status: "active", eventDate: { [Op.lt]: today } },
+      { status: "active", registrationDeadline: { [Op.lt]: today } },
+      {
+        status: "completed",
+        [Op.or]: [{ recordingUrl: null }, { recordingUrl: "" }],
+      },
     ],
   };
 }
@@ -341,13 +375,31 @@ export async function listEvents(filters = {}, options = {}) {
   const limit = Math.min(Math.max(Number(filters.limit) || 20, 1), 100);
   const includeStats = String(filters.includeStats) !== "false";
   const search = String(filters.search || "").trim();
+  const today = todayUtcDate();
   const where = scopeCondition(filters, {});
   const and = [];
+  const isProviderListing =
+    filters.serviceProviderId !== null &&
+    filters.serviceProviderId !== undefined;
 
   if (filters.status && filters.status !== "all") {
     where.status = filters.status;
   }
-  if (search) and.push(searchCondition(search));
+  // Host scope is an admin filter. Provider listings always keep their own +
+  // platform scope, so `host` is ignored whenever a provider id is attached.
+  if (!isProviderListing) {
+    if (filters.host === "platform") {
+      where.serviceProviderId = null;
+    } else if (filters.host === "provider") {
+      where.serviceProviderId = { [Op.ne]: null };
+    }
+  }
+  let searchWhere = null;
+  if (search) {
+    const hostProviderIds = await matchingHostProviderIds(search);
+    searchWhere = searchCondition(search, hostProviderIds);
+    and.push(searchWhere);
+  }
   if (filters.recorded === "true") {
     and.push(
       { recordingUrl: { [Op.ne]: null } },
@@ -358,8 +410,15 @@ export async function listEvents(filters = {}, options = {}) {
       [Op.or]: [{ recordingUrl: null }, { recordingPublishedAt: null }],
     });
   }
+  if (filters.when === "upcoming") {
+    and.push({ eventDate: { [Op.gte]: today } });
+  } else if (filters.when === "past") {
+    and.push({ eventDate: { [Op.lt]: today } });
+  }
+  if (filters.needsAttention === "true") {
+    and.push(needsAttentionCondition(today));
+  }
   if (filters.past === "true") {
-    const today = new Date().toISOString().slice(0, 10);
     const explicitStatus =
       filters.status && filters.status !== "all" ? filters.status : null;
     if (!explicitStatus) {
@@ -371,13 +430,21 @@ export async function listEvents(filters = {}, options = {}) {
   }
   if (and.length) where[Op.and] = and;
 
+  // Active and upcoming lists show the soonest session first; past, completed,
+  // cancelled, archived and default lists show the newest first.
+  const ascending =
+    filters.when !== "past" &&
+    filters.past !== "true" &&
+    (filters.status === "active" || filters.when === "upcoming");
+  const order = [
+    ["eventDate", ascending ? "ASC" : "DESC"],
+    ["startTime", ascending ? "ASC" : "DESC"],
+  ];
+
   const { rows, count } = await db.ProviderEvent.findAndCountAll({
     where,
     include: [PROVIDER_INCLUDE],
-    order: [
-      ["eventDate", "DESC"],
-      ["startTime", "DESC"],
-    ],
+    order,
     limit,
     offset: (page - 1) * limit,
   });
@@ -386,7 +453,24 @@ export async function listEvents(filters = {}, options = {}) {
   let stats = null;
   if (includeStats) {
     const baseWhere = scopeCondition(filters, {});
-    if (search) baseWhere[Op.and] = [searchCondition(search)];
+    const baseAnd = [];
+    if (!isProviderListing) {
+      if (filters.host === "platform") {
+        baseWhere.serviceProviderId = null;
+      } else if (filters.host === "provider") {
+        baseWhere.serviceProviderId = { [Op.ne]: null };
+      }
+    }
+    if (searchWhere) baseAnd.push(searchWhere);
+    if (filters.when === "upcoming") {
+      baseAnd.push({ eventDate: { [Op.gte]: today } });
+    } else if (filters.when === "past") {
+      baseAnd.push({ eventDate: { [Op.lt]: today } });
+    }
+    if (filters.needsAttention === "true") {
+      baseAnd.push(needsAttentionCondition(today));
+    }
+    if (baseAnd.length) baseWhere[Op.and] = baseAnd;
     const statusRows = await db.ProviderEvent.findAll({
       attributes: ["status", [fn("COUNT", col("id")), "count"]],
       where: baseWhere,
@@ -424,6 +508,21 @@ export async function listEvents(filters = {}, options = {}) {
               }
             : {};
 
+    const mergeStatsWhere = (condition) =>
+      filters.scope === "platform" || hasProvider
+        ? { [Op.and]: [statsWhere, condition] }
+        : condition;
+
+    const openWhere = mergeStatsWhere({
+      status: "active",
+      eventDate: { [Op.gte]: today },
+      registrationDeadline: { [Op.gte]: today },
+      [Op.and]: [
+        sequelize.where(col("registered_count"), Op.lt, col("capacity")),
+      ],
+    });
+    const attentionWhere = mergeStatsWhere(needsAttentionCondition(today));
+
     const summarizeScope = async (scopeWhere) => {
       const [scopeStatusRows, registrations] = await Promise.all([
         db.ProviderEvent.findAll({
@@ -452,26 +551,37 @@ export async function listEvents(filters = {}, options = {}) {
       return result;
     };
 
-    const [active, completed, totalRegistrations, ownStats, platformStats] =
-      await Promise.all([
-        db.ProviderEvent.count({
-          where: { ...statsWhere, status: "active" },
-        }),
-        db.ProviderEvent.count({
-          where: { ...statsWhere, status: "completed" },
-        }),
-        db.ProviderEvent.sum("registeredCount", { where: statsWhere }),
-        hasProvider
-          ? summarizeScope({ serviceProviderId: providerId })
-          : Promise.resolve(null),
-        hasProvider
-          ? summarizeScope({ serviceProviderId: null })
-          : Promise.resolve(null),
-      ]);
+    const [
+      active,
+      completed,
+      totalRegistrations,
+      open,
+      needsAttention,
+      ownStats,
+      platformStats,
+    ] = await Promise.all([
+      db.ProviderEvent.count({
+        where: { ...statsWhere, status: "active" },
+      }),
+      db.ProviderEvent.count({
+        where: { ...statsWhere, status: "completed" },
+      }),
+      db.ProviderEvent.sum("registeredCount", { where: statsWhere }),
+      db.ProviderEvent.count({ where: openWhere }),
+      db.ProviderEvent.count({ where: attentionWhere }),
+      hasProvider
+        ? summarizeScope({ serviceProviderId: providerId })
+        : Promise.resolve(null),
+      hasProvider
+        ? summarizeScope({ serviceProviderId: null })
+        : Promise.resolve(null),
+    ]);
 
     stats = {
       active,
       completed,
+      open,
+      needsAttention,
       totalRegistrations: totalRegistrations || 0,
     };
     if (hasProvider) {
@@ -497,8 +607,14 @@ export async function listEvents(filters = {}, options = {}) {
 }
 
 export async function listProviderEvents(filters = {}, serviceProviderId = null) {
+  // Providers always keep their own + platform scope; the admin-only `host`
+  // filter is stripped so it cannot narrow or widen that scope.
+  const providerFilters = { ...filters };
+  delete providerFilters.host;
   return listEvents(
-    serviceProviderId ? { ...filters, serviceProviderId } : filters,
+    serviceProviderId
+      ? { ...providerFilters, serviceProviderId }
+      : providerFilters,
     serviceProviderId ? { viewerProviderId: serviceProviderId } : {},
   );
 }
@@ -721,6 +837,7 @@ export async function changeEventStatus(
 }
 
 export async function listPublicEvents(filters = {}) {
+  const page = Math.max(Number(filters.page) || 1, 1);
   const limit = Math.min(Math.max(Number(filters.limit) || 50, 1), 100);
   const search = String(filters.search || "").trim();
   if (filters.past === "true") {
@@ -730,7 +847,7 @@ export async function listPublicEvents(filters = {}) {
       recordingUrl: { [Op.ne]: null },
     };
     if (search) where[Op.and] = [searchCondition(search)];
-    const events = await db.ProviderEvent.findAll({
+    const { rows, count } = await db.ProviderEvent.findAndCountAll({
       where,
       include: [PROVIDER_INCLUDE],
       order: [
@@ -738,8 +855,17 @@ export async function listPublicEvents(filters = {}) {
         ["startTime", "DESC"],
       ],
       limit,
+      offset: (page - 1) * limit,
     });
-    return events.map((event) => serializeEvent(event));
+    return {
+      data: rows.map((event) => serializeEvent(event)),
+      meta: {
+        page,
+        limit,
+        total: count,
+        totalPages: Math.max(1, Math.ceil(count / limit)),
+      },
+    };
   }
 
   const where = { status: "active" };
@@ -758,17 +884,25 @@ export async function listPublicEvents(filters = {}) {
       ["eventDate", "ASC"],
       ["startTime", "ASC"],
     ],
-    limit: Math.min(limit * 2, 200),
   });
   const now = new Date();
-  return events
-    .filter(
-      (event) =>
-        event.eventDate >=
-        todayInTimeZone(resolveTimeZone(event.timezone), now),
-    )
-    .slice(0, limit)
-    .map((event) => serializeEvent(event));
+  const upcoming = events.filter(
+    (event) =>
+      event.eventDate >=
+      todayInTimeZone(resolveTimeZone(event.timezone), now),
+  );
+  const total = upcoming.length;
+  return {
+    data: upcoming
+      .slice((page - 1) * limit, page * limit)
+      .map((event) => serializeEvent(event)),
+    meta: {
+      page,
+      limit,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / limit)),
+    },
+  };
 }
 
 export async function getPublicEvent(eventId) {

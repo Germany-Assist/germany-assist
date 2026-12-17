@@ -35,7 +35,7 @@ const StepListingType = ({ data, onUpdate, onNext, locked = false }) => {
     <div className="space-y-8">
       <div>
         <p className="eyebrow">{t("service.create.type.eyebrow")}</p>
-        <h2 className="mt-3 text-2xl font-medium leading-tight tracking-[-0.02em] text-ink-950">
+        <h2 className="mt-3 text-lg font-semibold leading-snug tracking-[-0.01em] text-ink-950">
           {t("service.create.type.title")}
         </h2>
         <p className="mt-2 text-[13.5px] leading-relaxed text-ink-500">
@@ -97,7 +97,7 @@ const StepListingType = ({ data, onUpdate, onNext, locked = false }) => {
           className="btn-primary disabled:opacity-30"
         >
           {t("service.create.type.next")}
-          <ArrowRight size={16} aria-hidden="true" />
+          <ArrowRight size={16} aria-hidden="true" className="rtl:rotate-180" />
         </button>
       </div>
     </div>

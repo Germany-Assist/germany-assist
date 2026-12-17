@@ -17,6 +17,11 @@ import {
 import DisputeThread from "../../../components/ui/dashboard/DisputeThread";
 import { useT } from "../../../i18n";
 import {
+  orderStatusLabel,
+  orderStatusTone,
+  providerBadgeTone,
+} from "../../../utils/orderStatus";
+import {
   PageHeader,
   Card,
   CardHeader,
@@ -60,7 +65,16 @@ const disputeStatus = (dispute) =>
     : dispute?.status;
 
 function statusKey(status) {
-  return STATUS[status]?.labelKey || status || "provider.status.unknown";
+  return STATUS[status]?.labelKey || "provider.status.unknown";
+}
+
+function orderStatusMeta(value, t) {
+  const key = String(value || "").trim();
+  if (!key) return null;
+  return {
+    label: orderStatusLabel(key, t),
+    tone: providerBadgeTone(orderStatusTone(key)),
+  };
 }
 
 const MAX_RESPONSE_FILES = 5;
@@ -267,8 +281,10 @@ export default function Disputes() {
         <div style={{ display: "grid", gap: "10px" }}>
           {filtered.map((dispute) => {
             const client = dispute.client || null;
+            const hasClientDetails = Boolean(client?.name || client?.email);
             const serviceTitle = dispute.serviceTitle;
             const displayStatus = disputeStatus(dispute);
+            const orderMeta = orderStatusMeta(dispute.orderStatus, t);
             const activeCase = ["open", "in_review"].includes(displayStatus);
             return (
               <Card key={dispute.id} style={{ padding: "14px 16px" }}>
@@ -323,30 +339,43 @@ export default function Disputes() {
                         color: C.muted,
                       }}
                     >
-                      <div>
-                        {t("provider.disputes.orderLabel")}{" "}
+                      <div
+                        style={{
+                          display: "flex",
+                          flexWrap: "wrap",
+                          alignItems: "center",
+                          gap: "4px 6px",
+                        }}
+                      >
+                        <span>{t("provider.disputes.orderLabel")}</span>
                         <Link
                           to={`/dashboard/orders/${dispute.orderId}`}
+                          className="inline-flex min-h-11 items-center -my-2 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                           style={{ color: C.blue, fontWeight: 600 }}
                         >
                           #{dispute.orderId}
                         </Link>
-                        {dispute.orderStatus ? ` · ${String(dispute.orderStatus).replace(/_/g, " ")}` : ""}
-                        {dispute.orderAmount !== null && dispute.orderAmount !== undefined
-                          ? ` · ${money(dispute.orderAmount, dispute.currency || "EUR")}`
-                          : ""}
-                      </div>
-                      <div>
-                        {t("provider.disputes.clientLabel")}{" "}
-                        {client?.name ? (
-                          <span style={{ color: C.text }}>
-                            {client.name}
-                            {client.email ? ` · ${client.email}` : ""}
-                          </span>
-                        ) : (
-                          t("provider.disputes.clientUnavailable")
+                        {orderMeta && (
+                          <Badge tone={orderMeta.tone}>
+                            {orderMeta.label}
+                          </Badge>
+                        )}
+                        {dispute.orderAmount !== null && dispute.orderAmount !== undefined && (
+                          <bdi dir="ltr">
+                            {money(dispute.orderAmount, dispute.currency || "EUR")}
+                          </bdi>
                         )}
                       </div>
+                      {hasClientDetails && (
+                        <div>
+                          {t("provider.disputes.clientLabel")}{" "}
+                          <span style={{ color: C.text }}>
+                            {client.name || ""}
+                            {client.name && client.email ? " · " : ""}
+                            {client.email ? <bdi dir="ltr">{client.email}</bdi> : ""}
+                          </span>
+                        </div>
+                      )}
                       {serviceTitle && (
                         <div>
                           {t("provider.disputes.serviceLabel")} {serviceTitle}

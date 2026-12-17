@@ -218,7 +218,7 @@ const PricingFields = ({
       {items.map((item, index) => (
         <div
           key={index}
-          className="relative space-y-3 rounded-xl border border-paper-line bg-paper-subtle p-4"
+          className="relative space-y-3 rounded-xl bg-paper-subtle p-4"
         >
           {isService ? (
             <>
@@ -265,7 +265,7 @@ const PricingFields = ({
                 </div>
               </div>
               {netForPrice(item.price) !== null && (
-                <p className="rounded-lg border border-paper-line bg-white px-3 py-2 text-[12px] text-ink-600">
+                <p className="rounded-lg bg-white px-3 py-2 text-[12px] text-ink-600">
                   {t("service.create.pricing.netReceipt", {
                     net: formatEuro(netForPrice(item.price)),
                     percent: feePercent,
@@ -326,7 +326,7 @@ const PricingFields = ({
               </div>
 
               {netForPrice(item.price) !== null && (
-                <p className="rounded-lg border border-paper-line bg-white px-3 py-2 text-[12px] text-ink-600">
+                <p className="rounded-lg bg-white px-3 py-2 text-[12px] text-ink-600">
                   {t("service.create.pricing.netReceipt", {
                     net: formatEuro(netForPrice(item.price)),
                     percent: feePercent,
@@ -435,7 +435,7 @@ const PricingFields = ({
       )}
 
       {!isService && courseSchedule.sessionCount > 0 && (
-        <p className="rounded-lg border border-paper-line bg-white px-4 py-3 text-[12px] text-ink-600">
+        <p className="rounded-lg bg-paper-subtle px-4 py-3 text-[12px] text-ink-600">
           {t("service.create.pricing.courseTotal", {
             sessions: sessionCountLabel(courseSchedule.sessionCount, t),
             hours: formatHours(courseSchedule.totalMinutes),

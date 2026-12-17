@@ -123,11 +123,13 @@ test.describe("provider onboarding", () => {
         .or(page.getByRole("button", { name: /open setup guide/i }))
         .first(),
     ).toBeVisible();
+    // The setup card already explains the blocked state, so the separate
+    // amber onboarding note is suppressed while the card is visible.
     await expect(
       page.getByText(
         /identity verification must be approved before services can be created|you need an approved identity and a verified category credential/i,
-      ).first(),
-    ).toBeVisible();
+      ),
+    ).toHaveCount(0);
 
     const resend = card.getByRole("button", {
       name: /resend verification email/i,
@@ -172,9 +174,20 @@ test.describe("provider onboarding", () => {
     await expect(
       main.getByRole("link", { name: /provider operations/i }),
     ).toHaveAttribute("href", "/dashboard/guide#getting-started");
-    await expect(
-      main.getByRole("link", { name: /report a problem/i }),
-    ).toHaveAttribute("href", "/dashboard/report");
+    const gettingStartedReport = main.getByRole("link", {
+      name: /report a problem/i,
+    });
+    const gettingStartedReportHref =
+      await gettingStartedReport.getAttribute("href");
+    expect(gettingStartedReportHref).toBeTruthy();
+    const gettingStartedReportUrl = new URL(
+      gettingStartedReportHref,
+      "http://localhost",
+    );
+    expect(gettingStartedReportUrl.pathname).toBe("/dashboard/report");
+    expect(gettingStartedReportUrl.searchParams.get("from")).toBe(
+      "/dashboard/getting-started",
+    );
     await expect(
       page.locator("#ga-portal-sidebar").getByRole("link", { name: /getting started/i }),
     ).toBeVisible();
@@ -199,6 +212,13 @@ test.describe("provider onboarding", () => {
       .getByRole("button", { name: /hide setup guide from dashboard/i })
       .click();
     await expect(cardHeading).toHaveCount(0);
+    // Once the setup card is dismissed, the amber blocked note becomes the
+    // remaining reminder on the dashboard.
+    await expect(
+      page.getByText(
+        /identity verification must be approved before services can be created|you need an approved identity and a verified category credential/i,
+      ),
+    ).toBeVisible();
     const stored = await page.evaluate(
       (prefix) => window.localStorage.getItem(`${prefix}7`),
       ONBOARDING_STORAGE_PREFIX,
@@ -368,9 +388,17 @@ test.describe("provider onboarding", () => {
     ).toBeVisible();
     await expect(page.getByRole("button", { name: /^add service$/i })).toHaveCount(0);
     await expect(
-      page
-        .getByText(/you need an approved identity and a verified category credential before a service can be listed/i)
-        .first(),
+      page.getByText(
+        /you need an approved identity and a verified category credential before a service can be listed/i,
+      ),
+    ).toHaveCount(0);
+    await page
+      .getByRole("button", { name: /hide setup guide from dashboard/i })
+      .click();
+    await expect(
+      page.getByText(
+        /you need an approved identity and a verified category credential before a service can be listed/i,
+      ),
     ).toBeVisible();
 
     await page.goto("/dashboard/services");
@@ -543,6 +571,12 @@ test.describe("provider onboarding", () => {
     });
     await page.goto("/dashboard");
     await expect(page.getByRole("heading", { name: /welcome back, jonas/i })).toBeVisible();
+    await expect(
+      page.getByText(/live snapshot of your orders, listings and client activity/i),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/snapshot of your earnings/i),
+    ).toHaveCount(0);
     await expect(
       page.getByRole("heading", { name: /get your services live/i }),
     ).toHaveCount(0);

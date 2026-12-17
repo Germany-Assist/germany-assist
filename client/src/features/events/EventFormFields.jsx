@@ -11,10 +11,7 @@ import {
 } from "../updatedDashboard/ui";
 import { uploadEventThumbnail } from "../../api/providerPortalApi";
 import TimezoneSelect from "./TimezoneSelect";
-import {
-  defaultEndTime,
-  todayDateString,
-} from "./eventUtils";
+import { defaultEndTime, todayDateString } from "./eventUtils";
 
 const MAX_THUMBNAIL_BYTES = 5 * 1024 * 1024;
 const ALLOWED_THUMBNAIL_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -179,7 +176,9 @@ function EventImageUpload({ label, hint, error, value, onChange }) {
         </div>
       </div>
       {hint && (
-        <span style={{ fontSize: "12px", color: C.muted }}>{hint}</span>
+        <span style={{ fontSize: "12px", color: C.muted, lineHeight: 1.45 }}>
+          {hint}
+        </span>
       )}
       {displayError && (
         <span
@@ -194,6 +193,35 @@ function EventImageUpload({ label, hint, error, value, onChange }) {
   );
 }
 
+function FormSection({ title, first = false, children }) {
+  return (
+    <section
+      style={{
+        display: "grid",
+        gap: "10px",
+        paddingTop: first ? 0 : "14px",
+        borderTop: first ? "none" : `1px solid ${C.border}`,
+      }}
+    >
+      <h3
+        style={{
+          margin: 0,
+          fontSize: "12px",
+          fontWeight: 700,
+          color: C.text,
+          lineHeight: 1.4,
+        }}
+      >
+        {title}
+      </h3>
+      {children}
+    </section>
+  );
+}
+
+const IMAGE_HINT_FALLBACK =
+  "Optional · JPG, PNG or WebP, max 5 MB, 4:3 recommended. Shown in the event catalogue and social previews.";
+
 export default function EventFormFields({
   form,
   onChange,
@@ -204,10 +232,8 @@ export default function EventFormFields({
   const t = useT();
   const isAdmin = variant === "admin";
 
-  const label = (providerKey, providerFallback, adminKey, adminFallback) =>
-    isAdmin
-      ? t(adminKey, adminFallback)
-      : t(providerKey, providerFallback);
+  const fieldText = (providerKey, adminKey, fallback) =>
+    isAdmin ? t(adminKey, fallback) : t(providerKey, fallback);
 
   const handleStartTime = (value) => {
     onChange("startTime", value);
@@ -219,292 +245,285 @@ export default function EventFormFields({
 
   const minDate = mode === "create" ? todayDateString() : undefined;
 
-  const titleHint = isAdmin
-    ? t("admin.events.fields.titleHint", "{count}/80 characters", {
-        count: String(form.title || "").length,
-      })
-    : t("provider.events.titleHint", "{count}/80 characters", {
-        count: String(form.title || "").length,
-      });
-  const descriptionHint = isAdmin
-    ? t("admin.events.fields.descriptionHint", {
-        count: String(form.description || "").length,
-      })
-    : `${t(
-        "provider.events.descriptionHint",
-        "At least 100 characters so attendees know what to expect.",
-      )} · ${String(form.description || "").length}/2000`;
+  const titleHint = fieldText(
+    "provider.events.titleHint",
+    "admin.events.fields.titleHint",
+    "{count}/80 characters",
+  ).replace(/\{count\}/g, String(form.title || "").length);
+  const descriptionHint = fieldText(
+    "provider.events.descriptionHint",
+    "admin.events.fields.descriptionHint",
+    "{count}/2000 · minimum 100 characters",
+  ).replace(/\{count\}/g, String(form.description || "").length);
+  const notesHint = fieldText(
+    "provider.events.notesHint",
+    "admin.events.fields.notesHint",
+    "{count}/500 characters",
+  ).replace(/\{count\}/g, String(form.notes || "").length);
+
+  const scheduleColumns = {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
+    gap: "10px",
+  };
 
   return (
-    <div style={{ display: "grid", gap: "10px" }}>
-      <Field
-        label={label(
-          "provider.events.titleLabel",
-          "Title",
-          "admin.events.fields.title",
-          "Event title",
+    <div style={{ display: "grid", gap: "14px" }}>
+      <FormSection
+        first
+        title={fieldText(
+          "provider.events.form.sectionBasics",
+          "admin.events.form.sectionBasics",
+          "Basics",
         )}
-        required
-        hint={titleHint}
-        error={errors.title}
       >
-        <Input
-          value={form.title}
-          maxLength={80}
-          onChange={(event) => onChange("title", event.target.value)}
-          placeholder={
-            isAdmin
-              ? t("admin.events.fields.titlePlaceholder")
-              : undefined
-          }
+        <Field
+          label={fieldText(
+            "provider.events.titleLabel",
+            "admin.events.fields.title",
+            "Title",
+          )}
+          required
+          hint={titleHint}
+          error={errors.title}
+        >
+          <Input
+            value={form.title}
+            maxLength={80}
+            onChange={(event) => onChange("title", event.target.value)}
+            placeholder={fieldText(
+              "provider.events.titlePlaceholder",
+              "admin.events.fields.titlePlaceholder",
+              "e.g. How to apply for a German student visa",
+            )}
+          />
+        </Field>
+
+        <Field
+          label={fieldText(
+            "provider.events.descriptionLabel",
+            "admin.events.fields.description",
+            "Description",
+          )}
+          required
+          hint={descriptionHint}
+          error={errors.description}
+        >
+          <Textarea
+            rows={4}
+            value={form.description}
+            maxLength={2000}
+            onChange={(event) => onChange("description", event.target.value)}
+            placeholder={fieldText(
+              "provider.events.descriptionPlaceholder",
+              "admin.events.fields.descriptionPlaceholder",
+              "Agenda, target audience and outcome",
+            )}
+          />
+        </Field>
+
+        <EventImageUpload
+          label={fieldText(
+            "provider.events.thumbnailLabel",
+            "admin.events.fields.thumbnail",
+            "Event image",
+          )}
+          hint={fieldText(
+            "provider.events.thumbnailHint",
+            "admin.events.fields.thumbnailHint",
+            IMAGE_HINT_FALLBACK,
+          )}
+          error={errors.thumbnail}
+          value={form.thumbnail}
+          onChange={onChange}
         />
-      </Field>
+      </FormSection>
 
-      <Field
-        label={label(
-          "provider.events.descriptionLabel",
-          "Description",
-          "admin.events.fields.description",
-          "Description",
+      <FormSection
+        title={fieldText(
+          "provider.events.form.sectionSchedule",
+          "admin.events.form.sectionSchedule",
+          "Schedule",
         )}
-        required
-        hint={descriptionHint}
-        error={errors.description}
       >
-        <Textarea
-          rows={4}
-          value={form.description}
-          maxLength={2000}
-          required={isAdmin}
-          onChange={(event) => onChange("description", event.target.value)}
-          placeholder={
-            isAdmin
-              ? t("admin.events.fields.descriptionPlaceholder")
-              : undefined
-          }
-          style={isAdmin ? { minHeight: "92px" } : undefined}
-        />
-      </Field>
-
-      <EventImageUpload
-        label={label(
-          "provider.events.thumbnailLabel",
-          "Event image",
-          "admin.events.fields.thumbnail",
-          "Event image",
-        )}
-        hint={
-          isAdmin
-            ? t("admin.events.fields.thumbnailHint")
-            : t(
-                "provider.events.thumbnailHint",
-                "JPG, PNG or WebP · max 5 MB. Shown in the event catalogue and social previews.",
-              )
-        }
-        error={errors.thumbnail}
-        value={form.thumbnail}
-        onChange={onChange}
-      />
-
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
-          gap: "10px",
-        }}
-      >
-        <Field
-          label={label(
-            "provider.events.dateLabel",
-            "Event date",
-            "admin.events.fields.date",
-            "Date",
-          )}
-          required
-          error={errors.eventDate}
-        >
-          <Input
-            type="date"
-            value={form.eventDate}
-            min={minDate}
-            onChange={(event) => onChange("eventDate", event.target.value)}
-          />
-        </Field>
-        <Field
-          label={label(
-            "provider.events.startLabel",
-            "Start time",
-            "admin.events.fields.startTime",
-            "Start time",
-          )}
-          required
-          error={errors.startTime}
-        >
-          <Input
-            type="time"
-            value={form.startTime}
-            onChange={(event) => handleStartTime(event.target.value)}
-          />
-        </Field>
-        <Field
-          label={label(
-            "provider.events.endLabel",
-            "End time",
-            "admin.events.fields.endTime",
-            "End time",
-          )}
-          required
-          error={errors.endTime}
-        >
-          <Input
-            type="time"
-            value={form.endTime}
-            onChange={(event) => onChange("endTime", event.target.value)}
-          />
-        </Field>
-        <Field
-          label={label(
-            "provider.events.timezoneLabel",
-            "Timezone",
-            "admin.events.fields.timezone",
-            "Timezone",
-          )}
-          error={errors.timezone}
-        >
-          <TimezoneSelect
-            value={form.timezone}
-            onChange={(value) => onChange("timezone", value)}
-          />
-        </Field>
-        <Field
-          label={label(
-            "provider.events.deadlineLabel",
-            "Registration deadline",
-            "admin.events.fields.deadline",
-            "Registration deadline",
-          )}
-          required
-          error={errors.registrationDeadline}
-        >
-          <Input
-            type="date"
-            value={form.registrationDeadline}
-            max={form.eventDate || undefined}
-            min={minDate}
-            onChange={(event) =>
-              onChange("registrationDeadline", event.target.value)
-            }
-          />
-        </Field>
-        <Field
-          label={label(
-            "provider.events.capacityLabel",
-            "Capacity",
-            "admin.events.fields.capacity",
-            "Max participants",
-          )}
-          required
-          error={errors.capacity}
-        >
-          <Input
-            type="number"
-            min={1}
-            max={500}
-            value={form.capacity}
-            onChange={(event) => onChange("capacity", event.target.value)}
-          />
-        </Field>
-        {isAdmin && (
+        <div style={scheduleColumns}>
           <Field
-            label={t("admin.events.fields.pricing")}
-            hint={t("admin.events.fields.pricingHint")}
+            label={fieldText(
+              "provider.events.dateLabel",
+              "admin.events.fields.date",
+              "Event date",
+            )}
+            required
+            error={errors.eventDate}
           >
-            <Input value={t("admin.events.fields.freeValue")} disabled />
+            <Input
+              type="date"
+              value={form.eventDate}
+              min={minDate}
+              onChange={(event) => onChange("eventDate", event.target.value)}
+            />
           </Field>
-        )}
-      </div>
+          <Field
+            label={fieldText(
+              "provider.events.startLabel",
+              "admin.events.fields.startTime",
+              "Start time",
+            )}
+            required
+            error={errors.startTime}
+          >
+            <Input
+              type="time"
+              value={form.startTime}
+              onChange={(event) => handleStartTime(event.target.value)}
+            />
+          </Field>
+          <Field
+            label={fieldText(
+              "provider.events.endLabel",
+              "admin.events.fields.endTime",
+              "End time",
+            )}
+            required
+            error={errors.endTime}
+          >
+            <Input
+              type="time"
+              value={form.endTime}
+              onChange={(event) => onChange("endTime", event.target.value)}
+            />
+          </Field>
+          <Field
+            label={fieldText(
+              "provider.events.timezoneLabel",
+              "admin.events.fields.timezone",
+              "Timezone",
+            )}
+            error={errors.timezone}
+          >
+            <TimezoneSelect
+              value={form.timezone}
+              onChange={(value) => onChange("timezone", value)}
+            />
+          </Field>
+          <Field
+            label={fieldText(
+              "provider.events.deadlineLabel",
+              "admin.events.fields.deadline",
+              "Registration deadline",
+            )}
+            required
+            error={errors.registrationDeadline}
+          >
+            <Input
+              type="date"
+              value={form.registrationDeadline}
+              max={form.eventDate || undefined}
+              min={minDate}
+              onChange={(event) =>
+                onChange("registrationDeadline", event.target.value)
+              }
+            />
+          </Field>
+          <Field
+            label={fieldText(
+              "provider.events.capacityLabel",
+              "admin.events.fields.capacity",
+              "Capacity",
+            )}
+            required
+            error={errors.capacity}
+          >
+            <Input
+              type="number"
+              min={1}
+              max={500}
+              value={form.capacity}
+              onChange={(event) => onChange("capacity", event.target.value)}
+            />
+          </Field>
+        </div>
+      </FormSection>
 
-      <Field
-        label={label(
-          "provider.events.linkLabel",
-          "Join link",
-          "admin.events.fields.link",
-          "Event link",
+      <FormSection
+        title={fieldText(
+          "provider.events.form.sectionJoin",
+          "admin.events.form.sectionJoin",
+          "Join link & notes",
         )}
-        required
-        hint={
-          isAdmin
-            ? t("admin.events.fields.linkHint")
-            : t(
-                "provider.events.linkHint",
-                "The link is only sent to registered attendees.",
-              )
-        }
-        error={errors.eventLink}
       >
-        <Input
-          value={form.eventLink}
-          placeholder="https://meet.example.com/…"
-          onChange={(event) => onChange("eventLink", event.target.value)}
-        />
-      </Field>
+        <Field
+          label={fieldText(
+            "provider.events.linkLabel",
+            "admin.events.fields.link",
+            "Join link",
+          )}
+          required
+          hint={fieldText(
+            "provider.events.linkHint",
+            "admin.events.fields.linkHint",
+            "Zoom, Teams or another session link. The link is only sent to registered attendees.",
+          )}
+          error={errors.eventLink}
+        >
+          <Input
+            value={form.eventLink}
+            placeholder="https://meet.example.com/…"
+            onChange={(event) => onChange("eventLink", event.target.value)}
+          />
+        </Field>
 
-      <Field
-        label={label(
-          "provider.events.recordingUrlLabel",
-          "Recording URL",
-          "admin.events.fields.recordingUrl",
-          "Recording URL",
-        )}
-        hint={
-          isAdmin
-            ? t("admin.events.fields.recordingUrlHint")
-            : mode === "edit"
-              ? t(
-                  "provider.events.recordingUrlHint",
-                  "Publish the recording link here after the session. Attendees only see it once it is set.",
-                )
-              : t(
-                  "provider.events.recordingOptionalHint",
-                  "Optional · add the recording link after the session.",
-                )
-        }
-        error={errors.recordingUrl}
-      >
-        <Input
-          value={form.recordingUrl}
-          placeholder="https://…"
-          onChange={(event) => onChange("recordingUrl", event.target.value)}
-        />
-      </Field>
+        <Field
+          label={fieldText(
+            "provider.events.notesLabel",
+            "admin.events.fields.notes",
+            "Notes for attendees",
+          )}
+          hint={notesHint}
+          error={errors.notes}
+        >
+          <Input
+            value={form.notes}
+            maxLength={500}
+            onChange={(event) => onChange("notes", event.target.value)}
+            placeholder={fieldText(
+              "provider.events.notesPlaceholder",
+              "admin.events.fields.notesPlaceholder",
+              "Anything attendees should prepare",
+            )}
+          />
+        </Field>
+      </FormSection>
 
-      <Field
-        label={label(
-          "provider.events.notesLabel",
-          "Notes for attendees",
-          "admin.events.fields.notes",
-          "Notes for attendees",
-        )}
-        hint={
-          isAdmin
-            ? t("admin.events.fields.notesHint", undefined, {
-                count: String(form.notes || "").length,
-              })
-            : `${String(form.notes || "").length}/500`
-        }
-        error={errors.notes}
-      >
-        <Input
-          value={form.notes}
-          maxLength={500}
-          onChange={(event) => onChange("notes", event.target.value)}
-          placeholder={
-            isAdmin
-              ? t("admin.events.fields.notesPlaceholder")
-              : undefined
-          }
-        />
-      </Field>
+      {mode === "edit" && (
+        <FormSection
+          title={fieldText(
+            "provider.events.form.sectionRecording",
+            "admin.events.form.sectionRecording",
+            "Recording",
+          )}
+        >
+          <Field
+            label={fieldText(
+              "provider.events.recordingUrlLabel",
+              "admin.events.fields.recordingUrl",
+              "Recording URL",
+            )}
+            hint={fieldText(
+              "provider.events.recordingUrlHint",
+              "admin.events.fields.recordingUrlHint",
+              "Publish the recording link here after the session. Attendees only see it once it is set.",
+            )}
+            error={errors.recordingUrl}
+          >
+            <Input
+              value={form.recordingUrl}
+              placeholder="https://…"
+              onChange={(event) => onChange("recordingUrl", event.target.value)}
+            />
+          </Field>
+        </FormSection>
+      )}
     </div>
   );
 }

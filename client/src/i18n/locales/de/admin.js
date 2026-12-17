@@ -137,6 +137,7 @@ const messages = {
   "admin.events.statusFilterLabel": "Veranstaltungsstatus",
   "admin.events.listLabel": "Veranstaltungen",
   "admin.events.guideLink": "Veranstaltungsleitfaden",
+  "admin.events.detail.tabsLabel": "Bereiche der Veranstaltung",
   "admin.events.detail.overview": "Übersicht",
   "admin.events.detail.comments": "Kommentare",
   "admin.events.ownership.platform": "Plattform",
@@ -154,7 +155,7 @@ const messages = {
   "admin.events.form.sectionSchedule": "Zeitplan",
   "admin.events.form.sectionJoin": "Beitrittslink & Hinweise",
   "admin.events.form.sectionRecording": "Aufzeichnung",
-  "admin.events.fields.title": "Veranstaltungstitel",
+  "admin.events.fields.title": "Titel",
   "admin.events.fields.titleHint": "{count}/80 Zeichen",
   "admin.events.fields.titlePlaceholder":
     "z. B. So beantragst du ein deutsches Studentenvisum",
@@ -163,14 +164,14 @@ const messages = {
     "{count}/2000 · mindestens 100 Zeichen",
   "admin.events.fields.descriptionPlaceholder":
     "Agenda, Zielgruppe und Ergebnis",
-  "admin.events.fields.date": "Datum",
+  "admin.events.fields.date": "Veranstaltungsdatum",
   "admin.events.fields.startTime": "Startzeit",
   "admin.events.fields.timezone": "Zeitzone",
   "admin.events.fields.deadline": "Anmeldefrist",
-  "admin.events.fields.capacity": "Max. Teilnehmerzahl",
-  "admin.events.fields.link": "Veranstaltungslink",
+  "admin.events.fields.capacity": "Kapazität",
+  "admin.events.fields.link": "Teilnahmelink",
   "admin.events.fields.linkHint":
-    "Zoom-, Teams- oder anderer Sitzungslink.",
+    "Zoom-, Teams- oder anderer Sitzungslink. Der Link wird nur an bestätigte Teilnehmende gesendet.",
   "admin.events.fields.thumbnail": "Veranstaltungsbild",
   "admin.events.fields.thumbnailHint":
     "Optional · lade ein JPG-, PNG- oder WebP-Bild hoch (max. 5 MB, 4:3 wirkt am besten).",

@@ -63,6 +63,22 @@ export default function UpdatedDashboardLayout() {
     setSidebarOpen(false);
   }, [location.pathname]);
 
+  // Remember the last provider dashboard screen so the report form can fall
+  // back to it as the report origin when no explicit source is passed.
+  useEffect(() => {
+    const path = location.pathname;
+    if (!path.startsWith("/dashboard")) return;
+    if (path.replace(/\/+$/, "") === "/dashboard/report") return;
+    try {
+      sessionStorage.setItem(
+        "ga_last_dashboard_path",
+        `${location.pathname}${location.search}`,
+      );
+    } catch {
+      // Storage may be unavailable (private mode); the origin is optional.
+    }
+  }, [location.pathname, location.search]);
+
   useEffect(() => scheduleHomePrefetch(), []);
 
   return (

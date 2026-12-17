@@ -54,7 +54,7 @@ const TermsCheckbox = ({ checked, onChange, error }) => {
           <Link
             to="/legal/terms"
             onClick={(event) => event.stopPropagation()}
-            className="font-medium text-brand-800 underline underline-offset-2 hover:text-brand-900"
+            className="inline-flex min-h-11 items-center font-medium text-brand-800 underline underline-offset-2 hover:text-brand-900"
           >
             {t("auth.terms.termsLabel")}
           </Link>{" "}
@@ -62,7 +62,7 @@ const TermsCheckbox = ({ checked, onChange, error }) => {
           <Link
             to="/legal/privacy"
             onClick={(event) => event.stopPropagation()}
-            className="font-medium text-brand-800 underline underline-offset-2 hover:text-brand-900"
+            className="inline-flex min-h-11 items-center font-medium text-brand-800 underline underline-offset-2 hover:text-brand-900"
           >
             {t("auth.terms.privacyLabel")}
           </Link>

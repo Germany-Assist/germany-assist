@@ -275,6 +275,14 @@ export default function Profile() {
       });
   }, [verification, categories]);
 
+  const hasApprovedVerification = useMemo(
+    () =>
+      verification.some(
+        (request) => String(request?.status || "") === "approved",
+      ),
+    [verification],
+  );
+
   useEffect(() => {
     if (editRequested && canManageProfile && provider) setEditOpen(true);
   }, [editRequested, canManageProfile, provider]);
@@ -435,7 +443,11 @@ export default function Profile() {
           className="inline-flex min-h-11 items-center gap-1 font-medium text-brand-800 underline underline-offset-4 hover:text-brand-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
         >
           {t("provider.profile.accountSecurityLink")}
-          <ArrowRight size={14} aria-hidden="true" />
+          <ArrowRight
+            size={14}
+            className="rtl:rotate-180"
+            aria-hidden="true"
+          />
         </Link>
       </div>
 
@@ -682,8 +694,15 @@ export default function Profile() {
                   to="/dashboard/verification"
                   className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-brand-800 hover:text-brand-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                 >
-                  {t("provider.profile.openVerificationCentre")}
-                  <ArrowRight size={14} aria-hidden="true" />
+                  {t(
+                    "provider.profile.openVerificationCentre",
+                    "Open verification centre",
+                  )}
+                  <ArrowRight
+                    size={14}
+                    className="rtl:rotate-180"
+                    aria-hidden="true"
+                  />
                 </Link>
               </div>
 
@@ -713,8 +732,17 @@ export default function Profile() {
                       to="/dashboard/verification"
                       className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-brand-800 hover:text-brand-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                     >
-                      {t("provider.profile.startVerification")}
-                      <ArrowRight size={14} aria-hidden="true" />
+                      {hasApprovedVerification
+                        ? t(
+                            "provider.profile.openVerificationCentre",
+                            "Open verification centre",
+                          )
+                        : t("provider.profile.startVerification")}
+                      <ArrowRight
+                        size={14}
+                        className="rtl:rotate-180"
+                        aria-hidden="true"
+                      />
                     </Link>
                   </div>
                 ) : (
@@ -747,16 +775,49 @@ export default function Profile() {
                   </div>
                 ) : badges.length === 0 ? (
                   <div className="space-y-2">
-                    <p className="text-[13px] leading-5 text-ink-500">
-                      {t("provider.profile.noBadgesCta")}
-                    </p>
-                    <Link
-                      to="/dashboard/verification"
-                      className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-brand-800 hover:text-brand-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
-                    >
-                      {t("provider.profile.startVerification")}
-                      <ArrowRight size={14} aria-hidden="true" />
-                    </Link>
+                    {hasApprovedVerification ? (
+                      <>
+                        <p className="text-[13px] leading-5 text-ink-500">
+                          {t(
+                            "provider.profile.badgesAfterApproval",
+                            "Qualification badges are awarded automatically when a matching credential is approved.",
+                          )}
+                        </p>
+                        <Link
+                          to="/dashboard/verification"
+                          className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-brand-800 hover:text-brand-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                        >
+                          {t(
+                            "provider.profile.openVerificationCentre",
+                            "Open verification centre",
+                          )}
+                          <ArrowRight
+                            size={14}
+                            className="rtl:rotate-180"
+                            aria-hidden="true"
+                          />
+                        </Link>
+                      </>
+                    ) : (
+                      <>
+                        <p className="text-[13px] leading-5 text-ink-500">
+                          {t("provider.profile.noBadgesCta")}
+                        </p>
+                        {!verificationError && (
+                          <Link
+                            to="/dashboard/verification"
+                            className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-brand-800 hover:text-brand-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                          >
+                            {t("provider.profile.startVerification")}
+                            <ArrowRight
+                              size={14}
+                              className="rtl:rotate-180"
+                              aria-hidden="true"
+                            />
+                          </Link>
+                        )}
+                      </>
+                    )}
                   </div>
                 ) : (
                   <ul className="space-y-4">

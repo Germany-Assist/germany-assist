@@ -27,6 +27,25 @@ import {
 
 const AuthContext = createContext(null);
 
+const REPORT_DRAFT_PREFIX = "ga_report_draft_";
+
+// Support report drafts are stored per user in sessionStorage; clear them on
+// sign-out so the next person on this device cannot read the previous draft.
+function clearReportDrafts() {
+  try {
+    if (typeof window === "undefined") return;
+    window.sessionStorage.removeItem("ga_last_dashboard_path");
+    const keys = [];
+    for (let index = 0; index < window.sessionStorage.length; index += 1) {
+      const key = window.sessionStorage.key(index);
+      if (key && key.startsWith(REPORT_DRAFT_PREFIX)) keys.push(key);
+    }
+    keys.forEach((key) => window.sessionStorage.removeItem(key));
+  } catch {
+    // Session storage may be unavailable; nothing to clear.
+  }
+}
+
 export const AuthProvider = ({ children }) => {
   const refreshTimeoutRef = useRef(null);
   const navigate = useNavigate();
@@ -41,6 +60,7 @@ export const AuthProvider = ({ children }) => {
   const clearAuthState = useCallback(() => {
     if (refreshTimeoutRef.current) clearTimeout(refreshTimeoutRef.current);
     clearSessionHint();
+    clearReportDrafts();
     setUser(null);
     setAccessToken(null);
     setAuthLoading(false);

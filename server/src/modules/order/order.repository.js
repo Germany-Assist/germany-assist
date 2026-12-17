@@ -2,14 +2,66 @@ import { SERVICES_STATUS } from "../../configs/constants.js";
 import db from "../../database/index.js";
 import { AppError } from "../../utils/error.class.js";
 import hashIdUtil from "../../utils/hashId.util.js";
-import { Op } from "sequelize";
+import { Op, fn, col, where as sqlWhere } from "sequelize";
 
-const PROVIDER_LIVE_ORDER_STATUSES = [
-  "active",
-  "pending_acceptance",
-  "pending_completion",
+const ACTIVE_DISPUTE_STATUSES = ["open", "in_review"];
+const PROVIDER_ORDER_VIEWS = [
+  "all",
+  "needs_action",
+  "in_progress",
   "completed",
+  "closed",
 ];
+const PROVIDER_ORDER_SORTS = {
+  newest: [
+    ["createdAt", "DESC"],
+    ["id", "DESC"],
+  ],
+  oldest: [
+    ["createdAt", "ASC"],
+    ["id", "ASC"],
+  ],
+  amount_desc: [
+    ["amount", "DESC"],
+    ["id", "DESC"],
+  ],
+  amount_asc: [
+    ["amount", "ASC"],
+    ["id", "ASC"],
+  ],
+};
+
+function providerOrderViewCondition(view) {
+  if (view === "needs_action") {
+    return {
+      [Op.or]: [
+        { status: "pending_acceptance" },
+        {
+          status: { [Op.in]: ["pending_acceptance", "active"] },
+          cancellationRequestedBy: "client",
+        },
+        { "$Dispute.status$": { [Op.in]: ACTIVE_DISPUTE_STATUSES } },
+      ],
+    };
+  }
+  if (view === "in_progress") {
+    return { status: { [Op.in]: ["active", "pending_completion"] } };
+  }
+  if (view === "completed") {
+    return { status: "completed" };
+  }
+  if (view === "closed") {
+    return { status: { [Op.in]: ["cancelled", "refunded"] } };
+  }
+  return null;
+}
+
+function combineWhere(conditions) {
+  const active = conditions.filter(Boolean);
+  if (active.length === 0) return {};
+  if (active.length === 1) return active[0];
+  return { [Op.and]: active };
+}
 
 function buildProviderOrderWhere(SPId, filters = {}) {
   const where = {
@@ -49,6 +101,21 @@ function buildProviderOrderWhere(SPId, filters = {}) {
       { "$Service.title$": { [Op.iLike]: like } },
       { "$User.first_name$": { [Op.iLike]: like } },
       { "$User.last_name$": { [Op.iLike]: like } },
+      {
+        [Op.or]: [
+          { "$User.first_name$": { [Op.iLike]: like } },
+          { "$User.last_name$": { [Op.iLike]: like } },
+        ],
+      },
+      sqlWhere(
+        fn(
+          "concat",
+          col("User.first_name"),
+          " ",
+          col("User.last_name"),
+        ),
+        { [Op.iLike]: like },
+      ),
       { "$User.email$": { [Op.iLike]: like } },
     ];
     const decodedOrderId = hashIdUtil.hashIdDecode(search);
@@ -89,21 +156,35 @@ export async function getOrdersForSP(SPId, filters = {}) {
   const limit = Math.min(Number(filters.limit) || 20, 100);
   const offset = (page - 1) * limit;
   const baseWhere = buildProviderOrderWhere(SPId, filters);
-  const where = { ...baseWhere };
-  // order status filter
+  const listConditions = [baseWhere];
+  // Exact status filter stays supported for legacy links and finance.
   if (filters.status) {
-    where.status = filters.status;
-  } else {
-    where.status = [...PROVIDER_LIVE_ORDER_STATUSES];
+    listConditions.push({ status: filters.status });
   }
-  // filter: only disputed orders
-  if (filters.onlyDisputed === true || filters.onlyDisputed === "true") {
-    where["$Dispute.id$"] = { [Op.ne]: null };
+  const requestedView =
+    typeof filters.view === "string" ? filters.view : "all";
+  const view = PROVIDER_ORDER_VIEWS.includes(requestedView)
+    ? requestedView
+    : "all";
+  listConditions.push(providerOrderViewCondition(view));
+  const onlyDisputed =
+    filters.onlyDisputed === true || filters.onlyDisputed === "true";
+  // "Disputed" means an active dispute; resolved/cancelled cases stay history.
+  if (onlyDisputed) {
+    listConditions.push({
+      "$Dispute.status$": { [Op.in]: ACTIVE_DISPUTE_STATUSES },
+    });
   }
   // filter: specific dispute status
   if (filters.disputeStatus) {
-    where["$Dispute.status$"] = filters.disputeStatus;
+    listConditions.push({ "$Dispute.status$": filters.disputeStatus });
   }
+  const where = combineWhere(listConditions);
+  const sortKey =
+    typeof filters.sort === "string" &&
+    Object.prototype.hasOwnProperty.call(PROVIDER_ORDER_SORTS, filters.sort)
+      ? filters.sort
+      : "newest";
   const { rows, count } = await db.Order.findAndCountAll({
     where,
     include: providerOrderInclude(),
@@ -111,39 +192,46 @@ export async function getOrdersForSP(SPId, filters = {}) {
     offset,
     subQuery: false,
     distinct: true,
-    order: [["createdAt", "DESC"]],
+    order: PROVIDER_ORDER_SORTS[sortKey],
   });
 
-  // Tab counts use the same provider/search/type scope as the list so the
-  // numbers always agree with what each tab will load.
-  const countFor = (status, extra = {}) =>
+  // View and status counts use the same provider/search/type scope as the
+  // list so the numbers always agree with what each tab will load.
+  const countFor = (...conditions) =>
     db.Order.count({
-      where: {
-        ...baseWhere,
-        ...(status
-          ? {
-              status: Array.isArray(status)
-                ? { [Op.in]: status }
-                : status,
-              ...extra,
-            }
-          : extra),
-      },
+      where: combineWhere([baseWhere, ...conditions]),
       include: providerOrderInclude(),
       distinct: true,
       col: "id",
     });
-  const [allCount, activeCount, pendingCount, deliveredCount, completedCount, cancelledCount, refundedCount, disputedCount] =
-    await Promise.all([
-      countFor(PROVIDER_LIVE_ORDER_STATUSES),
-      countFor("active"),
-      countFor("pending_acceptance"),
-      countFor("pending_completion"),
-      countFor("completed"),
-      countFor("cancelled"),
-      countFor("refunded"),
-      countFor(PROVIDER_LIVE_ORDER_STATUSES, { "$Dispute.id$": { [Op.ne]: null } }),
-    ]);
+  const activeDisputeWhere = {
+    "$Dispute.status$": { [Op.in]: ACTIVE_DISPUTE_STATUSES },
+  };
+  const [
+    allCount,
+    activeCount,
+    pendingCount,
+    deliveredCount,
+    completedCount,
+    cancelledCount,
+    refundedCount,
+    disputedCount,
+    needsActionCount,
+    inProgressCount,
+    closedViewCount,
+  ] = await Promise.all([
+    countFor(),
+    countFor({ status: "active" }),
+    countFor({ status: "pending_acceptance" }),
+    countFor({ status: "pending_completion" }),
+    countFor({ status: "completed" }),
+    countFor({ status: "cancelled" }),
+    countFor({ status: "refunded" }),
+    countFor(activeDisputeWhere),
+    countFor(providerOrderViewCondition("needs_action")),
+    countFor(providerOrderViewCondition("in_progress")),
+    countFor(providerOrderViewCondition("closed")),
+  ]);
 
   return {
     data: rows,
@@ -161,6 +249,13 @@ export async function getOrdersForSP(SPId, filters = {}) {
         disputed: disputedCount,
         cancelled: cancelledCount,
         refunded: refundedCount,
+      },
+      views: {
+        all: allCount,
+        needsAction: needsActionCount,
+        inProgress: inProgressCount,
+        completed: completedCount,
+        closed: closedViewCount,
       },
     },
   };
@@ -326,6 +421,19 @@ export async function getOrdersForClient(userId, filters = {}) {
     subQuery: false,
   });
   const nowMs = Date.now();
+  // Group totals cover the entire filtered result set, not just one page.
+  const groupCounts = { attention: 0, inProgress: 0, closed: 0 };
+  for (const row of priorityRows) {
+    if (clientOrderUrgencyRank(row, nowMs) === 0) {
+      groupCounts.attention += 1;
+    } else if (
+      ["pending_acceptance", "active", "pending_completion"].includes(row.status)
+    ) {
+      groupCounts.inProgress += 1;
+    } else {
+      groupCounts.closed += 1;
+    }
+  }
   const sorted = [...priorityRows].sort((a, b) => {
     const rankDiff =
       clientOrderUrgencyRank(a, nowMs) - clientOrderUrgencyRank(b, nowMs);
@@ -350,7 +458,7 @@ export async function getOrdersForClient(userId, filters = {}) {
         ...clientOrderIncludes(),
         {
           model: db.ServiceProvider,
-          attributes: ["name", "image", "isVerified"],
+          attributes: ["id", "name", "image", "isVerified"],
           required: false,
         },
       ],
@@ -399,6 +507,7 @@ export async function getOrdersForClient(userId, filters = {}) {
       limit,
       total,
       totalPages,
+      groupCounts,
     },
   };
 }
@@ -422,22 +531,64 @@ export async function getOrdersAdmin(filters = {}) {
   const include = [
     { model: db.Service, attributes: ["id", "title"], required: false },
     {
+      model: db.ServiceProvider,
+      attributes: ["id", "name", "image", "isVerified"],
+      required: false,
+    },
+    {
       model: db.User,
       attributes: ["id", "firstName", "lastName", "email"],
       required: false,
     },
     {
       model: db.Dispute,
-      attributes: ["id", "status"],
+      attributes: [
+        "id",
+        "status",
+        "reason",
+        "resolution",
+        "resolvedAt",
+        "createdAt",
+        "updatedAt",
+      ],
       required: false,
     },
     { model: db.Payout, required: false },
   ];
+  const search = typeof filters.search === "string" ? filters.search.trim() : "";
+  if (search) {
+    const like = `%${search}%`;
+    const or = [
+      { "$Service.title$": { [Op.iLike]: like } },
+      { "$User.first_name$": { [Op.iLike]: like } },
+      { "$User.last_name$": { [Op.iLike]: like } },
+      sqlWhere(
+        fn("concat", col("User.first_name"), " ", col("User.last_name")),
+        { [Op.iLike]: like },
+      ),
+      { "$User.email$": { [Op.iLike]: like } },
+      { "$ServiceProvider.name$": { [Op.iLike]: like } },
+    ];
+    const decodedOrderId = hashIdUtil.hashIdDecode(search);
+    if (decodedOrderId) or.push({ id: decodedOrderId });
+    where[Op.or] = or;
+  }
   if (filters.onlyDisputed) {
     where["$Dispute.id$"] = { [Op.ne]: null };
   }
   if (filters.disputeStatus) {
-    where["$Dispute.status$"] = filters.disputeStatus;
+    if (filters.disputeStatus === "active") {
+      where["$Dispute.status$"] = { [Op.in]: ACTIVE_DISPUTE_STATUSES };
+    } else if (filters.disputeStatus === "cancelled") {
+      // A cancelled dispute is stored as resolved with resolution "cancelled".
+      where["$Dispute.status$"] = "resolved";
+      where["$Dispute.resolution$"] = "cancelled";
+    } else if (["open", "in_review", "resolved"].includes(filters.disputeStatus)) {
+      where["$Dispute.status$"] = filters.disputeStatus;
+    } else {
+      // Unknown values must not reach the Postgres enum.
+      where.id = -1;
+    }
   }
   const { rows, count } = await db.Order.findAndCountAll({
     where,
@@ -445,8 +596,43 @@ export async function getOrdersAdmin(filters = {}) {
     limit,
     offset,
     distinct: true,
-    order: [["createdAt", "DESC"]],
+    order: [
+      ["createdAt", "DESC"],
+      ["id", "DESC"],
+    ],
   });
+  const timelineIds = rows
+    .filter((row) => row.relatedType === "timeline")
+    .map((row) => row.relatedId);
+  const variantIds = rows
+    .filter((row) => row.relatedType === "oneTime")
+    .map((row) => row.relatedId);
+  if (timelineIds.length || variantIds.length) {
+    const [timelines, variants] = await Promise.all([
+      timelineIds.length
+        ? db.Timeline.findAll({
+            where: { id: { [Op.in]: timelineIds } },
+            attributes: ["id", "label"],
+          })
+        : [],
+      variantIds.length
+        ? db.Variant.findAll({
+            where: { id: { [Op.in]: variantIds } },
+            attributes: ["id", "label"],
+          })
+        : [],
+    ]);
+    const relatedLabels = new Map([
+      ...timelines.map((row) => [`timeline:${row.id}`, row.label]),
+      ...variants.map((row) => [`oneTime:${row.id}`, row.label]),
+    ]);
+    for (const row of rows) {
+      row.setDataValue(
+        "relatedLabel",
+        relatedLabels.get(`${row.relatedType}:${row.relatedId}`) || null,
+      );
+    }
+  }
   return {
     data: rows,
     meta: {
@@ -462,6 +648,11 @@ export async function getOrderById(orderId) {
   return await db.Order.findByPk(orderId, {
     include: [
       { model: db.Service, attributes: ["id", "title"], required: false },
+      {
+        model: db.ServiceProvider,
+        attributes: ["id", "name", "image", "isVerified"],
+        required: false,
+      },
       {
         model: db.User,
         attributes: ["id", "firstName", "lastName", "email"],

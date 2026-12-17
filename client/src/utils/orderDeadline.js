@@ -25,13 +25,10 @@ export function getOrderDeadlines(order) {
       labelKey: "order.deadline.acceptance",
     });
   }
-  // Once an order is awaiting confirmation, the provider's delivery deadline
-  // no longer matters to either side; the customer's review window does.
-  if (
-    order.dueAt &&
-    order.status !== "pending_completion" &&
-    !CLOSED_ORDER_STATUSES.has(order.status)
-  ) {
+  // A completion deadline is only actionable while the accepted order is in
+  // progress. Once delivered, the review window replaces it; pending-acceptance
+  // orders show the acceptance deadline; closed orders show nothing.
+  if (order.dueAt && order.status === "active") {
     items.push({
       kind: "completion",
       date: order.dueAt,

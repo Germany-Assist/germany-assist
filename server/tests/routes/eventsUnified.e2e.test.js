@@ -1064,6 +1064,404 @@ describe("E2E: lifecycle email payloads and reminders", () => {
   });
 });
 
+function utcDateOffset(days) {
+  return new Date(Date.now() + days * 24 * 60 * 60 * 1000)
+    .toISOString()
+    .slice(0, 10);
+}
+
+async function setStoredEvent(eventId, values) {
+  await db.ProviderEvent.update(values, {
+    where: { id: hashIdUtil.hashIdDecode(eventId) },
+  });
+}
+
+describe("E2E: event list ordering, filters, host search and stats", () => {
+  it("orders active and upcoming lists soonest-first and past/completed lists newest-first", async () => {
+    const provider = await createProvider();
+
+    await createProviderEvent(provider, {
+      title: "Later active session",
+      eventDate: utcDateOffset(12),
+      registrationDeadline: utcDateOffset(10),
+    });
+    await createProviderEvent(provider, {
+      title: "Soon active session",
+      eventDate: utcDateOffset(5),
+      registrationDeadline: utcDateOffset(3),
+    });
+    await createProviderEvent(provider, {
+      title: "Middle active session",
+      eventDate: utcDateOffset(8),
+      registrationDeadline: utcDateOffset(6),
+    });
+    await createProviderEvent(provider, {
+      title: "Morning same-day session",
+      eventDate: utcDateOffset(9),
+      startTime: "09:00",
+      endTime: "10:00",
+      registrationDeadline: utcDateOffset(7),
+    });
+    await createProviderEvent(provider, {
+      title: "Evening same-day session",
+      eventDate: utcDateOffset(9),
+      startTime: "18:00",
+      endTime: "19:00",
+      registrationDeadline: utcDateOffset(7),
+    });
+
+    const recentPast = await createProviderEvent(provider, {
+      title: "Recent completed session",
+      eventDate: utcDateOffset(-5),
+      registrationDeadline: utcDateOffset(-7),
+    });
+    const olderPast = await createProviderEvent(provider, {
+      title: "Older completed session",
+      eventDate: utcDateOffset(-12),
+      registrationDeadline: utcDateOffset(-14),
+    });
+    await setStoredEvent(recentPast.id, { status: "completed" });
+    await setStoredEvent(olderPast.id, { status: "completed" });
+
+    const expectedActive = [
+      "Soon active session",
+      "Middle active session",
+      "Morning same-day session",
+      "Evening same-day session",
+      "Later active session",
+    ];
+
+    const active = await request(app)
+      .get("/api/events/provider/mine?status=active&includeStats=false")
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(active.status, 200, JSON.stringify(active.body));
+    assert.deepEqual(
+      active.body.data.map((event) => event.title),
+      expectedActive,
+    );
+
+    const upcoming = await request(app)
+      .get("/api/events/provider/mine?when=upcoming&includeStats=false")
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(upcoming.status, 200);
+    assert.deepEqual(
+      upcoming.body.data.map((event) => event.title),
+      expectedActive,
+    );
+
+    const completed = await request(app)
+      .get("/api/events/provider/mine?status=completed&includeStats=false")
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(completed.status, 200);
+    assert.deepEqual(
+      completed.body.data.map((event) => event.title),
+      ["Recent completed session", "Older completed session"],
+    );
+
+    const past = await request(app)
+      .get("/api/events/provider/mine?when=past&includeStats=false")
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(past.status, 200);
+    assert.deepEqual(
+      past.body.data.map((event) => event.title),
+      ["Recent completed session", "Older completed session"],
+    );
+
+    const all = await request(app)
+      .get("/api/events/provider/mine?includeStats=false")
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(all.status, 200);
+    assert.equal(all.body.data[0].title, "Later active session");
+    assert.equal(
+      all.body.data[all.body.data.length - 1].title,
+      "Older completed session",
+    );
+  });
+
+  it("filters by when and needsAttention and composes with status", async () => {
+    const provider = await createProvider();
+
+    await createProviderEvent(provider, {
+      title: "Past active needs completion",
+      eventDate: utcDateOffset(-6),
+      registrationDeadline: utcDateOffset(-8),
+    });
+    await createProviderEvent(provider, {
+      title: "Future active session",
+      eventDate: utcDateOffset(9),
+      registrationDeadline: utcDateOffset(7),
+    });
+    await createProviderEvent(provider, {
+      title: "Active with passed deadline",
+      eventDate: utcDateOffset(5),
+      registrationDeadline: utcDateOffset(-1),
+    });
+    const completedMissing = await createProviderEvent(provider, {
+      title: "Completed missing recording",
+      eventDate: utcDateOffset(-4),
+      registrationDeadline: utcDateOffset(-6),
+    });
+    await setStoredEvent(completedMissing.id, { status: "completed" });
+
+    const completedEmpty = await createProviderEvent(provider, {
+      title: "Completed empty recording",
+      eventDate: utcDateOffset(-2),
+      registrationDeadline: utcDateOffset(-4),
+    });
+    await setStoredEvent(completedEmpty.id, {
+      status: "completed",
+      recordingUrl: "",
+      recordingPublishedAt: null,
+    });
+
+    const completedRecorded = await createProviderEvent(provider, {
+      title: "Completed with recording",
+      eventDate: utcDateOffset(-3),
+      registrationDeadline: utcDateOffset(-5),
+      recordingUrl: "https://example.com/recordings/attention",
+    });
+    await setStoredEvent(completedRecorded.id, { status: "completed" });
+
+    const attention = await request(app)
+      .get("/api/events/provider/mine?needsAttention=true&includeStats=false")
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(attention.status, 200, JSON.stringify(attention.body));
+    assert.deepEqual(
+      attention.body.data.map((event) => event.title),
+      [
+        "Active with passed deadline",
+        "Completed empty recording",
+        "Completed missing recording",
+        "Past active needs completion",
+      ],
+    );
+
+    const upcoming = await request(app)
+      .get("/api/events/provider/mine?when=upcoming&includeStats=false")
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(upcoming.status, 200);
+    assert.deepEqual(
+      upcoming.body.data.map((event) => event.title),
+      ["Active with passed deadline", "Future active session"],
+    );
+
+    const past = await request(app)
+      .get("/api/events/provider/mine?when=past&includeStats=false")
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(past.status, 200);
+    assert.deepEqual(
+      past.body.data.map((event) => event.title),
+      [
+        "Completed empty recording",
+        "Completed with recording",
+        "Completed missing recording",
+        "Past active needs completion",
+      ],
+    );
+
+    const pastActive = await request(app)
+      .get(
+        "/api/events/provider/mine?when=past&status=active&includeStats=false",
+      )
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(pastActive.status, 200);
+    assert.deepEqual(
+      pastActive.body.data.map((event) => event.title),
+      ["Past active needs completion"],
+    );
+  });
+
+  it("filters by host for admins and ignores host for provider listings", async () => {
+    const provider = await createProvider({ name: "Atlas Mobility" });
+    const admin = await createAdmin();
+
+    await createProviderEvent(provider, {
+      title: "Provider hosted session",
+      eventDate: utcDateOffset(10),
+      registrationDeadline: utcDateOffset(8),
+    });
+    await createAdminEvent(admin, {
+      title: "Platform hosted session",
+      eventDate: utcDateOffset(12),
+      registrationDeadline: utcDateOffset(10),
+    });
+
+    const platform = await request(app)
+      .get("/api/events/admin?host=platform")
+      .set("Authorization", `Bearer ${admin.token}`);
+    assert.equal(platform.status, 200, JSON.stringify(platform.body));
+    assert.deepEqual(
+      platform.body.data.map((event) => event.title),
+      ["Platform hosted session"],
+    );
+    assert.equal(platform.body.meta.counts.all, 1);
+    assert.equal(platform.body.meta.counts.active, 1);
+
+    const providers = await request(app)
+      .get("/api/events/admin?host=provider")
+      .set("Authorization", `Bearer ${admin.token}`);
+    assert.equal(providers.status, 200);
+    assert.deepEqual(
+      providers.body.data.map((event) => event.title),
+      ["Provider hosted session"],
+    );
+    assert.equal(providers.body.meta.counts.all, 1);
+
+    for (const host of ["platform", "provider"]) {
+      const mine = await request(app)
+        .get(`/api/events/provider/mine?host=${host}&includeStats=false`)
+        .set("Authorization", `Bearer ${provider.token}`);
+      assert.equal(mine.status, 200);
+      assert.deepEqual(
+        mine.body.data.map((event) => event.title).sort(),
+        ["Platform hosted session", "Provider hosted session"],
+      );
+    }
+  });
+
+  it("paginates public events and returns total metadata while keeping the data array", async () => {
+    const admin = await createAdmin();
+    await createAdminEvent(admin, {
+      title: "Public page one",
+      eventDate: utcDateOffset(6),
+      registrationDeadline: utcDateOffset(4),
+    });
+    await createAdminEvent(admin, {
+      title: "Public page two",
+      eventDate: utcDateOffset(7),
+      registrationDeadline: utcDateOffset(5),
+    });
+
+    const first = await request(app).get("/api/events?limit=1&page=1");
+    assert.equal(first.status, 200, JSON.stringify(first.body));
+    assert.equal(first.body.data.length, 1);
+    assert.ok(first.body.meta.total >= 2);
+    assert.equal(first.body.meta.page, 1);
+    assert.equal(first.body.meta.limit, 1);
+    assert.equal(first.body.meta.totalPages, first.body.meta.total);
+
+    const second = await request(app).get("/api/events?limit=1&page=2");
+    assert.equal(second.status, 200);
+    assert.equal(second.body.data.length, 1);
+    assert.notEqual(second.body.data[0].id, first.body.data[0].id);
+  });
+
+  it("searches by host provider name with consistent totals, counts and stats", async () => {
+    const provider = await createProvider({ name: "Northwind Relocation" });
+    const admin = await createAdmin();
+
+    await createProviderEvent(provider, {
+      title: "Visa Q&A session",
+      eventDate: utcDateOffset(10),
+      registrationDeadline: utcDateOffset(8),
+    });
+    await createAdminEvent(admin, {
+      title: "Platform onboarding session",
+      eventDate: utcDateOffset(12),
+      registrationDeadline: utcDateOffset(10),
+    });
+
+    const search = await request(app)
+      .get("/api/events/admin?search=northwind")
+      .set("Authorization", `Bearer ${admin.token}`);
+    assert.equal(search.status, 200, JSON.stringify(search.body));
+    assert.deepEqual(
+      search.body.data.map((event) => event.title),
+      ["Visa Q&A session"],
+    );
+    assert.equal(search.body.meta.total, 1);
+    assert.equal(search.body.meta.counts.all, 1);
+    assert.equal(search.body.meta.counts.active, 1);
+    assert.equal(search.body.stats.active, 2);
+    assert.equal(search.body.stats.open, 2);
+
+    const providerSearch = await request(app)
+      .get("/api/events/provider/mine?search=northwind&includeStats=false")
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(providerSearch.status, 200);
+    assert.deepEqual(
+      providerSearch.body.data.map((event) => event.title),
+      ["Visa Q&A session"],
+    );
+    assert.equal(providerSearch.body.meta.total, 1);
+  });
+
+  it("reports truthful open and needs-attention stats", async () => {
+    const admin = await createAdmin();
+
+    await createAdminEvent(admin, {
+      title: "Open for registration session",
+      eventDate: utcDateOffset(10),
+      registrationDeadline: utcDateOffset(5),
+      capacity: 10,
+    });
+    await createAdminEvent(admin, {
+      title: "Deadline passed session",
+      eventDate: utcDateOffset(12),
+      registrationDeadline: utcDateOffset(-1),
+      capacity: 10,
+    });
+    const fullEvent = await createAdminEvent(admin, {
+      title: "Full capacity session",
+      eventDate: utcDateOffset(15),
+      registrationDeadline: utcDateOffset(10),
+      capacity: 1,
+    });
+    await setStoredEvent(fullEvent.id, { registeredCount: 1 });
+
+    await createAdminEvent(admin, {
+      title: "Past active needs completion",
+      eventDate: utcDateOffset(-5),
+      registrationDeadline: utcDateOffset(-7),
+    });
+    const completedMissing = await createAdminEvent(admin, {
+      title: "Completed missing recording",
+      eventDate: utcDateOffset(-4),
+      registrationDeadline: utcDateOffset(-6),
+    });
+    await setStoredEvent(completedMissing.id, { status: "completed" });
+    const completedRecorded = await createAdminEvent(admin, {
+      title: "Completed with recording",
+      eventDate: utcDateOffset(-3),
+      registrationDeadline: utcDateOffset(-5),
+      recordingUrl: "https://example.com/recordings/stats",
+    });
+    await setStoredEvent(completedRecorded.id, { status: "completed" });
+
+    const res = await request(app)
+      .get("/api/events/admin?includeStats=true")
+      .set("Authorization", `Bearer ${admin.token}`);
+    assert.equal(res.status, 200, JSON.stringify(res.body));
+    assert.equal(res.body.stats.active, 4);
+    assert.equal(res.body.stats.completed, 2);
+    assert.equal(res.body.stats.open, 1);
+    assert.equal(res.body.stats.needsAttention, 3);
+    assert.equal(res.body.stats.totalRegistrations, 1);
+  });
+
+  it("rejects invalid list query filters", async () => {
+    const admin = await createAdmin();
+    const provider = await createProvider();
+
+    for (const queryString of [
+      "when=later",
+      "host=other",
+      "needsAttention=yes",
+      "status=paused",
+      "recorded=maybe",
+    ]) {
+      const adminRes = await request(app)
+        .get(`/api/events/admin?${queryString}`)
+        .set("Authorization", `Bearer ${admin.token}`);
+      assert.equal(adminRes.status, 422, `admin ${queryString}`);
+      const providerRes = await request(app)
+        .get(`/api/events/provider/mine?${queryString}`)
+        .set("Authorization", `Bearer ${provider.token}`);
+      assert.equal(providerRes.status, 422, `provider ${queryString}`);
+    }
+  });
+});
+
 describe("E2E: comment visibility and pagination", () => {
   it("paginates comments, enforces event visibility, and allows recorded completed events", async () => {
     const admin = await createAdmin();

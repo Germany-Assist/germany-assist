@@ -20,7 +20,7 @@ const RECORDED_FILTERS = [
 
 const SCOPE_FILTERS = [
   { value: "all", key: "provider.eventLibrary.scopeAll", fallback: "All hosts" },
-  { value: "own", key: "provider.eventLibrary.scopeOwn", fallback: "My events" },
+  { value: "own", key: "provider.eventLibrary.scopeOwn", fallback: "Your events" },
   { value: "platform", key: "provider.eventLibrary.scopePlatform", fallback: "Platform" },
 ];
 
@@ -98,7 +98,10 @@ export default function PastSessionsPanel() {
   };
 
   return (
-    <section aria-labelledby="past-sessions-heading">
+    <section
+      aria-labelledby="past-sessions-heading"
+      className="min-w-0 max-w-full"
+    >
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2
@@ -114,7 +117,7 @@ export default function PastSessionsPanel() {
             )}
           </p>
           <p className="mt-1 text-xs text-ink-500">
-            {t("provider.eventLibrary.totalCount", "{count} session(s)", {
+            {t("provider.eventLibrary.totalCount", "Sessions: {count}", {
               count: meta.total || 0,
             })}
           </p>
@@ -129,29 +132,34 @@ export default function PastSessionsPanel() {
         </Button>
       </div>
 
-      <div className="mb-4 flex flex-col gap-3 rounded-2xl border border-paper-line bg-white p-4">
-        <div className="relative w-full sm:max-w-md">
-          <label htmlFor="past-sessions-search" className="sr-only">
+      <div className="mb-4 flex min-w-0 flex-col gap-3 rounded-2xl border border-paper-line bg-white p-4">
+        <div className="flex min-w-0 flex-col gap-1">
+          <label
+            htmlFor="past-sessions-search"
+            className="text-xs font-semibold text-ink-600"
+          >
             {t("provider.eventLibrary.searchLabel", "Search past sessions")}
           </label>
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400"
-            aria-hidden="true"
-          />
-          <input
-            id="past-sessions-search"
-            type="search"
-            value={search}
-            onChange={(event) => {
-              setSearch(event.target.value);
-              setPage(1);
-            }}
-            placeholder={t(
-              "provider.eventLibrary.searchPlaceholder",
-              "Search by title or topic",
-            )}
-            className="min-h-11 w-full rounded-full border border-ink-300 bg-white pl-10 pr-4 text-[13px] text-ink-950 placeholder:text-ink-400 focus:border-brand-700 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
-          />
+          <div className="relative w-full min-w-0 sm:max-w-md">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400"
+              aria-hidden="true"
+            />
+            <input
+              id="past-sessions-search"
+              type="search"
+              value={search}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(1);
+              }}
+              placeholder={t(
+                "provider.eventLibrary.searchPlaceholder",
+                "Search by title or topic",
+              )}
+              className="min-h-11 w-full rounded-full border border-ink-300 bg-white pl-10 pr-4 text-[13px] text-ink-950 placeholder:text-ink-400 focus:border-brand-700 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+            />
+          </div>
         </div>
         <div className="flex flex-wrap gap-6">
           <div>

@@ -693,6 +693,11 @@
           "date": "2026-12-16"
         },
         {
+          "kind": "changelog",
+          "ref": "provider-dashboard-action-first-ux",
+          "date": "2026-12-17"
+        },
+        {
           "kind": "adr",
           "ref": "design/0004-provider-finance-ux-review.md",
           "date": "2026-12-17"
@@ -715,6 +720,16 @@
         {
           "kind": "adr",
           "ref": "design/0007-dashboard-orders-ux-review.md",
+          "date": "2026-12-17"
+        },
+        {
+          "kind": "changelog",
+          "ref": "events-dashboard-ux-clarity-and-restore",
+          "date": "2026-12-17"
+        },
+        {
+          "kind": "changelog",
+          "ref": "orders-dashboard-one-truth-role-lenses",
           "date": "2026-12-17"
         }
       ],
@@ -933,6 +948,11 @@
           "kind": "adr",
           "ref": "design/design-adr-guest-homepage.md",
           "date": "2026-12-16"
+        },
+        {
+          "kind": "changelog",
+          "ref": "support-reports-all-actors-ticket-loop",
+          "date": "2026-12-17"
         },
         {
           "kind": "adr",

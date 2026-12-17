@@ -204,7 +204,7 @@ const SessionCalendar = ({
   const linkInvalid = Boolean(meetingLink.trim()) && !isHttpUrl(meetingLink);
 
   return (
-    <div className="rounded-xl border border-paper-line bg-paper-subtle p-3 sm:p-4">
+    <div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-ink-900">
           <CalendarDays size={14} strokeWidth={1.5} aria-hidden="true" />
@@ -222,7 +222,7 @@ const SessionCalendar = ({
         {t("service.schedule.hint")}
       </p>
 
-      <div className="mt-3 rounded-lg border border-paper-line bg-white p-2 sm:p-3">
+      <div className="mt-3 rounded-lg bg-white p-2 sm:p-3">
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"
@@ -230,7 +230,7 @@ const SessionCalendar = ({
             aria-label={t("service.schedule.previousMonth")}
             className="flex h-11 w-11 items-center justify-center rounded-full border border-ink-300 bg-white text-ink-600 transition-colors hover:border-brand-600 hover:bg-brand-50 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
           >
-            <ChevronLeft size={16} aria-hidden="true" />
+            <ChevronLeft size={16} aria-hidden="true" className="rtl:rotate-180" />
           </button>
           <p
             aria-live="polite"
@@ -244,7 +244,7 @@ const SessionCalendar = ({
             aria-label={t("service.schedule.nextMonth")}
             className="flex h-11 w-11 items-center justify-center rounded-full border border-ink-300 bg-white text-ink-600 transition-colors hover:border-brand-600 hover:bg-brand-50 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
           >
-            <ChevronRight size={16} aria-hidden="true" />
+            <ChevronRight size={16} aria-hidden="true" className="rtl:rotate-180" />
           </button>
         </div>
 
@@ -313,7 +313,7 @@ const SessionCalendar = ({
       </div>
 
       {normalized.length > 1 && (
-        <div className="mt-3 rounded-lg border border-paper-line bg-white p-3">
+        <div className="mt-3 rounded-lg bg-white p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="m-0 inline-flex items-center gap-1.5 text-[12px] font-medium text-ink-900">
               <Repeat size={13} strokeWidth={1.5} aria-hidden="true" />
@@ -391,7 +391,7 @@ const SessionCalendar = ({
         </div>
       )}
 
-      <div className="mt-3 rounded-lg border border-paper-line bg-white p-3">
+      <div className="mt-3 rounded-lg bg-white p-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="m-0 text-[12px] font-medium text-ink-900">
             {selectedSession

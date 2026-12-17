@@ -1560,11 +1560,11 @@
       "date": "2026-12-17",
       "updatedDate": "2026-12-17",
       "topic": "Act on ADR 0005-report-problem-support-ux-review",
-      "fingerprint": "719f935bca9512f1cdd3",
+      "fingerprint": "d5b27dc49bee971ce1a0",
       "categories": [
         "deployment",
         "design",
-        "quality"
+        "product"
       ],
       "requirements": [
         "Reconcile their work, run the required checks, and",
@@ -1572,7 +1572,7 @@
         "If you cannot complete it, mark it failed with a short reason:",
         "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
       ],
-      "outcome": "Server slice completed with all 11 new e2e tests and the migration runner/admin-console regressions green.",
+      "outcome": "The final clean-room commit (60 files, ADR-only changes + knowledge) is built and focused browser coverage is green (136 passed, including light-mode, report, profile, guide, onboarding, admin docs and provider settings).",
       "userMessages": 1
     },
     {
@@ -1580,11 +1580,10 @@
       "date": "2026-12-17",
       "updatedDate": "2026-12-17",
       "topic": "Act on ADR 0006-notifications-centre-ux-review",
-      "fingerprint": "e41a45dccf3a07d0cfd1",
+      "fingerprint": "3a08c0ea8942950b6539",
       "categories": [
         "deployment",
-        "notifications",
-        "truthfulness"
+        "notifications"
       ],
       "requirements": [
         "Reconcile their work, run the required checks, and",
@@ -1592,7 +1591,7 @@
         "If you cannot complete it, mark it failed with a short reason:",
         "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
       ],
-      "outcome": "The local ADR status and implementation record are updated.",
+      "outcome": "The notification-centre slice is committed (5d48975, 77 files).",
       "userMessages": 1
     },
     {

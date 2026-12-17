@@ -3330,8 +3330,9 @@ export async function installApiMocks(page, options = {}) {
       const isProviderHosted = (item) => Boolean(item.host && item.host.id);
       const isPastActive = (item) =>
         item.status === "active" &&
-        item.eventDate &&
-        String(item.eventDate).slice(0, 10) < today;
+        ((item.eventDate && String(item.eventDate).slice(0, 10) < today) ||
+          (item.registrationDeadline &&
+            String(item.registrationDeadline).slice(0, 10) < today));
       const isMissingRecording = (item) =>
         item.status === "completed" && !item.recordingUrl;
       const isOpenForRegistration = (item) =>
@@ -3491,8 +3492,10 @@ export async function installApiMocks(page, options = {}) {
         rows = rows.filter(
           (item) =>
             (item.status === "active" &&
-              item.eventDate &&
-              String(item.eventDate).slice(0, 10) < today) ||
+              ((item.eventDate &&
+                String(item.eventDate).slice(0, 10) < today) ||
+                (item.registrationDeadline &&
+                  String(item.registrationDeadline).slice(0, 10) < today))) ||
             (item.status === "completed" && !item.recordingUrl),
         );
       }

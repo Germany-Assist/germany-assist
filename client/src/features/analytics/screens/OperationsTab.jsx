@@ -160,8 +160,11 @@ export default function OperationsTab({ from, to }) {
       value: display(support.resolved),
     },
     {
-      label: t("analytics.operations.avgResponse", "Average response time"),
-      value: display(support.avgResponseHours, "duration"),
+      label: t("analytics.operations.avgResolution", "Average resolution"),
+      value:
+        Number(support.resolved) > 0
+          ? display(support.avgResolutionHours, "duration")
+          : "—",
     },
   ];
 

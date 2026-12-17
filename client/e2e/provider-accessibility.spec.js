@@ -76,6 +76,45 @@ test("provider pages do not nest interactive controls inside links", async ({
   }
 });
 
+test("status tabs collapse to a labelled select on narrow screens", async ({
+  page,
+}) => {
+  await installApiMocks(page, { role: "provider" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/dashboard/orders");
+  await expect(page.locator("h1").first()).toBeVisible();
+
+  const statusSelect = page.locator(
+    '.ga-portal-content select:has(option[value="needs_action"])',
+  );
+  await expect(statusSelect).toBeVisible();
+  await expect(statusSelect).toHaveAttribute(
+    "aria-label",
+    /search orders|filter orders/i,
+  );
+  await expect(page.locator(".ga-status-tabs")).toHaveCount(0);
+  const box = await statusSelect.boundingBox();
+  expect(box.height).toBeGreaterThanOrEqual(43.5);
+  await statusSelect.focus();
+  const focusRing = await statusSelect.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return { shadow: style.boxShadow, outline: style.outlineStyle };
+  });
+  expect(
+    focusRing.shadow !== "none" || focusRing.outline !== "none",
+  ).toBe(true);
+
+  await statusSelect.selectOption("in_progress");
+  await expect(statusSelect).toHaveValue("in_progress");
+
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/dashboard/orders");
+  await expect(page.locator(".ga-status-tabs .ga-tab").first()).toBeVisible();
+  await expect(
+    page.locator('.ga-portal-content select:has(option[value="needs_action"])'),
+  ).toHaveCount(0);
+});
+
 test("delivery dialog cannot be dismissed while submission is pending", async ({
   page,
 }) => {

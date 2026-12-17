@@ -30,7 +30,7 @@ test("dashboard shows the full action-needed queue and removes duplicate panels"
   for (let i = 0; i < 7; i += 1) {
     await expect(page.getByText(`Action order ${i} with a long descriptive title`)).toBeVisible();
   }
-  await expect(page.getByText(/7 orders need attention/i)).toBeVisible();
+  await expect(page.getByText(/orders needing attention: 7/i)).toBeVisible();
   const eventsCard = page.locator(".ga-card").filter({ has: page.getByRole("heading", { name: /^events$/i }) });
   await expect(eventsCard.getByText(/disputes under review/i)).toHaveCount(0);
   await expect(page.getByText(/open disputes under review: 2/i)).toBeVisible();

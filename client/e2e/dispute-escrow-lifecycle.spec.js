@@ -230,7 +230,8 @@ test("provider cancelling an active order requires a reason, and an open dispute
   });
 
   await page.goto("/dashboard/orders/ord_1");
-  await page.getByRole("button", { name: /^cancel order$/i }).click();
+  await page.getByRole("button", { name: /more actions #ord_1/i }).click();
+  await page.getByRole("menuitem", { name: /^cancel order$/i }).click();
   const dialog = page.getByRole("dialog", { name: /cancel this order\?/i });
   await dialog.getByRole("button", { name: /cancel order and refund/i }).click();
   await expect(dialog.getByRole("alert")).toContainText(/add a short reason/i);

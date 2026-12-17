@@ -16,6 +16,7 @@ import {
   Clock,
   Ban,
   XCircle,
+  MoreHorizontal,
 } from "lucide-react";
 import {
   acceptProviderOrder,
@@ -79,7 +80,7 @@ function statusMeta(order) {
     case "refunded":
       return { labelKey: "provider.status.refunded", tone: "red" };
     default:
-      return { labelKey: order?.status || "—", tone: "gray" };
+      return { labelKey: "provider.status.unknown", tone: "gray" };
   }
 }
 
@@ -183,10 +184,30 @@ export default function OrderDetail() {
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState("");
   const [cancelError, setCancelError] = useState("");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuAlign, setMenuAlign] = useState("right");
   const loadRequestRef = useRef(0);
+  const menuRef = useRef(null);
   const now = useDeadlineNow(
     order?.status === "pending_acceptance" || order?.status === "active",
   );
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onPointer = (event) => {
+      if (event.target.closest?.('[role="menu"]')) return;
+      if (!menuRef.current?.contains(event.target)) setMenuOpen(false);
+    };
+    const onKey = (event) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
 
   const load = useCallback(async () => {
     const requestId = ++loadRequestRef.current;
@@ -351,7 +372,7 @@ export default function OrderDetail() {
           <Button variant="secondary" icon={RefreshCw} onClick={load}>
             {t("common.retry")}
           </Button>
-          <Button to="/dashboard/orders" variant="secondary" icon={ArrowLeft}>
+          <Button to="/dashboard/orders" variant="secondary" icon={RtlArrowLeft}>
               {t("provider.orderDetail.backToOrders")}
             </Button>
         </div>
@@ -369,7 +390,7 @@ export default function OrderDetail() {
             title={t("provider.orderDetail.notFoundHeading")}
             text={t("provider.orderDetail.notFoundText", { orderId })}
             action={
-              <Button to="/dashboard/orders" variant="secondary" icon={ArrowLeft}>
+              <Button to="/dashboard/orders" variant="secondary" icon={RtlArrowLeft}>
                   {t("provider.orderDetail.backToOrders")}
                 </Button>
             }
@@ -399,6 +420,33 @@ export default function OrderDetail() {
   );
   const canCancelProactively =
     order.status === "active" && !cancellationRequested && !hasOpenDispute;
+  const menuItems = [];
+  if (canAccept) {
+    menuItems.push({
+      key: "decline",
+      label: t("provider.orders.decline", "Decline"),
+      icon: XCircle,
+      onClick: () => {
+        setMenuOpen(false);
+        setDeclineOpen(true);
+        setDeclineReason("");
+        setDeclineError("");
+      },
+    });
+  }
+  if (canCancelProactively) {
+    menuItems.push({
+      key: "cancel",
+      label: t("provider.orders.cancelOrder", "Cancel order"),
+      icon: Ban,
+      onClick: () => {
+        setMenuOpen(false);
+        setCancelOpen(true);
+        setCancelReason("");
+        setCancelError("");
+      },
+    });
+  }
   const schedule = summarizeSessions(order?.sessions || []);
   const scheduledSessions = [...schedule.sessions].sort(
     (a, b) =>
@@ -414,53 +462,126 @@ export default function OrderDetail() {
         subtitle={order.serviceTitle || t("provider.topbar.orderDetails")}
         actions={
           <>
-            {canAccept && (
-              <>
-                <Button
-                  variant="primary"
-                  icon={Check}
-                  loading={accepting}
-                  onClick={acceptOrder}
-                >
-                  {t("provider.orders.accept", "Accept order")}
-                </Button>
-                <Button
-                  variant="secondary"
-                  icon={XCircle}
-                  onClick={() => {
-                    setDeclineOpen(true);
-                    setDeclineReason("");
-                    setDeclineError("");
-                  }}
-                >
-                  {t("provider.orders.decline", "Decline")}
-                </Button>
-              </>
-            )}
-            {canCancelProactively && (
-              <Button
-                variant="secondary"
-                icon={Ban}
-                onClick={() => {
-                  setCancelOpen(true);
-                  setCancelReason("");
-                  setCancelError("");
-                }}
-              >
-                {t("provider.orders.cancelOrder", "Cancel order")}
-              </Button>
-            )}
             {order.serviceType === "timeline" && order.serviceId && (
               <Button to={`/dashboard/services/${order.serviceId}/timelines/${order.relatedId}`} variant="secondary" icon={CalendarDays}>
                   {t("provider.timeline.title")}
                 </Button>
             )}
-            <Button to="/dashboard/orders" variant="secondary" icon={ArrowLeft}>
+            <Button to="/dashboard/orders" variant="secondary" icon={RtlArrowLeft}>
                 {t("common.back")}
               </Button>
             <Button variant="secondary" icon={RefreshCw} onClick={load}>
               {t("provider.common.refresh")}
             </Button>
+            {menuItems.length > 0 && (
+              <div
+                ref={menuRef}
+                style={{ position: "relative", display: "inline-flex" }}
+              >
+                <button
+                  type="button"
+                  aria-label={`${t("provider.orders.moreActions", "More actions")} #${order.orderId}`}
+                  aria-haspopup="menu"
+                  aria-expanded={menuOpen}
+                  onClick={(event) => {
+                    const rect = event.currentTarget.getBoundingClientRect();
+                    setMenuAlign(
+                      rect.left + rect.width / 2 < window.innerWidth / 2
+                        ? "left"
+                        : "right",
+                    );
+                    setMenuOpen((open) => !open);
+                  }}
+                  className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                  style={{
+                    width: "44px",
+                    height: "44px",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    borderRadius: "999px",
+                    border: "1px solid rgb(var(--ink-300))",
+                    background: C.white,
+                    color: C.muted,
+                    cursor: "pointer",
+                  }}
+                >
+                  <MoreHorizontal size={18} aria-hidden="true" />
+                </button>
+                {menuOpen && (
+                  <div
+                    role="menu"
+                    aria-label={t("provider.orders.moreActions", "More actions")}
+                    style={{
+                      position: "absolute",
+                      top: "100%",
+                      left: menuAlign === "left" ? 0 : "auto",
+                      right: menuAlign === "right" ? 0 : "auto",
+                      marginTop: "4px",
+                      minWidth: "190px",
+                      padding: "4px",
+                      borderRadius: "10px",
+                      border: `1px solid ${C.border}`,
+                      background: C.white,
+                      boxShadow: "0 10px 28px rgb(4 18 12 / 0.16)",
+                      zIndex: 30,
+                      display: "grid",
+                      gap: "2px",
+                    }}
+                  >
+                    {menuItems.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <button
+                          key={item.key}
+                          type="button"
+                          role="menuitem"
+                          onClick={item.onClick}
+                          className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "8px",
+                            minHeight: "44px",
+                            padding: "8px 10px",
+                            border: "none",
+                            borderRadius: "8px",
+                            background: "transparent",
+                            color: C.red,
+                            fontSize: "13px",
+                            fontWeight: 600,
+                            textAlign: "start",
+                            cursor: "pointer",
+                          }}
+                        >
+                          <Icon size={15} aria-hidden="true" />
+                          {item.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+            {canDeliver && (
+              <Button
+                variant="primary"
+                icon={PackageCheck}
+                onClick={() => setDeliverOpen(true)}
+              >
+                {t("provider.orderDetail.deliverOrder")}
+              </Button>
+            )}
+            {canAccept && (
+              <Button
+                variant="primary"
+                icon={Check}
+                loading={accepting}
+                onClick={acceptOrder}
+              >
+                {t("provider.orders.accept", "Accept order")}
+              </Button>
+            )}
           </>
         }
       />
@@ -562,7 +683,7 @@ export default function OrderDetail() {
         </div>
       )}
 
-      {order.dueAt && !["cancelled", "refunded", "completed"].includes(order.status) && (
+      {order.status === "active" && order.dueAt && (
         <div
           role="status"
           style={{
@@ -659,7 +780,7 @@ export default function OrderDetail() {
                   value={formatDateTime(order.acceptedAt)}
                 />
               )}
-              {order.dueAt && (
+              {order.status === "active" && order.dueAt && (
                 <DetailRow
                   icon={Clock}
                   label={t(
@@ -771,11 +892,6 @@ export default function OrderDetail() {
                 <Button to={chatHref} variant="secondary" icon={MessageSquare}>
                     {t("provider.orderDetail.messageClient")}
                   </Button>
-                {canDeliver && (
-                  <Button variant="success" onClick={() => setDeliverOpen(true)}>
-                    {t("provider.orderDetail.deliverOrder")}
-                  </Button>
-                )}
               </div>
             </div>
           </Card>
@@ -787,11 +903,6 @@ export default function OrderDetail() {
             <div style={{ padding: "14px 16px", display: "grid", gap: "9px", fontSize: "12px", color: C.muted, lineHeight: 1.55 }}>
               <div>
                 {t("provider.orderDetail.escrowText")}
-              </div>
-              <div>
-                {t("provider.orderDetail.deliveryStatus", {
-                  status: t(meta.labelKey),
-                })}
               </div>
             </div>
           </Card>
@@ -1043,6 +1154,10 @@ export default function OrderDetail() {
       </Modal>
     </div>
   );
+}
+
+function RtlArrowLeft(props) {
+  return <ArrowLeft {...props} className="rtl:rotate-180" />;
 }
 
 function DetailRow({ icon, label, value }) {

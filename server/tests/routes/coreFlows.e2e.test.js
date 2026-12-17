@@ -1572,7 +1572,9 @@ describe("E2E: admin order routes", () => {
       .get(`/api/order/admin/${hashIdUtil.hashIdEncode(order.id)}`)
       .set("Authorization", `Bearer ${admin.token}`);
     assert.equal(detail.status, 200);
-    assert.equal(detail.body.id, order.id);
+    assert.equal(detail.body.orderId, hashIdUtil.hashIdEncode(order.id));
+    assert.equal(detail.body.status, order.status);
+    assert.ok(detail.body.provider);
   });
 });
 

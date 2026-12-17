@@ -220,7 +220,7 @@ const StepDetails = ({
     <div className="space-y-8">
       <div>
         <p className="eyebrow">{t("service.create.details.eyebrow")}</p>
-        <h2 className="mt-3 text-2xl font-medium leading-tight tracking-[-0.02em] text-ink-950">
+        <h2 className="mt-3 text-lg font-semibold leading-snug tracking-[-0.01em] text-ink-950">
           {isService
             ? t("service.create.details.serviceTitle")
             : t("service.create.details.courseTitle")}
@@ -352,7 +352,7 @@ const StepDetails = ({
               </p>
               <Link
                 to="/dashboard/verification"
-                className="mt-2 inline-flex font-medium underline decoration-amber-400 underline-offset-4 hover:decoration-amber-900"
+                className="mt-2 inline-flex min-h-11 items-center font-medium underline decoration-amber-400 underline-offset-4 hover:decoration-amber-900"
               >
                 {t("provider.onboarding.blocked.openVerification")}
               </Link>
@@ -515,7 +515,7 @@ const StepDetails = ({
           aria-label={t("common.back")}
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-ink-300 bg-white text-ink-600 transition-colors hover:border-brand-600 hover:text-ink-950"
         >
-          <ChevronLeft size={18} aria-hidden="true" />
+          <ChevronLeft size={18} aria-hidden="true" className="rtl:rotate-180" />
         </button>
         <button
           type="button"
@@ -523,7 +523,7 @@ const StepDetails = ({
           className="btn-primary flex-1"
         >
           {t("service.create.details.next")}
-          <ChevronRight size={16} aria-hidden="true" />
+          <ChevronRight size={16} aria-hidden="true" className="rtl:rotate-180" />
         </button>
       </div>
     </div>

@@ -13,6 +13,10 @@ export const SUPPORT_REPORT_RECIPIENTS =
     ? configuredRecipients
     : DEFAULT_REPORT_RECIPIENTS;
 
+export const SUPPORT_CONTACT_EMAIL =
+  (process.env.SUPPORT_CONTACT_EMAIL || "").trim() ||
+  "support@germany-assist.com";
+
 export const SUPPORT_REPORT_CATEGORIES = {
   account: "Account or login",
   payment: "Payment or payout",
@@ -23,6 +27,7 @@ export const SUPPORT_REPORT_CATEGORIES = {
 };
 
 export default {
+  contactEmail: SUPPORT_CONTACT_EMAIL,
   recipients: SUPPORT_REPORT_RECIPIENTS,
   categories: SUPPORT_REPORT_CATEGORIES,
 };

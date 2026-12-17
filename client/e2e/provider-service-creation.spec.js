@@ -266,6 +266,112 @@ test("provider wizard blocks continue on missing or duplicate package names", as
   ).toBeVisible();
 });
 
+test("new service wizard keeps the page h1 dominant and one card frame level", async ({
+  page,
+}) => {
+  await installApiMocks(page, { role: "provider" });
+  await mockProviderCreationPrerequisites(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/dashboard/services/new");
+
+  await expect(page.locator("h1")).toHaveCount(1);
+  await expect(page.locator("h1").first()).toBeVisible();
+  await expect(page.getByText(/listing type/i).first()).toBeVisible();
+  await expect(page.getByText(/creating new service/i).first()).toBeVisible();
+  await expect(page.getByText(/live preview/i).first()).toBeVisible();
+
+  const metrics = await page.evaluate(() => {
+    const h1 = document.querySelector("h1");
+    const h2 = document.querySelector("h2");
+    const h1Size = h1 ? parseFloat(getComputedStyle(h1).fontSize) : 0;
+    const h2Size = h2 ? parseFloat(getComputedStyle(h2).fontSize) : 0;
+    const isFrame = (el) => {
+      const style = getComputedStyle(el);
+      const width = parseFloat(style.borderTopWidth) || 0;
+      return (
+        width > 0 &&
+        style.borderTopStyle !== "none" &&
+        el.getBoundingClientRect().width > 280
+      );
+    };
+    let frames = 0;
+    let node = h2?.parentElement || null;
+    while (node) {
+      if (isFrame(node)) frames += 1;
+      node = node.parentElement;
+    }
+    const mains = [...document.querySelectorAll("main")];
+    const scope = mains[mains.length - 1] || document.body;
+    const shortTargets = [
+      ...scope.querySelectorAll("button, a[href], select, summary"),
+    ]
+      .filter((el) => {
+        if (el.closest("[hidden]") || el.closest("[aria-hidden='true']")) {
+          return false;
+        }
+        const style = getComputedStyle(el);
+        if (style.display === "none" || style.visibility === "hidden") {
+          return false;
+        }
+        const rect = el.getBoundingClientRect();
+        return rect.width > 0 && rect.height > 0;
+      })
+      .map((el) => ({
+        label: (el.getAttribute("aria-label") || el.innerText || "")
+          .trim()
+          .slice(0, 40),
+        height: Math.round(el.getBoundingClientRect().height),
+      }))
+      .filter((item) => item.height < 43.5);
+    return { h1Size, h2Size, frames, shortTargets };
+  });
+
+  expect(metrics.h1Size).toBeGreaterThanOrEqual(metrics.h2Size);
+  expect(metrics.frames).toBeLessThanOrEqual(1);
+  expect(metrics.shortTargets).toEqual([]);
+
+  // Step 2 keeps the same hierarchy and flattened frame level.
+  await page.getByRole("button", { name: /^service/i }).first().click();
+  await page.getByRole("button", { name: /^continue/i }).first().click();
+  await expect(page.locator("#listing-title")).toBeVisible();
+  const stepTwo = await page.evaluate(() => {
+    const h1Size = parseFloat(
+      getComputedStyle(document.querySelector("h1")).fontSize,
+    );
+    const h2Size = parseFloat(
+      getComputedStyle(document.querySelector("h2")).fontSize,
+    );
+    return { h1Size, h2Size };
+  });
+  expect(stepTwo.h1Size).toBeGreaterThanOrEqual(stepTwo.h2Size);
+});
+
+test("new service wizard fits 320px on the first two steps", async ({
+  page,
+}) => {
+  await installApiMocks(page, { role: "provider" });
+  await mockProviderCreationPrerequisites(page);
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/dashboard/services/new");
+
+  const overflow = () =>
+    page.evaluate(() => {
+      const root = document.documentElement;
+      return (
+        Math.max(root.scrollWidth, document.body.scrollWidth) -
+        window.innerWidth
+      );
+    });
+
+  await expect(page.locator("h1").first()).toBeVisible();
+  expect(await overflow()).toBeLessThanOrEqual(1);
+
+  await page.getByRole("button", { name: /^service/i }).first().click();
+  await page.getByRole("button", { name: /^continue/i }).first().click();
+  await expect(page.locator("#listing-title")).toBeVisible();
+  expect(await overflow()).toBeLessThanOrEqual(1);
+});
+
 test("service validation errors show inline on review instead of a System Error dialog", async ({
   page,
 }) => {

@@ -204,9 +204,19 @@ test("finance shows the full withdrawal total in the tab count", async ({
   });
 
   await page.goto("/dashboard/finance");
-  await expect(
-    page.getByRole("button", { name: /withdrawals \(25\)/i }),
-  ).toBeVisible();
+  if ((page.viewportSize()?.width ?? 1280) < 640) {
+    const history = page.getByRole("combobox", {
+      name: /transaction history/i,
+    });
+    await expect(history).toBeVisible();
+    await expect(
+      history.locator("option", { hasText: /withdrawals \(25\)/i }),
+    ).toHaveCount(1);
+  } else {
+    await expect(
+      page.getByRole("button", { name: /withdrawals \(25\)/i }),
+    ).toBeVisible();
+  }
 });
 
 test("cohort chats do not offer a single-peer voice call button", async ({

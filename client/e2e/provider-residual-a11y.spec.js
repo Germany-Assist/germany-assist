@@ -26,7 +26,9 @@ test("provider guide navigation has 44px TOC targets and admin docs stay reachab
   await expect(tocLink).toBeVisible();
   const box = await tocLink.boundingBox();
   expect(box.height).toBeGreaterThanOrEqual(44);
-  await expect(page.locator(".tb-title")).toHaveText(/provider operations/i);
+  const topbarTitle = (await page.locator("header .tb-title").innerText()).trim();
+  expect(topbarTitle).not.toMatch(/provider operations/i);
+  await expect(page.locator("header .tb-title")).toBeVisible();
 });
 
 

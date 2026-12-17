@@ -437,7 +437,7 @@ const messages = {
   "service.create.review.requestReviewHint":
     "Reiche deine Leistung bei unserem Team ein. Nach der Freigabe wird sie für Kunden buchbar.",
   "service.create.review.timingHint":
-    "Die Prüfung dauert in der Regel 24–48 Stunden. Du erhältst eine E-Mail, sobald die Leistung online ist.",
+    "Deine Leistung wird zur Prüfung eingereicht. Du wirst benachrichtigt, sobald sie freigegeben ist.",
   "service.create.review.updateStatus": "Status aktualisieren",
   "service.create.review.confirm": "Bestätigen & abschließen",
   "service.create.success.changesSaved": "Änderungen gespeichert",

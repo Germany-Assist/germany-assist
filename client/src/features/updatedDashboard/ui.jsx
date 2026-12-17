@@ -222,14 +222,6 @@ export function timeAgo(value, t) {
 }
 
 export function PageHeader({ title, subtitle, actions }) {
-  useEffect(() => {
-    if (typeof title !== "string" && typeof title !== "number") return;
-    const text = String(title).trim();
-    if (!text) return;
-    window.dispatchEvent(
-      new CustomEvent("ga:topbar-title", { detail: { title: text } }),
-    );
-  }, [title]);
   return (
     <div
       style={{
@@ -268,7 +260,16 @@ export function PageHeader({ title, subtitle, actions }) {
         )}
       </div>
       {actions && (
-        <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+        <div
+          style={{
+            display: "flex",
+            alignItems: "flex-start",
+            gap: "8px",
+            flexWrap: "wrap",
+            minWidth: 0,
+            maxWidth: "100%",
+          }}
+        >
           {actions}
         </div>
       )}
@@ -396,6 +397,7 @@ export function Button({
   children,
   loading = false,
   icon: Icon,
+  iconClassName = "",
   to,
   ...props
 }) {
@@ -404,7 +406,13 @@ export function Button({
       {loading ? (
         <Loader2 size={14} style={{ animation: "spin 1s linear infinite" }} />
       ) : (
-        Icon && <Icon size={14} aria-hidden="true" />
+        Icon && (
+          <Icon
+            size={14}
+            aria-hidden="true"
+            className={iconClassName || undefined}
+          />
+        )
       )}
       {children}
     </>
@@ -582,7 +590,7 @@ export function StatCard({
   );
 }
 
-export function Tabs({ items, value, onChange, ariaLabel }) {
+export function Tabs({ items, value, onChange, ariaLabel = "Tabs" }) {
   return (
     <div
       role="group"
@@ -591,8 +599,7 @@ export function Tabs({ items, value, onChange, ariaLabel }) {
       style={{
         display: "flex",
         gap: "6px",
-        flexWrap: "nowrap",
-        overflowX: "auto",
+        flexWrap: "wrap",
         marginBottom: "14px",
         paddingBottom: "2px",
       }}
@@ -604,7 +611,7 @@ export function Tabs({ items, value, onChange, ariaLabel }) {
           aria-pressed={value === item.value}
           className={`ga-tab ${value === item.value ? "active" : ""}`}
           onClick={() => onChange(item.value)}
-          style={{ flexShrink: 0 }}
+          style={{ flexShrink: 0, maxWidth: "100%" }}
         >
           {item.label}
           {item.count !== undefined ? ` (${item.count})` : ""}
@@ -766,6 +773,9 @@ export function Modal({
   children,
   width = 560,
   preventClose = false,
+  footer,
+  headerExtra,
+  dialogClassName = "",
 }) {
   const t = useT();
   const dialogRef = useRef(null);
@@ -801,7 +811,9 @@ export function Modal({
           aria-modal="true"
           aria-labelledby={title ? titleId : undefined}
           tabIndex={-1}
-          className="ga-card ga-modal-dialog"
+          className={["ga-card ga-modal-dialog", dialogClassName]
+            .filter(Boolean)
+            .join(" ")}
           style={{
             width: "100%",
             maxWidth: `${width}px`,
@@ -822,7 +834,7 @@ export function Modal({
               flexShrink: 0,
             }}
           >
-            <div style={{ flex: 1 }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
               <div
                 id={titleId}
                 style={{
@@ -843,6 +855,18 @@ export function Modal({
                   }}
                 >
                   {subtitle}
+                </div>
+              )}
+              {headerExtra && (
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: "6px",
+                    marginTop: "6px",
+                  }}
+                >
+                  {headerExtra}
                 </div>
               )}
             </div>
@@ -874,6 +898,7 @@ export function Modal({
           >
             {children}
           </div>
+          {footer && <div className="ga-modal-footer">{footer}</div>}
         </div>
       </div>
     </ModalPortal>

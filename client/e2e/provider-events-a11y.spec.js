@@ -35,12 +35,23 @@ test("events hides zero-only stat walls and keeps one filter row", async ({ page
   );
   await page.setViewportSize({ width: 1440, height: 900 });
   await auditProviderPage(page, "/dashboard/events", { heading: /^events$/i });
-  await expect(page.getByText(/^Your events$/i).first()).toBeVisible();
-  await expect(page.getByText(/^Platform events$/i)).toHaveCount(0);
-  await expect(page.getByText(/^Your active events$/i)).toHaveCount(0);
-  await expect(page.getByRole("search", { name: /filter events/i })).toBeVisible();
-  await expect(page.getByRole("button", { name: /^past sessions$/i })).toBeVisible();
-  await expect(page.getByRole("button", { name: /^my events$/i })).toBeVisible();
-  await expect(page.getByRole("button", { name: /^platform$/i })).toBeVisible();
+  await expect(page.getByTestId("events-stats-summary")).toHaveCount(0);
+  await expect(page.locator("strong", { hasText: /^Your events$/i })).toHaveCount(0);
+  await expect(page.locator("strong", { hasText: /^Platform events$/i })).toHaveCount(0);
+  const filter = page.getByRole("search", { name: /filter events/i });
+  await expect(filter).toBeVisible();
+  await expect(filter.getByRole("button", { name: /^events$/i })).toBeVisible();
+  await expect(
+    filter.getByRole("button", { name: /^past sessions$/i }),
+  ).toBeVisible();
+  const hostSelect = filter.getByRole("combobox", { name: /^show$/i });
+  const statusSelect = filter.getByRole("combobox", { name: /^status$/i });
+  await expect(hostSelect).toBeVisible();
+  await expect(statusSelect).toBeVisible();
+  for (const control of [hostSelect, statusSelect]) {
+    const box = await control.boundingBox();
+    expect(box.height).toBeGreaterThanOrEqual(43.5);
+  }
+  await expect(filter.getByRole("button", { name: /^all \(1\)$/i })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /^register for this event$/i })).toBeVisible();
 });

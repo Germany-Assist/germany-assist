@@ -2,6 +2,94 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "orders-dashboard-one-truth-role-lenses",
+      "date": "2026-12-17",
+      "type": "feature",
+      "title": "Orders now tell one truth for clients, providers and admins",
+      "summary": "Client, provider and admin Orders screen each keep their own job — priority queue, action queue and investigation console — while sharing one canonical status vocabulary, server-backed filters, sorting and totals, and a read-only admin order record.",
+      "highlights": [
+        "Clients keep the priority-grouped queue with global group counts across pages, canonical status labels and Message provider alongside View details and Book again on closed orders.",
+        "Providers get five server-counted views (All, Needs action, In progress, Completed, Closed), server-side search, type, sort and pagination kept in the URL, legacy ?status= links shown as a removable status chip, active-only dispute handling and at most three row controls with an accessible More actions menu.",
+        "Provider rows and mobile cards share deadline rules per status (accept countdown, Complete by with Overdue/Due soon for active orders, review end for delivered, none for closed), layout-matched skeletons, busy refetch retention, error-with-retry instead of empty states, and an accessible labelled table scroll region.",
+        "Admins can search by order, service, buyer or provider, filter by canonical status, type and dispute status with URL state, see the provider in a Parties column with a link, and open a read-only order drawer that loads GET /order/admin/:orderId with service, timeline, provider, dispute and payout context.",
+        "The order APIs now return all statuses for the provider All view with matching view counts, active-dispute-only Disputed filtering, server-side sorting before pagination, client group totals for the whole filtered set, and admin provider/search/detail fields while keeping finance stripping and legacy compatibility.",
+        "One shared order status helper owns canonical labels, tones, active-dispute and grouping rules; dead legacy order components and duplicate locale keys were removed and the provider and admin Orders guides were rewritten in EN, DE and AR to match what ships."
+      ],
+      "where": [
+        {
+          "label": "Orders",
+          "to": "/dashboard/orders"
+        },
+        {
+          "label": "Order detail",
+          "to": "/dashboard/orders/:orderId"
+        },
+        {
+          "label": "Provider guide",
+          "to": "/dashboard/guide"
+        },
+        {
+          "label": "Admin documentation",
+          "to": "/dashboard/documentation"
+        }
+      ],
+      "actors": [
+        "client",
+        "service_provider_root",
+        "service_provider_rep",
+        "admin",
+        "super_admin"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Shared order status helper",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/utils/orderStatus.js"
+        },
+        {
+          "label": "Client orders",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/client/ClientOrders.jsx"
+        },
+        {
+          "label": "Provider orders",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/Orders.jsx"
+        },
+        {
+          "label": "Provider order more menu",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/orders/OrderMoreMenu.jsx"
+        },
+        {
+          "label": "Admin orders",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/admin/AdminOrders.jsx"
+        },
+        {
+          "label": "Admin order detail drawer",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/admin/AdminOrderDetailDrawer.jsx"
+        },
+        {
+          "label": "Order repository",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/order/order.repository.js"
+        },
+        {
+          "label": "Order mapper",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/order/order.mapper.js"
+        },
+        {
+          "label": "Order list contract tests",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/tests/routes/orderListContract.e2e.test.js"
+        },
+        {
+          "label": "Orders role review browser suite",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/e2e/orders-role-review.spec.js"
+        }
+      ]
+    },
+    {
       "id": "notifications-centre-role-aware-localized",
       "date": "2026-12-17",
       "type": "feature",
@@ -76,6 +164,318 @@
         },
         {
           "label": "Provider guide",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/documentation/providerDocs.js"
+        }
+      ]
+    },
+    {
+      "id": "events-dashboard-ux-clarity-and-restore",
+      "date": "2026-12-17",
+      "type": "feature",
+      "title": "Events dashboards now show the next session, host oversight and working seat restore",
+      "summary": "Clients see their next session and seat status, providers get labelled filters and truthful lifecycle copy, admins can find provider-hosted and needs-attention events, and the shared event detail sheet works on phones with registration restore.",
+      "highlights": [
+        "Clients get a Next session card, URL-backed Upcoming / My registrations / Past & recordings tabs, registration-aware event cards with Registered, Manage registration and Register again actions, safe cancelled-event titles without dead links, and search with Load more.",
+        "Providers get one labelled filter row (View, Search, Show and Status), a single muted summary line instead of stat strips and a banner, lifecycle labels such as Ended — needs completion, a safe Cancel event confirmation in the More actions menu or detail footer, and truthful read-only copy for platform events.",
+        "Admins get a Host column and filter, host-aware search, truthful Active events / Confirmed seats / Needs attention tiles, Needs attention / Upcoming / Past quick filters, and stacked event cards below tablet width instead of a clipped table.",
+        "The shared detail sheet has Overview, Registrations and Comments tabs with keyboard support, a sticky footer, 44px controls, no nested scroll areas, confirmation-email status and a Restore registration action that reports a full event clearly.",
+        "Create and edit now share one validation and defaults contract, remove the Pricing field, show Recording URL only when editing, and keep Publish/Save actions in a sticky footer.",
+        "Event lists now sort soonest upcoming first and newest past first, and the events API supports host, upcoming/past and needs-attention filters plus host-name search and truthful stats with API and browser coverage.",
+        "Provider and admin guides plus EN/DE/AR copy were updated, and a new Events dashboard review browser suite covers all roles at desktop and mobile widths."
+      ],
+      "where": [
+        {
+          "label": "Events",
+          "to": "/dashboard/events"
+        },
+        {
+          "label": "Provider guide",
+          "to": "/dashboard/guide"
+        },
+        {
+          "label": "Admin documentation",
+          "to": "/dashboard/documentation"
+        }
+      ],
+      "actors": [
+        "client",
+        "service_provider_root",
+        "service_provider_rep",
+        "admin",
+        "super_admin"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Client events",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/client/ClientEvents.jsx"
+        },
+        {
+          "label": "Provider events",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/MyEvents.jsx"
+        },
+        {
+          "label": "Admin events",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/admin/AdminEvents.jsx"
+        },
+        {
+          "label": "Shared event detail sheet",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/events/EventDetailModal.jsx"
+        },
+        {
+          "label": "Event registrations panel",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/events/EventRegistrationsPanel.jsx"
+        },
+        {
+          "label": "Event form fields",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/events/EventFormFields.jsx"
+        },
+        {
+          "label": "Event services",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/events/event.services.js"
+        },
+        {
+          "label": "Events dashboard review suite",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/e2e/events-dashboard-review.spec.js"
+        }
+      ]
+    },
+    {
+      "id": "support-reports-all-actors-ticket-loop",
+      "date": "2026-12-17",
+      "type": "feature",
+      "title": "Support reports now give every role a reference, history and an admin queue",
+      "summary": "Clients, service providers, admins and super admins can report a problem from their own dashboard, get a saved ticket with a reference number, and follow its status; admins can triage, note and resolve reports in a new Support reports queue.",
+      "highlights": [
+        "Admins and super admins now reach Report a problem inside their dashboard, and the provider Settings report tab was removed and redirects to the single Report a problem page.",
+        "Reports capture the page the reporter came from, an optional related order or service from their own records, and technical diagnostics shown before sending; abuse reports show emergency guidance and are flagged for operations.",
+        "Every report is stored before email delivery with a unique SR-YYYY-XXXXXX reference, a localized acknowledgement email, and truthful status states Received, In review and Resolved.",
+        "The report form now has required topic choice, field-level errors linked to inputs, character counters, saved drafts, a focused accessible confirmation panel, one support email line and a readable 720px layout in light, dark, RTL and 320px.",
+        "Admins and super admins get a Support reports queue with status filters, counts, topic filter, search, pagination, report detail, internal notes, status transitions and a prefilled Reply by email link.",
+        "Support intake is rate limited per account and IP, email failures no longer lose reports, API errors no longer expose internal recipient addresses, and super-admin support analytics now report real ticket counts and resolution time.",
+        "Provider and admin guides were updated to match the real labels, context, reference and history behavior, and the acknowledgements and errors follow the reporter's language."
+      ],
+      "where": [
+        {
+          "label": "Report a problem",
+          "to": "/dashboard/report"
+        },
+        {
+          "label": "Support reports",
+          "to": "/dashboard/support-reports"
+        },
+        {
+          "label": "Profile",
+          "to": "/dashboard/profile"
+        },
+        {
+          "label": "Getting started",
+          "to": "/dashboard/getting-started"
+        },
+        {
+          "label": "Provider guide",
+          "to": "/dashboard/guide"
+        },
+        {
+          "label": "Admin documentation",
+          "to": "/dashboard/documentation"
+        }
+      ],
+      "actors": [
+        "client",
+        "service_provider_root",
+        "service_provider_rep",
+        "admin",
+        "super_admin"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Support report page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/support/ReportProblem.jsx"
+        },
+        {
+          "label": "Provider support report page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/support/ProviderReportProblem.jsx"
+        },
+        {
+          "label": "Shared report hook",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/support/useReportProblem.js"
+        },
+        {
+          "label": "Admin support reports queue",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/admin/AdminSupportReports.jsx"
+        },
+        {
+          "label": "Admin support report detail",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/admin/AdminSupportReportDetail.jsx"
+        },
+        {
+          "label": "Support routes",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/config/routesConfig.js"
+        },
+        {
+          "label": "Support service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/support/support.service.js"
+        },
+        {
+          "label": "Support report model",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/database/models/supportReport.model.js"
+        },
+        {
+          "label": "Support report migration",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/database/migrations/versions/0014_support_reports.js"
+        },
+        {
+          "label": "Support acknowledgement email",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/services/email/templates/supportAcknowledgementTemplate.js"
+        },
+        {
+          "label": "Support report copy",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/i18n/locales/en/support.js"
+        },
+        {
+          "label": "Provider guide structure",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/documentation/providerDocs.js"
+        },
+        {
+          "label": "Admin guide structure",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/documentation/adminDocs.js"
+        },
+        {
+          "label": "Report problem browser tests",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/e2e/report-problem.spec.js"
+        },
+        {
+          "label": "Support report API tests",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/tests/routes/supportReports.e2e.test.js"
+        }
+      ]
+    },
+    {
+      "id": "provider-dashboard-action-first-ux",
+      "date": "2026-12-17",
+      "type": "improvement",
+      "title": "Provider dashboard puts orders that need action first and shows truthful money",
+      "summary": "Service providers now land on their action-needed orders instead of passive statistics, see one page title, keep the active sidebar item in view, and get type-aware service wording and honest financial figures.",
+      "highlights": [
+        "The provider dashboard orders the setup card, Action needed queue, compact metrics, services and events; each queue row explains why it needs action and the empty state says all caught up.",
+        "The top bar shows the provider or organisation identity instead of repeating the page heading, the sidebar auto-scrolls the active row into view with a visible scrollbar, and the duplicate guide row is gone.",
+        "One-time services use bookings and clients while courses keep enrolments and students; the new service wizard has one dominant heading and flatter panels.",
+        "Finance shows no net amount for cancelled or refunded orders, labels pending net as an estimate, removes the duplicate Other states footer, and keeps header controls at 44px.",
+        "Orders hide completion deadlines once delivered or closed, order detail puts Deliver or Accept in the header and moves Cancel or Decline into a confirmed danger menu, and dispute order statuses are localised.",
+        "Events use one labelled filter row with compact stats and an overflow cancel action, Messages searches conversations and never auto-marks unread threads, Getting started has a proper heading order, and profile/verification/settings copy matches the approved state and server password rules.",
+        "Removed invented support and withdrawal response times, sentence-cased provider labels, fixed plural counts and German terminology, fixed RTL arrows, and broadened the 44px target audit to standalone links."
+      ],
+      "where": [
+        {
+          "label": "Dashboard",
+          "to": "/dashboard"
+        },
+        {
+          "label": "Orders",
+          "to": "/dashboard/orders"
+        },
+        {
+          "label": "Finance",
+          "to": "/dashboard/finance"
+        },
+        {
+          "label": "My services",
+          "to": "/dashboard/services"
+        },
+        {
+          "label": "Events",
+          "to": "/dashboard/events"
+        },
+        {
+          "label": "Verification centre",
+          "to": "/dashboard/verification"
+        },
+        {
+          "label": "Profile",
+          "to": "/dashboard/profile"
+        },
+        {
+          "label": "Settings",
+          "to": "/dashboard/settings"
+        },
+        {
+          "label": "Report a problem",
+          "to": "/dashboard/report"
+        }
+      ],
+      "actors": [
+        "service_provider_root",
+        "service_provider_rep"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Provider dashboard",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/Dashboard.jsx"
+        },
+        {
+          "label": "Dashboard shell and controls",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/providerControls.jsx"
+        },
+        {
+          "label": "Top bar",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/UpdatedDashboardTopbar.jsx"
+        },
+        {
+          "label": "Sidebar navigation",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/dashboard-shell/DashboardSidebar.jsx"
+        },
+        {
+          "label": "Service workspace",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/ServiceWorkspace.jsx"
+        },
+        {
+          "label": "Finance",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/Finance.jsx"
+        },
+        {
+          "label": "Payout aggregation",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/payouts/payout.services.js"
+        },
+        {
+          "label": "Order detail",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/OrderDetail.jsx"
+        },
+        {
+          "label": "Disputes",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/Disputes.jsx"
+        },
+        {
+          "label": "Events",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/MyEvents.jsx"
+        },
+        {
+          "label": "Messages",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/Messages.jsx"
+        },
+        {
+          "label": "English provider copy",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/i18n/locales/en/provider.js"
+        },
+        {
+          "label": "Provider guide structure",
           "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/documentation/providerDocs.js"
         }
       ]

@@ -70,11 +70,11 @@ test("provider messages uses a single-panel flow on mobile", async ({ page }) =>
     page.getByRole("button", { name: /back to conversations/i }),
   ).toBeVisible();
   await expect(page.getByPlaceholder(/write a message/i)).toBeVisible();
-  await expect(page.getByPlaceholder(/search clients/i)).toBeHidden();
+  await expect(page.getByPlaceholder(/search conversations/i)).toBeHidden();
   await expectNoHorizontalScroll(page);
 
   await page.getByRole("button", { name: /back to conversations/i }).click();
-  await expect(page.getByPlaceholder(/search clients/i)).toBeVisible();
+  await expect(page.getByPlaceholder(/search conversations/i)).toBeVisible();
 });
 
 test("provider can create and archive a course timeline", async ({ page }) => {
@@ -242,7 +242,8 @@ test("event ownership hides invalid edit actions and allows status/field updates
   await expect(page.getByText("Blue Card Q&A")).toBeVisible();
   await expect(page.getByText("Provider Career Clinic")).toBeVisible();
   await expect(page.getByRole("button", { name: /^edit$/i })).toHaveCount(1);
-  await expect(page.getByRole("button", { name: /cancel event/i })).toHaveCount(1);
+  await expect(page.getByRole("button", { name: /^cancel event$/i })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^more actions:/i })).toHaveCount(1);
 
   await page.getByRole("button", { name: /^edit$/i }).click();
   const editDialog = page.getByRole("dialog");
@@ -265,17 +266,17 @@ test("event ownership hides invalid edit actions and allows status/field updates
     thumbnail: null,
   });
 
-  await expect(
-    page.getByRole("button", { name: /cancel event/i }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: /cancel event/i }).click();
+  await page.getByRole("button", { name: /^more actions:/i }).click();
+  const cancelItem = page.getByRole("menuitem", { name: /^cancel event$/i });
+  await expect(cancelItem).toBeVisible();
+  await cancelItem.click();
   const statusDialog = page.getByRole("dialog");
   const statusRequest = page.waitForRequest(
     (request) =>
       request.url().endsWith("/events/provider/evt_own/status") &&
       request.method() === "PATCH",
   );
-  await statusDialog.getByRole("button", { name: /^confirm$/i }).click();
+  await statusDialog.getByRole("button", { name: /^cancel event$/i }).click();
   const status = await statusRequest;
   expect(status.postDataJSON()).toEqual({ action: "cancel" });
 });

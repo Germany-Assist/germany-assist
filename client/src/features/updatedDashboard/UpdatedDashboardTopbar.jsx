@@ -1,78 +1,29 @@
-import React, { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import React from "react";
+import { useNavigate } from "react-router-dom";
 import { Bell, Menu } from "lucide-react";
 import { useNotifications } from "../../contexts/NotificationContext";
+import { useProfile } from "../../contexts/ProfileContext";
 import AccountMenu from "../../components/ui/AccountMenu";
 import { useT } from "../../i18n";
-
-const pageTitles = {
-  "/dashboard": "nav.dashboard",
-  "/dashboard/getting-started": "provider.onboarding.title",
-  "/dashboard/messages": "home.messages",
-  "/dashboard/notifications": "provider.nav.notifications",
-  "/dashboard/orders": "home.orders",
-  "/dashboard/services": "provider.myServices.title",
-  "/dashboard/events": "home.events",
-  "/dashboard/team": "provider.nav.team",
-  "/dashboard/finance": "home.finance",
-  "/dashboard/disputes": "provider.nav.disputes",
-  "/dashboard/profile": "provider.nav.profile",
-  "/dashboard/verification": "provider.nav.verificationCentre",
-  "/dashboard/settings": "provider.nav.settings",
-  "/dashboard/guide": "provider.nav.guide",
-  "/dashboard/report": "provider.nav.reportProblem",
-};
-
-function localizedPageTitle(pathname, t) {
-  if (pageTitles[pathname]) return t(pageTitles[pathname]);
-  if (pathname.startsWith("/dashboard/orders/")) {
-    const raw = pathname.split("/")[3] || "";
-    let orderId = raw;
-    try {
-      orderId = decodeURIComponent(raw);
-    } catch {
-      orderId = raw;
-    }
-    return t("provider.orderDetail.title", { orderId }, `Order #${orderId}`);
-  }
-  if (pathname.includes("/timelines/")) return t("provider.timeline.title");
-  if (pathname.endsWith("/timelines")) return t("provider.timeline.allTitle");
-  if (pathname.endsWith("/edit")) return t("provider.topbar.editService");
-  if (pathname.endsWith("/services/new")) return t("provider.topbar.newService");
-  if (/^\/dashboard\/services\/[^/]+$/.test(pathname))
-    return t("provider.myServices.title");
-  return t("nav.dashboard");
-}
+import { profileDisplayName } from "./ui";
 
 export default function UpdatedDashboardTopbar({
   onToggleSidebar,
   sidebarOpen,
   menuButtonRef,
 }) {
-  const location = useLocation();
   const navigate = useNavigate();
   const { unreadCount } = useNotifications();
+  const { profile } = useProfile();
   const t = useT();
-  const [pageOverride, setPageOverride] = useState(null);
 
-  useEffect(() => {
-    setPageOverride(null);
-  }, [location.pathname]);
-
-  useEffect(() => {
-    const onTitle = (event) => {
-      const title = String(event?.detail?.title || "").trim();
-      if (!title) return;
-      setPageOverride({ pathname: location.pathname, title });
-    };
-    window.addEventListener("ga:topbar-title", onTitle);
-    return () => window.removeEventListener("ga:topbar-title", onTitle);
-  }, [location.pathname]);
-
+  // The topbar gives context, not a second page title (ADR-DESIGN-PROVIDER-
+  // DASHBOARD-02 D2). The page content owns the single H1.
+  const providerName = String(
+    profile?.providerAccess?.provider?.name || "",
+  ).trim();
   const topbarTitle =
-    pageOverride?.pathname === location.pathname
-      ? pageOverride.title
-      : localizedPageTitle(location.pathname, t);
+    providerName || profileDisplayName(profile) || t("provider.portal.title");
 
   const iconButton = {
     width: "44px",

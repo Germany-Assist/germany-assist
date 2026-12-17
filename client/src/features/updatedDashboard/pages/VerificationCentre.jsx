@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
+  ArrowRight,
   CheckCircle2,
   Clock,
   FileText,
@@ -812,13 +813,22 @@ export default function VerificationCentre() {
 
   const approvedBlocked = blockingRequest?.status === "approved";
   const showForm = typeOptions.length > 0 && !approvedBlocked;
+  const allCurrentApproved =
+    latest.length > 0 &&
+    latest.every((request) => String(request?.status || "") === "approved") &&
+    typeOptions.length === 0;
+  const showStatusSummary =
+    !loading && !error && typeOptions.length === 0;
   const CalloutIcon = onboardingCallout?.icon;
 
   return (
     <div className="ga-page-enter">
       <PageHeader
         title={t("provider.nav.verificationCentre")}
-        subtitle={t("provider.verification.subtitle")}
+        subtitle={t(
+          "provider.verification.subtitle",
+          "Review your verification requests and submit identity or category documents.",
+        )}
       />
 
       {onboardingCallout && (
@@ -963,9 +973,19 @@ export default function VerificationCentre() {
           {requests.length === 0 && (
             <a
               href="#verification-upload"
-              style={{ color: "rgb(var(--c-amber-800))", fontWeight: 600, whiteSpace: "nowrap" }}
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5"
+              style={{
+                color: "rgb(var(--c-amber-800))",
+                fontWeight: 600,
+                whiteSpace: "nowrap",
+              }}
             >
-              {t("provider.verification.uploadNow")}
+              {t("provider.verification.uploadNow", "Upload now")}
+              <ArrowRight
+                size={14}
+                className="rtl:rotate-180"
+                aria-hidden="true"
+              />
             </a>
           )}
         </div>
@@ -977,6 +997,56 @@ export default function VerificationCentre() {
         <>
           {!error && (
             <>
+              {showStatusSummary && (
+                <div
+                  role="status"
+                  style={{
+                    display: "flex",
+                    gap: "10px",
+                    alignItems: "flex-start",
+                    background: allCurrentApproved
+                      ? "rgb(var(--c-emerald-50))"
+                      : "rgb(var(--paper-subtle))",
+                    border: `1px solid ${
+                      allCurrentApproved
+                        ? "rgb(var(--c-emerald-200))"
+                        : C.border
+                    }`,
+                    borderRadius: "10px",
+                    padding: "11px 14px",
+                    marginBottom: "16px",
+                    color: allCurrentApproved ? C.green : C.muted,
+                    fontSize: "13px",
+                    lineHeight: 1.5,
+                  }}
+                >
+                  {allCurrentApproved ? (
+                    <CheckCircle2
+                      size={16}
+                      aria-hidden="true"
+                      style={{ flexShrink: 0, marginTop: "1px" }}
+                    />
+                  ) : (
+                    <Clock
+                      size={16}
+                      aria-hidden="true"
+                      style={{ flexShrink: 0, marginTop: "1px" }}
+                    />
+                  )}
+                  <span>
+                    {allCurrentApproved
+                      ? t(
+                          "provider.verification.approvedSummary",
+                          "This verification is approved and on record. There is nothing to resubmit.",
+                        )
+                      : t(
+                          "provider.verification.noFurtherTypes",
+                          "All available verification types are approved or under review.",
+                        )}
+                  </span>
+                </div>
+              )}
+
               <div
                 className="ga-grid-2"
                 style={{
@@ -1022,10 +1092,14 @@ export default function VerificationCentre() {
                       </Badge>
                     )
                   }
-                  hint={t("provider.verification.credentialsOnRecord", {
-                    count: latestCategoryRequests.length,
-                    requests: categoryRequests.length,
-                  })}
+                  hint={t(
+                    "provider.verification.credentialsOnRecord",
+                    "Credentials on record: {count} · Requests on record: {requests}",
+                    {
+                      count: latestCategoryRequests.length,
+                      requests: categoryRequests.length,
+                    },
+                  )}
                 />
               </div>
 
@@ -1219,95 +1293,29 @@ export default function VerificationCentre() {
             <span>{t("provider.verification.formatsInfo")}</span>
           </div>
 
-          <Card
-            id="verification-upload"
-            tabIndex={-1}
-            style={{ scrollMarginTop: "76px", outline: "none" }}
-          >
-            <CardHeader
-              title={
-                approvedBlocked || typeOptions.length === 0
-                  ? t("provider.verification.requestTitle", "Verification status")
-                  : resubmitTarget
+          {showForm ? (
+            <Card
+              id="verification-upload"
+              tabIndex={-1}
+              style={{ scrollMarginTop: "76px", outline: "none" }}
+            >
+              <CardHeader
+                title={
+                  resubmitTarget
                     ? t("provider.verification.replacementTitle")
                     : t("provider.verification.uploadTitle")
-              }
-              subtitle={t("provider.verification.uploadHint")}
-            />
-            {!showForm ? (
-              <div
-                role="status"
+                }
+                subtitle={t("provider.verification.uploadHint")}
+              />
+              <form
+                onSubmit={submit}
                 style={{
-                  display: "flex",
-                  gap: "10px",
-                  alignItems: "flex-start",
                   padding: "14px 16px",
-                  flexWrap: "wrap",
+                  display: "grid",
+                  gap: "11px",
+                  maxWidth: "560px",
                 }}
               >
-                <CheckCircle2
-                  size={18}
-                  color={C.green}
-                  aria-hidden="true"
-                  style={{ flexShrink: 0, marginTop: "1px" }}
-                />
-                <div style={{ flex: "1 1 260px", minWidth: 0 }}>
-                  <div style={{ fontSize: "13.5px", fontWeight: 700, color: C.text }}>
-                    {approvedBlocked
-                      ? t(
-                          "provider.verification.alreadyApproved",
-                          "This verification is already approved. You do not need to submit it again.",
-                        )
-                      : t(
-                          "provider.verification.noFurtherTypes",
-                          "All available verification types are approved or under review.",
-                        )}
-                  </div>
-                  <p style={{ margin: "4px 0 0", fontSize: "13px", color: C.muted, lineHeight: 1.5 }}>
-                    {t(
-                      "provider.verification.approvedSummary",
-                      "This verification is approved and on record. There is nothing to resubmit.",
-                    )}{" "}
-                    {t(
-                      "provider.verification.nextStep",
-                      "Continue to your requests below.",
-                    )}
-                  </p>
-                  {approvedBlocked && typeOptions.length > 0 && (
-                    <div style={{ marginTop: "10px" }}>
-                      <Button
-                        variant="secondary"
-                        onClick={() => {
-                          setForm({
-                            type: typeOptions[0].value,
-                            relatedId: "",
-                            credentialKey: "",
-                            files: [],
-                          });
-                          setFormError("");
-                          setSuccessMessage("");
-                          setFileKey((value) => value + 1);
-                        }}
-                      >
-                        {t(
-                          "provider.verification.submitAnother",
-                          "Submit another document",
-                        )}
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              </div>
-            ) : (
-            <form
-              onSubmit={submit}
-              style={{
-                padding: "14px 16px",
-                display: "grid",
-                gap: "11px",
-                maxWidth: "560px",
-              }}
-            >
               <ErrorBox>{formError}</ErrorBox>
               {blockingRequest && (
                 <div
@@ -1555,9 +1563,78 @@ export default function VerificationCentre() {
                   {t("provider.verification.clear")}
                 </Button>
               </div>
-            </form>
-            )}
-          </Card>
+              </form>
+            </Card>
+          ) : approvedBlocked && typeOptions.length > 0 ? (
+            <Card
+              id="verification-upload"
+              tabIndex={-1}
+              style={{ scrollMarginTop: "76px", outline: "none" }}
+            >
+              <CardHeader
+                title={t(
+                  "provider.verification.uploadTitle",
+                  "Submit a verification document",
+                )}
+                subtitle={t(
+                  "provider.verification.uploadHint",
+                  "Upload identity or category documents. Your request status updates as soon as the reviewer decides.",
+                )}
+              />
+              <div
+                role="status"
+                style={{
+                  display: "flex",
+                  gap: "10px",
+                  alignItems: "flex-start",
+                  padding: "14px 16px",
+                  flexWrap: "wrap",
+                }}
+              >
+                <CheckCircle2
+                  size={18}
+                  color={C.green}
+                  aria-hidden="true"
+                  style={{ flexShrink: 0, marginTop: "1px" }}
+                />
+                <div style={{ flex: "1 1 260px", minWidth: 0 }}>
+                  <div
+                    style={{
+                      fontSize: "13.5px",
+                      fontWeight: 700,
+                      color: C.text,
+                    }}
+                  >
+                    {t(
+                      "provider.verification.alreadyApproved",
+                      "This verification is already approved. You do not need to submit it again.",
+                    )}
+                  </div>
+                  <div style={{ marginTop: "10px" }}>
+                    <Button
+                      variant="secondary"
+                      onClick={() => {
+                        setForm({
+                          type: typeOptions[0].value,
+                          relatedId: "",
+                          credentialKey: "",
+                          files: [],
+                        });
+                        setFormError("");
+                        setSuccessMessage("");
+                        setFileKey((value) => value + 1);
+                      }}
+                    >
+                      {t(
+                        "provider.verification.submitAnother",
+                        "Submit another document",
+                      )}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </Card>
+          ) : null}
         </>
       )}
     </div>

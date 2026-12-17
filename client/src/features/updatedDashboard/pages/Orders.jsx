@@ -1,20 +1,6 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, Outlet, useMatch, useSearchParams } from "react-router-dom";
-import {
-  Search,
-  ShoppingBag,
-  PackageCheck,
-  MessageSquare,
-  RefreshCw,
-  ExternalLink,
-  Calendar,
-  Check,
-  Clock,
-  Ban,
-  XCircle,
-  MoreHorizontal,
-  ArrowUpDown,
-} from "lucide-react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { Outlet, useMatch, useSearchParams } from "react-router-dom";
+import { Ban, RefreshCw, Search, X } from "lucide-react";
 import { serviceProviderGetAllOrders } from "../../../api/serviceProviderApis";
 import {
   acceptProviderOrder,
@@ -25,66 +11,88 @@ import {
   startOrderConversation,
 } from "../../../api/providerPortalApi";
 import { useT } from "../../../i18n";
-import { deadlineStatus } from "../../../utils/orderDeadline";
+import {
+  ORDER_STATUSES,
+  PROVIDER_ORDER_VIEWS,
+  orderStatusLabel,
+  providerViewForLegacyStatus,
+  providerViewLabelKey,
+} from "../../../utils/orderStatus";
 import {
   PageHeader,
   Card,
-  CardHeader,
-  Badge,
   Button,
   Input,
   Textarea,
   Field,
   Select,
   EmptyState,
-  Loading,
   ErrorBox,
   Modal,
-  money,
-  formatDate,
+  Pagination,
+  TYPE_SCALE,
   useSnack,
   errorText,
   C,
 } from "../ui";
 import { FilterBar, StatusTabs } from "../providerControls";
+import {
+  OrdersLoadingSkeleton,
+  OrderMobileCard,
+  OrderTableHead,
+  OrderTableRow,
+} from "./orders/orderRowParts";
 
-const TABS = [
-  { value: "all", labelKey: "provider.common.all" },
-  { value: "active", labelKey: "provider.status.active" },
-  { value: "pending", labelKey: "provider.status.pending" },
-  { value: "delivered", labelKey: "provider.status.delivered" },
-  { value: "completed", labelKey: "provider.status.completed" },
-  { value: "disputed", labelKey: "home.disputed" },
-  { value: "cancelled", labelKey: "provider.status.cancelled" },
-  { value: "refunded", labelKey: "provider.status.refunded" },
+const PAGE_SIZE = 15;
+
+const DEFAULT_META = {
+  page: 1,
+  totalPages: 1,
+  total: 0,
+  views: null,
+  counts: null,
+};
+
+const VIEW_META_KEYS = {
+  all: "all",
+  needs_action: "needsAction",
+  in_progress: "inProgress",
+  completed: "completed",
+  closed: "closed",
+};
+
+const VIEW_FALLBACK_LABELS = {
+  all: "All",
+  needs_action: "Needs action",
+  in_progress: "In progress",
+  completed: "Completed",
+  closed: "Closed",
+};
+
+const SORT_OPTIONS = [
+  {
+    value: "newest",
+    labelKey: "provider.orders.sortNewest",
+    fallback: "Newest first",
+  },
+  {
+    value: "oldest",
+    labelKey: "provider.orders.sortOldest",
+    fallback: "Oldest first",
+  },
+  {
+    value: "amount_desc",
+    labelKey: "provider.orders.sortAmountHigh",
+    fallback: "Amount: high to low",
+  },
+  {
+    value: "amount_asc",
+    labelKey: "provider.orders.sortAmountLow",
+    fallback: "Amount: low to high",
+  },
 ];
 
-// The selected tab and the URL query stay in two-way sync. Existing deep
-// links such as /dashboard/orders?status=pending_acceptance still work, and
-// tab changes write the same status values back to the URL.
-const TAB_FOR_STATUS = {
-  all: "all",
-  active: "active",
-  pending_acceptance: "pending",
-  pending: "pending",
-  pending_completion: "delivered",
-  delivered: "delivered",
-  completed: "completed",
-  disputed: "disputed",
-  cancelled: "cancelled",
-  refunded: "refunded",
-};
-
-const STATUS_FOR_TAB = {
-  all: "",
-  active: "active",
-  pending: "pending_acceptance",
-  delivered: "pending_completion",
-  completed: "completed",
-  disputed: "disputed",
-  cancelled: "cancelled",
-  refunded: "refunded",
-};
+const TYPE_VALUES = ["oneTime", "timeline"];
 
 function useDeadlineNow(active = true) {
   const [now, setNow] = useState(() => Date.now());
@@ -96,119 +104,49 @@ function useDeadlineNow(active = true) {
   return now;
 }
 
-function isDeadlineExpired(deadline, now) {
-  if (!deadline) return false;
-  const time = new Date(deadline).getTime();
-  return !Number.isNaN(time) && time <= now;
-}
-
-function acceptanceCountdown(deadline, t, now) {
-  if (!deadline) return "";
-  const time = new Date(deadline).getTime();
-  if (Number.isNaN(time)) return "";
-  const ms = time - now;
-  if (ms <= 0) {
-    return t(
-      "provider.orders.acceptExpiredCopy",
-      "The acceptance window has passed — this order can no longer be accepted or declined.",
-    );
-  }
-  const totalMinutes = Math.floor(ms / 60000);
-  const days = Math.floor(totalMinutes / (60 * 24));
-  const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
-  const minutes = Math.max(1, totalMinutes % 60);
-  if (days > 0) {
-    return days === 1
-      ? t("provider.orders.acceptWithinDay", "Accept within {days} day {hours} h", {
-          days,
-          hours,
-        })
-      : t(
-          "provider.orders.acceptWithinDays",
-          "Accept within {days} days {hours} h",
-          { days, hours },
-        );
-  }
-  if (hours > 0) {
-    return t("provider.orders.acceptWithinHours", "Accept within {hours} h", {
-      hours,
-    });
-  }
-  return t("provider.orders.acceptWithinMinutes", "Accept within {minutes} min", {
-    minutes,
-  });
-}
-
-function Countdown({ deadline, now }) {
-  const t = useT();
-  const text = acceptanceCountdown(deadline, t, now);
-  if (!text) return null;
-  const expired = isDeadlineExpired(deadline, now);
-  return (
-    <span
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        gap: "4px",
-        fontSize: "12px",
-        fontWeight: 600,
-        color: expired ? C.red : C.warn,
-        lineHeight: 1.4,
-      }}
-    >
-      <Clock size={11} aria-hidden="true" />
-      {text}
-    </span>
-  );
-}
-
-function status(order) {
-  if (
-    order.dispute &&
-    ["open", "in_review"].includes(String(order.dispute.status || ""))
-  ) {
-    return { labelKey: "home.disputed", tone: "red" };
-  }
-  switch (order.status) {
-    case "active":
-      return { labelKey: "provider.status.active", tone: "blue" };
-    case "pending_acceptance":
-      return { labelKey: "provider.status.pending", tone: "warn" };
-    case "pending_completion":
-      return { labelKey: "provider.status.delivered", tone: "warn" };
-    case "completed":
-      return { labelKey: "provider.status.completed", tone: "green" };
-    case "cancelled":
-      return { labelKey: "provider.status.cancelled", tone: "gray" };
-    case "refunded":
-      return { labelKey: "provider.status.refunded", tone: "red" };
-    default:
-      return { labelKey: order.status || "—", tone: "gray" };
-  }
-}
-
 export default function Orders() {
   const t = useT();
   const { snack, showSnack } = useSnack();
   const detailMatch = useMatch("/dashboard/orders/:orderId");
   const [searchParams, setSearchParams] = useSearchParams();
-  const statusParam = searchParams.get("status") || "";
-  const tab = TAB_FOR_STATUS[statusParam] || "all";
+
+  const rawStatus = (searchParams.get("status") || "").trim();
+  const legacyInfo = providerViewForLegacyStatus(rawStatus);
+  const rawView = (searchParams.get("view") || "").trim();
+  const view = rawStatus
+    ? PROVIDER_ORDER_VIEWS.includes(legacyInfo.view)
+      ? legacyInfo.view
+      : "all"
+    : PROVIDER_ORDER_VIEWS.includes(rawView)
+      ? rawView
+      : "all";
+  const exactStatus = ORDER_STATUSES.includes(legacyInfo.status)
+    ? legacyInfo.status
+    : "";
+  const onlyDisputed = Boolean(legacyInfo.onlyDisputed);
+  const qParam = (searchParams.get("q") || "").trim();
+  const rawType = (searchParams.get("type") || "").trim();
+  const typeParam = TYPE_VALUES.includes(rawType) ? rawType : "";
+  const rawSort = (searchParams.get("sort") || "").trim();
+  const sortParam = SORT_OPTIONS.some((option) => option.value === rawSort)
+    ? rawSort
+    : "newest";
+  const rawPage = Number.parseInt(searchParams.get("page") || "1", 10);
+  const pageParam = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1;
+
   const now = useDeadlineNow(true);
-  const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [searchInput, setSearchInput] = useState(
+    () => searchParams.get("q") || "",
+  );
   const [orders, setOrders] = useState([]);
-  const [meta, setMeta] = useState({
-    page: 1,
-    totalPages: 1,
-    total: 0,
-    counts: null,
-  });
-  const [counts, setCounts] = useState(null);
+  const [meta, setMeta] = useState(DEFAULT_META);
   const [loading, setLoading] = useState(true);
+
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
   const [actionOrder, setActionOrder] = useState(null);
   const [deliveryNote, setDeliveryNote] = useState("");
+  const [deliverError, setDeliverError] = useState("");
   const [working, setWorking] = useState(false);
   const [noteStatus, setNoteStatus] = useState("");
   const [busyId, setBusyId] = useState("");
@@ -219,19 +157,106 @@ export default function Orders() {
   const [cancelReason, setCancelReason] = useState("");
   const [cancelError, setCancelError] = useState("");
   const [dialogWorking, setDialogWorking] = useState(false);
-  const [sort, setSort] = useState("newest");
-  const [openMenuId, setOpenMenuId] = useState(null);
   const loadRequestRef = useRef(0);
-  const menuRef = useRef(null);
 
-  const changeTab = useCallback(
-    (nextTab) => {
-      const nextStatus = STATUS_FOR_TAB[nextTab] || "";
+  // Keep the input in sync when the URL changes through back/forward or a
+  // clear-filters action, without stripping spaces while the user is typing.
+  useEffect(() => {
+    setSearchInput((current) => (current.trim() === qParam ? current : qParam));
+  }, [qParam]);
+
+  // Typing search is debounced and replaces the current history entry.
+  useEffect(() => {
+    const nextQ = searchInput.trim();
+    if (nextQ === qParam) return undefined;
+    const timer = window.setTimeout(() => {
       setSearchParams(
         (prev) => {
           const next = new URLSearchParams(prev);
-          if (nextStatus) next.set("status", nextStatus);
-          else next.delete("status");
+          if (nextQ) next.set("q", nextQ);
+          else next.delete("q");
+          next.delete("page");
+          return next;
+        },
+        { replace: true },
+      );
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [searchInput, qParam, setSearchParams]);
+
+  const load = useCallback(async () => {
+    const requestId = ++loadRequestRef.current;
+    setLoading(true);
+    setError("");
+    try {
+      const params = {
+        page: String(pageParam),
+        limit: String(PAGE_SIZE),
+        view,
+        sort: sortParam,
+      };
+      if (exactStatus) params.status = exactStatus;
+      if (onlyDisputed) params.onlyDisputed = "true";
+      if (qParam) params.search = qParam;
+      if (typeParam) params.type = typeParam;
+      const data = await serviceProviderGetAllOrders(params);
+      if (requestId !== loadRequestRef.current) return;
+      const rows = Array.isArray(data?.data) ? data.data : [];
+      const responseMeta = data?.meta || {};
+      setOrders(rows);
+      setMeta({
+        page: responseMeta.page ?? pageParam,
+        totalPages: responseMeta.totalPages ?? 1,
+        total: responseMeta.total ?? rows.length,
+        views: responseMeta.views || null,
+        counts: responseMeta.counts || null,
+      });
+    } catch (err) {
+      if (requestId !== loadRequestRef.current) return;
+      setError(errorText(err, t));
+    } finally {
+      if (requestId === loadRequestRef.current) {
+        setLoading(false);
+      }
+    }
+  }, [
+    view,
+    exactStatus,
+    onlyDisputed,
+    qParam,
+    typeParam,
+    sortParam,
+    pageParam,
+    t,
+  ]);
+
+  useEffect(() => {
+    if (detailMatch) return;
+    load();
+  }, [load, detailMatch]);
+
+  const refresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await load();
+    } finally {
+      setRefreshing(false);
+    }
+  }, [load]);
+
+  const changeView = useCallback(
+    (nextView) => {
+      const target = PROVIDER_ORDER_VIEWS.includes(nextView)
+        ? nextView
+        : "all";
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          next.delete("status");
+          next.delete("onlyDisputed");
+          if (target === "all") next.delete("view");
+          else next.set("view", target);
+          next.delete("page");
           return next;
         },
         { replace: false },
@@ -240,118 +265,115 @@ export default function Orders() {
     [setSearchParams],
   );
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setDebouncedSearch(search.trim());
-    }, 350);
-    return () => window.clearTimeout(timer);
-  }, [search]);
+  const clearExactStatus = useCallback(() => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete("status");
+        next.delete("onlyDisputed");
+        if (view === "all") next.delete("view");
+        else next.set("view", view);
+        next.delete("page");
+        return next;
+      },
+      { replace: false },
+    );
+  }, [setSearchParams, view]);
 
-  const load = useCallback(
-    async (page = 1) => {
-      const requestId = ++loadRequestRef.current;
-      setLoading(true);
-      setError("");
-      try {
-        const params = { page, limit: 15 };
-        if (tab === "active") params.status = "active";
-        if (tab === "pending") params.status = "pending_acceptance";
-        if (tab === "delivered") params.status = "pending_completion";
-        if (tab === "completed") params.status = "completed";
-        if (tab === "cancelled") params.status = "cancelled";
-        if (tab === "refunded") params.status = "refunded";
-        if (tab === "disputed") params.onlyDisputed = true;
-        if (debouncedSearch) params.search = debouncedSearch;
-        const data = await serviceProviderGetAllOrders(params);
-        if (requestId !== loadRequestRef.current) return;
-        setOrders(data.data || []);
-        setMeta(
-          data.meta || {
-            page: 1,
-            totalPages: 1,
-            total: 0,
-            counts: null,
-          },
-        );
-        setCounts(data.meta?.counts || data.counts || null);
-      } catch (err) {
-        if (requestId !== loadRequestRef.current) return;
-        setError(errorText(err, t));
-      } finally {
-        if (requestId === loadRequestRef.current) setLoading(false);
-      }
+  const changeType = useCallback(
+    (nextType) => {
+      const target = TYPE_VALUES.includes(nextType) ? nextType : "";
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          if (target) next.set("type", target);
+          else next.delete("type");
+          next.delete("page");
+          return next;
+        },
+        { replace: false },
+      );
     },
-    [tab, debouncedSearch, t],
+    [setSearchParams],
   );
 
-  useEffect(() => {
-    if (detailMatch) return;
-    load(1);
-  }, [load, detailMatch]);
+  const changeSort = useCallback(
+    (nextSort) => {
+      const target = SORT_OPTIONS.some((option) => option.value === nextSort)
+        ? nextSort
+        : "newest";
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          if (target === "newest") next.delete("sort");
+          else next.set("sort", target);
+          next.delete("page");
+          return next;
+        },
+        { replace: false },
+      );
+    },
+    [setSearchParams],
+  );
 
-  useEffect(() => {
-    if (!openMenuId) return undefined;
-    const onPointer = (event) => {
-      if (event.target.closest?.('[role="menu"]')) return;
-      if (!menuRef.current?.contains(event.target)) setOpenMenuId(null);
-    };
-    const onKey = (event) => {
-      if (event.key === "Escape") setOpenMenuId(null);
-    };
-    document.addEventListener("pointerdown", onPointer);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onPointer);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [openMenuId]);
+  const goToPage = useCallback(
+    (nextPage) => {
+      const target = Math.max(1, Number(nextPage) || 1);
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          if (target <= 1) next.delete("page");
+          else next.set("page", String(target));
+          return next;
+        },
+        { replace: false },
+      );
+    },
+    [setSearchParams],
+  );
 
-  // Fallback so results still narrow if an older server ignores `search`.
-  const filtered = useMemo(() => {
-    let rows = orders;
-    if (debouncedSearch) {
-      const needle = debouncedSearch.toLowerCase();
-      rows = rows.filter((order) =>
-        [
-          order.serviceTitle,
-          order.client?.name,
-          order.client?.email,
-          order.orderId,
-        ]
-          .filter(Boolean)
-          .some((value) => String(value).toLowerCase().includes(needle)),
-      );
-    }
-    const sorted = [...rows];
-    if (sort === "oldest") {
-      sorted.sort(
-        (a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0),
-      );
-    } else if (sort === "amount-high") {
-      sorted.sort((a, b) => Number(b.amount || 0) - Number(a.amount || 0));
-    } else if (sort === "amount-low") {
-      sorted.sort((a, b) => Number(a.amount || 0) - Number(b.amount || 0));
-    } else if (sort === "status") {
-      sorted.sort((a, b) =>
-        String(a.status || "").localeCompare(String(b.status || "")),
-      );
-    } else {
-      sorted.sort(
-        (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0),
-      );
-    }
-    return sorted;
-  }, [orders, debouncedSearch, sort]);
+  const clearFilters = useCallback(() => {
+    setSearchInput("");
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams();
+        const keepSort = prev.get("sort") || "";
+        if (
+          keepSort &&
+          keepSort !== "newest" &&
+          SORT_OPTIONS.some((option) => option.value === keepSort)
+        ) {
+          next.set("sort", keepSort);
+        }
+        return next;
+      },
+      { replace: false },
+    );
+  }, [setSearchParams]);
 
   const openDeliver = (order) => {
     setActionOrder(order);
     setDeliveryNote("");
+    setDeliverError("");
     setNoteStatus("");
+  };
+
+  const openDecline = (order) => {
+    setDeclineTarget(order);
+    setDeclineReason("");
+    setDeclineError("");
+  };
+
+  const openCancel = (order) => {
+    setCancelTarget(order);
+    setCancelReason("");
+    setCancelError("");
   };
 
   const closeOrder = async () => {
     if (!actionOrder) return;
     setWorking(true);
+    setDeliverError("");
     setNoteStatus("");
     let noteSkipped = false;
     try {
@@ -374,9 +396,11 @@ export default function Orders() {
       );
       setActionOrder(null);
       setDeliveryNote("");
-      load(meta.page);
+      await load();
     } catch (err) {
-      showSnack(errorText(err, t), "error");
+      const message = errorText(err, t);
+      setDeliverError(message);
+      showSnack(message, "error");
     } finally {
       setWorking(false);
     }
@@ -388,7 +412,7 @@ export default function Orders() {
     try {
       await acceptProviderOrder(order.orderId);
       showSnack(t("provider.orders.accepted", "Order accepted."));
-      await load(meta.page);
+      await load();
     } catch (err) {
       showSnack(errorText(err, t), "error");
     } finally {
@@ -415,7 +439,7 @@ export default function Orders() {
       showSnack(t("provider.orders.declined", "Order declined and refunded."));
       setDeclineTarget(null);
       setDeclineReason("");
-      await load(meta.page);
+      await load();
     } catch (err) {
       setDeclineError(errorText(err, t));
     } finally {
@@ -447,7 +471,7 @@ export default function Orders() {
       );
       setCancelTarget(null);
       setCancelReason("");
-      await load(meta.page);
+      await load();
     } catch (err) {
       setCancelError(errorText(err, t));
     } finally {
@@ -455,232 +479,62 @@ export default function Orders() {
     }
   };
 
-  const chatHrefFor = (order) =>
-    order.orderId
-      ? `/dashboard/messages?order=${encodeURIComponent(order.orderId)}`
-      : order.client?.email
-        ? `/dashboard/messages?with=${encodeURIComponent(order.client.email)}`
-        : "/dashboard/messages";
+  if (detailMatch) return <Outlet />;
 
-  const closeMenu = () => setOpenMenuId(null);
+  const hasRows = orders.length > 0;
+  const initialLoading = loading && !hasRows;
+  const isRefetching = loading && hasRows;
+  const filtersActive =
+    view !== "all" ||
+    Boolean(qParam) ||
+    Boolean(exactStatus) ||
+    onlyDisputed ||
+    Boolean(typeParam);
 
-  const renderOrderActions = (order) => {
-    const cancellationRequestedByClient =
-      order.cancellationRequestedBy === "client" &&
-      ["pending_acceptance", "active"].includes(order.status);
-    const acceptanceExpired =
-      order.status === "pending_acceptance" &&
-      isDeadlineExpired(order.acceptanceDeadline, now);
-    const hasOpenDispute = Boolean(
-      order.dispute &&
-        ["open", "in_review"].includes(String(order.dispute.status || "")),
-    );
-    const canAgreeCancel =
-      cancellationRequestedByClient && !hasOpenDispute;
-    const canCancelProactively =
-      order.status === "active" &&
-      !cancellationRequestedByClient &&
-      !hasOpenDispute;
-    const menuItems = [];
-    if (
-      order.status === "pending_acceptance" &&
-      !acceptanceExpired
-    ) {
-      menuItems.push({
-        key: "decline",
-        label: t("provider.orders.decline", "Decline"),
-        icon: XCircle,
-        tone: "danger",
-        onClick: () => {
-          closeMenu();
-          setDeclineTarget(order);
-          setDeclineReason("");
-          setDeclineError("");
-        },
-      });
-    }
-    if (canAgreeCancel) {
-      menuItems.push({
-        key: "agree-cancel",
-        label: t("provider.orders.agreeCancel", "Agree to cancel"),
-        icon: Ban,
-        tone: "danger",
-        onClick: () => {
-          closeMenu();
-          setCancelTarget(order);
-          setCancelReason("");
-          setCancelError("");
-        },
-      });
-    }
-    if (canCancelProactively) {
-      menuItems.push({
-        key: "cancel",
-        label: t("provider.orders.cancelOrder", "Cancel order"),
-        icon: Ban,
-        tone: "danger",
-        onClick: () => {
-          closeMenu();
-          setCancelTarget(order);
-          setCancelReason("");
-          setCancelError("");
-        },
-      });
-    }
-    const menuOpen = openMenuId === order.orderId;
-    return (
-      <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", alignItems: "center" }}>
-        {order.status === "pending_acceptance" &&
-          (acceptanceExpired ? (
-            <span
-              role="status"
-              style={{
-                fontSize: "12px",
-                fontWeight: 600,
-                color: C.red,
-                lineHeight: 1.45,
-              }}
-            >
-              {t(
-                "provider.orders.acceptExpiredAction",
-                "Acceptance window expired",
-              )}
-            </span>
-          ) : (
-            <Button
-              variant="primary"
-              icon={Check}
-              loading={busyId === order.orderId}
-              onClick={() => acceptOrder(order)}
-              style={{ padding: "6px 12px" }}
-            >
-              {t("provider.orders.accept", "Accept order")}
-            </Button>
-          ))}
-        {order.status === "active" && (
-          <Button
-            variant="success"
-            onClick={() => openDeliver(order)}
-            style={{ padding: "6px 12px" }}
-          >
-            {t("provider.orders.deliver")}
-          </Button>
-        )}
-        <Button
-          to={`/dashboard/orders/${order.orderId}`}
-          variant="secondary"
-          icon={ExternalLink}
-          style={{ padding: "6px 12px" }}
-        >
-          {t("provider.common.details")}
-        </Button>
-        <Button
-          to={chatHrefFor(order)}
-          variant="ghost"
-          icon={MessageSquare}
-          style={{ padding: "6px 12px" }}
-        >
-          {t("provider.common.chat")}
-        </Button>
-        {order.serviceType === "timeline" && (
-          <Button
-            to={`/dashboard/services/${order.serviceId}/timelines/${order.relatedId}`}
-            variant="ghost"
-            icon={Calendar}
-            style={{ padding: "6px 12px" }}
-          >
-            {t("provider.timeline.title")}
-          </Button>
-        )}
-        {menuItems.length > 0 && (
-          <div
-            ref={menuOpen ? menuRef : null}
-            style={{ position: "relative", display: "inline-flex" }}
-          >
-            <button
-              type="button"
-              aria-label={`${t("provider.orders.moreActions", "More actions")} #${order.orderId}`}
-              aria-haspopup="menu"
-              aria-expanded={menuOpen}
-              onClick={() =>
-                setOpenMenuId(menuOpen ? null : order.orderId)
-              }
-              className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
-              style={{
-                width: "44px",
-                height: "44px",
-                display: "inline-flex",
-                alignItems: "center",
-                justifyContent: "center",
-                borderRadius: "999px",
-                border: "1px solid rgb(var(--ink-300))",
-                background: C.white,
-                color: C.muted,
-                cursor: "pointer",
-              }}
-            >
-              <MoreHorizontal size={18} aria-hidden="true" />
-            </button>
-            {menuOpen && (
-              <div
-                role="menu"
-                aria-label={t("provider.orders.moreActions", "More actions")}
-                style={{
-                  position: "absolute",
-                  top: "100%",
-                  insetInlineEnd: 0,
-                  marginTop: "4px",
-                  minWidth: "190px",
-                  padding: "4px",
-                  borderRadius: "10px",
-                  border: `1px solid ${C.border}`,
-                  background: C.white,
-                  boxShadow: "0 10px 28px rgb(4 18 12 / 0.16)",
-                  zIndex: 30,
-                  display: "grid",
-                  gap: "2px",
-                }}
-              >
-                {menuItems.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <button
-                      key={item.key}
-                      type="button"
-                      role="menuitem"
-                      onClick={item.onClick}
-                      className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "8px",
-                        minHeight: "44px",
-                        padding: "8px 10px",
-                        border: "none",
-                        borderRadius: "8px",
-                        background: "transparent",
-                        color:
-                          item.tone === "danger" ? C.red : C.text,
-                        fontSize: "13px",
-                        fontWeight: 600,
-                        textAlign: "start",
-                        cursor: "pointer",
-                      }}
-                    >
-                      <Icon size={15} aria-hidden="true" />
-                      {item.label}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-    );
+  const countForView = (viewName) => {
+    if (!meta.views) return undefined;
+    const value = meta.views[VIEW_META_KEYS[viewName]];
+    return typeof value === "number" ? value : undefined;
   };
 
-  if (detailMatch) return <Outlet />;
+  const tabs = PROVIDER_ORDER_VIEWS.map((viewName) => ({
+    value: viewName,
+    label: t(
+      providerViewLabelKey(viewName),
+      VIEW_FALLBACK_LABELS[viewName],
+    ),
+    count: countForView(viewName),
+  }));
+
+  const total = Number(meta.total) || 0;
+  const countText =
+    total === 1
+      ? t("provider.orders.countOne", "1 order")
+      : t("provider.orders.count", "{count} orders", { count: total });
+
+  let emptyText;
+  if (qParam) {
+    emptyText = t(
+      "provider.orders.emptySearch",
+      "No orders match that search. Try a different client, service or order number.",
+    );
+  } else if (filtersActive) {
+    emptyText = t(
+      "provider.orders.emptyFiltered",
+      "No orders match these filters. Clear a filter to see more.",
+    );
+  } else {
+    emptyText = t(
+      "provider.orders.emptyText",
+      "When a client places an order, it appears here with its payment-protection status.",
+    );
+  }
+
+  const statusChipText = exactStatus
+    ? t("provider.orders.statusChip", "Status: {status}", {
+        status: orderStatusLabel(exactStatus, t),
+      })
+    : "";
 
   return (
     <div className="ga-page-enter">
@@ -692,501 +546,293 @@ export default function Orders() {
           <Button
             variant="secondary"
             icon={RefreshCw}
-            onClick={() => load(meta.page)}
+            loading={refreshing}
+            disabled={loading && !refreshing}
+            onClick={refresh}
           >
-            {t("provider.common.refresh")}
+            {refreshing
+              ? t("provider.orders.refreshing", "Refreshing…")
+              : t("provider.common.refresh")}
           </Button>
         }
       />
 
-      <ErrorBox>{error}</ErrorBox>
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "baseline",
+          gap: "4px 14px",
+          marginBottom: "14px",
+        }}
+      >
+        <p
+          style={{
+            margin: 0,
+            fontSize: `${TYPE_SCALE.meta}px`,
+            fontWeight: 600,
+            color: C.text,
+            lineHeight: 1.5,
+          }}
+        >
+          {countText}
+        </p>
+        <p
+          style={{
+            margin: 0,
+            fontSize: `${TYPE_SCALE.meta}px`,
+            color: C.muted,
+            lineHeight: 1.5,
+            maxWidth: "72ch",
+          }}
+        >
+          {t(
+            "provider.orders.protectionNote",
+            "Payment is protected until the client confirms delivery. If no dispute is raised, it is released after the 14-day review window.",
+          )}
+        </p>
+      </div>
+
+      <div className="sr-only" role="status" aria-live="polite">
+        {initialLoading
+          ? t("provider.orders.loading", "Loading orders…")
+          : isRefetching
+            ? t("provider.orders.updating", "Updating orders…")
+            : ""}
+      </div>
 
       <Card>
-        <CardHeader
-          title={t("provider.orders.count", { count: meta.total || 0 })}
-          subtitle={t("provider.orders.escrowHint")}
-        />
-        <FilterBar
-          label={t("provider.orders.filterAria", "Filter orders")}
-          actions={
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: "6px",
-                flex: "0 1 210px",
-                minWidth: "170px",
-              }}
-            >
-              <ArrowUpDown size={14} color={C.muted} aria-hidden="true" />
-              <Select
-                aria-label={t("provider.orders.sortLabel", "Sort orders")}
-                value={sort}
-                onChange={(event) => setSort(event.target.value)}
-                style={{ minWidth: 0 }}
-              >
-                <option value="newest">
-                  {t("provider.orders.sortNewest", "Newest first")}
-                </option>
-                <option value="oldest">
-                  {t("provider.orders.sortOldest", "Oldest first")}
-                </option>
-                <option value="amount-high">
-                  {t("provider.orders.sortAmountHigh", "Amount: high to low")}
-                </option>
-                <option value="amount-low">
-                  {t("provider.orders.sortAmountLow", "Amount: low to high")}
-                </option>
-                <option value="status">
-                  {t("provider.orders.sortStatus", "Status")}
-                </option>
-              </Select>
-            </div>
-          }
-        >
+        <FilterBar label={t("provider.orders.filterAria", "Filter orders")}>
           <div style={{ flex: "1 1 100%", minWidth: 0 }}>
             <StatusTabs
-              ariaLabel={t("provider.orders.searchAria", "Filter orders")}
-              items={TABS.map((item) => ({
-                ...item,
-                label: t(item.labelKey),
-                count:
-                  counts && counts[item.value] !== undefined
-                    ? counts[item.value]
-                    : undefined,
-              }))}
-              value={tab}
-              onChange={changeTab}
+              ariaLabel={t("provider.orders.filterAria", "Filter orders")}
+              items={tabs}
+              value={view}
+              onChange={changeView}
             />
           </div>
           <div
             style={{
-              position: "relative",
-              flex: "1 1 220px",
+              display: "flex",
+              flexWrap: "wrap",
+              alignItems: "center",
+              gap: "10px",
+              flex: "1 1 100%",
               minWidth: 0,
-              maxWidth: "360px",
             }}
           >
-            <Search
-              size={14}
-              color={C.muted}
-              aria-hidden="true"
+            <div
               style={{
-                position: "absolute",
-                left: "11px",
-                top: "50%",
-                transform: "translateY(-50%)",
+                position: "relative",
+                flex: "1 1 220px",
+                minWidth: 0,
+                maxWidth: "360px",
               }}
-            />
-            <Input
-              placeholder={t("provider.orders.searchPlaceholder")}
-              aria-label={t("provider.orders.searchAria")}
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              style={{ paddingLeft: "31px" }}
-            />
+            >
+              <Search
+                size={14}
+                color={C.muted}
+                aria-hidden="true"
+                style={{
+                  position: "absolute",
+                  insetInlineStart: "11px",
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                  pointerEvents: "none",
+                }}
+              />
+              <Input
+                placeholder={t("provider.orders.searchPlaceholder")}
+                aria-label={t("provider.orders.searchAria")}
+                value={searchInput}
+                onChange={(event) => setSearchInput(event.target.value)}
+                style={{ paddingInlineStart: "31px" }}
+              />
+            </div>
+            <div
+              style={{
+                flex: "1 1 150px",
+                minWidth: 0,
+                maxWidth: "200px",
+              }}
+            >
+              <Select
+                aria-label={t("provider.orders.typeLabel", "Service type")}
+                value={typeParam}
+                onChange={(event) => changeType(event.target.value)}
+                style={{ minWidth: 0, width: "100%" }}
+              >
+                <option value="">
+                  {t("provider.orders.typeAll", "All types")}
+                </option>
+                <option value="oneTime">
+                  {t("order.type.oneTime", "One-time service")}
+                </option>
+                <option value="timeline">
+                  {t("order.type.timeline", "Timeline plan")}
+                </option>
+              </Select>
+            </div>
+            <div
+              style={{
+                flex: "1 1 160px",
+                minWidth: 0,
+                maxWidth: "220px",
+              }}
+            >
+              <Select
+                aria-label={t("provider.orders.sortLabel", "Sort orders")}
+                value={sortParam}
+                onChange={(event) => changeSort(event.target.value)}
+                style={{ minWidth: 0, width: "100%" }}
+              >
+                {SORT_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {t(option.labelKey, option.fallback)}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            {exactStatus && (
+              <button
+                type="button"
+                onClick={clearExactStatus}
+                title={t("provider.orders.clearFilters", "Clear filters")}
+                className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  minHeight: "44px",
+                  maxWidth: "100%",
+                  padding: "0 12px",
+                  borderRadius: "999px",
+                  border: "1px solid rgb(var(--ink-300))",
+                  background: C.white,
+                  color: C.text,
+                  fontSize: `${TYPE_SCALE.meta}px`,
+                  fontWeight: 600,
+                  fontFamily: "inherit",
+                  lineHeight: 1.4,
+                  textAlign: "start",
+                  whiteSpace: "normal",
+                  overflowWrap: "anywhere",
+                  cursor: "pointer",
+                  flexShrink: 1,
+                  minWidth: 0,
+                }}
+              >
+                {statusChipText}
+                <X size={13} aria-hidden="true" />
+              </button>
+            )}
           </div>
         </FilterBar>
 
-        {loading ? (
-          <Loading label={t("provider.orders.loading")} />
-        ) : filtered.length === 0 ? (
+        {initialLoading ? (
+          <OrdersLoadingSkeleton t={t} />
+        ) : error && !hasRows ? (
+          <div style={{ padding: "20px 16px" }}>
+            <ErrorBox>{error}</ErrorBox>
+            <div style={{ display: "flex", justifyContent: "center" }}>
+              <Button
+                variant="secondary"
+                icon={RefreshCw}
+                loading={refreshing}
+                onClick={refresh}
+              >
+                {t("common.retry", "Try again")}
+              </Button>
+            </div>
+          </div>
+        ) : !hasRows ? (
           <EmptyState
-            icon={ShoppingBag}
-            title={t("provider.orders.emptyTitle")}
-            text={
-              debouncedSearch
-                ? t("provider.orders.emptySearch")
-                : t("provider.orders.emptyText")
+            title={t("provider.orders.emptyTitle", "No orders in this view")}
+            text={emptyText}
+            action={
+              filtersActive ? (
+                <Button variant="secondary" onClick={clearFilters}>
+                  {t("provider.orders.clearFilters", "Clear filters")}
+                </Button>
+              ) : undefined
             }
           />
         ) : (
           <>
-          <div style={{ overflowX: "auto" }} className="ga-scroll hidden lg:block">
-            <table
+            {error && (
+              <div style={{ padding: "10px 14px 0" }}>
+                <ErrorBox>{error}</ErrorBox>
+              </div>
+            )}
+            <div
+              aria-busy={isRefetching ? "true" : undefined}
               style={{
-                width: "100%",
-                borderCollapse: "collapse",
-                fontSize: "12px",
+                opacity: isRefetching ? 0.6 : 1,
+                transition: "opacity 0.15s ease",
               }}
             >
-              <thead>
-                <tr style={{ textAlign: "left", color: C.muted }}>
-                  {[
-                    "provider.table.service",
-                    "provider.table.client",
-                    "provider.table.order",
-                    "provider.table.placed",
-                    "provider.table.amount",
-                    "provider.table.status",
-                    "provider.table.action",
-                  ].map((headerKey) => (
-                    <th
-                      key={headerKey}
-                      style={{
-                        padding: "9px 14px",
-                        fontSize: "12px",
-                        fontWeight: 600,
-                        borderBottom: `1px solid ${C.border}`,
-                        whiteSpace: "nowrap",
-                      }}
-                    >
-                      {t(headerKey)}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((order) => {
-                  const st = status(order);
-                  return (
-                    <tr key={order.orderId} className="ga-row">
-                      <td
-                        style={{
-                          padding: "11px 14px",
-                          borderBottom: `1px solid rgb(var(--paper-line))`,
-                        }}
-                      >
-                        <div
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: "8px",
-                          }}
-                        >
-                          <div
-                            style={{
-                              width: "28px",
-                              height: "28px",
-                              borderRadius: "8px",
-                              background: C.soft,
-                              color: C.blue,
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              flexShrink: 0,
-                            }}
-                          >
-                            <PackageCheck size={14} />
-                          </div>
-                          <div>
-                            <div style={{ fontWeight: 600 }}>
-                              {order.serviceTitle ||
-                                t("provider.common.service")}
-                            </div>
-                            <div style={{ fontSize: "12px", color: C.muted }}>
-                              {order.serviceType === "timeline"
-                                ? t("provider.type.timeline")
-                                : t("provider.type.oneTime")}
-                            </div>
-                          </div>
-                        </div>
-                      </td>
-                      <td
-                        style={{
-                          padding: "11px 14px",
-                          borderBottom: `1px solid rgb(var(--paper-line))`,
-                        }}
-                      >
-                        <div style={{ fontWeight: 500 }}>
-                          {order.client?.name || t("home.roleClient")}
-                        </div>
-                        <div style={{ fontSize: "12px", color: C.muted }}>
-                          {order.client?.email || ""}
-                        </div>
-                      </td>
-                      <td
-                        style={{
-                          padding: "11px 14px",
-                          borderBottom: `1px solid rgb(var(--paper-line))`,
-                          fontFamily: "var(--font-mono)",
-                          fontSize: "12px",
-                        }}
-                      >
-                        <Link
-                          to={`/dashboard/orders/${order.orderId}`}
-                          style={{ color: C.blue, fontWeight: 600 }}
-                        >
-                          #{order.orderId}
-                        </Link>
-                      </td>
-                      <td
-                        style={{
-                          padding: "11px 14px",
-                          borderBottom: `1px solid rgb(var(--paper-line))`,
-                        }}
-                      >
-                        {formatDate(order.createdAt)}
-                      </td>
-                      <td
-                        style={{
-                          padding: "11px 14px",
-                          borderBottom: `1px solid rgb(var(--paper-line))`,
-                          fontWeight: 700,
-                        }}
-                      >
-                        {money(order.amount)}
-                      </td>
-                      <td
-                        style={{
-                          padding: "11px 14px",
-                          borderBottom: `1px solid rgb(var(--paper-line))`,
-                        }}
-                      >
-                        <div
-                          style={{
-                            display: "grid",
-                            gap: "4px",
-                            justifyItems: "start",
-                          }}
-                        >
-                          <Badge tone={st.tone}>{t(st.labelKey)}</Badge>
-                          {order.status === "pending_acceptance" && (
-                            <>
-                              <Countdown deadline={order.acceptanceDeadline} now={now} />
-                              {order.acceptanceDeadline && (
-                                <span style={{ fontSize: "12px", color: C.muted }}>
-                                  {t(
-                                    "order.deadline.acceptance",
-                                    "Accept by {date}",
-                                    { date: formatDate(order.acceptanceDeadline) },
-                                  )}
-                                </span>
-                              )}
-                            </>
-                          )}
-                          {order.dueAt && !["cancelled", "refunded"].includes(order.status) && (
-                            <span
-                              style={{
-                                fontSize: "12px",
-                                fontWeight:
-                                  deadlineStatus(order.dueAt, now) === "overdue"
-                                    ? 600
-                                    : 400,
-                                color:
-                                  deadlineStatus(order.dueAt, now) === "overdue"
-                                    ? C.red
-                                    : deadlineStatus(order.dueAt, now) === "soon"
-                                      ? C.warn
-                                      : C.muted,
-                              }}
-                            >
-                              {t(
-                                "provider.orders.completeBy",
-                                "Complete by {date}",
-                                { date: formatDate(order.dueAt) },
-                              )}
-                              {deadlineStatus(order.dueAt, now) === "overdue"
-                                ? ` · ${t("order.deadline.overdue", "Overdue")}`
-                                : ""}
-                            </span>
-                          )}
-                          {order.status === "pending_completion" &&
-                            order.reviewEndsAt && (
-                              <span
-                                style={{ fontSize: "12px", color: C.muted }}
-                              >
-                                {t(
-                                  "provider.orders.reviewEnds",
-                                  "Client review ends {date}",
-                                  { date: formatDate(order.reviewEndsAt) },
-                                )}
-                              </span>
-                            )}
-                          {order.cancellationRequestedBy === "client" &&
-                            ["pending_acceptance", "active"].includes(
-                              order.status,
-                            ) && (
-                              <span
-                                style={{
-                                  fontSize: "12px",
-                                  fontWeight: 600,
-                                  color: C.warn,
-                                }}
-                              >
-                                {t(
-                                  "provider.orders.cancellationRequested",
-                                  "Client requested cancellation",
-                                )}
-                              </span>
-                            )}
-                        </div>
-                      </td>
-                      <td
-                        style={{
-                          padding: "11px 14px",
-                          borderBottom: `1px solid rgb(var(--paper-line))`,
-                        }}
-                      >
-                        {renderOrderActions(order)}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-          <div className="lg:hidden">
-            {filtered.map((order) => {
-              const st = status(order);
-              return (
-                <div
-                  key={order.orderId}
+              <div
+                role="region"
+                aria-label={t("home.orders", "Orders")}
+                tabIndex={0}
+                className="ga-scroll hidden lg:block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ink-900"
+                style={{ overflowX: "auto" }}
+              >
+                <table
                   style={{
-                    padding: "13px 14px",
-                    borderBottom: `1px solid rgb(var(--paper-line))`,
+                    width: "100%",
+                    minWidth: "840px",
+                    borderCollapse: "collapse",
+                    fontSize: "13px",
                   }}
                 >
-                  <div
-                    style={{
-                      display: "flex",
-                      alignItems: "flex-start",
-                      gap: "9px",
-                    }}
-                  >
-                    <div
-                      style={{
-                        width: "32px",
-                        height: "32px",
-                        borderRadius: "8px",
-                        background: C.soft,
-                        color: C.blue,
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        flexShrink: 0,
-                      }}
-                    >
-                      <PackageCheck size={15} />
-                    </div>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: "13px", fontWeight: 600 }}>
-                        {order.serviceTitle || t("provider.common.service")}
-                      </div>
-                      <div style={{ fontSize: "12px", color: C.muted, marginTop: "2px" }}>
-                        {order.client?.name || t("home.roleClient")} ·{" "}
-                        {formatDate(order.createdAt)}
-                      </div>
-                      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "7px", marginTop: "7px" }}>
-                        <Badge tone={st.tone}>{t(st.labelKey)}</Badge>
-                        <span style={{ fontSize: "12px", fontWeight: 700 }}>
-                          {money(order.amount)}
-                        </span>
-                        <Link
-                          to={`/dashboard/orders/${order.orderId}`}
-                          style={{ fontSize: "12px", color: C.blue, fontFamily: "var(--font-mono)" }}
-                        >
-                          #{order.orderId}
-                        </Link>
-                      </div>
-                      {order.status === "pending_acceptance" && (
-                        <div style={{ marginTop: "5px", display: "grid", gap: "2px" }}>
-                          <Countdown deadline={order.acceptanceDeadline} now={now} />
-                          {order.acceptanceDeadline && (
-                            <span style={{ fontSize: "12px", color: C.muted }}>
-                              {t(
-                                "order.deadline.acceptance",
-                                "Accept by {date}",
-                                { date: formatDate(order.acceptanceDeadline) },
-                              )}
-                            </span>
-                          )}
-                        </div>
-                      )}
-                      {order.dueAt && !["cancelled", "refunded"].includes(order.status) && (
-                        <div
-                          style={{
-                            marginTop: "5px",
-                            fontSize: "12px",
-                            fontWeight:
-                              deadlineStatus(order.dueAt, now) === "overdue"
-                                ? 600
-                                : 400,
-                            color:
-                              deadlineStatus(order.dueAt, now) === "overdue"
-                                ? C.red
-                                : deadlineStatus(order.dueAt, now) === "soon"
-                                  ? C.warn
-                                  : C.muted,
-                          }}
-                        >
-                          {t(
-                            "order.deadline.completion",
-                            "Complete by {date}",
-                            { date: formatDate(order.dueAt) },
-                          )}
-                        </div>
-                      )}
-                      {order.status === "pending_completion" && order.reviewEndsAt && (
-                        <div style={{ marginTop: "5px", fontSize: "12px", color: C.muted }}>
-                          {t(
-                            "provider.orders.reviewEnds",
-                            "Client review ends {date}",
-                            { date: formatDate(order.reviewEndsAt) },
-                          )}
-                        </div>
-                      )}
-                      {order.cancellationRequestedBy === "client" &&
-                        ["pending_acceptance", "active"].includes(
-                          order.status,
-                        ) && (
-                          <div style={{ marginTop: "5px", fontSize: "12px", fontWeight: 600, color: C.warn }}>
-                            {t(
-                              "provider.orders.cancellationRequested",
-                              "Client requested cancellation",
-                            )}
-                          </div>
-                        )}
-                    </div>
-                  </div>
-                  <div style={{ marginTop: "11px" }}>
-                    {renderOrderActions(order)}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                  <caption className="sr-only">
+                    {t("home.orders", "Orders")}
+                  </caption>
+                  <OrderTableHead t={t} />
+                  <tbody>
+                    {orders.map((order) => (
+                      <OrderTableRow
+                        key={order.orderId}
+                        order={order}
+                        now={now}
+                        busyId={busyId}
+                        onAccept={acceptOrder}
+                        onDeliver={openDeliver}
+                        onDecline={openDecline}
+                        onCancel={openCancel}
+                        t={t}
+                      />
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="lg:hidden">
+                {orders.map((order) => (
+                  <OrderMobileCard
+                    key={order.orderId}
+                    order={order}
+                    now={now}
+                    busyId={busyId}
+                    onAccept={acceptOrder}
+                    onDeliver={openDeliver}
+                    onDecline={openDecline}
+                    onCancel={openCancel}
+                    t={t}
+                  />
+                ))}
+              </div>
+            </div>
           </>
         )}
 
-        {meta.totalPages > 1 && (
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              padding: "10px 14px",
-              borderTop: `1px solid ${C.border}`,
-              fontSize: "12px",
-              color: C.muted,
-              gap: "8px",
-              flexWrap: "wrap",
-            }}
-          >
-            <span>
-              {t("provider.common.pageOf", {
-                page: meta.page,
-                pages: meta.totalPages,
-              })}
-            </span>
-            <div style={{ display: "flex", gap: "6px" }}>
-              <Button
-                variant="secondary"
-                disabled={meta.page <= 1}
-                onClick={() => load(meta.page - 1)}
-              >
-                {t("provider.common.previous")}
-              </Button>
-              <Button
-                variant="secondary"
-                disabled={meta.page >= meta.totalPages}
-                onClick={() => load(meta.page + 1)}
-              >
-                {t("provider.common.next")}
-              </Button>
-            </div>
-          </div>
-        )}
+        <Pagination
+          page={pageParam}
+          pages={meta.totalPages || 1}
+          loading={loading}
+          onPrevious={() => goToPage(pageParam - 1)}
+          onNext={() => goToPage(pageParam + 1)}
+        />
       </Card>
 
       <Modal
@@ -1197,7 +843,14 @@ export default function Orders() {
         subtitle={t("provider.orders.deliverSubtitle")}
         width={480}
       >
-        <div style={{ fontSize: "12.5px", color: C.muted, lineHeight: 1.6 }}>
+        <ErrorBox>{deliverError}</ErrorBox>
+        <div
+          style={{
+            fontSize: `${TYPE_SCALE.body}px`,
+            color: C.muted,
+            lineHeight: 1.6,
+          }}
+        >
           {t("provider.orders.deliverIntro", {
             service: actionOrder?.serviceTitle || t("provider.common.service"),
             client: actionOrder?.client?.name || t("provider.common.theClient"),
@@ -1221,7 +874,7 @@ export default function Orders() {
           <div
             style={{
               marginTop: "9px",
-              fontSize: "12px",
+              fontSize: `${TYPE_SCALE.meta}px`,
               color: C.warn,
               lineHeight: 1.5,
             }}
@@ -1238,7 +891,11 @@ export default function Orders() {
             flexWrap: "wrap",
           }}
         >
-          <Button variant="secondary" onClick={() => setActionOrder(null)}>
+          <Button
+            variant="secondary"
+            disabled={working}
+            onClick={() => setActionOrder(null)}
+          >
             {t("common.cancel")}
           </Button>
           <Button variant="success" loading={working} onClick={closeOrder}>
@@ -1246,6 +903,7 @@ export default function Orders() {
           </Button>
         </div>
       </Modal>
+
       <Modal
         open={Boolean(declineTarget)}
         onClose={() => setDeclineTarget(null)}
@@ -1258,7 +916,13 @@ export default function Orders() {
         width={480}
       >
         <ErrorBox>{declineError}</ErrorBox>
-        <div style={{ fontSize: "12.5px", color: C.muted, lineHeight: 1.6 }}>
+        <div
+          style={{
+            fontSize: `${TYPE_SCALE.body}px`,
+            color: C.muted,
+            lineHeight: 1.6,
+          }}
+        >
           {t(
             "provider.orders.declineIntro",
             "Declining {service} for {client} closes the order and returns the payment to the client.",
@@ -1300,7 +964,11 @@ export default function Orders() {
             flexWrap: "wrap",
           }}
         >
-          <Button variant="secondary" onClick={() => setDeclineTarget(null)}>
+          <Button
+            variant="secondary"
+            disabled={dialogWorking}
+            onClick={() => setDeclineTarget(null)}
+          >
             {t("common.cancel")}
           </Button>
           <Button
@@ -1336,7 +1004,13 @@ export default function Orders() {
         width={480}
       >
         <ErrorBox>{cancelError}</ErrorBox>
-        <div style={{ fontSize: "12.5px", color: C.muted, lineHeight: 1.6 }}>
+        <div
+          style={{
+            fontSize: `${TYPE_SCALE.body}px`,
+            color: C.muted,
+            lineHeight: 1.6,
+          }}
+        >
           {cancelTarget?.cancellationRequestedBy === "client"
             ? t(
                 "provider.orders.cancelIntro",
@@ -1363,7 +1037,7 @@ export default function Orders() {
           <div
             style={{
               marginTop: "10px",
-              fontSize: "12px",
+              fontSize: `${TYPE_SCALE.meta}px`,
               color: C.text,
               background: C.light,
               border: `1px solid ${C.border}`,
@@ -1410,7 +1084,11 @@ export default function Orders() {
             flexWrap: "wrap",
           }}
         >
-          <Button variant="secondary" onClick={() => setCancelTarget(null)}>
+          <Button
+            variant="secondary"
+            disabled={dialogWorking}
+            onClick={() => setCancelTarget(null)}
+          >
             {t("provider.orders.keepOrder", "Keep order")}
           </Button>
           <Button

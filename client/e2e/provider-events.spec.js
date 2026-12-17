@@ -169,6 +169,9 @@ test("provider event form shows the field message returned by the API", async ({
   await page.getByLabel(/^description/i).fill(DESCRIPTION);
   await page.getByLabel(/^event date/i).fill("2027-05-20");
   await page.getByLabel(/^registration deadline/i).fill("2027-05-18");
+  await page
+    .getByLabel(/^join link/i)
+    .fill("https://meet.example.com/abc-defg-hij");
 
   await page.getByRole("button", { name: /publish event/i }).click();
 

@@ -70,12 +70,19 @@ test.describe("profile pages across roles", () => {
       page.getByRole("link", { name: /open verification centre/i }),
     ).toHaveAttribute("href", "/dashboard/verification");
 
-    // Account details are a read-only record with an actionable support path.
+    // Account details are a read-only record with an actionable support path
+    // that carries the origin and category into the report form.
     await expect(page.getByRole("heading", { level: 2, name: /account details/i })).toBeVisible();
-    await expect(page.getByRole("link", { name: /contact support/i })).toHaveAttribute(
-      "href",
-      "/dashboard/report",
-    );
+    const contactSupport = page.getByRole("link", { name: /contact support/i });
+    const contactSupportHref = await contactSupport.getAttribute("href");
+    expect(contactSupportHref).toBeTruthy();
+    const contactSupportUrl = new URL(contactSupportHref, "http://localhost");
+    expect(contactSupportUrl.pathname).toBe("/dashboard/report");
+    expect(contactSupportUrl.searchParams.get("from")).toBe("/dashboard/profile");
+    expect(contactSupportUrl.searchParams.get("category")).toBe("account");
+    const contactSupportBox = await contactSupport.boundingBox();
+    expect(contactSupportBox).not.toBeNull();
+    expect(contactSupportBox.height).toBeGreaterThanOrEqual(44);
     await expect(page.getByText("Account type", { exact: true })).toHaveCount(0);
     await expect(page.getByText("Not provided", { exact: true })).toHaveCount(0);
 
@@ -178,13 +185,29 @@ test.describe("profile pages across roles", () => {
     await expect(page.getByText("Relocation", { exact: true }).first()).toBeVisible();
     await expect(page.getByText("Category", { exact: true })).toHaveCount(0);
 
-    // Badges empty state points to Verification Centre.
+    // Approved verification with no badges yet explains automatic awards
+    // instead of offering "Start verification".
+    const badgesCard = page
+      .locator(".ga-card")
+      .filter({
+        has: page.getByRole("heading", { name: /verification & badges/i }),
+      });
     await expect(
-      page.getByText(/no qualification badges yet/i),
+      badgesCard.getByText(/qualification badges are awarded automatically/i),
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: /start verification/i }).last(),
-    ).toHaveAttribute("href", "/dashboard/verification");
+      badgesCard.getByRole("link", { name: /start verification/i }),
+    ).toHaveCount(0);
+    const badgesVerificationLink = badgesCard
+      .getByRole("link", { name: /open verification centre/i })
+      .last();
+    await expect(badgesVerificationLink).toHaveAttribute(
+      "href",
+      "/dashboard/verification",
+    );
+    const badgesLinkBox = await badgesVerificationLink.boundingBox();
+    expect(badgesLinkBox).not.toBeNull();
+    expect(badgesLinkBox.height).toBeGreaterThanOrEqual(43.5);
 
     // Private card contains private fields; About card does not.
     const aboutCard = page
@@ -201,6 +224,28 @@ test.describe("profile pages across roles", () => {
     await expect(privateCard).toContainText("provider@example.com");
     await expect(privateCard).toContainText("HRB 12345");
     await expect(privateCard).toContainText("DE123456789");
+  });
+
+  test("provider without approved verification keeps Start verification for badges", async ({
+    page,
+  }) => {
+    await installApiMocks(page, { role: "provider" });
+    await page.route(/\/api\/verification-requests\/provider\/profile$/, (route) =>
+      json(route, { success: true, data: [] }),
+    );
+    await page.goto("/dashboard/profile");
+
+    const badgesCard = page
+      .locator(".ga-card")
+      .filter({
+        has: page.getByRole("heading", { name: /verification & badges/i }),
+      });
+    await expect(
+      badgesCard.getByText(/no qualification badges yet/i),
+    ).toBeVisible();
+    await expect(
+      badgesCard.getByRole("link", { name: /start verification/i }).first(),
+    ).toHaveAttribute("href", "/dashboard/verification");
   });
 
   test("provider edit modal keeps footer in viewport, counts bio and guards discard", async ({

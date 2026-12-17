@@ -1,7 +1,6 @@
 import {
   AlertCircle,
   Bell,
-  BookOpen,
   Briefcase,
   Calendar,
   Flag,
@@ -75,22 +74,21 @@ export const providerNavGroups = [
       badge: "verification",
     },
     { to: "/dashboard/settings", icon: Settings, labelKey: "provider.nav.settings" },
-    { to: "/dashboard/guide", icon: BookOpen, labelKey: "provider.nav.guide" },
     { to: "/dashboard/report", icon: Flag, labelKey: "provider.nav.reportProblem" },
   ],
 ];
 
 const ADMIN_GROUPS = [
-  ["General", "Analytics", "Notifications"],
+  ["General", "Analytics", "Support reports", "Notifications"],
   ["Users", "Service Providers", "Service", "Orders", "Events", "Calls"],
   ["Finance"],
-  ["Profile", "Changelog", "Documentation"],
+  ["Profile", "Changelog", "Documentation", "Report a problem"],
 ];
 
 const CLIENT_GROUPS = [
   ["General", "Messages", "Notifications"],
   ["Orders", "Disputes", "Events", "Favorite"],
-  ["Finance", "Profile", "Verification", "Report a Problem"],
+  ["Finance", "Profile", "Verification", "Report a problem"],
 ];
 
 const ADMIN_ROLES = ["admin", "super_admin"];

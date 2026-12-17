@@ -219,7 +219,7 @@ describe("Provider orders: counts, deadlines and cancellation", () => {
       .set("Authorization", `Bearer ${provider.token}`);
     assert.equal(all.status, 200);
     assert.deepEqual(all.body.meta.counts, {
-      all: 6,
+      all: 8,
       active: 2,
       pending: 2,
       delivered: 1,
@@ -228,7 +228,14 @@ describe("Provider orders: counts, deadlines and cancellation", () => {
       cancelled: 1,
       refunded: 1,
     });
-    assert.equal(all.body.meta.total, 6);
+    assert.deepEqual(all.body.meta.views, {
+      all: 8,
+      needsAction: 3,
+      inProgress: 3,
+      completed: 1,
+      closed: 2,
+    });
+    assert.equal(all.body.meta.total, 8);
     assert.ok(
       all.body.data.some(
         (row) => row.orderId === hashIdUtil.hashIdEncode(active.id),
@@ -243,7 +250,7 @@ describe("Provider orders: counts, deadlines and cancellation", () => {
     assert.equal(cancelled.body.data.length, 1);
     assert.equal(cancelled.body.data[0].status, "cancelled");
     assert.equal(cancelled.body.meta.total, 1);
-    assert.equal(cancelled.body.meta.counts.all, 6);
+    assert.equal(cancelled.body.meta.counts.all, 8);
     assert.equal(cancelled.body.meta.counts.cancelled, 1);
 
     const disputedList = await request(app)
@@ -259,8 +266,8 @@ describe("Provider orders: counts, deadlines and cancellation", () => {
       .query({ search: "Blue Card" })
       .set("Authorization", `Bearer ${provider.token}`);
     assert.equal(searched.status, 200);
-    assert.equal(searched.body.meta.total, 6);
-    assert.equal(searched.body.meta.counts.all, 6);
+    assert.equal(searched.body.meta.total, 8);
+    assert.equal(searched.body.meta.counts.all, 8);
 
     const noMatch = await request(app)
       .get("/api/order/serviceProvider/getAll")
@@ -617,14 +624,116 @@ describe("Provider finance: order breakdown and net pending earnings", () => {
     assert.equal(res.body.orderBreakdown.totalEarnings.count, 1);
     assert.equal(res.body.orderBreakdown.totalEarnings.net, 240);
     assert.equal(res.body.orderBreakdown.otherStates.count, 3);
-    assert.equal(res.body.orderBreakdown.otherStates.net, 48);
+    assert.equal(res.body.orderBreakdown.otherStates.gross, 60);
+    assert.equal(res.body.orderBreakdown.otherStates.fee, 2);
+    assert.equal(res.body.orderBreakdown.otherStates.net, 8);
     assert.equal(res.body.orderBreakdown.byState.pending_acceptance.count, 1);
+    assert.equal(res.body.orderBreakdown.byState.pending_acceptance.net, 8);
     assert.equal(res.body.orderBreakdown.byState.active.count, 2);
     assert.equal(res.body.orderBreakdown.byState.pending_completion.count, 1);
     assert.equal(res.body.orderBreakdown.byState.completed.count, 1);
+    assert.equal(res.body.orderBreakdown.byState.completed.net, 240);
     assert.equal(res.body.orderBreakdown.byState.cancelled.count, 1);
+    assert.equal(res.body.orderBreakdown.byState.cancelled.gross, 20);
+    assert.equal(res.body.orderBreakdown.byState.cancelled.fee, 0);
+    assert.equal(res.body.orderBreakdown.byState.cancelled.net, 0);
     assert.equal(res.body.orderBreakdown.byState.refunded.count, 1);
+    assert.equal(res.body.orderBreakdown.byState.refunded.gross, 30);
+    assert.equal(res.body.orderBreakdown.byState.refunded.fee, 0);
+    assert.equal(res.body.orderBreakdown.byState.refunded.net, 0);
     assert.ok(active.id);
+  });
+
+  it("gives cancelled and refunded orders no provider net while keeping pending and completed nets", async () => {
+    const provider = await createProvider({ email: "net-truth@orders-finance.test" });
+    const client = await createClient({ email: "net-truth-client@orders-finance.test" });
+    const { service, variant } = await seedService(provider);
+
+    for (const status of [
+      "pending_acceptance",
+      "active",
+      "pending_completion",
+      "completed",
+      "cancelled",
+      "refunded",
+    ]) {
+      await createOrder({
+        provider,
+        client,
+        service,
+        variant,
+        status,
+        amount: 100,
+      });
+    }
+
+    const res = await request(app)
+      .get("/api/payouts/provider/summary")
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(res.status, 200);
+
+    const { all, pendingEarnings, totalEarnings, otherStates, byState } =
+      res.body.orderBreakdown;
+    assert.deepEqual(byState.pending_acceptance, {
+      count: 1,
+      gross: 100,
+      fee: 20,
+      net: 80,
+    });
+    assert.deepEqual(byState.active, {
+      count: 1,
+      gross: 100,
+      fee: 20,
+      net: 80,
+    });
+    assert.deepEqual(byState.pending_completion, {
+      count: 1,
+      gross: 100,
+      fee: 20,
+      net: 80,
+    });
+    assert.deepEqual(byState.completed, {
+      count: 1,
+      gross: 100,
+      fee: 20,
+      net: 80,
+    });
+    assert.deepEqual(byState.cancelled, {
+      count: 1,
+      gross: 100,
+      fee: 0,
+      net: 0,
+    });
+    assert.deepEqual(byState.refunded, {
+      count: 1,
+      gross: 100,
+      fee: 0,
+      net: 0,
+    });
+    assert.deepEqual(pendingEarnings, {
+      count: 2,
+      gross: 200,
+      fee: 40,
+      net: 160,
+    });
+    assert.deepEqual(totalEarnings, {
+      count: 1,
+      gross: 100,
+      fee: 20,
+      net: 80,
+    });
+    assert.deepEqual(otherStates, {
+      count: 3,
+      gross: 300,
+      fee: 20,
+      net: 80,
+    });
+    assert.deepEqual(all, {
+      count: 6,
+      gross: 600,
+      fee: 80,
+      net: 320,
+    });
   });
 
   it("exposes the platform commission through the public meta endpoint", async () => {

@@ -1,4 +1,4 @@
-import { body } from "express-validator";
+import { body, query } from "express-validator";
 import {
   defaultEndTime,
   isValidTimeRange,
@@ -206,4 +206,29 @@ export const eventStatusValidator = [
   body("action")
     .isIn(["cancel", "archive", "complete", "activate"])
     .withMessage("Action must be cancel, archive, complete or activate"),
+];
+
+export const listEventsQueryValidator = [
+  query("when")
+    .optional()
+    .isIn(["upcoming", "past"])
+    .withMessage("when must be upcoming or past"),
+  query("host")
+    .optional()
+    .isIn(["platform", "provider"])
+    .withMessage("host must be platform or provider"),
+  query("needsAttention")
+    .optional()
+    .isIn(["true", "false"])
+    .withMessage("needsAttention must be true or false"),
+  query("status")
+    .optional()
+    .isIn(["all", "active", "completed", "cancelled", "archived"])
+    .withMessage(
+      "status must be all, active, completed, cancelled or archived",
+    ),
+  query("recorded")
+    .optional()
+    .isIn(["true", "false"])
+    .withMessage("recorded must be true or false"),
 ];

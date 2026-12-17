@@ -9,6 +9,7 @@ import {
   createEventValidator,
   updateEventValidator,
   eventStatusValidator,
+  listEventsQueryValidator,
 } from "./event.validator.js";
 import { eventRegistrationRateLimit } from "./event.rateLimits.js";
 
@@ -58,6 +59,8 @@ eventRouter.patch(
 eventRouter.get(
   "/admin",
   jwtUtils.authenticateJwt,
+  listEventsQueryValidator,
+  validateExpress,
   eventController.adminList,
 );
 eventRouter.post(
@@ -116,6 +119,8 @@ eventRouter.patch(
 eventRouter.get(
   "/provider/mine",
   jwtUtils.authenticateJwt,
+  listEventsQueryValidator,
+  validateExpress,
   eventController.listForProvider,
 );
 eventRouter.get(

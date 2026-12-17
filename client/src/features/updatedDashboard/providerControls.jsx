@@ -1,11 +1,13 @@
 import React from "react";
+import { useMediaQuery } from "./ui";
 
 /**
  * Shared provider-portal controls (ADR-DESIGN-PROVIDER-01 D3/D5).
  *
  * FilterBar keeps at most one control row above a data region. StatusTabs is
- * a single-line, horizontally scrollable tab group that works in LTR and RTL.
- * Both expose 44px hit targets and visible focus rings from index.css.
+ * a single-line, horizontally scrollable tab group on desktop; below 640px it
+ * collapses to a labelled native select so long status sets never clip a tab
+ * label. Both expose 44px hit targets and visible focus rings.
  */
 export function FilterBar({
   children,
@@ -13,11 +15,12 @@ export function FilterBar({
   actions,
   style,
   className = "",
+  role = "search",
 }) {
   return (
     <div
       className={`ga-filter-bar ${className}`}
-      role="search"
+      role={role}
       aria-label={label}
       style={{
         display: "flex",
@@ -58,6 +61,34 @@ export function FilterBar({
 }
 
 export function StatusTabs({ items = [], value, onChange, ariaLabel }) {
+  const compact = useMediaQuery("(max-width: 639px)");
+
+  if (compact) {
+    return (
+      <div
+        className="ga-status-tabs-select"
+        style={{ width: "100%", minWidth: 0, marginBottom: "12px" }}
+      >
+        <select
+          className="ga-input focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+          aria-label={ariaLabel}
+          value={value ?? ""}
+          onChange={(event) => onChange?.(event.target.value)}
+          style={{ width: "100%", maxWidth: "100%", minHeight: "44px" }}
+        >
+          {items.map((item) => (
+            <option key={item.value} value={item.value}>
+              {item.label}
+              {item.count !== undefined && item.count !== null
+                ? ` (${item.count})`
+                : ""}
+            </option>
+          ))}
+        </select>
+      </div>
+    );
+  }
+
   return (
     <div
       className="ga-status-tabs"

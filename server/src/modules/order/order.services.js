@@ -1251,7 +1251,13 @@ export async function getOrdersForAdmin(filters) {
 }
 
 export async function getOrderById(orderId) {
-  return await orderRepository.getOrderById(orderId);
+  const order = await orderRepository.getOrderById(orderId);
+  if (!order) return null;
+  const related = await orderRepository.getRelatedOrderItem(order);
+  if (related) {
+    order.setDataValue("relatedLabel", related.label || null);
+  }
+  return ordersMapper.sanitizeOrders([order])[0];
 }
 
 /**

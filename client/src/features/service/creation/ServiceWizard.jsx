@@ -420,7 +420,7 @@ const ServiceWizard = ({
             <h3 className="mt-1 text-[14px] font-medium text-ink-950">
               {t(
                 "service.create.rejectionReason",
-                "Rejection Reason: {reason}",
+                "Rejection reason: {reason}",
                 {
                   reason: initialData.rejectionReason,
                 },
@@ -504,9 +504,7 @@ const ServiceWizard = ({
 
         {currentStep <= 2 && (
           <aside className="sticky top-24 hidden lg:block">
-            <div className="rounded-2xl border border-paper-line bg-paper-subtle p-3">
-              <LivePreview data={formData} categories={categories} />
-            </div>
+            <LivePreview data={formData} categories={categories} />
           </aside>
         )}
       </main>

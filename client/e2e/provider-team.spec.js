@@ -519,7 +519,13 @@ test("finance-enabled representative sees view-only finance without team access"
   await expect(
     page.getByText("Relocation package").filter({ visible: true }).first(),
   ).toBeVisible();
-  await page.getByRole("button", { name: /^withdrawals/i }).click();
+  if ((page.viewportSize()?.width ?? 1280) < 640) {
+    await page
+      .getByRole("combobox", { name: /transaction history/i })
+      .selectOption("withdrawals");
+  } else {
+    await page.getByRole("button", { name: /^withdrawals/i }).click();
+  }
   await expect(
     page.getByText("WD-1001").filter({ visible: true }).first(),
   ).toBeVisible();

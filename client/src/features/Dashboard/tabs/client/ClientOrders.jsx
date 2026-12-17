@@ -21,6 +21,15 @@ import {
   getOrderDeadlines,
 } from "../../../../utils/orderDeadline";
 import {
+  ORDER_STATUSES,
+  clientBadgeTone,
+  clientOrderGroupKey,
+  isActiveDispute,
+  isClosedOrderStatus,
+  orderStatusLabel,
+  orderStatusTone,
+} from "../../../../utils/orderStatus";
+import {
   Badge,
   Button,
   Card,
@@ -32,7 +41,6 @@ import {
   Pagination,
   Select,
   Skeleton,
-  StatusBadge,
   cx,
   disputeReasonLabel,
   errorText,
@@ -42,15 +50,6 @@ import {
 } from "../../clientUi";
 
 const PAGE_SIZE = 20;
-const ACTIVE_DISPUTE_STATUSES = ["open", "in_review"];
-const OPEN_STATUSES = ["pending_acceptance", "active", "pending_completion"];
-const CLOSED_STATUSES = ["completed", "refunded", "cancelled"];
-
-const CLIENT_STATUS_KEYS = {
-  pending_acceptance: "client.orders.status.awaitingProvider",
-  active: "client.orders.status.inProgress",
-  pending_completion: "client.orders.status.awaitingConfirmation",
-};
 
 const DEADLINE_LABEL_KEYS = {
   acceptance: "client.orders.deadline.providerConfirms",
@@ -86,38 +85,31 @@ const GROUP_META = [
   },
 ];
 
-function customerStatusLabel(status, t) {
-  const key = CLIENT_STATUS_KEYS[status];
-  return key ? t(key) : statusLabel(status, t);
-}
-
 function disputeOutcomeLabel(resolution, t) {
   const key = DISPUTE_OUTCOME_KEYS[resolution];
   return t(key || "client.orders.outcome.generic");
 }
 
-function hasActiveDispute(order) {
+const REFRESH_BUTTON_CLASS =
+  "h-11 w-11 min-h-11 min-w-11 items-center justify-center rounded-full border border-ink-300 bg-white text-ink-600 transition hover:border-brand-600 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:cursor-not-allowed disabled:opacity-50";
+
+function RefreshButton({ loading, onClick, t, className = "" }) {
   return (
-    Boolean(order?.dispute) &&
-    ACTIVE_DISPUTE_STATUSES.includes(String(order.dispute.status || ""))
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={loading}
+      aria-label={t("client.common.refresh")}
+      title={t("client.common.refresh")}
+      className={cx(className, REFRESH_BUTTON_CLASS)}
+    >
+      <RefreshCw
+        size={17}
+        className={loading ? "animate-spin" : ""}
+        aria-hidden="true"
+      />
+    </button>
   );
-}
-
-function needsAttention(order) {
-  if (hasActiveDispute(order)) return true;
-  if (order.status === "pending_completion") return true;
-  if (OPEN_STATUSES.includes(order.status)) {
-    return getOrderDeadlines(order).some((deadline) =>
-      ["overdue", "soon"].includes(deadlineStatus(deadline.date)),
-    );
-  }
-  return false;
-}
-
-function orderGroupKey(order) {
-  if (needsAttention(order)) return "attention";
-  if (OPEN_STATUSES.includes(order.status)) return "inProgress";
-  return "closed";
 }
 
 function OrdersSkeleton() {
@@ -197,14 +189,15 @@ function OrderActions({ order, t }) {
   const orderTitle =
     order.serviceTitle || t("client.orders.serviceOrder");
   const detailTo = `/dashboard/orders/${orderId}`;
-  const activeDispute = hasActiveDispute(order);
+  const activeDispute = isActiveDispute(order);
   const awaitingConfirmation = order.status === "pending_completion";
-  const closed = CLOSED_STATUSES.includes(order.status);
+  const closed = isClosedOrderStatus(order.status);
   const timelineTarget =
     !closed && order.serviceType === "timeline" && order.relatedId
       ? order.relatedId
       : null;
-  const showMessage = !closed && Boolean(orderId);
+  // Closed orders keep the conversation reachable, matching the detail page.
+  const showMessage = Boolean(orderId);
   const bookAgainTarget =
     closed && order.serviceId ? `/service/${order.serviceId}` : null;
 
@@ -296,21 +289,29 @@ function OrderActions({ order, t }) {
 function OrderRow({ order, t }) {
   const orderId = order.orderId || "";
   const detailTo = `/dashboard/orders/${orderId}`;
-  const activeDispute = hasActiveDispute(order);
-  const hasResolvedDispute =
-    Boolean(order.dispute) && !hasActiveDispute(order);
+  const activeDispute = isActiveDispute(order);
+  const dispute = order.dispute || order.Dispute || null;
+  const hasResolvedDispute = Boolean(dispute) && !activeDispute;
   const deadlines = getOrderDeadlines(order);
-  const closed = CLOSED_STATUSES.includes(order.status);
+  const closed = isClosedOrderStatus(order.status);
 
   return (
     <li className="p-4 sm:p-5">
       <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between lg:gap-6">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <StatusBadge
-              status={order.status}
-              label={customerStatusLabel(order.status, t)}
-            />
+            <Badge
+              tone={clientBadgeTone(
+                orderStatusTone(
+                  isActiveDispute(order) ? "disputed" : order.status,
+                ),
+              )}
+            >
+              {orderStatusLabel(
+                isActiveDispute(order) ? "disputed" : order.status,
+                t,
+              )}
+            </Badge>
             {order.serviceType === "timeline" && (
               <Badge tone="slate">{t("client.orders.timelineShort")}</Badge>
             )}
@@ -382,9 +383,9 @@ function OrderRow({ order, t }) {
                 <strong className="font-semibold">
                   {t("client.orders.disputeStatus")}
                 </strong>{" "}
-                {statusLabel(order.dispute.status, t)}
-                {order.dispute.reason
-                  ? ` · ${disputeReasonLabel(order.dispute.reason, t)}`
+                {statusLabel(dispute.status, t)}
+                {dispute.reason
+                  ? ` · ${disputeReasonLabel(dispute.reason, t)}`
                   : ""}
               </p>
             </div>
@@ -398,10 +399,10 @@ function OrderRow({ order, t }) {
                 aria-hidden="true"
               />
               {t("client.orders.disputeResolved", {
-                outcome: disputeOutcomeLabel(order.dispute.resolution, t),
+                outcome: disputeOutcomeLabel(dispute.resolution, t),
               })}
-              {order.dispute.resolvedAt
-                ? ` · ${formatDate(order.dispute.resolvedAt)}`
+              {dispute.resolvedAt
+                ? ` · ${formatDate(dispute.resolvedAt)}`
                 : ""}
             </p>
           )}
@@ -522,7 +523,7 @@ export default function ClientOrders() {
   const groups = useMemo(() => {
     const buckets = new Map(GROUP_META.map((group) => [group.key, []]));
     for (const order of orders) {
-      buckets.get(orderGroupKey(order)).push(order);
+      buckets.get(clientOrderGroupKey(order)).push(order);
     }
     return GROUP_META.map((group) => ({
       ...group,
@@ -554,7 +555,9 @@ export default function ClientOrders() {
       )
     : error
       ? t("client.orders.loadError")
-      : `${summary} · ${t("client.orders.sortSummary")}`;
+      : summary;
+
+  const refreshOrders = () => setReloadKey((key) => key + 1);
 
   return (
     <div className="space-y-5">
@@ -562,20 +565,12 @@ export default function ClientOrders() {
         title={t("client.orders.title")}
         description={t("client.orders.description")}
         actions={
-          <button
-            type="button"
-            onClick={() => setReloadKey((key) => key + 1)}
-            disabled={loading}
-            aria-label={t("client.common.refresh")}
-            title={t("client.common.refresh")}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-ink-300 bg-white text-ink-600 transition hover:border-brand-600 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <RefreshCw
-              size={17}
-              className={loading ? "animate-spin" : ""}
-              aria-hidden="true"
-            />
-          </button>
+          <RefreshButton
+            loading={loading}
+            onClick={refreshOrders}
+            t={t}
+            className="hidden md:inline-flex"
+          />
         }
       />
 
@@ -587,17 +582,24 @@ export default function ClientOrders() {
         >
           {statusSummary}
         </p>
-        <Button
-          variant="secondary"
-          icon={SlidersHorizontal}
-          className="md:hidden"
-          aria-expanded={filtersOpen}
-          aria-controls="client-orders-filters"
-          onClick={() => setFiltersOpen((open) => !open)}
-        >
-          {t("client.orders.filters")}
-          {activeFilterCount > 0 ? ` · ${activeFilterCount}` : ""}
-        </Button>
+        <div className="flex items-center gap-2 md:hidden">
+          <RefreshButton
+            loading={loading}
+            onClick={refreshOrders}
+            t={t}
+            className="inline-flex"
+          />
+          <Button
+            variant="secondary"
+            icon={SlidersHorizontal}
+            aria-expanded={filtersOpen}
+            aria-controls="client-orders-filters"
+            onClick={() => setFiltersOpen((open) => !open)}
+          >
+            {t("client.orders.filters")}
+            {activeFilterCount > 0 ? ` · ${activeFilterCount}` : ""}
+          </Button>
+        </div>
       </div>
 
       <div
@@ -645,20 +647,11 @@ export default function ClientOrders() {
                 }
               >
                 <option value="">{t("client.orders.allStatuses")}</option>
-                <option value="pending_acceptance">
-                  {t("client.orders.status.awaitingProvider")}
-                </option>
-                <option value="active">
-                  {t("client.orders.status.inProgress")}
-                </option>
-                <option value="pending_completion">
-                  {t("client.orders.status.awaitingConfirmation")}
-                </option>
-                <option value="completed">
-                  {t("client.status.completed")}
-                </option>
-                <option value="refunded">{t("client.status.refunded")}</option>
-                <option value="cancelled">{t("client.status.cancelled")}</option>
+                {ORDER_STATUSES.map((statusOption) => (
+                  <option key={statusOption} value={statusOption}>
+                    {orderStatusLabel(statusOption, t)}
+                  </option>
+                ))}
               </Select>
             </div>
 
@@ -764,7 +757,9 @@ export default function ClientOrders() {
                   {t(group.titleKey, group.titleFallback)}
                 </h2>
                 <span className="rounded-full border border-paper-line bg-white px-2 py-0.5 text-xs font-semibold leading-4 tabular-nums text-ink-600">
-                  {group.items.length}
+                  {meta.groupCounts && meta.groupCounts[group.key] != null
+                    ? meta.groupCounts[group.key]
+                    : group.items.length}
                 </span>
                 {group.hintKey && (
                   <p className="text-xs text-ink-500">

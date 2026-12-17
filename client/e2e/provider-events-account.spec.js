@@ -223,18 +223,16 @@ test("provider events page separates own-event stats from platform stats", async
   await page.goto("/dashboard/events");
   await expect(page.getByText("Provider Career Clinic")).toBeVisible();
 
-  const cardForLabel = (label) =>
-    page.getByText(label, { exact: true }).locator("..");
-
-  await expect(page.getByText("Your events", { exact: true })).toBeVisible();
-  await expect(cardForLabel("Your active events")).toContainText("1");
-  await expect(cardForLabel("Registrations for your events")).toContainText("5");
-  await expect(cardForLabel("Your completed events")).toContainText("2");
-
-  await expect(page.getByText("Platform events", { exact: true })).toBeVisible();
-  await expect(cardForLabel("Platform active events")).toContainText("3");
-  await expect(cardForLabel("Platform registrations")).toContainText("30");
-  await expect(cardForLabel("Platform completed events")).toContainText("4");
+  const summary = page.getByTestId("events-stats-summary");
+  await expect(summary).toBeVisible();
+  await expect(summary).toContainText("Your events");
+  await expect(summary).toContainText("Your active events: 1");
+  await expect(summary).toContainText("Registrations for your events: 5");
+  await expect(summary).toContainText("Your completed events: 2");
+  await expect(summary).toContainText("Platform events");
+  await expect(summary).toContainText("Platform active events: 3");
+  await expect(summary).toContainText("Platform registrations: 30");
+  await expect(summary).toContainText("Platform completed events: 4");
 });
 
 test("profile and settings share one saved timezone across both saves", async ({

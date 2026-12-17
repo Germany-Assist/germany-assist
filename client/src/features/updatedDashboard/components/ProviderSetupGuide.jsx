@@ -318,15 +318,17 @@ export default function ProviderSetupGuide({
               flexWrap: "wrap",
             }}
           >
-            <span
+            <h2
               style={{
+                margin: 0,
                 fontSize: `${TYPE_SCALE.badge}px`,
                 fontWeight: 600,
                 color: C.green,
+                lineHeight: 1.4,
               }}
             >
               {t("provider.onboarding.eyebrow")}
-            </span>
+            </h2>
             <span
               style={{
                 fontSize: `${TYPE_SCALE.meta}px`,

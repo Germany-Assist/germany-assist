@@ -289,6 +289,7 @@ test("provider service console shows enrollees and a way to reach them", async (
   page,
 }) => {
   await installApiMocks(page, { role: "provider" });
+  await page.setViewportSize({ width: 1440, height: 900 });
   const ordersRequest = page.waitForRequest(
     (request) =>
       request.url().includes("/order/serviceProvider/getAll") &&
@@ -301,9 +302,9 @@ test("provider service console shows enrollees and a way to reach them", async (
   await expect(
     page.getByRole("heading", { level: 1, name: /relocation package/i }),
   ).toBeVisible();
-  await expect(page.getByText(/^enrollments$/i)).toBeVisible();
+  await expect(page.getByText(/^bookings$/i)).toBeVisible();
   await expect(page.getByText(/^3$/).first()).toBeVisible();
-  await expect(page.getByText(/3 enrolled/i).first()).toBeVisible();
+  await expect(page.getByText(/3 booked/i).first()).toBeVisible();
   await expect(page.getByText(/2 sessions · 3 h total/i)).toHaveCount(0);
   await expect(page.locator("table tbody tr")).toHaveCount(3);
 
@@ -385,9 +386,19 @@ test("provider notifications open the related item", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: /^notifications$/i }).first(),
   ).toBeVisible();
-  await expect(page.locator(".ga-tab.active")).toContainText(/unread/i);
+  const statusTab = page.locator(".ga-status-tabs .ga-tab.active");
+  if (await statusTab.count()) {
+    await expect(statusTab).toContainText(/unread/i);
+  } else {
+    await expect(
+      page
+        .getByRole("combobox", { name: /filter notifications/i })
+        .first(),
+    ).toHaveValue("unread");
+  }
   await page
-    .getByRole("button", { name: /your order was updated/i })
+    .getByRole("link", { name: /your order was updated/i })
+    .first()
     .click();
 
   await expect(page).toHaveURL(/\/dashboard\/orders\/ord_1$/);

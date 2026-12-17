@@ -421,7 +421,7 @@ const messages = {
   "service.create.review.requestReviewHint":
     "أرسل خدمتك إلى فريقنا. بعد الموافقة ستكون متاحة للحجز من العملاء.",
   "service.create.review.timingHint":
-    "تستغرق المراجعة عادةً 24–48 ساعة. ستصلك رسالة بريد إلكتروني عندما تصبح الخدمة متاحة.",
+    "تُرسل خدمتك للمراجعة. سيتم إشعارك بعد الموافقة عليها.",
   "service.create.review.updateStatus": "تحديث الحالة",
   "service.create.review.confirm": "تأكيد وإنهاء",
   "service.create.success.changesSaved": "تم حفظ التغييرات",

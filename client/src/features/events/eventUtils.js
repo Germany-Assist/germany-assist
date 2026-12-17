@@ -112,6 +112,122 @@ export function eventClosedReason(event) {
   return "deadline";
 }
 
+export function eventIsPubliclyVisible(event) {
+  if (!event) return false;
+  return (
+    event.status === "active" ||
+    (event.status === "completed" && Boolean(event.recordingUrl))
+  );
+}
+
+/**
+ * Shared event lifecycle state derived from status plus date/time/recording
+ * fields (ADR-DESIGN-EVENTS-01 D5.1). Deterministic priority for active
+ * events: liveSoon, endedNeedsCompletion, registrationClosed, upcoming.
+ */
+export function eventLifecycle(event, now = Date.now()) {
+  if (!event) {
+    return {
+      state: null,
+      labelKey: "",
+      tone: "gray",
+      isEditable: false,
+      needsCompletion: false,
+      needsRecording: false,
+      canRegister: false,
+    };
+  }
+
+  const status = event.status;
+  if (status === "cancelled") {
+    return {
+      state: "cancelled",
+      labelKey: "provider.status.cancelled",
+      tone: "red",
+      isEditable: false,
+      needsCompletion: false,
+      needsRecording: false,
+      canRegister: false,
+    };
+  }
+  if (status === "archived") {
+    return {
+      state: "archived",
+      labelKey: "provider.status.archived",
+      tone: "gray",
+      isEditable: false,
+      needsCompletion: false,
+      needsRecording: false,
+      canRegister: false,
+    };
+  }
+  if (status === "completed") {
+    const needsRecording = !eventHasRecording(event);
+    return {
+      state: "completed",
+      labelKey: needsRecording
+        ? "provider.events.recordingPendingBadge"
+        : "provider.events.recordingAvailableBadge",
+      tone: needsRecording ? "warn" : "green",
+      isEditable: true,
+      needsCompletion: false,
+      needsRecording,
+      canRegister: false,
+    };
+  }
+
+  if (isLiveSoon(event, now)) {
+    return {
+      state: "liveSoon",
+      labelKey: "provider.events.liveSoon",
+      tone: "red",
+      isEditable: true,
+      needsCompletion: false,
+      needsRecording: false,
+      canRegister: !eventClosedReason(event),
+    };
+  }
+
+  const endMs = eventEndMs(event);
+  const today = todayDateString(new Date(now));
+  const ended = Number.isNaN(endMs)
+    ? Boolean(event.eventDate && String(event.eventDate) < today)
+    : endMs < now;
+  if (ended) {
+    return {
+      state: "endedNeedsCompletion",
+      labelKey: "provider.events.endedNeedsCompletion",
+      tone: "warn",
+      isEditable: true,
+      needsCompletion: true,
+      needsRecording: false,
+      canRegister: false,
+    };
+  }
+
+  if (eventClosedReason(event)) {
+    return {
+      state: "registrationClosed",
+      labelKey: "provider.events.registrationClosed",
+      tone: "gray",
+      isEditable: true,
+      needsCompletion: false,
+      needsRecording: false,
+      canRegister: false,
+    };
+  }
+
+  return {
+    state: "upcoming",
+    labelKey: "provider.events.upcomingBadge",
+    tone: "blue",
+    isEditable: true,
+    needsCompletion: false,
+    needsRecording: false,
+    canRegister: true,
+  };
+}
+
 export function eventCalendarUrl(eventId) {
   return `${API_URL}/events/${eventId}/calendar.ics`;
 }

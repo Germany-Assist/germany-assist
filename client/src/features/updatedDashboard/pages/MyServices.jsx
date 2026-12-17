@@ -44,6 +44,7 @@ import {
   C,
 } from "../ui";
 import { FilterBar, StatusTabs } from "../providerControls";
+import { isCourseService } from "../providerServiceType";
 import {
   deriveProviderEligibility,
   normalizeVerificationRequests,
@@ -651,7 +652,7 @@ export default function MyServices() {
                           borderBottom: `1px solid rgb(var(--paper-line))`,
                         }}
                       >
-                        {service.type === "timeline"
+                        {isCourseService(service)
                           ? t("provider.type.course")
                           : t("provider.type.oneTimeShort")}
                       </td>
@@ -772,6 +773,11 @@ export default function MyServices() {
                       </div>
                       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "7px", marginTop: "7px" }}>
                         <Badge tone={st.tone}>{t(st.labelKey)}</Badge>
+                        <span style={{ fontSize: "12px", color: C.muted }}>
+                          {isCourseService(service)
+                            ? t("provider.type.course")
+                            : t("provider.type.oneTimeShort")}
+                        </span>
                         <span style={{ fontSize: "12px", fontWeight: 700 }}>
                           {price === null ? "—" : money(price)}
                         </span>

@@ -24,6 +24,7 @@ import {
   fetchOnboarding,
 } from "../../../../api/clientUserApis";
 import { useT } from "../../../../i18n/index.jsx";
+import { reportProblemLink } from "../../../support/reportProblemLink";
 import {
   Avatar,
   Badge,
@@ -703,8 +704,11 @@ export default function ClientProfile() {
               <p>
                 {t("client.profile.legalDetailsNote")}{" "}
                 <Link
-                  to="/dashboard/report"
-                  className="inline-flex min-h-9 items-center font-medium text-brand-800 underline underline-offset-4 hover:text-brand-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                  to={reportProblemLink({
+                    from: "/dashboard/profile",
+                    category: "account",
+                  })}
+                  className="inline-flex min-h-11 items-center font-medium text-brand-800 underline underline-offset-4 hover:text-brand-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
                 >
                   {t("client.profile.contactSupport")}
                 </Link>

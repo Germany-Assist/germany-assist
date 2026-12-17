@@ -13,6 +13,8 @@ import {
   ShoppingBag,
   Users,
   ChevronRight,
+  ArrowRight,
+  Calendar,
   Info,
   Award,
   ListChecks,
@@ -53,6 +55,9 @@ import {
 import useProviderOnboarding from "../useProviderOnboarding";
 import ProviderSetupCard from "../components/ProviderSetupCard";
 
+const INLINE_LINK_CLASS =
+  "ga-target-link inline-flex min-h-11 items-center gap-1 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900";
+
 const statusTone = (status) => {
   switch (status) {
     case "active":
@@ -83,7 +88,7 @@ const statusLabel = (order) => {
     case "active":
       return "provider.status.active";
     case "pending_acceptance":
-      return "provider.status.pending";
+      return "provider.status.pendingAcceptance";
     case "pending_completion":
       return "provider.status.delivered";
     case "completed":
@@ -116,6 +121,96 @@ const listingStatus = (service) => {
   }
 };
 
+const badgeGlyph = (badge) =>
+  badge?.kind === "qualification" ? Award : ShieldCheck;
+
+const eventTimestamp = (event) => {
+  if (!event) return Number.POSITIVE_INFINITY;
+  if (event.eventStartAt) {
+    const time = new Date(event.eventStartAt).getTime();
+    if (Number.isFinite(time)) return time;
+  }
+  if (event.eventDate) {
+    const time = new Date(
+      `${event.eventDate}T${event.startTime || "00:00"}:00`,
+    ).getTime();
+    if (Number.isFinite(time)) return time;
+  }
+  return Number.POSITIVE_INFINITY;
+};
+
+function actionReasonFor(order, t) {
+  if (hasOpenDispute(order)) {
+    return {
+      text: t(
+        "provider.dashboard.actionReasonDisputeUnderReview",
+        "Dispute under review",
+      ),
+      tone: C.red,
+      strong: true,
+    };
+  }
+  if (
+    order.cancellationRequestedBy === "client" &&
+    ["pending_acceptance", "active"].includes(order.status)
+  ) {
+    return {
+      text: t(
+        "provider.orders.cancellationRequested",
+        "Client requested cancellation",
+      ),
+      tone: C.warn,
+      strong: true,
+    };
+  }
+  if (order.status === "pending_acceptance") {
+    if (!order.acceptanceDeadline) {
+      return {
+        text: t("provider.status.pendingAcceptance", "Pending acceptance"),
+        tone: C.muted,
+        strong: false,
+      };
+    }
+    const state = deadlineStatus(order.acceptanceDeadline);
+    const base = t("order.deadline.acceptance", "Accept by {date}", {
+      date: formatDate(order.acceptanceDeadline),
+    });
+    const cue =
+      state === "overdue"
+        ? t("order.deadline.overdue", "Overdue")
+        : state === "soon"
+          ? t("order.deadline.soon", "Due soon")
+          : "";
+    return {
+      text: cue ? `${base} · ${cue}` : base,
+      tone:
+        state === "overdue" ? C.red : state === "soon" ? C.warn : C.muted,
+      strong: state === "overdue" || state === "soon",
+    };
+  }
+  if (order.status === "active") {
+    const parts = [t("provider.finance.state.active", "In progress")];
+    if (!order.dueAt) {
+      return { text: parts[0], tone: C.muted, strong: false };
+    }
+    const state = deadlineStatus(order.dueAt);
+    parts.push(
+      t("order.deadline.completion", "Complete by {date}", {
+        date: formatDate(order.dueAt),
+      }),
+    );
+    if (state === "overdue") parts.push(t("order.deadline.overdue", "Overdue"));
+    else if (state === "soon") parts.push(t("order.deadline.soon", "Due soon"));
+    return {
+      text: parts.join(" · "),
+      tone:
+        state === "overdue" ? C.red : state === "soon" ? C.warn : C.muted,
+      strong: state === "overdue" || state === "soon",
+    };
+  }
+  return null;
+}
+
 export default function Dashboard() {
   const t = useT();
   const { profile } = useProfile();
@@ -127,6 +222,7 @@ export default function Dashboard() {
   const [services, setServices] = useState([]);
   const [serviceCounts, setServiceCounts] = useState(null);
   const [events, setEvents] = useState(null);
+  const [eventsError, setEventsError] = useState(false);
   const [badges, setBadges] = useState([]);
   const [actionTipOpen, setActionTipOpen] = useState(false);
   const [actionTipDismissed, setActionTipDismissed] = useState(false);
@@ -175,7 +271,11 @@ export default function Dashboard() {
       getMyBadges(),
     ]);
     if (requestId !== loadRequestRef.current) return;
-    const errors = results.filter((r) => r.status === "rejected");
+    // Events failures stay inside the compact Events card; the rest of the
+    // dashboard remains usable and does not show a page-level error.
+    const errors = results.filter(
+      (result, index) => result.status === "rejected" && index !== 4,
+    );
     setFinance(results[0].status === "fulfilled" ? results[0].value : null);
 
     // The default provider order feed excludes pending acceptance requests, so
@@ -200,6 +300,7 @@ export default function Dashboard() {
         : null,
     );
     setEvents(results[4].status === "fulfilled" ? results[4].value : null);
+    setEventsError(results[4].status === "rejected");
     setBadges(
       results[5].status === "fulfilled"
         ? results[5].value?.data || []
@@ -240,7 +341,7 @@ export default function Dashboard() {
     serviceCounts?.draft ??
     services.filter((s) => s.status === "draft").length;
   const totalServices = serviceCounts?.all ?? services.length;
-  const totalActiveStudents =
+  const totalActiveClients =
     finance?.activeStudents ??
     services.reduce(
       (sum, service) => sum + (Number(service.activeStudents) || 0),
@@ -259,6 +360,21 @@ export default function Dashboard() {
   const onboardingIsOwner =
     onboardingState?.role === "owner" ||
     profile?.role === "service_provider_root";
+  const setupCardVisible = Boolean(
+    onboardingState?.applicable &&
+      !onboardingState.isComplete &&
+      !onboarding.dismissed &&
+      !onboarding.error,
+  );
+  const nextEvent =
+    (Array.isArray(events?.data) ? events.data : [])
+      .filter(
+        (event) =>
+          event &&
+          !["cancelled", "archived", "completed"].includes(event.status) &&
+          eventTimestamp(event) >= Date.now(),
+      )
+      .sort((a, b) => eventTimestamp(a) - eventTimestamp(b))[0] || null;
   let onboardingBlockedKey = "provider.onboarding.blocked.categoryTodo";
   if (onboardingState?.serviceBlockReason === "identity") {
     onboardingBlockedKey = "provider.onboarding.blocked.identity";
@@ -296,7 +412,17 @@ export default function Dashboard() {
             ? t("provider.dashboard.welcome", { name: firstName })
             : t("provider.dashboard.welcomeAnonymous")
         }
-        subtitle={t("provider.dashboard.subtitle")}
+        subtitle={
+          canAccessFinance
+            ? t(
+                "provider.dashboard.subtitleFinance",
+                "Here is a live snapshot of your earnings, orders and listings.",
+              )
+            : t(
+                "provider.dashboard.subtitleOperations",
+                "Here is a live snapshot of your orders, listings and client activity.",
+              )
+        }
         actions={
           <>
             <Button
@@ -312,28 +438,300 @@ export default function Dashboard() {
         }
       />
 
-      {onboardingState?.applicable &&
-        !onboardingState.isComplete &&
-        !onboarding.dismissed &&
-        !onboarding.error && (
-          <ProviderSetupCard
-            state={onboardingState}
-            onDismiss={onboarding.dismiss}
-            onResendEmail={onboarding.resendEmail}
-            emailCooldown={onboarding.emailCooldown}
-            resendingEmail={onboarding.resendingEmail}
-            emailMessage={onboarding.emailMessage}
-            emailError={onboarding.emailError}
-          />
-        )}
+      {setupCardVisible && (
+        <ProviderSetupCard
+          state={onboardingState}
+          onDismiss={onboarding.dismiss}
+          onResendEmail={onboarding.resendEmail}
+          emailCooldown={onboarding.emailCooldown}
+          resendingEmail={onboarding.resendingEmail}
+          emailMessage={onboarding.emailMessage}
+          emailError={onboarding.emailError}
+        />
+      )}
 
       <ErrorBox>{state.error}</ErrorBox>
 
+      <Card style={{ marginBottom: "16px" }}>
+          <CardHeader
+            title={
+              <span
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                }}
+              >
+                {t("provider.dashboard.actionNeeded")}
+                <span
+                  className={`ga-action-tip${actionTipOpen ? " is-open" : ""}${actionTipDismissed ? " is-dismissed" : ""}`}
+                  ref={actionTipRef}
+                  onPointerLeave={() => setActionTipDismissed(false)}
+                >
+                  <button
+                    type="button"
+                    className="ga-action-tip__trigger"
+                    aria-label={t(
+                      "provider.dashboard.actionNeededTipAria",
+                    )}
+                    aria-describedby="ga-action-needed-tip"
+                    aria-expanded={actionTipOpen}
+                    onClick={() => {
+                      if (actionTipOpen) {
+                        setActionTipOpen(false);
+                        setActionTipDismissed(true);
+                        document.activeElement?.blur?.();
+                      } else {
+                        setActionTipDismissed(false);
+                        setActionTipOpen(true);
+                      }
+                    }}
+                  >
+                    <Info size={13} aria-hidden="true" />
+                  </button>
+                  <span
+                    role="tooltip"
+                    id="ga-action-needed-tip"
+                    className="ga-action-tip__bubble"
+                  >
+                    {t("provider.dashboard.actionNeededTip")}
+                  </span>
+                </span>
+              </span>
+            }
+            subtitle={
+              pendingOrders.length
+                ? t(
+                    "provider.dashboard.actionNeededCount",
+                    "Orders needing attention: {count}",
+                    { count: pendingOrders.length },
+                  )
+                : t("provider.dashboard.actionNeededHint")
+            }
+            actions={
+              <div
+                style={{
+                  display: "flex",
+                  gap: "12px",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                }}
+              >
+                {pendingAcceptanceCount > 0 && (
+                  <Link
+                    to="/dashboard/orders?status=pending_acceptance"
+                    className={INLINE_LINK_CLASS}
+                    style={{
+                      fontSize: "12px",
+                      color: C.warn,
+                      fontWeight: 700,
+                      textDecoration: "none",
+                    }}
+                  >
+                    {t("home.ordersToAccept", "Orders to accept")}
+                  </Link>
+                )}
+                <Link
+                  to="/dashboard/orders"
+                  className={INLINE_LINK_CLASS}
+                  style={{
+                    fontSize: "12px",
+                    color: C.blue,
+                    fontWeight: 600,
+                    textDecoration: "none",
+                  }}
+                >
+                  {t("provider.dashboard.allOrders", "All orders")}
+                  <ArrowRight
+                    size={13}
+                    aria-hidden="true"
+                    className="rtl:rotate-180"
+                  />
+                </Link>
+              </div>
+            }
+          />
+          {pendingOrders.length === 0 ? (
+            <EmptyState
+              title={t("home.allCaughtUp")}
+              text={t("provider.dashboard.noPendingOrders")}
+            />
+          ) : (
+            <div>
+              {pendingOrders.map((order) => {
+                const reason = actionReasonFor(order, t);
+                return (
+                  <Link
+                    key={order.orderId}
+                    to={`/dashboard/orders/${order.orderId}`}
+                    className="ga-row flex flex-wrap items-center gap-2.5 px-3 py-3 sm:flex-nowrap sm:px-4"
+                    style={{
+                      borderBottom: `1px solid rgb(var(--paper-line))`,
+                      textDecoration: "none",
+                      color: "inherit",
+                    }}
+                  >
+                    <div
+                      style={{
+                        width: "30px",
+                        height: "30px",
+                        borderRadius: "8px",
+                        background: C.soft,
+                        color: C.blue,
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        flexShrink: 0,
+                      }}
+                    >
+                      <ShoppingBag size={14} />
+                    </div>
+                    <div style={{ flex: "1 1 140px", minWidth: 0 }}>
+                      <div
+                        style={{
+                          fontSize: "13px",
+                          fontWeight: 600,
+                          color: C.text,
+                          whiteSpace: "normal",
+                          overflowWrap: "anywhere",
+                          lineHeight: 1.4,
+                          display: "-webkit-box",
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: "vertical",
+                          overflow: "hidden",
+                        }}
+                      >
+                        {order.serviceTitle || t("provider.common.serviceOrder")}
+                      </div>
+                      <div
+                        style={{
+                          fontSize: "12px",
+                          color: C.muted,
+                          overflowWrap: "anywhere",
+                        }}
+                      >
+                        {order.client?.name || t("home.roleClient")} ·{" "}
+                        {formatDate(order.createdAt)}
+                      </div>
+                      {reason ? (
+                        <div
+                          style={{
+                            fontSize: "12px",
+                            marginTop: "2px",
+                            color: reason.tone,
+                            fontWeight: reason.strong ? 600 : 400,
+                            lineHeight: 1.45,
+                            overflowWrap: "anywhere",
+                          }}
+                        >
+                          {reason.text}
+                        </div>
+                      ) : (
+                        (() => {
+                          const deadline = primaryOrderDeadline(order);
+                          if (!deadline) return null;
+                          const state = deadlineStatus(deadline.date);
+                          return (
+                            <div
+                              style={{
+                                fontSize: "12px",
+                                marginTop: "2px",
+                                color:
+                                  state === "overdue"
+                                    ? C.red
+                                    : state === "soon"
+                                      ? C.warn
+                                      : C.muted,
+                                fontWeight: state === "overdue" ? 600 : 400,
+                              }}
+                            >
+                              {t(deadline.labelKey, {
+                                date: formatDate(deadline.date),
+                              })}
+                              {state === "overdue"
+                                ? ` · ${t("order.deadline.overdue", "Overdue")}`
+                                : state === "soon"
+                                  ? ` · ${t("order.deadline.soon", "Due soon")}`
+                                  : ""}
+                            </div>
+                          );
+                        })()
+                      )}
+                    </div>
+                    <div className="ms-auto flex shrink-0 items-center gap-2">
+                      <Badge
+                        tone={
+                          hasOpenDispute(order)
+                            ? "red"
+                            : statusTone(order.status)
+                        }
+                      >
+                        {t(statusLabel(order))}
+                      </Badge>
+                      <div
+                        style={{
+                          fontSize: "12px",
+                          fontWeight: 700,
+                          whiteSpace: "nowrap",
+                          textAlign: "right",
+                          fontVariantNumeric: "tabular-nums",
+                        }}
+                      >
+                        {money(order.amount)}
+                      </div>
+                      <ChevronRight
+                        size={14}
+                        color={C.muted}
+                        aria-hidden="true"
+                        className="rtl:rotate-180"
+                      />
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              flexWrap: "wrap",
+              padding: "8px 16px",
+              borderTop: `1px solid ${C.border}`,
+              fontSize: "12.5px",
+              color: openDisputesCount > 0 ? C.red : C.green,
+            }}
+          >
+            {openDisputesCount > 0 ? (
+              <>
+                <AlertTriangle size={14} aria-hidden="true" />
+                <span style={{ flex: "1 1 220px" }}>
+                  {t("provider.dashboard.disputesUnderReview", {
+                    count: openDisputesCount,
+                  })}
+                </span>
+                <Link
+                  to="/dashboard/disputes"
+                  className={INLINE_LINK_CLASS}
+                  style={{ color: C.blue, fontWeight: 600 }}
+                >
+                  {t("home.openDisputes")}
+                </Link>
+              </>
+            ) : (
+              <>
+                <ShieldCheck size={14} aria-hidden="true" />
+                <span>{t("provider.dashboard.noOpenDisputes")}</span>
+              </>
+            )}
+          </div>
+      </Card>
+
       <div
-        className="ga-grid-4"
+        className="grid grid-cols-1 min-[360px]:grid-cols-2 min-[901px]:grid-cols-4 [&>*]:min-w-0"
         style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+          alignItems: "start",
           gap: "10px",
           marginBottom: "16px",
         }}
@@ -382,7 +780,10 @@ export default function Dashboard() {
             <StatCard
               label={t("home.activeOrders")}
               value={activeOrders}
-              hint={t("provider.stat.inProgress", { count: activeOrders })}
+              hint={t(
+                "provider.dashboard.activeOrdersHint",
+                "Orders you still need to deliver",
+              )}
               icon={ShoppingBag}
               tone={C.blue}
             />
@@ -409,93 +810,7 @@ export default function Dashboard() {
         )}
       </div>
 
-      <Card style={{ marginBottom: "16px", padding: "11px 16px" }}>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "10px",
-            flexWrap: "wrap",
-          }}
-        >
-          <span
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "5px",
-              fontSize: "12px",
-              fontWeight: 700,
-              color: C.text,
-            }}
-          >
-            <Award size={14} color={C.blue} aria-hidden="true" />
-            {t("provider.profile.badgesTitle", "Badges")}
-          </span>
-          {badges.length === 0 ? (
-            <span style={{ fontSize: "12px", color: C.muted }}>
-              {t(
-                "provider.dashboard.noBadges",
-                "No badges yet — complete verification to earn qualification badges",
-              )}
-            </span>
-          ) : (
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-              {badges.map((badge) => (
-                <span
-                  key={badge.id || badge.key || badge.name}
-                  title={badge.description || undefined}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "5px",
-                    border: `1px solid ${C.border}`,
-                    background: C.light,
-                    borderRadius: "999px",
-                    padding: "3px 9px",
-                    fontSize: "12px",
-                    fontWeight: 600,
-                    color: C.text,
-                    maxWidth: "100%",
-                  }}
-                >
-                  <span aria-hidden="true">{badge.icon || "🏅"}</span>
-                  <span
-                    style={{
-                      overflow: "hidden",
-                      textOverflow: "ellipsis",
-                      whiteSpace: "nowrap",
-                    }}
-                  >
-                    {badge.name || badge.key}
-                  </span>
-                  {badge.kind === "performance" && (
-                    <span style={{ fontSize: "12px", color: "rgb(var(--c-amber-800))" }}>
-                      {t(
-                        "provider.profile.performanceBadge",
-                        "Performance",
-                      )}
-                    </span>
-                  )}
-                </span>
-              ))}
-            </div>
-          )}
-          <Link
-            to="/dashboard/verification"
-            style={{
-              marginInlineStart: "auto",
-              fontSize: "12px",
-              color: C.blue,
-              fontWeight: 600,
-              textDecoration: "none",
-            }}
-          >
-            {t("home.verification")}
-          </Link>
-        </div>
-      </Card>
-
-      {onboardingBlocked && (
+      {onboardingBlocked && !setupCardVisible && (
         <div
           style={{
             display: "flex",
@@ -536,7 +851,7 @@ export default function Dashboard() {
             >
               <Link
                 to="/dashboard/verification"
-                className="inline-flex min-h-11 items-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                className={INLINE_LINK_CLASS}
                 style={{
                   fontSize: `${TYPE_SCALE.body}px`,
                   fontWeight: 600,
@@ -550,7 +865,7 @@ export default function Dashboard() {
               {onboardingIsOwner && (
                 <Link
                   to="/dashboard/getting-started"
-                  className="inline-flex min-h-11 items-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                  className={INLINE_LINK_CLASS}
                   style={{
                     fontSize: `${TYPE_SCALE.body}px`,
                     fontWeight: 600,
@@ -570,7 +885,10 @@ export default function Dashboard() {
       <Card style={{ marginBottom: "16px" }}>
         <CardHeader
           title={t("provider.dashboard.servicesPanelTitle")}
-          subtitle={t("provider.dashboard.servicesPanelHint")}
+          subtitle={t(
+            "provider.dashboard.servicesPanelHint",
+            "Live listings, ratings and active clients",
+          )}
           actions={
             <>
               <span
@@ -587,68 +905,141 @@ export default function Dashboard() {
                   whiteSpace: "nowrap",
                 }}
               >
-                <Users size={12} />
-                {t("provider.dashboard.activeStudents", {
-                  count: totalActiveStudents,
-                })}
+                <Users size={12} aria-hidden="true" />
+                {t(
+                  "provider.dashboard.activeClients",
+                  "{count} active clients",
+                  { count: totalActiveClients },
+                )}
               </span>
               <Link
                 to="/dashboard/services"
+                className={INLINE_LINK_CLASS}
                 style={{
                   fontSize: "12px",
                   color: C.blue,
                   fontWeight: 600,
                   textDecoration: "none",
-                  alignSelf: "center",
                 }}
               >
-                {t("provider.dashboard.allServices")}
+                {t("provider.dashboard.allServices", "All services")}
+                <ArrowRight
+                  size={13}
+                  aria-hidden="true"
+                  className="rtl:rotate-180"
+                />
               </Link>
             </>
           }
         />
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            flexWrap: "wrap",
-            gap: "6px",
-            padding: "10px 16px",
-            borderBottom: `1px solid ${C.border}`,
-            fontSize: "12.5px",
-          }}
-        >
-          <Badge tone="green">
-            {t("provider.status.online")}: {online}
-          </Badge>
-          <Badge tone="warn">
-            {t("provider.status.underReview")}: {underReview}
-          </Badge>
-          <Badge tone="gray">
-            {t("provider.status.draft")}: {drafts}
-          </Badge>
-          <span
+        {badges.length > 0 && (
+          <div
             style={{
-              display: "inline-flex",
+              display: "flex",
               alignItems: "center",
-              gap: "4px",
-              color: C.muted,
-              fontSize: "12px",
+              gap: "6px",
+              flexWrap: "wrap",
+              padding: "8px 16px",
+              borderBottom: `1px solid ${C.border}`,
             }}
           >
-            <Star size={12} color="rgb(var(--c-amber-500))" aria-hidden="true" />
-            {services.length
-              ? t("provider.dashboard.ratedListings", {
-                  count: services.filter((s) => s.rating).length,
-                })
-              : t("provider.dashboard.noListings")}
-          </span>
-        </div>
+            {badges.map((badge) => {
+              const BadgeIcon = badgeGlyph(badge);
+              return (
+                <span
+                  key={badge.id || badge.key || badge.name}
+                  title={badge.description || undefined}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "5px",
+                    border: `1px solid ${C.border}`,
+                    background: C.light,
+                    borderRadius: "999px",
+                    padding: "3px 9px",
+                    fontSize: "12px",
+                    fontWeight: 600,
+                    color: C.text,
+                    maxWidth: "100%",
+                    minWidth: 0,
+                  }}
+                >
+                  <BadgeIcon
+                    size={12}
+                    aria-hidden="true"
+                    style={{ flexShrink: 0, color: C.blue }}
+                  />
+                  <span
+                    style={{
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      whiteSpace: "nowrap",
+                      minWidth: 0,
+                    }}
+                  >
+                    {badge.name || badge.key}
+                  </span>
+                  {badge.kind === "performance" && (
+                    <span
+                      style={{
+                        fontSize: "12px",
+                        color: "rgb(var(--c-amber-800))",
+                        flexShrink: 0,
+                      }}
+                    >
+                      {t(
+                        "provider.profile.performanceBadge",
+                        "Performance",
+                      )}
+                    </span>
+                  )}
+                </span>
+              );
+            })}
+            <Link
+              to="/dashboard/verification"
+              className={INLINE_LINK_CLASS}
+              style={{
+                marginInlineStart: "auto",
+                fontSize: "12px",
+                color: C.blue,
+                fontWeight: 600,
+                textDecoration: "none",
+              }}
+            >
+              {t("home.verification")}
+              <ArrowRight
+                size={13}
+                aria-hidden="true"
+                className="rtl:rotate-180"
+              />
+            </Link>
+          </div>
+        )}
+        {(totalServices > 0 || services.length > 0) && (
+          <div
+            style={{
+              padding: "8px 16px",
+              borderBottom: `1px solid ${C.border}`,
+              fontSize: "12px",
+              color: C.muted,
+              lineHeight: 1.5,
+              overflowWrap: "anywhere",
+            }}
+          >
+            {t("provider.status.online")}: {online} ·{" "}
+            {t("provider.status.underReview")}: {underReview} ·{" "}
+            {t("provider.status.draft")}: {drafts}
+          </div>
+        )}
         {services.length === 0 ? (
           <EmptyState
             title={t("provider.dashboard.noServices")}
-            text={t("provider.dashboard.noServicesText")}
-            action={addServiceAction}
+            text={t(
+              "provider.dashboard.noServicesText",
+              "Create your first listing to start receiving clients.",
+            )}
+            action={setupCardVisible ? null : addServiceAction}
           />
         ) : (
           <div>
@@ -704,6 +1095,7 @@ export default function Dashboard() {
                       style={{
                         display: "flex",
                         alignItems: "center",
+                        flexWrap: "wrap",
                         gap: "8px",
                         marginTop: "2px",
                         fontSize: "12px",
@@ -745,14 +1137,20 @@ export default function Dashboard() {
                     </div>
                   </div>
                   <Badge tone={st.tone}>{t(st.labelKey)}</Badge>
-                  <ChevronRight size={15} color={C.muted} aria-hidden="true" />
+                  <ChevronRight
+                    size={15}
+                    color={C.muted}
+                    aria-hidden="true"
+                    className="rtl:rotate-180"
+                  />
                 </Link>
               );
             })}
             {totalServices > 6 && (
-              <div style={{ padding: "10px 16px", textAlign: "center" }}>
+              <div style={{ padding: "8px 16px", textAlign: "center" }}>
                 <Link
                   to="/dashboard/services"
+                  className={INLINE_LINK_CLASS}
                   style={{
                     fontSize: "12px",
                     color: C.blue,
@@ -760,9 +1158,16 @@ export default function Dashboard() {
                     textDecoration: "none",
                   }}
                 >
-                  {t("provider.dashboard.viewAllServices", {
-                    count: totalServices,
-                  })}
+                  {t(
+                    "provider.dashboard.viewAllServices",
+                    "View all {count} services",
+                    { count: totalServices },
+                  )}
+                  <ArrowRight
+                    size={13}
+                    aria-hidden="true"
+                    className="rtl:rotate-180"
+                  />
                 </Link>
               </div>
             )}
@@ -770,300 +1175,121 @@ export default function Dashboard() {
         )}
       </Card>
 
-      <div
-        className="ga-grid-2"
-        style={{
-          display: "grid",
-          gridTemplateColumns: "1.4fr 1fr",
-          gap: "12px",
-          marginBottom: "16px",
-        }}
-      >
-        <Card>
-          <CardHeader
-            title={
-              <span
-                style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  gap: "6px",
-                }}
-              >
-                {t("provider.dashboard.actionNeeded")}
-                <span
-                  className={`ga-action-tip${actionTipOpen ? " is-open" : ""}${actionTipDismissed ? " is-dismissed" : ""}`}
-                  ref={actionTipRef}
-                  onPointerLeave={() => setActionTipDismissed(false)}
-                >
-                  <button
-                    type="button"
-                    className="ga-action-tip__trigger"
-                    aria-label={t(
-                      "provider.dashboard.actionNeededTipAria",
-                    )}
-                    aria-describedby="ga-action-needed-tip"
-                    aria-expanded={actionTipOpen}
-                    onClick={() => {
-                      if (actionTipOpen) {
-                        setActionTipOpen(false);
-                        setActionTipDismissed(true);
-                        document.activeElement?.blur?.();
-                      } else {
-                        setActionTipDismissed(false);
-                        setActionTipOpen(true);
-                      }
-                    }}
-                  >
-                    <Info size={13} aria-hidden="true" />
-                  </button>
-                  <span
-                    role="tooltip"
-                    id="ga-action-needed-tip"
-                    className="ga-action-tip__bubble"
-                  >
-                    {t("provider.dashboard.actionNeededTip")}
-                  </span>
-                </span>
-              </span>
-            }
-            subtitle={
-              pendingOrders.length
-                ? t("provider.dashboard.actionNeededCount", {
-                    count: pendingOrders.length,
-                  })
-                : t("provider.dashboard.actionNeededHint")
-            }
-            actions={
-              <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
-                {pendingAcceptanceCount > 0 && (
-                  <Link
-                    to="/dashboard/orders?status=pending_acceptance"
-                    style={{
-                      fontSize: "12px",
-                      color: C.warn,
-                      fontWeight: 700,
-                      textDecoration: "none",
-                    }}
-                  >
-                    {t("home.ordersToAccept", "Orders to accept")}
-                  </Link>
-                )}
-                <Link
-                  to="/dashboard/orders"
-                  style={{
-                    fontSize: "12px",
-                    color: C.blue,
-                    fontWeight: 600,
-                    textDecoration: "none",
-                  }}
-                >
-                  {t("provider.dashboard.allOrders")}
-                </Link>
-              </div>
-            }
-          />
-          {pendingOrders.length === 0 ? (
-            <EmptyState
-              title={t("home.allCaughtUp")}
-              text={t("provider.dashboard.noPendingOrders")}
-            />
-          ) : (
-            <div>
-              {pendingOrders.map((order) => (
-                <Link
-                  key={order.orderId}
-                  to={`/dashboard/orders/${order.orderId}`}
-                  className="ga-row"
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "10px",
-                    padding: "11px 16px",
-                    borderBottom: `1px solid rgb(var(--paper-line))`,
-                    textDecoration: "none",
-                    color: "inherit",
-                  }}
-                >
-                  <div
-                    style={{
-                      width: "30px",
-                      height: "30px",
-                      borderRadius: "8px",
-                      background: C.soft,
-                      color: C.blue,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      flexShrink: 0,
-                    }}
-                  >
-                    <ShoppingBag size={14} />
-                  </div>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div
-                      style={{
-                        fontSize: "13px",
-                        fontWeight: 600,
-                        color: C.text,
-                        whiteSpace: "normal",
-                        overflowWrap: "anywhere",
-                        lineHeight: 1.4,
-                      }}
-                    >
-                      {order.serviceTitle || t("provider.common.serviceOrder")}
-                    </div>
-                    <div
-                      style={{
-                        fontSize: "12px",
-                        color: C.muted,
-                        overflowWrap: "anywhere",
-                      }}
-                    >
-                      {order.client?.name || t("home.roleClient")} ·{" "}
-                      {formatDate(order.createdAt)}
-                    </div>
-                    {(() => {
-                      const deadline = primaryOrderDeadline(order);
-                      if (!deadline) return null;
-                      const state = deadlineStatus(deadline.date);
-                      return (
-                        <div
-                          style={{
-                            fontSize: "12px",
-                            marginTop: "2px",
-                            color:
-                              state === "overdue"
-                                ? C.red
-                                : state === "soon"
-                                  ? C.warn
-                                  : C.muted,
-                            fontWeight: state === "overdue" ? 600 : 400,
-                          }}
-                        >
-                          {t(deadline.labelKey, {
-                            date: formatDate(deadline.date),
-                          })}
-                          {state === "overdue"
-                            ? ` · ${t("order.deadline.overdue", "Overdue")}`
-                            : state === "soon"
-                              ? ` · ${t("order.deadline.soon", "Due soon")}`
-                              : ""}
-                        </div>
-                      );
-                    })()}
-                  </div>
-                  <Badge
-                    tone={
-                      hasOpenDispute(order) ? "red" : statusTone(order.status)
-                    }
-                  >
-                    {t(statusLabel(order))}
-                  </Badge>
-                  <div
-                    style={{
-                      fontSize: "12px",
-                      fontWeight: 700,
-                      minWidth: "58px",
-                      textAlign: "right",
-                    }}
-                  >
-                    {money(order.amount)}
-                  </div>
-                  <ChevronRight
-                    size={14}
-                    color={C.muted}
-                    aria-hidden="true"
-                  />
-                </Link>
-              ))}
-            </div>
+      <Card style={{ marginBottom: "16px" }}>
+        <CardHeader
+          title={t("home.events")}
+          subtitle={t(
+            "provider.dashboard.eventsHint",
+            "Free live sessions from Germany Assist and your own events",
           )}
+          actions={
+            <Link
+              to="/dashboard/events"
+              className={INLINE_LINK_CLASS}
+              style={{
+                fontSize: "12.5px",
+                color: C.blue,
+                fontWeight: 600,
+                textDecoration: "none",
+              }}
+            >
+              {t("provider.dashboard.browse", "Browse")}
+              <ArrowRight
+                size={13}
+                aria-hidden="true"
+                className="rtl:rotate-180"
+              />
+            </Link>
+          }
+        />
+        {eventsError ? (
           <div
             style={{
               display: "flex",
               alignItems: "center",
               gap: "8px",
+              padding: "14px 16px",
+              fontSize: `${TYPE_SCALE.body}px`,
+              color: C.red,
+              lineHeight: 1.5,
               flexWrap: "wrap",
-              padding: "12px 16px",
-              borderTop: `1px solid ${C.border}`,
-              fontSize: "12.5px",
-              color: openDisputesCount > 0 ? C.red : C.green,
             }}
           >
-            {openDisputesCount > 0 ? (
-              <>
-                <AlertTriangle size={14} aria-hidden="true" />
-                <span style={{ flex: "1 1 220px" }}>
-                  {t("provider.dashboard.disputesUnderReview", {
-                    count: openDisputesCount,
-                  })}
-                </span>
-                <Link
-                  to="/dashboard/disputes"
-                  className="ga-target-link"
-                  style={{ color: C.blue, fontWeight: 600 }}
-                >
-                  {t("home.openDisputes")}
-                </Link>
-              </>
-            ) : (
-              <>
-                <ShieldCheck size={14} aria-hidden="true" />
-                <span>{t("provider.dashboard.noOpenDisputes")}</span>
-              </>
-            )}
+            <AlertTriangle size={14} aria-hidden="true" />
+            <span>
+              {t("public.discover.eventsUnavailable", "Events unavailable")}
+            </span>
           </div>
-        </Card>
-
-        <div style={{ display: "grid", gap: "12px" }}>
-          <Card>
-            <CardHeader
-              title={t("home.events")}
-              subtitle={t("provider.dashboard.eventsHint")}
-              actions={
-                <Link
-                  to="/dashboard/events"
-                  className="ga-target-link"
-                  style={{
-                    fontSize: "12.5px",
-                    color: C.blue,
-                    fontWeight: 600,
-                    textDecoration: "none",
-                  }}
-                >
-                  {t("provider.dashboard.browse")}
-                </Link>
-              }
-            />
-            <div style={{ padding: "14px 16px", display: "grid", gap: "8px" }}>
-              <MetricLine
-                label={t("provider.stat.activeEvents")}
-                value={events?.stats?.active ?? 0}
-              />
-              <MetricLine
-                label={t("provider.stat.totalRegistrations")}
-                value={events?.stats?.totalRegistrations ?? 0}
-              />
+        ) : nextEvent ? (
+          <div style={{ padding: "12px 16px", display: "grid", gap: "4px" }}>
+            <span
+              style={{
+                fontSize: `${TYPE_SCALE.meta}px`,
+                fontWeight: 700,
+                color: C.green,
+              }}
+            >
+              {t("provider.dashboard.eventNext", "Next event")}
+            </span>
+            <div
+              style={{
+                fontSize: `${TYPE_SCALE.body}px`,
+                fontWeight: 600,
+                color: C.text,
+                lineHeight: 1.4,
+                overflowWrap: "anywhere",
+              }}
+            >
+              {nextEvent.title}
             </div>
-          </Card>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function MetricLine({ label, value }) {
-  return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        fontSize: "12.5px",
-      }}
-    >
-      <span style={{ color: C.muted }}>{label}</span>
-      <span style={{ fontWeight: 600 }}>{value}</span>
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                alignItems: "center",
+                gap: "6px 10px",
+                fontSize: `${TYPE_SCALE.meta}px`,
+                color: C.muted,
+              }}
+            >
+              <span
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "4px",
+                }}
+              >
+                <Calendar size={12} aria-hidden="true" />
+                {formatDate(nextEvent.eventDate)}
+              </span>
+              {nextEvent.capacity !== undefined &&
+                nextEvent.capacity !== null && (
+                  <span>
+                    {t(
+                      "provider.events.registeredOf",
+                      "{registered} / {capacity} registered",
+                      {
+                        registered: nextEvent.registeredCount ?? 0,
+                        capacity: nextEvent.capacity,
+                      },
+                    )}
+                  </span>
+                )}
+            </div>
+          </div>
+        ) : (
+          <div
+            style={{
+              padding: "14px 16px",
+              fontSize: `${TYPE_SCALE.body}px`,
+              color: C.muted,
+              lineHeight: 1.5,
+            }}
+          >
+            {t("provider.dashboard.noUpcomingEvents", "No upcoming events")}
+          </div>
+        )}
+      </Card>
     </div>
   );
 }

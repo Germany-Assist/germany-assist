@@ -48,6 +48,11 @@ function requireRegistrationId(req) {
 
 /* ------------------------------ Admin ------------------------------ */
 
+/* Admin list filters: `status`, `when=upcoming|past` (by event date against
+ * UTC today), `needsAttention=true` (active with a past date, or completed
+ * without a recording), `host=platform|provider`, `recorded=true|false`, and
+ * `search` across title, description and host provider name. Active and
+ * upcoming lists order soonest first; all other lists order newest first. */
 export async function adminList(req, res, next) {
   try {
     await authUtil.checkRoleAndPermission(req.auth, ADMIN_ROLES);
@@ -168,6 +173,9 @@ export async function adminExportRegistrations(req, res, next) {
 
 /* ---------------------------- Provider ---------------------------- */
 
+/* Provider list shares `status`, `when`, `needsAttention`, `recorded`, `search`
+ * and ordering with the admin list, but always keeps the provider's own +
+ * platform scope: the admin-only `host` filter is ignored here. */
 export async function listForProvider(req, res, next) {
   try {
     await authUtil.checkRoleAndPermission(req.auth, PROVIDER_ROLES);
@@ -337,9 +345,10 @@ export async function register(req, res, next) {
 
 export async function listPublic(req, res, next) {
   try {
-    res
-      .status(200)
-      .json({ data: await eventService.listPublicEvents(req.query) });
+    // Returns { data, meta } with page/limit/total/totalPages so the public
+    // Events page and the client dashboard can paginate without duplicating
+    // the existing data array shape.
+    res.status(200).json(await eventService.listPublicEvents(req.query));
   } catch (error) {
     next(error);
   }

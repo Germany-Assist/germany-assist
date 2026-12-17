@@ -55,6 +55,7 @@ import CreditReservation from "./models/creditReservation.js";
 import Invoice from "./models/invoice.js";
 import Badge from "./models/badge.js";
 import ProviderBadge from "./models/providerBadge.js";
+import SupportReport from "./models/supportReport.model.js";
 export const defineConstrains = () => {
   if (sequelize.associationsDefined) return;
   sequelize.associationsDefined = true;
@@ -448,6 +449,28 @@ export const defineConstrains = () => {
     as: "provider",
   });
 
+  // support reports (ticket store)
+  User.hasMany(SupportReport, {
+    foreignKey: "reporterUserId",
+    as: "supportReports",
+    constraints: false,
+  });
+  SupportReport.belongsTo(User, {
+    foreignKey: "reporterUserId",
+    as: "reporter",
+    constraints: false,
+  });
+  ServiceProvider.hasMany(SupportReport, {
+    foreignKey: "providerId",
+    as: "supportReports",
+    constraints: false,
+  });
+  SupportReport.belongsTo(ServiceProvider, {
+    foreignKey: "providerId",
+    as: "provider",
+    constraints: false,
+  });
+
   // event comments
   Comment.belongsTo(ProviderEvent, {
     foreignKey: "eventId",
@@ -530,6 +553,7 @@ const db = {
   Invoice,
   Badge,
   ProviderBadge,
+  SupportReport,
 };
 
 export default db;

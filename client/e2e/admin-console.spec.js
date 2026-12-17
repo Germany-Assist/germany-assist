@@ -1020,17 +1020,17 @@ test.describe("admin events", () => {
     await dialog.getByRole("button", { name: /publish event/i }).click();
     await expect(dialog.getByText(/add an event title/i)).toBeVisible();
 
-    await dialog.getByLabel(/^event title/i).fill("Student Visa Clinic");
+    await dialog.getByLabel(/^title/i).fill("Student Visa Clinic");
     await dialog.getByLabel(/^description/i).fill(description);
     await dialog.getByLabel(/^date/i).fill("2027-05-20");
     await dialog.getByLabel(/^start time/i).fill("18:00");
     await dialog.getByLabel(/^registration deadline/i).fill("2027-05-18");
-    await dialog.getByLabel(/max participants/i).fill("2000");
-    await dialog.getByLabel(/event link/i).fill("https://meet.google.com/abc-defg-hij");
+    await dialog.getByLabel(/^capacity/i).fill("2000");
+    await dialog.getByLabel(/join link/i).fill("https://meet.google.com/abc-defg-hij");
     await dialog.getByRole("button", { name: /publish event/i }).click();
     await expect(dialog.getByText(/between 1 and 500/i)).toBeVisible();
 
-    await dialog.getByLabel(/max participants/i).fill("40");
+    await dialog.getByLabel(/^capacity/i).fill("40");
     await dialog.getByRole("button", { name: /publish event/i }).click();
     await expect(page.getByText(/event published/i).first()).toBeVisible();
     await expect(page.getByText("Student Visa Clinic")).toBeVisible();

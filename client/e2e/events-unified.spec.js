@@ -286,7 +286,10 @@ test("admin events search, server counts, pagination, confirmation and timezone 
   await page.getByRole("button", { name: /^previous$/i }).click();
   await expect(page.getByText("Tokyo session")).toBeVisible();
 
-  const tokyoRow = page.getByRole("row").filter({ hasText: "Tokyo session" });
+  const tokyoRow = page
+    .locator("tr, li")
+    .filter({ hasText: "Tokyo session" })
+    .first();
   await tokyoRow.getByRole("button", { name: /^edit$/i }).click();
   let dialog = page.getByRole("dialog");
   const timezone = dialog.getByLabel(/^timezone/i);
@@ -370,7 +373,7 @@ test("provider events and past sessions share one navigation entry and one page"
   await expect
     .poll(() => libraryParams.some((params) => params.recorded === "true"))
     .toBe(true);
-  await page.getByRole("button", { name: /^my events$/i }).click();
+  await page.getByRole("button", { name: /^your events$/i }).click();
   await expect
     .poll(() => libraryParams.some((params) => params.scope === "own"))
     .toBe(true);
@@ -460,11 +463,11 @@ test("provider events show time-aware status, scope filters and owner detail act
   await expect(farCard.getByText("Upcoming")).toBeVisible();
   await expect(archivedCard.getByText(/No recording yet/i)).toHaveCount(0);
 
-  await page.getByRole("button", { name: /^my events$/i }).click();
+  await page.getByLabel(/^show$/i).selectOption("own");
   await expect
     .poll(() => paramsSeen.some((params) => params.scope === "own"))
     .toBe(true);
-  await page.getByRole("button", { name: /^platform$/i }).click();
+  await page.getByLabel(/^show$/i).selectOption("platform");
   await expect
     .poll(() => paramsSeen.some((params) => params.scope === "platform"))
     .toBe(true);
@@ -611,6 +614,7 @@ test("provider can manage registrants, export CSV and moderate comments from eve
   await page.getByRole("button", { name: /^details$/i }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByText("Registrant Clinic").first()).toBeVisible();
+  await dialog.getByRole("tab", { name: /registrations/i }).click();
   await expect(dialog.getByText("Carla Client").first()).toBeVisible();
 
   await dialog.getByLabel(/search registrations/i).fill("omar");
@@ -622,19 +626,24 @@ test("provider can manage registrants, export CSV and moderate comments from eve
   await dialog.getByLabel(/search registrations/i).fill("");
   await expect(dialog.getByText("Carla Client").first()).toBeVisible();
   await dialog
-    .getByRole("row")
+    .locator("tr, li")
     .filter({ hasText: "Carla Client" })
+    .first()
     .getByRole("button", { name: /cancel registration/i })
     .click();
   await dialog.getByRole("button", { name: /confirm cancel/i }).click();
   await expect.poll(() => cancelAction?.action).toBe("cancel");
   await expect(dialog.getByText(/Registration cancelled/i).first()).toBeVisible();
   await expect(dialog.getByText("Cancelled").first()).toBeVisible();
+  await expect(
+    dialog.getByRole("button", { name: /restore registration/i }).first(),
+  ).toBeVisible();
 
   await dialog.getByRole("button", { name: /export csv/i }).click();
   await expect.poll(() => exportCalled).toBe(true);
   await expect(dialog.getByText(/exported as CSV/i)).toBeVisible();
 
+  await dialog.getByRole("tab", { name: /comments/i }).click();
   await expect(dialog.getByText("Need help with the recording")).toBeVisible();
   await dialog.getByRole("button", { name: /delete comment/i }).click();
   await dialog.getByRole("button", { name: /^delete$/i }).click();
@@ -715,7 +724,10 @@ test("client events hub has upcoming, my registrations and past recordings with 
   await dialog.getByRole("button", { name: /cancel registration/i }).click();
   await expect.poll(() => cancelledId).toBe("reg_1");
   await expect(page.getByText(/Registration cancelled/i).first()).toBeVisible();
-  await expect(page.getByText("Cancelled").first()).toBeVisible();
+  await expect(
+    page.getByText("Registration cancelled", { exact: true }).first(),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: /register again/i })).toBeVisible();
 
   await page.getByRole("button", { name: /past & recordings/i }).click();
   await expect(page.getByText("Client Recorded Session")).toBeVisible();

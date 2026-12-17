@@ -59,6 +59,7 @@ export const EVENTS = Object.freeze({
   REFUND_ISSUED: "refund_issued",
   NOTIFICATION_OPENED: "notification_opened",
   SUPPORT_TICKET_CREATED: "support_ticket_created",
+  SUPPORT_TICKET_RESOLVED: "support_ticket_resolved",
 });
 
 /** Events that are allowed to be sent from the browser. */
@@ -110,6 +111,7 @@ export const SERVER_EVENTS = new Set([
   EVENTS.PAYMENT_FAILED,
   EVENTS.REFUND_ISSUED,
   EVENTS.SUPPORT_TICKET_CREATED,
+  EVENTS.SUPPORT_TICKET_RESOLVED,
 ]);
 
 /** Props that are never allowed, even if a caller tries to send them. */

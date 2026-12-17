@@ -396,7 +396,7 @@ export default function TimelineWorkspace() {
           title={t("provider.timeline.notFoundTitle")}
           text={t("provider.timeline.notFoundText")}
           action={
-            <Button to={`/dashboard/services/${serviceId}`} variant="secondary" icon={ArrowLeft}>
+            <Button to={`/dashboard/services/${serviceId}`} variant="secondary" icon={ArrowLeft} iconClassName="rtl:rotate-180">
                 {t("provider.timeline.backToService")}
               </Button>
           }
@@ -423,7 +423,7 @@ export default function TimelineWorkspace() {
           title={t("provider.timeline.notFoundTitle")}
           text={t("provider.timeline.missingTier")}
           action={
-            <Button to={`/dashboard/services/${serviceId}`} variant="secondary" icon={ArrowLeft}>
+            <Button to={`/dashboard/services/${serviceId}`} variant="secondary" icon={ArrowLeft} iconClassName="rtl:rotate-180">
                 {t("provider.timeline.backToService")}
               </Button>
           }
@@ -456,7 +456,7 @@ export default function TimelineWorkspace() {
         to={`/dashboard/services/${service.id}`}
         className="inline-flex min-h-11 w-fit items-center gap-1.5 text-[12.5px] font-semibold text-ink-600 no-underline hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
       >
-        <ArrowLeft size={14} aria-hidden="true" />
+        <ArrowLeft size={14} aria-hidden="true" className="rtl:rotate-180" />
         {t("provider.timeline.backToService")}
       </Link>
 

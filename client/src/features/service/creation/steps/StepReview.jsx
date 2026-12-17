@@ -95,7 +95,7 @@ const StepReview = ({
     {
       label: t("service.create.review.categoryRow"),
       value: subcategoryLabel
-        ? `${categoryLabel} → ${subcategoryLabel}`
+        ? `${categoryLabel} · ${subcategoryLabel}`
         : categoryLabel,
     },
     {
@@ -184,7 +184,7 @@ const StepReview = ({
     <div className="space-y-8">
       <div>
         <p className="eyebrow">{t("service.create.review.eyebrow")}</p>
-        <h2 className="mt-3 text-2xl font-medium leading-tight tracking-[-0.02em] text-ink-950">
+        <h2 className="mt-3 text-lg font-semibold leading-snug tracking-[-0.01em] text-ink-950">
           {t("service.create.review.summaryTitle")}
         </h2>
         <p className="mt-2 text-[13.5px] leading-relaxed text-ink-500">
@@ -192,7 +192,7 @@ const StepReview = ({
         </p>
       </div>
 
-      <div className="grid gap-2 rounded-xl border border-paper-line bg-paper-subtle p-5">
+      <div className="grid gap-2 rounded-xl bg-paper-subtle p-5">
         {rows.map((row) => (
           <div
             key={row.label}
@@ -257,7 +257,7 @@ const StepReview = ({
           aria-label={t("common.back")}
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-ink-300 bg-white text-ink-600 transition-colors hover:border-brand-600 hover:text-ink-950"
         >
-          <ChevronLeft size={18} aria-hidden="true" />
+          <ChevronLeft size={18} aria-hidden="true" className="rtl:rotate-180" />
         </button>
         <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:justify-end">
           <button

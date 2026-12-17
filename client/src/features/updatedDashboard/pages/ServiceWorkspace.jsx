@@ -51,6 +51,7 @@ import {
   C,
 } from "../ui";
 import { FilterBar, StatusTabs } from "../providerControls";
+import { isCourseService, workspaceCopy } from "../providerServiceType";
 
 const ORDER_TABS = [
   { value: "all", labelKey: "provider.common.all" },
@@ -190,8 +191,9 @@ export default function ServiceWorkspace() {
 
   const options = useMemo(() => {
     if (!service) return [];
-    const list =
-      service.type === "timeline" ? service.timelines : service.variants;
+    const list = isCourseService(service)
+      ? service.timelines
+      : service.variants;
     return Array.isArray(list) ? list : [];
   }, [service]);
 
@@ -206,7 +208,7 @@ export default function ServiceWorkspace() {
   );
 
   const timelineBuckets = useMemo(() => {
-    if (service?.type !== "timeline") {
+    if (!isCourseService(service)) {
       return { current: [], previous: [] };
     }
     const now = Date.now();
@@ -232,8 +234,9 @@ export default function ServiceWorkspace() {
     return { current, previous };
   }, [options, service]);
 
-  const currentOptions =
-    service?.type === "timeline" ? timelineBuckets.current : options;
+  const currentOptions = isCourseService(service)
+    ? timelineBuckets.current
+    : options;
 
   const publicUrl = useMemo(() => {
     if (typeof window === "undefined") return "";
@@ -290,7 +293,7 @@ export default function ServiceWorkspace() {
           title={t("provider.workspace.notFoundTitle")}
           text={t("provider.workspace.notFoundText")}
           action={
-            <Button to="/dashboard/services" variant="secondary" icon={ArrowLeft}>
+            <Button to="/dashboard/services" variant="secondary" icon={ArrowLeft} iconClassName="rtl:rotate-180">
                 {t("provider.workspace.backToServices")}
               </Button>
           }
@@ -308,7 +311,7 @@ export default function ServiceWorkspace() {
             to="/dashboard/services"
             className="ga-btn ga-btn-secondary"
           >
-            <ArrowLeft size={14} aria-hidden="true" />
+            <ArrowLeft size={14} aria-hidden="true" className="rtl:rotate-180" />
             {t("provider.workspace.backToServices")}
           </Link>
           <Button variant="secondary" icon={RefreshCw} onClick={loadService}>
@@ -330,10 +333,11 @@ export default function ServiceWorkspace() {
     images.find((asset) => asset.isHighlighted)?.url ||
     images[0]?.url ||
     PLACEHOLDER;
-  const typeLabel =
-    service.type === "timeline"
-      ? t("provider.type.timeline")
-      : t("provider.type.oneTime");
+  const isCourse = isCourseService(service);
+  const w = (field, params) => workspaceCopy(t, service, field, params);
+  const typeLabel = isCourse
+    ? t("provider.type.timeline")
+    : t("provider.type.oneTime");
   const providerName =
     service.serviceProvider?.name || t("provider.common.service");
   const categoryLabel = service.category?.label || service.category?.title;
@@ -353,7 +357,7 @@ export default function ServiceWorkspace() {
         to="/dashboard/services"
         className="inline-flex min-h-11 w-fit items-center gap-1.5 text-[12.5px] font-semibold text-ink-600 no-underline hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
       >
-        <ArrowLeft size={14} aria-hidden="true" />
+        <ArrowLeft size={14} aria-hidden="true" className="rtl:rotate-180" />
         {t("provider.workspace.back")}
       </Link>
 
@@ -479,7 +483,7 @@ export default function ServiceWorkspace() {
             )}
             {service.isPaused && (
               <p className="mt-2.5 mb-0 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[12px] leading-relaxed text-amber-800">
-                {t("provider.workspace.pausedNotice")}
+                {w("pausedNotice")}
               </p>
             )}
           </div>
@@ -491,9 +495,9 @@ export default function ServiceWorkspace() {
         aria-live="polite"
       >
         <StatCard
-          label={t("provider.workspace.metricEnrollments")}
+          label={w("metricBookings")}
           value={enrollments}
-          hint={t("provider.workspace.metricEnrollmentsHint", {
+          hint={w("metricBookingsHint", {
             active: activeCount,
             completed: completedCount,
           })}
@@ -511,7 +515,7 @@ export default function ServiceWorkspace() {
           <StatCard
             label={t("provider.workspace.metricRevenue")}
             value={money(revenue)}
-            hint={t("provider.workspace.metricRevenueHint")}
+            hint={w("metricRevenueHint")}
             icon={Briefcase}
             tone={C.green}
           />
@@ -527,7 +531,7 @@ export default function ServiceWorkspace() {
         />
       </div>
 
-      {service.type === "timeline" && (
+      {isCourse && (
         <div className="flex flex-wrap gap-2">
           <Link
             to={`/dashboard/services/${service.id}/timelines?view=current`}
@@ -551,19 +555,19 @@ export default function ServiceWorkspace() {
       )}
 
       <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1fr)_340px]">
-        {/* Enrolled people — count, list, and a way to reach each client. */}
+        {/* Booked clients / enrolled members — count, list and contact. */}
         <div className="min-w-0">
           <Card>
             <CardHeader
-              title={t("provider.workspace.participantsCount", {
+              title={w("participantsCount", {
                 count: enrollments,
               })}
-              subtitle={t("provider.workspace.participantsHint")}
+              subtitle={w("participantsHint")}
             />
-            <FilterBar label={t("provider.workspace.filterAria")}>
+            <FilterBar label={w("filterAria")}>
               <div style={{ flex: "1 1 100%", minWidth: 0 }}>
                 <StatusTabs
-                  ariaLabel={t("provider.workspace.participantsHint")}
+                  ariaLabel={w("filterAria")}
                   items={ORDER_TABS.map((item) => ({
                     ...item,
                     label: t(item.labelKey),
@@ -578,7 +582,7 @@ export default function ServiceWorkspace() {
               <div style={{ flex: "1 1 240px", minWidth: 0, maxWidth: "420px" }}>
                 <Input
                   placeholder={t("provider.workspace.searchPlaceholder")}
-                  aria-label={t("provider.workspace.searchAria")}
+                  aria-label={w("searchAria")}
                   value={search}
                   onChange={(event) => setSearch(event.target.value)}
                 />
@@ -599,7 +603,7 @@ export default function ServiceWorkspace() {
             ) : orders.length === 0 ? (
               debouncedSearch ? (
                 <EmptyState
-                  title={t("provider.workspace.emptySearch")}
+                  title={w("emptySearch")}
                   action={
                     <Button
                       variant="secondary"
@@ -611,8 +615,8 @@ export default function ServiceWorkspace() {
                 />
               ) : tab !== "all" ? (
                 <EmptyState
-                  title={t("provider.workspace.emptyFilteredTitle")}
-                  text={t("provider.workspace.emptyFilteredText")}
+                  title={w("emptyFilteredTitle")}
+                  text={w("emptyFilteredText")}
                   action={
                     <Button
                       variant="secondary"
@@ -624,8 +628,8 @@ export default function ServiceWorkspace() {
                 />
               ) : (
                 <EmptyState
-                  title={t("provider.workspace.emptyTitle")}
-                  text={t("provider.workspace.emptyText")}
+                  title={w("emptyTitle")}
+                  text={w("emptyText")}
                   action={
                     <Button
                       variant="secondary"
@@ -721,18 +725,18 @@ export default function ServiceWorkspace() {
                   <thead>
                     <tr className="text-start text-ink-500">
                       {[
-                        "provider.workspace.person",
-                        "provider.workspace.option",
-                        "provider.workspace.enrolledOn",
-                        "provider.workspace.amount",
-                        "provider.workspace.status",
-                        "provider.workspace.actions",
-                      ].map((headerKey) => (
+                        t("provider.workspace.person"),
+                        t("provider.workspace.option"),
+                        w("bookedOn"),
+                        t("provider.workspace.amount"),
+                        t("provider.workspace.status"),
+                        t("provider.workspace.actions"),
+                      ].map((label) => (
                         <th
-                          key={headerKey}
+                          key={label}
                           className="whitespace-nowrap border-b border-paper-line px-3.5 py-2 text-[12px] font-semibold"
                         >
-                          {t(headerKey)}
+                          {label}
                         </th>
                       ))}
                     </tr>
@@ -765,7 +769,9 @@ export default function ServiceWorkspace() {
                               {optionLabel(order.relatedId)}
                             </div>
                             <div className="text-[12px] text-ink-500">
-                              {order.serviceType === "timeline"
+                              {isCourseService({
+                                type: order.serviceType || service.type,
+                              })
                                 ? t("provider.type.timeline")
                                 : t("provider.type.oneTime")}
                             </div>
@@ -867,17 +873,17 @@ export default function ServiceWorkspace() {
           <Card>
             <CardHeader
               title={
-                service.type === "timeline"
+                isCourse
                   ? t("provider.workspace.timelines")
                   : t("provider.workspace.offering")
               }
               subtitle={
-                service.type === "timeline"
+                isCourse
                   ? t("provider.workspace.timelinesHint")
-                  : t("provider.workspace.offeringHint")
+                  : w("offeringHint")
               }
               actions={
-                service.type === "timeline" ? (
+                isCourse ? (
                   <Button
                     variant="ghost"
                     onClick={() => setTimelineCreateOpen(true)}
@@ -891,21 +897,21 @@ export default function ServiceWorkspace() {
             {currentOptions.length === 0 ? (
               <EmptyState
                 title={
-                  service.type === "timeline"
+                  isCourse
                     ? options.length > 0
                       ? t("provider.timeline.noCurrentTitle")
                       : t("provider.workspace.noTimelinesTitle")
                     : t("provider.workspace.noOptionsTitle")
                 }
                 text={
-                  service.type === "timeline"
+                  isCourse
                     ? options.length > 0
                       ? t("provider.timeline.noCurrentText")
                       : t("provider.workspace.noTimelinesText")
-                    : t("provider.workspace.noOptionsText")
+                    : w("noOptionsText")
                 }
                 action={
-                  service.type === "timeline" ? (
+                  isCourse ? (
                     options.length > 0 ? (
                       <Button to={`/dashboard/services/${service.id}/timelines?view=previous`} variant="secondary" icon={History}>
                           {t("provider.timeline.previousTimelines")}
@@ -944,7 +950,7 @@ export default function ServiceWorkspace() {
                         </span>
                       </div>
 
-                      {service.type === "timeline" && (
+                      {isCourse && (
                         <>
                           <div className="mt-1 inline-flex items-center gap-1 text-[12px] font-semibold text-ink-500">
                             <CalendarDays size={11} aria-hidden="true" />
@@ -977,15 +983,15 @@ export default function ServiceWorkspace() {
                       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
                         <span className="text-[12px] font-medium text-ink-500">
                           {capacity
-                            ? t("provider.workspace.enrolledOf", {
+                            ? w("enrolledOf", {
                                 count: enrolled,
                                 capacity,
                               })
-                            : t("provider.workspace.enrolled", {
+                            : w("enrolled", {
                                 count: enrolled,
                               })}
                         </span>
-                        {service.type === "timeline" && (
+                        {isCourse && (
                           <div className="flex flex-wrap items-center gap-1.5">
                             <Link
                               to={`/dashboard/services/${service.id}/timelines/${option.id}`}

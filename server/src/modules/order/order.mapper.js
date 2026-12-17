@@ -55,6 +55,11 @@ export function sanitizeOrders(orders) {
           : order.relatedLabel) || null,
       provider: order.ServiceProvider
         ? {
+            id:
+              order.ServiceProvider.id === null ||
+              order.ServiceProvider.id === undefined
+                ? null
+                : hashIdUtil.hashIdEncode(order.ServiceProvider.id),
             name: order.ServiceProvider.name || null,
             image: order.ServiceProvider.image || null,
             isVerified: Boolean(order.ServiceProvider.isVerified),

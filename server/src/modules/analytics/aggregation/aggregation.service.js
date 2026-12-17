@@ -637,14 +637,16 @@ export async function getRetention(range) {
 /* ------------------------------- operations ------------------------------ */
 
 export async function getOperations(range) {
-  const [verificationRow, disputeRow, reviewRow] = await Promise.all([
+  const [verificationRow, disputeRow, reviewRow, supportRow] = await Promise.all([
     aggregationRepository.operationsVerification(range),
     aggregationRepository.operationsDisputes(range),
     aggregationRepository.operationsReviews(range),
+    aggregationRepository.operationsSupport(range),
   ]);
 
   const approved = int(verificationRow.approved);
   const rejected = int(verificationRow.rejected);
+  const supportResolved = int(supportRow.resolved);
 
   return {
     verification: {
@@ -666,11 +668,11 @@ export async function getOperations(range) {
       avgRating: round(num(reviewRow.avg_rating), 2),
       lowRatings: int(reviewRow.low_ratings),
     },
-    // Support reports are email-only today and have no ticket store yet.
     support: {
-      open: 0,
-      resolved: 0,
-      avgResponseHours: 0,
+      open: int(supportRow.open_count),
+      resolved: supportResolved,
+      avgResolutionHours:
+        supportResolved > 0 ? round(num(supportRow.avg_resolution_hours), 2) : 0,
     },
   };
 }

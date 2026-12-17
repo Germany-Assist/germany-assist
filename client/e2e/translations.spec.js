@@ -89,8 +89,10 @@ const ADMIN_ROUTES = [
   "/dashboard/events",
   "/dashboard/calls",
   "/dashboard/notifications",
+  "/dashboard/support-reports",
   "/dashboard/changelog",
   "/dashboard/profile",
+  "/dashboard/report",
 ];
 
 const SUPER_ADMIN_ROUTES = [
@@ -98,6 +100,7 @@ const SUPER_ADMIN_ROUTES = [
   "/dashboard/analytics",
   "/dashboard/documentation",
   "/dashboard/notifications",
+  "/dashboard/support-reports",
   "/dashboard/users",
   "/dashboard/users/create",
   "/dashboard/service-providers",
@@ -111,6 +114,7 @@ const SUPER_ADMIN_ROUTES = [
   "/dashboard/disputes",
   "/dashboard/changelog",
   "/dashboard/profile",
+  "/dashboard/report",
 ];
 
 const EXPECTED_HEADINGS = {

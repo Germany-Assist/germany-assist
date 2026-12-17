@@ -4,7 +4,7 @@ import { Bell, Home, Loader2, Menu } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { useProfile } from "../contexts/ProfileContext";
 import DashboardSidebar from "../features/dashboard-shell/DashboardSidebar";
-import { getNavGroups, findNavItem } from "../features/dashboard-shell/navConfig";
+import { getNavGroups } from "../features/dashboard-shell/navConfig";
 import AccountMenu from "../components/ui/AccountMenu";
 import LanguageSwitcher from "../components/ui/LanguageSwitcher";
 import ThemeToggle from "../components/ui/ThemeToggle";
@@ -97,10 +97,21 @@ export default function DashboardPage() {
     [role, dashboardRoutes],
   );
 
-  const helpRoute = useMemo(
-    () => findNavItem(navGroups, (item) => item.label === "Report a Problem")?.to,
-    [navGroups],
-  );
+  // Remember the last dashboard screen so the report form can fall back to it
+  // as the report origin when no explicit source is passed.
+  useEffect(() => {
+    const path = location.pathname;
+    if (!path.startsWith("/dashboard")) return;
+    if (path.replace(/\/+$/, "") === "/dashboard/report") return;
+    try {
+      sessionStorage.setItem(
+        "ga_last_dashboard_path",
+        `${location.pathname}${location.search}`,
+      );
+    } catch {
+      // Storage may be unavailable (private mode); the origin is optional.
+    }
+  }, [location.pathname, location.search]);
 
   if (!profile?.role) {
     return (
@@ -131,7 +142,7 @@ export default function DashboardPage() {
         onClose={() => setMobileOpen(false)}
         onLogOut={() => logOut(true)}
         profileTo={profileRoute}
-        helpTo={helpRoute}
+        helpTo={null}
       />
 
       <div className="flex min-h-screen min-w-0 flex-1 flex-col">

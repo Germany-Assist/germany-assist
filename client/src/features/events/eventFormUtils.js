@@ -1,6 +1,38 @@
-import { addMinutesTime, defaultEndTime } from "./eventUtils";
+import {
+  addMinutesTime,
+  defaultEndTime,
+  parseDateOnly,
+  todayDateString,
+} from "./eventUtils";
 
 export const MAX_EVENT_CAPACITY = 500;
+
+const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const TIME_PATTERN = /^([01]\d|2[0-3]):([0-5]\d)$/;
+
+function dateFromToday(days) {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function isHttpUrl(value) {
+  const raw = String(value || "").trim();
+  if (!/^https?:\/\//i.test(raw)) return false;
+  try {
+    const url = new URL(raw);
+    return (
+      (url.protocol === "http:" || url.protocol === "https:") &&
+      Boolean(url.hostname) &&
+      url.hostname.includes(".")
+    );
+  } catch {
+    return false;
+  }
+}
 
 export function validateEventScheduleAndCapacity(
   form,
@@ -25,16 +57,127 @@ export function validateEventScheduleAndCapacity(
   return errors;
 }
 
+/**
+ * Shared create/edit validation contract used by provider and admin forms
+ * (ADR-DESIGN-EVENTS-01 D6.1). Errors are keyed by server field paths.
+ */
+export function validateEventForm(
+  form,
+  mode,
+  t,
+  { isAdmin = false } = {},
+) {
+  const errors = {};
+  const prefix = `${isAdmin ? "admin" : "provider"}.events.validation.`;
+  const msg = (key, fallback) =>
+    typeof t === "function" ? t(`${prefix}${key}`, fallback) : fallback;
+
+  const title = String(form?.title || "").trim();
+  if (title.length < 3 || title.length > 80) {
+    errors.title = msg("title", "Enter a title between 3 and 80 characters.");
+  }
+
+  const description = String(form?.description || "").trim();
+  if (description.length < 100 || description.length > 2000) {
+    errors.description = msg(
+      "description",
+      "Description must be between 100 and 2000 characters.",
+    );
+  }
+
+  const eventDateValue = String(form?.eventDate || "").trim();
+  const eventDateValid =
+    DATE_ONLY_PATTERN.test(eventDateValue) &&
+    Boolean(parseDateOnly(eventDateValue));
+  if (!eventDateValid) {
+    errors.eventDate = msg("date", "Choose the event date.");
+  } else if (
+    mode === "create" &&
+    eventDateValue < todayDateString()
+  ) {
+    errors.eventDate = msg(
+      "datePast",
+      "Choose today or a future date for a new event.",
+    );
+  }
+
+  const startTime = String(form?.startTime || "").trim();
+  const endTime = String(form?.endTime || "").trim();
+  const startValid = TIME_PATTERN.test(startTime);
+  const endValid = TIME_PATTERN.test(endTime);
+  if (!startValid) {
+    errors.startTime = msg("startTime", "Choose the start time.");
+  }
+  if (!endValid || (startValid && endValid && endTime <= startTime)) {
+    errors.endTime = msg(
+      "endTime",
+      "End time must be after the start time and cannot cross midnight.",
+    );
+  }
+
+  const deadlineValue = String(form?.registrationDeadline || "").trim();
+  const deadlineValid =
+    DATE_ONLY_PATTERN.test(deadlineValue) &&
+    Boolean(parseDateOnly(deadlineValue));
+  if (!deadlineValid) {
+    errors.registrationDeadline = msg(
+      "deadline",
+      "Choose the registration deadline.",
+    );
+  } else if (eventDateValid && deadlineValue > eventDateValue) {
+    errors.registrationDeadline = msg(
+      "deadlineAfterDate",
+      "The deadline must be on or before the event date.",
+    );
+  }
+
+  const capacityValue = Number(form?.capacity);
+  if (
+    !Number.isInteger(capacityValue) ||
+    capacityValue < 1 ||
+    capacityValue > MAX_EVENT_CAPACITY
+  ) {
+    errors.capacity = msg(
+      "capacity",
+      "Capacity must be a whole number between 1 and 500.",
+    );
+  }
+
+  const eventLink = String(form?.eventLink || "").trim();
+  if (!eventLink || !isHttpUrl(eventLink)) {
+    errors.eventLink = msg("link", "Enter a valid event link (https://…).");
+  }
+
+  const thumbnail = String(form?.thumbnail || "").trim();
+  if (thumbnail && !isHttpUrl(thumbnail)) {
+    errors.thumbnail = msg(
+      "thumbnail",
+      "Upload a JPG, PNG or WebP image (max 5 MB).",
+    );
+  }
+
+  const recordingUrl = String(form?.recordingUrl || "").trim();
+  if (recordingUrl && !isHttpUrl(recordingUrl)) {
+    errors.recordingUrl = msg(
+      "recording",
+      "Recording link must be a valid http:// or https:// URL.",
+    );
+  }
+
+  return errors;
+}
+
 export function emptyEventForm() {
+  const eventDate = dateFromToday(14);
   return {
     title: "",
     description: "",
     thumbnail: "",
-    eventDate: "",
+    eventDate,
     startTime: "18:00",
     endTime: "19:00",
     timezone: "Europe/Berlin",
-    registrationDeadline: "",
+    registrationDeadline: dateFromToday(12),
     eventLink: "",
     capacity: 50,
     notes: "",
@@ -63,14 +206,14 @@ export function eventToForm(event) {
 const OPTIONAL_FIELDS = ["thumbnail", "notes", "recordingUrl", "timezone"];
 
 export function eventToPayload(form, { isEdit = false } = {}) {
-  const startTime = form.startTime;
+  const startTime = String(form.startTime || "").trim();
   const payload = {
     title: String(form.title || "").trim(),
     description: String(form.description || "").trim(),
-    eventDate: form.eventDate,
+    eventDate: String(form.eventDate || "").trim(),
     startTime,
-    endTime: form.endTime || defaultEndTime(startTime),
-    registrationDeadline: form.registrationDeadline,
+    endTime: String(form.endTime || "").trim() || defaultEndTime(startTime),
+    registrationDeadline: String(form.registrationDeadline || "").trim(),
     capacity: Number(form.capacity) || 1,
   };
   if (isEdit) {

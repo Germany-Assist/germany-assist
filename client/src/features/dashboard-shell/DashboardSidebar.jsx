@@ -1,13 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import {
-  ChevronDown,
-  ChevronRight,
-  HelpCircle,
-  Home,
-  LogOut,
-  X,
-} from "lucide-react";
+import { ChevronRight, HelpCircle, Home, LogOut, X } from "lucide-react";
 import { useProfile } from "../../contexts/ProfileContext";
 import { getVerificationProfile } from "../../api/providerPortalApi";
 import LanguageSwitcher from "../../components/ui/LanguageSwitcher";
@@ -77,6 +70,7 @@ export default function DashboardSidebar({
   const [verificationBadge, setVerificationBadge] = useState(false);
   const [verificationTick, setVerificationTick] = useState(0);
   const sidebarRef = useRef(null);
+  const navRef = useRef(null);
   const closeButtonRef = useRef(null);
   const previousFocusRef = useRef(null);
   const isDesktop = useMediaQuery("(min-width: 1024px)");
@@ -119,6 +113,24 @@ export default function DashboardSidebar({
       cancelled = true;
     };
   }, [location.pathname, needsVerificationBadge, verificationTick]);
+
+  // Keep the active row fully inside the scrollable nav without scrolling the
+  // page. This mirrors scrollIntoView({ block: "nearest" }) scoped to the nav.
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const activeRows = nav.querySelectorAll('a[aria-current="page"]');
+    const active = activeRows[activeRows.length - 1];
+    if (!active) return;
+    const navRect = nav.getBoundingClientRect();
+    const rowRect = active.getBoundingClientRect();
+    const pad = 8;
+    if (rowRect.top < navRect.top) {
+      nav.scrollTop -= navRect.top - rowRect.top + pad;
+    } else if (rowRect.bottom > navRect.bottom) {
+      nav.scrollTop += rowRect.bottom - navRect.bottom + pad;
+    }
+  }, [location.pathname, groups, mobileOpen]);
 
   useEffect(() => {
     if (!mobileOpen || isDesktop) return undefined;
@@ -249,12 +261,6 @@ export default function DashboardSidebar({
                 {roleLabel}
               </span>
             </span>
-            <ChevronDown
-              size={15}
-              strokeWidth={1.75}
-              aria-hidden="true"
-              className="hidden shrink-0 text-ink-400 lg:block"
-            />
           </NavLink>
           <button
             ref={closeButtonRef}
@@ -268,8 +274,9 @@ export default function DashboardSidebar({
         </div>
 
         <nav
+          ref={navRef}
           aria-label={sectionsLabel}
-          className="no-scrollbar flex-1 overflow-y-auto px-3 pb-4"
+          className="ga-sidebar-nav flex-1 overflow-y-auto px-3 pb-4"
         >
           {groups.map((group, groupIndex) => (
             <div

@@ -48,7 +48,13 @@ test("provider withdrawal cancellation requires confirmation and keeps errors in
   });
 
   await page.goto("/dashboard/finance");
-  await page.getByRole("button", { name: /withdrawals/i }).click();
+  if ((page.viewportSize()?.width ?? 1280) < 640) {
+    await page
+      .getByRole("combobox", { name: /transaction history/i })
+      .selectOption("withdrawals");
+  } else {
+    await page.getByRole("button", { name: /withdrawals/i }).click();
+  }
   await page
     .getByRole("button", { name: /cancel withdrawal/i })
     .first()

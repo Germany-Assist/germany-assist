@@ -25,6 +25,7 @@ import {
   BarChart3,
   Phone,
   History,
+  Inbox,
   ListChecks,
 } from "lucide-react";
 
@@ -67,6 +68,9 @@ const UpdatedDisputes = lazy(
   () => import("../features/updatedDashboard/pages/Disputes"),
 );
 const ReportProblem = lazy(() => import("../features/support/ReportProblem"));
+const ProviderReportProblem = lazy(
+  () => import("../features/support/ProviderReportProblem"),
+);
 const ClientVerification = lazy(
   () => import("../features/Dashboard/tabs/client/ClientVerification"),
 );
@@ -158,6 +162,12 @@ const AdminVerificationRequests = lazy(
 );
 const AdminNotifications = lazy(
   () => import("../features/Dashboard/tabs/admin/AdminNotifications"),
+);
+const AdminSupportReports = lazy(
+  () => import("../features/Dashboard/tabs/admin/AdminSupportReports"),
+);
+const AdminSupportReportDetail = lazy(
+  () => import("../features/Dashboard/tabs/admin/AdminSupportReportDetail"),
 );
 const AdminDocumentation = lazy(
   () => import("../features/Dashboard/tabs/admin/AdminDocumentation"),
@@ -463,6 +473,19 @@ export const routesConfig = [
         roles: ["admin", "super_admin"],
       },
       {
+        path: "support-reports",
+        element: AdminSupportReports,
+        handle: { label: "Support reports", icon: Inbox },
+        roles: ["admin", "super_admin"],
+        children: [
+          {
+            path: ":reportId",
+            element: AdminSupportReportDetail,
+            handle: { label: "Support reports", icon: Inbox },
+          },
+        ],
+      },
+      {
         path: "documentation",
         element: AdminDocumentation,
         handle: { label: "Documentation", icon: BookOpen },
@@ -472,6 +495,12 @@ export const routesConfig = [
         path: "changelog",
         element: AdminChangelog,
         handle: { label: "Changelog", icon: History },
+        roles: ["admin", "super_admin"],
+      },
+      {
+        path: "report",
+        element: ReportProblem,
+        handle: { label: "Report a problem", icon: Flag },
         roles: ["admin", "super_admin"],
       },
 
@@ -546,7 +575,7 @@ export const routesConfig = [
       {
         path: "report",
         element: ReportProblem,
-        handle: { label: "Report a Problem", icon: Flag },
+        handle: { label: "Report a problem", icon: Flag },
         roles: ["client"],
       },
     ],
@@ -642,7 +671,7 @@ export const routesConfig = [
       {
         path: "events",
         element: UpdatedMyEvents,
-        handle: { label: "My Events", icon: Calendar },
+        handle: { label: "Events", icon: Calendar },
       },
       {
         path: "team",
@@ -681,8 +710,8 @@ export const routesConfig = [
       },
       {
         path: "report",
-        element: ReportProblem,
-        handle: { label: "Report a Problem", icon: Flag },
+        element: ProviderReportProblem,
+        handle: { label: "Report a problem", icon: Flag },
       },
     ]
   },

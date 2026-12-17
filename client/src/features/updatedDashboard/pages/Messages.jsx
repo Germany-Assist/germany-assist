@@ -492,6 +492,7 @@ function senderForMessage(message, active) {
 export default function Messages() {
   const t = useT();
   const isNarrow = useMediaQuery("(max-width: 899px)");
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
   const { accessToken } = useAuth();
   const { profile } = useProfile();
   const socket = useSocket();
@@ -514,6 +515,7 @@ export default function Messages() {
   const threadRef = useRef(null);
   const fileInputRef = useRef(null);
   const autoOpenedRef = useRef("");
+  const autoSelectedReadRef = useRef(false);
   const openRequestRef = useRef(0);
   const listRequestRef = useRef(0);
   const activeIdRef = useRef(null);
@@ -862,6 +864,36 @@ export default function Messages() {
     loadConversations,
     showSnack,
     t,
+  ]);
+
+  // On desktop only, open the newest conversation when it is already read and
+  // no deep-link parameter was supplied. Never auto-open an unread thread,
+  // because opening a thread marks it as seen.
+  useEffect(() => {
+    if (!isDesktop || loading || autoSelectedReadRef.current) return;
+    if (conversationParam || orderParam || withEmail) return;
+    if (activeId) return;
+    if (!conversations.length) return;
+    autoSelectedReadRef.current = true;
+    const newest = [...conversations].sort(
+      (a, b) =>
+        new Date(b.updatedAt || 0).getTime() -
+        new Date(a.updatedAt || 0).getTime(),
+    )[0];
+    if (!newest) return;
+    const unreadCount =
+      newest.unread == null ? 0 : Number(newest.unread);
+    if (!Number.isFinite(unreadCount) || unreadCount > 0) return;
+    open(newest);
+  }, [
+    isDesktop,
+    loading,
+    conversationParam,
+    orderParam,
+    withEmail,
+    activeId,
+    conversations,
+    open,
   ]);
 
   const pickFiles = (event) => {

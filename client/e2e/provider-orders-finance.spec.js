@@ -28,10 +28,11 @@ const orderRow = (orderId, status, overrides = {}) => ({
   ...overrides,
 });
 
-test("provider order tabs sync with the URL, support back/forward and show server counts", async ({
+test("provider order views sync with the URL, support back/forward and show server counts", async ({
   page,
 }) => {
   await installApiMocks(page, { role: "provider" });
+  await page.setViewportSize({ width: 1440, height: 900 });
   const rows = [
     orderRow("ord_active", "active", { serviceTitle: "Active Service" }),
     orderRow("ord_pending", "pending_acceptance", {
@@ -49,32 +50,42 @@ test("provider order tabs sync with the URL, support back/forward and show serve
       serviceTitle: "Cancelled Service",
     }),
   ];
-  const counts = {
-    all: 4,
-    active: 2,
-    pending: 1,
-    delivered: 1,
+  const views = {
+    all: 5,
+    needsAction: 2,
+    inProgress: 2,
     completed: 0,
-    disputed: 1,
-    cancelled: 1,
-    refunded: 0,
+    closed: 1,
   };
   const requests = [];
-  const liveStatuses = ["active", "pending_acceptance", "pending_completion", "completed"];
+  const isActiveDispute = (row) =>
+    row.dispute && ["open", "in_review"].includes(row.dispute.status);
+  const matchesView = (row, view) => {
+    if (view === "needs_action") {
+      return (
+        row.status === "pending_acceptance" ||
+        (["pending_acceptance", "active"].includes(row.status) &&
+          row.cancellationRequestedBy === "client") ||
+        isActiveDispute(row)
+      );
+    }
+    if (view === "in_progress") {
+      return ["active", "pending_completion"].includes(row.status);
+    }
+    if (view === "completed") return row.status === "completed";
+    if (view === "closed") return ["cancelled", "refunded"].includes(row.status);
+    return true;
+  };
 
   await page.route("**/api/order/serviceProvider/getAll**", (route) => {
     const url = new URL(route.request().url());
+    const view = url.searchParams.get("view") || "all";
     const status = url.searchParams.get("status") || "";
     const onlyDisputed = url.searchParams.get("onlyDisputed") === "true";
-    requests.push({ status, onlyDisputed });
-    let list = rows;
-    if (onlyDisputed) {
-      list = list.filter((row) => row.dispute);
-    } else if (status) {
-      list = list.filter((row) => row.status === status);
-    } else {
-      list = list.filter((row) => liveStatuses.includes(row.status));
-    }
+    requests.push({ view, status, onlyDisputed });
+    let list = rows.filter((row) => matchesView(row, view));
+    if (onlyDisputed) list = list.filter(isActiveDispute);
+    if (status) list = list.filter((row) => row.status === status);
     return json(route, {
       data: list,
       meta: {
@@ -82,65 +93,78 @@ test("provider order tabs sync with the URL, support back/forward and show serve
         limit: 15,
         total: list.length,
         totalPages: 1,
-        counts,
+        views,
+        counts: {},
       },
     });
   });
 
   await page.goto("/dashboard/orders");
-  await expect(page.getByRole("button", { name: /all \(4\)/i })).toBeVisible();
-  await expect(page.getByRole("button", { name: /all \(4\)/i })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-  await expect(page.getByRole("button", { name: /pending \(1\)/i })).toBeVisible();
-  await expect(page.getByRole("button", { name: /cancelled \(1\)/i })).toBeVisible();
-
-  await page.getByRole("button", { name: /pending \(1\)/i }).click();
-  await expect(page).toHaveURL(/status=pending_acceptance/);
-  await expect(page.getByRole("button", { name: /pending \(1\)/i })).toHaveAttribute(
+  await expect(page.getByRole("button", { name: /^all \(5\)$/i })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^all \(5\)$/i })).toHaveAttribute(
     "aria-pressed",
     "true",
   );
   await expect(
+    page.getByRole("button", { name: /^needs action \(2\)$/i }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /^in progress \(2\)$/i }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /^completed \(0\)$/i }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /^closed \(1\)$/i }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: /^disputed/i })).toHaveCount(0);
+
+  await page.getByRole("button", { name: /^needs action \(2\)$/i }).click();
+  await expect(page).toHaveURL(/[?&]view=needs_action/);
+  await expect(
+    page.getByRole("button", { name: /^needs action \(2\)$/i }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    page.getByText("Pending Service").filter({ visible: true }).first(),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Disputed Service").filter({ visible: true }).first(),
+  ).toBeVisible();
+
+  await page.reload();
+  await expect(page).toHaveURL(/[?&]view=needs_action/);
+  await expect(
+    page.getByRole("button", { name: /^needs action \(2\)$/i }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(
     page.getByText("Pending Service").filter({ visible: true }).first(),
   ).toBeVisible();
 
-  await page.getByRole("button", { name: /cancelled \(1\)/i }).click();
-  await expect(page).toHaveURL(/status=cancelled/);
+  await page.getByRole("button", { name: /^closed \(1\)$/i }).click();
+  await expect(page).toHaveURL(/[?&]view=closed/);
   await expect(
     page.getByText("Cancelled Service").filter({ visible: true }).first(),
   ).toBeVisible();
 
   await page.goBack();
-  await expect(page).toHaveURL(/status=pending_acceptance/);
-  await expect(page.getByRole("button", { name: /pending \(1\)/i })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await expect(page).toHaveURL(/[?&]view=needs_action/);
   await expect(
-    page.getByText("Pending Service").filter({ visible: true }).first(),
-  ).toBeVisible();
-
-  await page.reload();
-  await expect(page).toHaveURL(/status=pending_acceptance/);
-  await expect(page.getByRole("button", { name: /pending \(1\)/i })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+    page.getByRole("button", { name: /^needs action \(2\)$/i }),
+  ).toHaveAttribute("aria-pressed", "true");
   await expect(
     page.getByText("Pending Service").filter({ visible: true }).first(),
   ).toBeVisible();
 
   await page.goto("/dashboard/orders?status=disputed");
-  await expect(page.getByRole("button", { name: /disputed \(1\)/i })).toBeVisible();
-  await expect(page.getByRole("button", { name: /disputed \(1\)/i })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  await expect(
+    page.getByRole("button", { name: /^needs action \(2\)$/i }),
+  ).toHaveAttribute("aria-pressed", "true");
   await expect(
     page.getByText("Disputed Service").filter({ visible: true }).first(),
   ).toBeVisible();
+  await expect(
+    page.getByText("Pending Service").filter({ visible: true }).first(),
+  ).toHaveCount(0);
   await expect.poll(() => requests.some((item) => item.onlyDisputed)).toBe(true);
 });
 
@@ -289,7 +313,8 @@ test("pending orders show countdown and actions; providers can cancel their own 
   await expect(
     page.getByRole("heading", { name: /order #ord_1/i }),
   ).toBeVisible();
-  await page.getByRole("button", { name: /^cancel order$/i }).click();
+  await page.getByRole("button", { name: /more actions #ord_1/i }).click();
+  await page.getByRole("menuitem", { name: /^cancel order$/i }).click();
   const detailDialog = page.getByRole("dialog", { name: /cancel this order\?/i });
   await expect(detailDialog).toBeVisible();
   await detailDialog.getByRole("button", { name: /keep order/i }).click();
@@ -485,7 +510,13 @@ test("withdrawals show payout reference and admin note on desktop and mobile", a
   });
 
   await page.goto("/dashboard/finance");
-  await page.getByRole("button", { name: /^withdrawals/i }).click();
+  if ((page.viewportSize()?.width ?? 1280) < 640) {
+    await page
+      .getByRole("combobox", { name: /transaction history/i })
+      .selectOption("withdrawals");
+  } else {
+    await page.getByRole("button", { name: /^withdrawals/i }).click();
+  }
   await expect(
     page.getByText("BANK-TX-9001").filter({ visible: true }).first(),
   ).toBeVisible();
@@ -554,6 +585,7 @@ test("finance shows commission, net pending earnings and the order breakdown by 
   page,
 }) => {
   await installApiMocks(page, { role: "provider" });
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/dashboard/finance");
 
   await expect(
@@ -564,7 +596,13 @@ test("finance shows commission, net pending earnings and the order breakdown by 
   await expect(page.getByText(/pending earnings \(net\)/i).first()).toBeVisible();
   await expect(page.getByText(/disputed earnings/i).first()).toBeVisible();
   await expect(page.getByText(/total earnings/i).first()).toBeVisible();
-  await expect(page.getByText(/other states/i).first()).toBeVisible();
+  await expect(page.getByText(/other states/i)).toHaveCount(0);
+  await expect(
+    page.getByText(/cancelled and refunded orders are never paid out/i).first(),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/pending states show projected net estimates/i).first(),
+  ).toBeVisible();
   await expect(page.getByText(/orders: 2/i).first()).toBeVisible();
   await expect(page.getByText(/awaiting acceptance/i).first()).toBeVisible();
   await expect(page.getByText(/delivered — awaiting review/i).first()).toBeVisible();
@@ -573,6 +611,21 @@ test("finance shows commission, net pending earnings and the order breakdown by 
     "/dashboard/orders?status=completed",
   );
   await expect(page.getByText(/net to you/i).first()).toBeVisible();
+
+  const breakdown = page.getByRole("region", {
+    name: /order breakdown by state/i,
+  });
+  for (const state of ["Cancelled", "Refunded"]) {
+    const row = breakdown.locator("tr", {
+      has: page.getByRole("link", { name: new RegExp(`^${state}$`, "i") }),
+    });
+    await expect(row.locator("td").last()).toHaveText("—");
+    await expect(row).not.toContainText(/400,00/);
+  }
+  const pendingRow = breakdown.locator("tr", {
+    has: page.getByRole("link", { name: /^in progress$/i }),
+  });
+  await expect(pendingRow.locator("td").last()).toContainText(/240,00\s*€/);
 });
 
 test("print receipt renders user data as text instead of HTML", async ({ page }) => {
