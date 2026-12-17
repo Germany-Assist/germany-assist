@@ -112,7 +112,8 @@
           "label": "Versioned S3 erasure helper",
           "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/configs/s3Configs.js"
         }
-      ]
+      ],
+      "commit": "efad06d"
     },
     {
       "id": "orders-dashboard-one-truth-role-lenses",
