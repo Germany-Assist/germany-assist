@@ -1595,10 +1595,9 @@
       "date": "2026-12-17",
       "updatedDate": "2026-12-17",
       "topic": "Act on ADR 0007-account-deletion-grace-period",
-      "fingerprint": "d2c0b46856bf14fa91e1",
+      "fingerprint": "a98e5bcf38a9e1880dc9",
       "categories": [
         "deployment",
-        "paths",
         "profile"
       ],
       "requirements": [
@@ -1607,7 +1606,7 @@
         "If you cannot complete it, mark it failed with a short reason:",
         "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
       ],
-      "outcome": "The independent review found several real gaps.",
+      "outcome": "Implemented and shipped ADR-0007 to staging.",
       "userMessages": 1
     },
     {
