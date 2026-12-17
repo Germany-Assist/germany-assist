@@ -1580,10 +1580,11 @@
       "date": "2026-12-17",
       "updatedDate": "2026-12-17",
       "topic": "Act on ADR 0006-notifications-centre-ux-review",
-      "fingerprint": "3a08c0ea8942950b6539",
+      "fingerprint": "8e1c38768a7a05c81cbc",
       "categories": [
         "deployment",
-        "notifications"
+        "notifications",
+        "quality"
       ],
       "requirements": [
         "Reconcile their work, run the required checks, and",
@@ -1591,7 +1592,7 @@
         "If you cannot complete it, mark it failed with a short reason:",
         "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
       ],
-      "outcome": "The notification-centre slice is committed (5d48975, 77 files).",
+      "outcome": "The intervening orders/dashboard commit (0a82fa8) already includes and reconciles all shared locale/guide changes with our notification work, and its tree passes i18n:check, ESLint, build, and full npm run eval.",
       "userMessages": 1
     },
     {
@@ -1599,11 +1600,11 @@
       "date": "2026-12-17",
       "updatedDate": "2026-12-17",
       "topic": "Act on ADR 0005-provider-dashboard-ux-review",
-      "fingerprint": "fcbf968c9efbcea3343f",
+      "fingerprint": "78bb5fe101381c086101",
       "categories": [
         "deployment",
-        "accessibility",
-        "analytics"
+        "analytics",
+        "orders"
       ],
       "requirements": [
         "Reconcile their work, run the required checks, and",
@@ -1611,7 +1612,7 @@
         "If you cannot complete it, mark it failed with a short reason:",
         "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
       ],
-      "outcome": "Core ADR work is verified across our owned specs (175 passed in the focused run; remaining shared-spec items tied to concurrent sessions have been reconciled, including mobile StatusTabs selects, light-mode mono budget, and the orders sort test).",
+      "outcome": "The independent review found no blocking ADR 0005 gaps; I applied its P3 fixes (shared dispute status labels, RTL arrow flips and Finance arrow glyph removal, guide sentence for Order Detail header actions, sentence-case link copy, unused-key cleanup, broader prose-link audit)…",
       "userMessages": 1
     },
     {

@@ -87,7 +87,8 @@
           "label": "Orders role review browser suite",
           "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/e2e/orders-role-review.spec.js"
         }
-      ]
+      ],
+      "commit": "0a82fa8"
     },
     {
       "id": "notifications-centre-role-aware-localized",
@@ -166,7 +167,8 @@
           "label": "Provider guide",
           "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/documentation/providerDocs.js"
         }
-      ]
+      ],
+      "commit": "0a82fa8"
     },
     {
       "id": "events-dashboard-ux-clarity-and-restore",
