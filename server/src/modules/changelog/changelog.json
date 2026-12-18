@@ -32,6 +32,7 @@
       "id": "admin-hiring-marketplace-oversight",
       "date": "2026-12-18",
       "type": "feature",
+      "commit": "f236d8f",
       "title": "Admins can now oversee the whole hiring marketplace",
       "summary": "A new Hiring Marketplace section in the admin dashboard gives admins full visibility into every job post, invite, candidate interaction and introduction on the platform — with job-post moderation, an audit-logged candidate 360° view, a cross-employer introductions pipeline, and per-employer value reports. The invite centre gains bulk invites, personalised notes and auto-verify on join. Job creation stays employer-side and no payment is enforced.",
       "highlights": [
