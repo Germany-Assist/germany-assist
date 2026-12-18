@@ -350,7 +350,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `affiliate-money-path`
 - **Why:** ADR-0014 moves real money (1% of gross order value, monthly payouts). The eval keeps the transaction hooks, idempotency guard, ledger kinds, threshold, cron, PII-free serializer and signup validation from silently regressing; behavioral coverage lives in server/tests/routes/affiliateProgram.e2e.test.js. Added by the ADR-0014 independent review (finding 7).
-- **Evidence:** changelog:affiliate-program-invite-only-referrals 2026-12-18, changelog:affiliate-signup-validation-type-request-erasure 2026-12-18, adr:design/0014-affiliate-program-ux-implementation.md 2026-12-18, changelog:affiliate-visibility-and-sharing 2026-12-18
+- **Evidence:** changelog:affiliate-program-invite-only-referrals 2026-12-18, changelog:affiliate-signup-validation-type-request-erasure 2026-12-18, adr:design/0014-affiliate-program-ux-implementation.md 2026-12-18, changelog:affiliate-visibility-and-sharing 2026-12-18, changelog:admin-hiring-marketplace-oversight 2026-12-18
 
 ### paths
 
@@ -955,7 +955,7 @@
 
 ### product
 
-- [linked] → `privacy-by-design-gate` **change-admin-hiring-marketplace-oversight** — Admins can now oversee the whole hiring marketplace
+- [linked] → `affiliate-money-path` **change-admin-hiring-marketplace-oversight** — Admins can now oversee the whole hiring marketplace
   - A new Hiring Marketplace section in the admin dashboard gives admins full visibility into every job post, invite, candidate interaction and introduction on the platform — with job-post moderation, an audit-logged…
   - New admin pages: hiring overview with the introduction funnel and conversion rates, job post oversight with pause/close/flag moderation (posts are never deleted), candidate search over the same opted-in pool employers…
   - Every admin candidate search and profile open is recorded in the audit log, and the UI says so; candidate email and phone are never shown on these surfaces, and employers' private notes are never exposed to admins.
