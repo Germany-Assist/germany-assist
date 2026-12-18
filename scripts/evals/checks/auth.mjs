@@ -423,4 +423,155 @@ export const authChecks = {
     const runbook = readText(repoRoot, "docs/deployment.md");
     assert.match(runbook, /EMAIL_ALLOWLIST/);
   },
+
+  async "email-verification-gate"(repoRoot) {
+    assertFilesExist(
+      repoRoot,
+      [
+        "server/src/modules/auth/auth.service.js",
+        "server/src/middlewares/jwt.middleware.js",
+        "server/src/modules/user/user.services.js",
+        "server/src/modules/serviceProvider/serviceProvider.services.js",
+        "server/src/modules/retention/retention.sensitive.js",
+        "client/src/contexts/AuthContext.jsx",
+        "client/src/components/auth/RequireAuth.jsx",
+        "client/src/features/auth/components/SigninRightPanel.jsx",
+        "server/tests/routes/authHardening.e2e.test.js",
+        "server/tests/utils/retention.test.js",
+      ],
+      "email verification gate files",
+    );
+
+    // ADR 0016 D1: every session-issuance point rejects unverified accounts
+    // with the stable EMAIL_NOT_VERIFIED code.
+    const authService = readText(
+      repoRoot,
+      "server/src/modules/auth/auth.service.js",
+    );
+    assert.match(
+      authService,
+      /function assertEmailVerified[\s\S]*?"EMAIL_NOT_VERIFIED"/,
+      "auth.service.js must define the coded EMAIL_NOT_VERIFIED rejection",
+    );
+    assert.match(
+      authService,
+      /export const loginUser =[\s\S]*?assertEmailVerified\(user\)/,
+      "loginUser must reject unverified accounts after the credential check",
+    );
+    assert.match(
+      authService,
+      /export async function refreshUserToken[\s\S]*?assertEmailVerified\(user\)/,
+      "refreshUserToken must reject unverified accounts",
+    );
+    assert.match(
+      authService,
+      /export async function loginWith2fa[\s\S]*?assertEmailVerified\(user\)/,
+      "loginWith2fa must reject unverified accounts",
+    );
+
+    // ADR 0016 D1: a central guard in both JWT middleware chains so no route
+    // can accidentally stay open to unverified users, with an explicit
+    // allowlist for the profile read the pending screen needs.
+    const jwtMiddleware = readText(
+      repoRoot,
+      "server/src/middlewares/jwt.middleware.js",
+    );
+    assert.match(
+      jwtMiddleware,
+      /VERIFIED_USER_ALLOWLIST[\s\S]*?GET \/api\/auth\/profile/,
+      "the verified-user guard must allowlist the profile read",
+    );
+    assert.match(
+      jwtMiddleware,
+      /const authenticateJwt = \[[\s\S]*?requireVerifiedUser/,
+      "authenticateJwt must include the requireVerifiedUser guard",
+    );
+    assert.match(
+      jwtMiddleware,
+      /const optionalAuthenticateJwt = \[[\s\S]*?requireVerifiedUser/,
+      "optionalAuthenticateJwt must include the requireVerifiedUser guard",
+    );
+
+    // ADR 0016 D2: password signups return no session before verification;
+    // Google signups (verified at creation) keep theirs.
+    const userServices = readText(
+      repoRoot,
+      "server/src/modules/user/user.services.js",
+    );
+    assert.match(
+      userServices,
+      /const tokens = googleIdentity \? jwtUtils\.generateTokens\(user\) : null/,
+      "registerClient must only mint tokens for Google signups",
+    );
+    const providerServices = readText(
+      repoRoot,
+      "server/src/modules/serviceProvider/serviceProvider.services.js",
+    );
+    assert.match(
+      providerServices,
+      /const tokens = googleIdentity \? jwtUtils\.generateTokens\(user\) : null/,
+      "provider signups must only mint tokens for Google signups",
+    );
+
+    // ADR 0016 D3: the client gates on the coded error and on isVerified.
+    const authContext = readText(
+      repoRoot,
+      "client/src/contexts/AuthContext.jsx",
+    );
+    assert.match(
+      authContext,
+      /EMAIL_NOT_VERIFIED/,
+      "AuthContext.login must handle the EMAIL_NOT_VERIFIED code",
+    );
+    assert.match(
+      authContext,
+      /requiresVerification/,
+      "AuthContext.login must surface a requiresVerification result",
+    );
+    const requireAuth = readText(
+      repoRoot,
+      "client/src/components/auth/RequireAuth.jsx",
+    );
+    assert.match(
+      requireAuth,
+      /isVerified === false/,
+      "RequireAuth must redirect authenticated-but-unverified users",
+    );
+    const signinPanel = readText(
+      repoRoot,
+      "client/src/features/auth/components/SigninRightPanel.jsx",
+    );
+    assert.match(
+      signinPanel,
+      /requiresVerification/,
+      "the sign-in panel must render the verification-pending state",
+    );
+    assert.match(
+      signinPanel,
+      /resendVerificationEmail/,
+      "the sign-in panel must offer a resend action",
+    );
+
+    // ADR 0016 D4: stale unverified accounts have a retention purge path.
+    const retentionSensitive = readText(
+      repoRoot,
+      "server/src/modules/retention/retention.sensitive.js",
+    );
+    assert.match(
+      retentionSensitive,
+      /unverified_accounts/,
+      "the retention module must include the unverified_accounts category",
+    );
+
+    // Regression coverage must exist.
+    const authHardening = readText(
+      repoRoot,
+      "server/tests/routes/authHardening.e2e.test.js",
+    );
+    assert.match(
+      authHardening,
+      /ADR 0016: email verification gates session issuance/,
+      "authHardening.e2e.test.js must cover the verification gate",
+    );
+  },
 };

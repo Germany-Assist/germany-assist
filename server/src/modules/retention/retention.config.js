@@ -26,6 +26,10 @@ export const RETENTION_DEFAULTS = Object.freeze({
   callRecordingDays: 60,
   supportReportDays: 730,
   eventContentDays: 365,
+  // ADR 0016 D4: never-verified password signups hold a password hash and
+  // personal data for an email never proven to belong to the registrant.
+  // Stale unverified accounts are hard-deleted after this many days.
+  unverifiedAccountDays: 30,
 });
 
 export const SENSITIVE_CATEGORY_NAMES = Object.freeze([
@@ -33,6 +37,7 @@ export const SENSITIVE_CATEGORY_NAMES = Object.freeze([
   "call_recordings",
   "support_reports",
   "event_content",
+  "unverified_accounts",
 ]);
 
 export const RETENTION_ENV_KEYS = Object.freeze({
@@ -53,6 +58,7 @@ export const RETENTION_ENV_KEYS = Object.freeze({
   callRecordingDays: "RETENTION_CALL_RECORDING_DAYS",
   supportReportDays: "RETENTION_SUPPORT_REPORT_DAYS",
   eventContentDays: "RETENTION_EVENT_CONTENT_DAYS",
+  unverifiedAccountDays: "RETENTION_UNVERIFIED_ACCOUNT_DAYS",
 });
 
 function parseBoolean(value, fallback) {
@@ -148,6 +154,11 @@ export function getRetentionConfig(env = process.env) {
       source[RETENTION_ENV_KEYS.eventContentDays],
       defaults.eventContentDays,
       { min: 30 },
+    ),
+    unverifiedAccountDays: parseDays(
+      source[RETENTION_ENV_KEYS.unverifiedAccountDays],
+      defaults.unverifiedAccountDays,
+      { min: 1 },
     ),
   };
 }

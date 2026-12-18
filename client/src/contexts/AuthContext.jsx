@@ -201,7 +201,21 @@ export const AuthProvider = ({ children }) => {
   };
 
   const login = async (credentials, options = {}) => {
-    const result = await loginRequest(credentials);
+    let result;
+    try {
+      result = await loginRequest(credentials);
+    } catch (err) {
+      // ADR 0016: the password was correct but the email is not verified yet.
+      // Surface a dedicated state so the sign-in screen can offer a resend
+      // action instead of a generic failure.
+      if (err?.response?.data?.code === "EMAIL_NOT_VERIFIED") {
+        return {
+          requiresVerification: true,
+          email: String(credentials?.email || "").trim(),
+        };
+      }
+      throw err;
+    }
     if (result?.requires2fa) return result;
     const { user, accessToken } = result;
     commitSession(user, accessToken);
@@ -230,15 +244,21 @@ export const AuthProvider = ({ children }) => {
 
   const signUp = async (data) => {
     const { user, accessToken } = await signUpClient(data);
-    setUser(user);
-    setAccessToken(accessToken);
-    markSessionHint();
-    scheduleRefresh(accessToken);
+    // ADR 0016: password signups return no session before email verification.
+    // Only adopt a session when the server actually issued one (Google signup).
+    if (accessToken) {
+      setUser(user);
+      setAccessToken(accessToken);
+      markSessionHint();
+      scheduleRefresh(accessToken);
+    }
     return { user, accessToken };
   };
 
-  // All three signup endpoints already return a real session. Adopt it in the
-  // single AuthContext store so verification can continue without re-login.
+  // Google signup endpoints return a real session (the account is verified at
+  // creation); password signups return none until the email is verified
+  // (ADR 0016). Adopt whichever the server issued in the single AuthContext
+  // store. A missing token is a no-op.
   const adoptSession = (nextUser, nextToken) => {
     if (!nextToken) return;
     if (nextUser) {

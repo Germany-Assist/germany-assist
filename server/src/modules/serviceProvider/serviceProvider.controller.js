@@ -13,10 +13,15 @@ export async function signupFreelancer(req, res, next) {
       req.body,
       req.files,
     );
-    res
-      .cookie("refreshToken", result.refreshToken, authDomain.cookieOptions)
-      .status(201)
-      .json({ accessToken: result.accessToken, user: result.user });
+    // ADR 0016: password signups return no session until the email is
+    // verified; only Google signups (verified at creation) set the cookie.
+    if (result.refreshToken) {
+      res.cookie("refreshToken", result.refreshToken, authDomain.cookieOptions);
+    }
+    res.status(201).json({
+      ...(result.accessToken ? { accessToken: result.accessToken } : {}),
+      user: result.user,
+    });
   } catch (error) {
     next(error);
   }
@@ -28,10 +33,13 @@ export async function signupCompany(req, res, next) {
       req.body,
       req.files,
     );
-    res
-      .cookie("refreshToken", result.refreshToken, authDomain.cookieOptions)
-      .status(201)
-      .json({ accessToken: result.accessToken, user: result.user });
+    if (result.refreshToken) {
+      res.cookie("refreshToken", result.refreshToken, authDomain.cookieOptions);
+    }
+    res.status(201).json({
+      ...(result.accessToken ? { accessToken: result.accessToken } : {}),
+      user: result.user,
+    });
   } catch (error) {
     next(error);
   }

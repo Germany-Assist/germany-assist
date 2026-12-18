@@ -89,6 +89,26 @@ const modelNames = [
   "ProviderEvent",
   "EventRegistration",
   "Comment",
+  // ADR 0016 D4: stale unverified account purge models
+  "User",
+  "UserRole",
+  "UserPermission",
+  "Favorite",
+  "Subscriber",
+  "UserProfile",
+  "UserAsset",
+  "Chat",
+  "Order",
+  "Review",
+  "Service",
+  "Variant",
+  "AccountDeletionRequest",
+  "CreditReservation",
+  "Invoice",
+  "LedgerEntry",
+  "EmployerProfile",
+  "AffiliateProfile",
+  "UserTwoFactorSetting",
 ];
 
 function buildModels(overrides = {}) {
@@ -129,6 +149,7 @@ describe("retention config", () => {
     assert.equal(defaults.callRecordingDays, 60);
     assert.equal(defaults.supportReportDays, 730);
     assert.equal(defaults.eventContentDays, 365);
+    assert.equal(defaults.unverifiedAccountDays, 30);
 
     const overridden = getRetentionConfig({
       RETENTION_DRY_RUN: "yes",
@@ -148,6 +169,7 @@ describe("retention config", () => {
       RETENTION_CALL_RECORDING_DAYS: "45",
       RETENTION_SUPPORT_REPORT_DAYS: "400",
       RETENTION_EVENT_CONTENT_DAYS: "180",
+      RETENTION_UNVERIFIED_ACCOUNT_DAYS: "14",
     });
     assert.equal(overridden.dryRun, true);
     assert.equal(overridden.sensitiveEnabled, true);
@@ -166,6 +188,7 @@ describe("retention config", () => {
     assert.equal(overridden.callRecordingDays, 45);
     assert.equal(overridden.supportReportDays, 400);
     assert.equal(overridden.eventContentDays, 180);
+    assert.equal(overridden.unverifiedAccountDays, 14);
   });
 
   test("recording days stay inside the 30-90 day window and invalid values fall back", () => {
@@ -184,6 +207,23 @@ describe("retention config", () => {
     assert.equal(
       getRetentionConfig({ RETENTION_DRY_RUN: "maybe" }).dryRun,
       false,
+    );
+    // ADR 0016 D4: the stale-unverified window is clamped to at least 1 day
+    // and invalid values fall back to the 30-day default.
+    assert.equal(
+      getRetentionConfig({ RETENTION_UNVERIFIED_ACCOUNT_DAYS: "0" })
+        .unverifiedAccountDays,
+      1,
+    );
+    assert.equal(
+      getRetentionConfig({ RETENTION_UNVERIFIED_ACCOUNT_DAYS: "abc" })
+        .unverifiedAccountDays,
+      30,
+    );
+    assert.equal(
+      getRetentionConfig({ RETENTION_UNVERIFIED_ACCOUNT_DAYS: "-5" })
+        .unverifiedAccountDays,
+      30,
     );
   });
 });
@@ -623,5 +663,149 @@ describe("sensitive retention categories", () => {
       [1, 2],
     );
     assert.equal(models.ProviderEvent.rows[0].registeredCount, 2);
+  });
+
+  test("ADR 0016 D4: enabled sweep hard-deletes stale unverified client accounts and skips protected ones", async () => {
+    const models = buildModels({
+      User: [
+        // Eligible: stale, unverified, plain client, no protected data.
+        { id: 1, isVerified: false, createdAt: ago(40) },
+        // Too new: inside the 30-day window.
+        { id: 2, isVerified: false, createdAt: ago(10) },
+        // Verified accounts are never targets.
+        { id: 3, isVerified: true, createdAt: ago(40) },
+        // Stale but holds an order -> skipped (full deletion flow instead).
+        { id: 4, isVerified: false, createdAt: ago(40) },
+        // Stale but a provider role -> skipped.
+        { id: 5, isVerified: false, createdAt: ago(40) },
+        // Already soft-deleted -> not a target.
+        { id: 6, isVerified: false, createdAt: ago(40), deletedAt: ago(1) },
+        // Stale client with a chat thread -> skipped.
+        { id: 7, isVerified: false, createdAt: ago(40) },
+      ],
+      UserRole: [
+        { id: 1, userId: 1, role: "client" },
+        { id: 2, userId: 2, role: "client" },
+        { id: 3, userId: 3, role: "client" },
+        { id: 4, userId: 4, role: "client" },
+        { id: 5, userId: 5, role: "service_provider_root" },
+        { id: 6, userId: 6, role: "client" },
+        { id: 7, userId: 7, role: "client" },
+      ],
+      Order: [{ id: 1, userId: 4 }],
+      Chat: [{ id: "chat-1", participants: { "7": true, "8": true } }],
+      Token: [{ id: 1, userId: 1 }],
+      UserPermission: [{ id: 1, userId: 1, permissionId: 1 }],
+      Notification: [{ id: 1, userId: 1 }],
+      UserProfile: [{ id: 1, userId: 1 }],
+      Asset: [{ id: 10, userId: 1, key: "images/users/1.png", isLocal: true }],
+      UserAsset: [{ id: 1, userId: 1, assetId: 10 }],
+      VerificationRequest: [{ id: 1, userId: 1, type: "identity" }],
+      VerificationRequestAsset: [{ id: 1, verificationRequestId: 1, assetId: 10 }],
+    });
+    const deletedKeys = [];
+    const result = await runRetentionSweep({
+      now: NOW,
+      models,
+      config: enabledConfig(),
+      categories: ["unverified_accounts"],
+      deleteObject: async (key) => deletedKeys.push(key),
+    });
+
+    assert.deepEqual(result.unverified_accounts, {
+      found: 4,
+      deleted: 1,
+      anonymized: 0,
+      skipped: 3,
+      dryRun: false,
+    });
+    // Only the eligible account is gone; every other user row remains.
+    assert.deepEqual(
+      models.User.rows.map((row) => row.id).sort((a, b) => a - b),
+      [2, 3, 4, 5, 6, 7],
+    );
+    // Dependent rows of the deleted account are removed too.
+    assert.equal(models.Token.rows.length, 0);
+    assert.equal(models.UserPermission.rows.length, 0);
+    assert.equal(models.Notification.rows.length, 0);
+    assert.equal(models.UserProfile.rows.length, 0);
+    assert.equal(models.Asset.rows.length, 0);
+    assert.equal(models.UserAsset.rows.length, 0);
+    assert.equal(models.VerificationRequest.rows.length, 0);
+    assert.equal(models.VerificationRequestAsset.rows.length, 0);
+    assert.deepEqual(
+      models.UserRole.rows.map((row) => row.userId).sort((a, b) => a - b),
+      [2, 3, 4, 5, 6, 7],
+    );
+    assert.deepEqual(deletedKeys, ["images/users/1.png"]);
+  });
+
+  test("ADR 0016 D4: support reports keyed by reporterUserId protect the account from the purge", async () => {
+    const models = buildModels({
+      User: [
+        // Stale unverified client whose only protected row is a support
+        // report keyed by reporterUserId (SupportReport has no userId
+        // attribute) -> must be skipped, not hard-deleted.
+        { id: 8, isVerified: false, createdAt: ago(40) },
+        // Control: stale unverified client with no protected data -> deleted.
+        { id: 9, isVerified: false, createdAt: ago(40) },
+      ],
+      UserRole: [
+        { id: 8, userId: 8, role: "client" },
+        { id: 9, userId: 9, role: "client" },
+      ],
+      SupportReport: [{ id: 1, reporterUserId: 8, reporterRole: "client" }],
+    });
+    const result = await runRetentionSweep({
+      now: NOW,
+      models,
+      config: enabledConfig(),
+      categories: ["unverified_accounts"],
+    });
+
+    assert.deepEqual(result.unverified_accounts, {
+      found: 2,
+      deleted: 1,
+      anonymized: 0,
+      skipped: 1,
+      dryRun: false,
+    });
+    // The account holding the support report survives with its report; the
+    // control account is hard-deleted.
+    assert.deepEqual(
+      models.User.rows.map((row) => row.id),
+      [8],
+    );
+    assert.equal(models.SupportReport.rows.length, 1);
+    // The guard queried SupportReport by its real foreign-key attribute.
+    assert.ok(
+      models.SupportReport.findAllCalls.some(
+        (call) => call?.where && "reporterUserId" in call.where,
+      ),
+      "expected the guard to query SupportReport by reporterUserId",
+    );
+  });
+
+  test("ADR 0016 D4: unverified account purge stays dry-run unless sensitive categories are enabled", async () => {
+    const models = buildModels({
+      User: [{ id: 1, isVerified: false, createdAt: ago(40) }],
+      UserRole: [{ id: 1, userId: 1, role: "client" }],
+    });
+    const result = await runRetentionSweep({
+      now: NOW,
+      dryRun: false,
+      models,
+      config: operationalConfig(),
+      categories: ["unverified_accounts"],
+    });
+
+    assert.deepEqual(result.unverified_accounts, {
+      found: 1,
+      deleted: 0,
+      anonymized: 0,
+      skipped: 0,
+      dryRun: true,
+    });
+    assert.equal(models.User.rows.length, 1);
   });
 });

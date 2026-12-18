@@ -188,6 +188,14 @@ const messages = {
   "auth.signin.verifyFailed":
     "That verification link is invalid or has already been used. Sign in and request a new email.",
   "auth.signin.redirectHint": "You'll be taken back where you left off.",
+  "auth.signin.verifyPendingTitle": "Verify your email address",
+  "auth.signin.verifyPendingBody":
+    "Your account exists, but {email} is not verified yet. Open the link in the verification email, or resend it below.",
+  "auth.signin.verifyPendingResend": "Resend verification email",
+  "auth.signin.verifyPendingResending": "Sending…",
+  "auth.signin.verifyPendingSent":
+    "Verification email sent. Check your inbox.",
+  "auth.signin.verifyPendingBack": "Back to sign in",
 
   "auth.2fa.title": "Two-factor authentication",
   "auth.2fa.subtitle":

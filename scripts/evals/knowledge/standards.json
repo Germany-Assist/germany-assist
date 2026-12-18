@@ -300,6 +300,47 @@
       "since": "2026-12-16"
     },
     {
+      "id": "email-verification-session-gate",
+      "title": "Unverified accounts cannot obtain or keep a session by any path",
+      "category": "security",
+      "severity": "error",
+      "status": "active",
+      "statement": "Email verification gates every session-issuance point (ADR 0016): loginUser rejects unverified accounts after the credential check with the coded 403 EMAIL_NOT_VERIFIED, refreshUserToken and loginWith2fa reject them too, and a central requireVerifiedUser guard in both the authenticateJwt and optionalAuthenticateJwt chains blocks unverified sessions on every route with an explicit allowlist only for the own-profile read (GET /api/auth/profile, GET /api/auth/login). Password signups (client, freelancer, company, affiliate, employer invite) return the created user without tokens; Google signups are verified at creation and keep their session. The client handles EMAIL_NOT_VERIFIED with a verify-your-email state plus resend on the sign-in page and RequireAuth redirects authenticated-but-unverified users to it. Stale never-verified client accounts are hard-deleted after 30 days by the unverified_accounts sensitive retention category (dry-run until RETENTION_SENSITIVE_ENABLED=true).",
+      "rationale": "Users who abandoned password signup could previously sign in with email + password and use the platform because verification was enforced nowhere at session issuance: signup minted a full session, login ignored isVerified, refresh kept working, and JWT-only routes (e.g. chat) were fully open. ADR 0016 closed all four paths defense-in-depth and added a retention policy for the personal data abandoned accounts hold.",
+      "enforcement": {
+        "type": "automated",
+        "check": "email-verification-gate"
+      },
+      "evidence": [
+        {
+          "kind": "adr",
+          "ref": "engineering/0016-email-verification-signup-gate.md",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "adr",
+          "ref": "security/0011-unverified-account-retention.md",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "changelog",
+          "ref": "email-verification-gates-sessions",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "test",
+          "ref": "server/tests/routes/authHardening.e2e.test.js",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "test",
+          "ref": "server/tests/utils/retention.test.js",
+          "date": "2026-12-18"
+        }
+      ],
+      "since": "2026-12-18"
+    },
+    {
       "id": "eval-knowledge-safe",
       "title": "Eval knowledge never stores secrets or personal data",
       "category": "security",
@@ -1294,8 +1335,8 @@
       "category": "product",
       "severity": "error",
       "status": "active",
-      "statement": "/signup is a one-screen role chooser that routes to client, freelancer or company accounts; Google sign-up verifies the ID token audience and email_verified === true server-side, returns only a 15-minute signup ticket stored in sessionStorage (ga:google-signup:v1), requires an explicit role choice plus Terms/Privacy and 18+ acceptance recorded server-side before creating an email-verified account without a password, rejects duplicate or conflicting Google bindings, skips Google profile-image downloads, and links legacy unverified accounts by clearing the unproven password and bumping tokenVersion; platform tokens require a role and Google signup tickets are rejected by access/refresh validation and bearer routes; account anonymisation clears googleId; account submission creates the session, verification accepts a pasted link or 32-character code and continues to /onboarding or /dashboard, sensitive documents move to the dashboard, non-sensitive draft fields survive refresh/back without passwords, role-specific signup copy carries no escrow/ranking/legacy claims, the verification email is brand green with a readable code, Google Identity Services loads only with the Google button and not globally, and name validation is Unicode-aware across UI, API and models.",
-      "rationale": "The signup journey review found a four-screen interview and interstitial, documents collected before email verification, a forced re-login, escrow and ranking claims, wrong role copy, an RTL drawer leak, low-contrast/undersized text and Arabic names rejected by the API; later the Google button only pre-filled the form while unknown Google sign-ins returned 404 and unverified accounts reached a broken session. The Google signup privacy hardening also added token audience and verified-email checks, duplicate-binding rejection, password clearing and session revocation on linking, no signup profile-image fetch, sessionStorage-only 15-minute tickets rejected as session tokens, on-demand Google script loading, mandatory Terms/Privacy and 18+ confirmation on Google role signup, and googleId clearing on anonymisation. The source contract check plus client/e2e/signup.spec.js and signup-verification.spec.js keep the collapsed role-first flow, explicit Google role selection, truthful copy, draft security, RTL/accessibility, validation parity and these privacy safeguards from regressing.",
+      "statement": "/signup is a one-screen role chooser that routes to client, freelancer or company accounts; Google sign-up verifies the ID token audience and email_verified === true server-side, returns only a 15-minute signup ticket stored in sessionStorage (ga:google-signup:v1), requires an explicit role choice plus Terms/Privacy and 18+ acceptance recorded server-side before creating an email-verified account without a password, rejects duplicate or conflicting Google bindings, skips Google profile-image downloads, and links legacy unverified accounts by clearing the unproven password and bumping tokenVersion; platform tokens require a role and Google signup tickets are rejected by access/refresh validation and bearer routes; account anonymisation clears googleId; password account submission creates no session before email verification (Google signup keeps its session, verified at creation), verification accepts a pasted link or 32-character code and hands off to /signin?next=<postVerifyPath>&verified=1 when no session exists, or continues to /onboarding or /dashboard when a Google session does, sensitive documents move to the dashboard, non-sensitive draft fields survive refresh/back without passwords, role-specific signup copy carries no escrow/ranking/legacy claims, the verification email is brand green with a readable code, Google Identity Services loads only with the Google button and not globally, and name validation is Unicode-aware across UI, API and models.",
+      "rationale": "The signup journey review found a four-screen interview and interstitial, documents collected before email verification, a forced re-login, escrow and ranking claims, wrong role copy, an RTL drawer leak, low-contrast/undersized text and Arabic names rejected by the API; later the Google button only pre-filled the form while unknown Google sign-ins returned 404 and unverified accounts reached a broken session. The Google signup privacy hardening also added token audience and verified-email checks, duplicate-binding rejection, password clearing and session revocation on linking, no signup profile-image fetch, sessionStorage-only 15-minute tickets rejected as session tokens, on-demand Google script loading, mandatory Terms/Privacy and 18+ confirmation on Google role signup, and googleId clearing on anonymisation. The source contract check plus client/e2e/signup.spec.js and signup-verification.spec.js keep the collapsed role-first flow, explicit Google role selection, truthful copy, draft security, RTL/accessibility, validation parity and these privacy safeguards from regressing. ADR 0016 (2026-12-18) closed the abandoned-signup gap: password signups no longer mint a session before email verification, login/refresh/2FA and a central JWT middleware guard reject unverified accounts with the coded EMAIL_NOT_VERIFIED error, and the client gates on isVerified with a resend action on the sign-in page.",
       "enforcement": {
         "type": "automated",
         "check": "signup-journey-contract"
@@ -1349,6 +1390,16 @@
         {
           "kind": "changelog",
           "ref": "city-select-location-pickers",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "adr",
+          "ref": "engineering/0016-email-verification-signup-gate.md",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "adr",
+          "ref": "design/0021-verification-pending-signin-state.md",
           "date": "2026-12-18"
         }
       ],
@@ -1547,6 +1598,11 @@
         {
           "kind": "adr",
           "ref": "engineering/0013-trust-safety-suspicious-activity-detection.md",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "adr",
+          "ref": "security/0011-unverified-account-retention.md",
           "date": "2026-12-18"
         }
       ],

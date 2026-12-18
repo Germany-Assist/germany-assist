@@ -742,6 +742,12 @@
       "type": "fix",
       "hash": "fd308f366b867ff9",
       "baseline": false
+    },
+    "email-verification-gates-sessions": {
+      "date": "2026-12-18",
+      "type": "fix",
+      "hash": "5b692ea86465b5a1",
+      "baseline": false
     }
   },
   "adrs": {
@@ -1110,8 +1116,22 @@
       "baseline": false
     },
     "docs/adr/engineering/0016-email-verification-signup-gate.md": {
-      "sha": "d09f89c2a24c26c5",
+      "sha": "16c8c010c549e4f3",
       "title": "Engineering ADR — Email verification must gate signup sessions and login",
+      "date": "2026-12-18",
+      "category": "security",
+      "baseline": false
+    },
+    "docs/adr/security/0011-unverified-account-retention.md": {
+      "sha": "ae05129dfa7b1e9e",
+      "title": "Local security record",
+      "date": "2026-12-18",
+      "category": "security",
+      "baseline": false
+    },
+    "docs/adr/design/0021-verification-pending-signin-state.md": {
+      "sha": "fc1d4a540f13ba27",
+      "title": "Verification-pending sign-in state and post-verify handoff (ADR 0016)",
       "date": "2026-12-18",
       "category": "security",
       "baseline": false

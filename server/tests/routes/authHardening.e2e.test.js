@@ -1921,3 +1921,145 @@ describe("Password setup for passwordless (Google-only) accounts", () => {
     assert.match(capped.body.message, /too many password setup attempts/i);
   });
 });
+
+describe("ADR 0016: email verification gates session issuance", () => {
+  it("password signup creates the account without a session", async () => {
+    const res = await request(app)
+      .post("/api/user/")
+      .field("firstName", "Uma")
+      .field("lastName", "Unverified")
+      .field("email", "uma-signup@hardening.test")
+      .field("phone", "+4915112345678")
+      .field("nationality", "Germany")
+      .field("countryOfResidence", "Germany")
+      .field("password", CLIENT_PASSWORD)
+      .field("termsAccepted", "true")
+      .field("ageConfirmed", "true")
+      .field("termsVersion", SIGNUP_LEGAL_VERSIONS.termsVersion)
+      .field("privacyVersion", SIGNUP_LEGAL_VERSIONS.privacyVersion);
+
+    assert.equal(res.status, 201, JSON.stringify(res.body));
+    assert.equal(res.body.user.isVerified, false);
+    assert.equal(res.body.accessToken, undefined, "no access token before verification");
+    assert.equal(refreshCookieFrom(res), null, "no refresh cookie before verification");
+    // The verification email is still sent.
+    assert.equal(emailStub.callCount, 1);
+  });
+
+  it("login rejects an unverified account with a coded 403 and no session", async () => {
+    const client = await createClient({
+      email: "login-unverified@hardening.test",
+      isVerified: false,
+    });
+
+    const res = await request(app)
+      .post("/api/auth/login")
+      .send({ email: client.user.email, password: CLIENT_PASSWORD });
+    assert.equal(res.status, 403, JSON.stringify(res.body));
+    assert.equal(res.body.code, "EMAIL_NOT_VERIFIED");
+    assert.equal(res.body.accessToken, undefined);
+    assert.equal(refreshCookieFrom(res), null);
+
+    // A wrong password still answers 401 — verification status is only
+    // revealed after the credential check succeeds.
+    const wrongPassword = await request(app)
+      .post("/api/auth/login")
+      .send({ email: client.user.email, password: "WrongPass@2026" });
+    assert.equal(wrongPassword.status, 401);
+    assert.equal(wrongPassword.body.code, undefined);
+  });
+
+  it("refresh tokens held by unverified accounts stop working", async () => {
+    const client = await createClient({
+      email: "refresh-unverified@hardening.test",
+      isVerified: false,
+    });
+    const refreshToken = jwtUtils.generateRefreshToken(client.user);
+
+    const res = await request(app)
+      .post("/api/auth/refresh-token")
+      .set("Cookie", [`refreshToken=${refreshToken}`]);
+    assert.equal(res.status, 403, JSON.stringify(res.body));
+    assert.equal(res.body.code, "EMAIL_NOT_VERIFIED");
+    assert.equal(res.body.accessToken, undefined);
+  });
+
+  it("2FA login never completes a session for an unverified account", async () => {
+    const provider = await createProvider({
+      email: "2fa-unverified@hardening.test",
+      twoFactor: true,
+    });
+    await provider.user.update({ isVerified: false });
+    const challengeToken = jwtUtils.generateTwoFactorChallengeToken(provider.user);
+
+    const res = await request(app)
+      .post("/api/auth/login/2fa")
+      .send({ challengeToken, code: "000000" });
+    assert.equal(res.status, 403, JSON.stringify(res.body));
+    assert.equal(res.body.code, "EMAIL_NOT_VERIFIED");
+    assert.equal(res.body.accessToken, undefined);
+  });
+
+  it("the central guard blocks unverified sessions on JWT-only routes but allows profile read", async () => {
+    const client = await createClient({
+      email: "guard-unverified@hardening.test",
+      isVerified: false,
+    });
+
+    // Chat routes only use authenticateJwt — no per-route permission check.
+    const chat = await request(app)
+      .get("/api/chat/conversations")
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(chat.status, 403, JSON.stringify(chat.body));
+    assert.equal(chat.body.code, "EMAIL_NOT_VERIFIED");
+
+    // Profile read stays allowlisted for the verification-pending screen.
+    const profile = await request(app)
+      .get("/api/auth/profile")
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(profile.status, 200, JSON.stringify(profile.body));
+    assert.equal(profile.body.isVerified, false);
+
+    // The guard reads the database per request: once verified, the same
+    // token works again without re-login.
+    await client.user.update({ isVerified: true });
+    const chatAfter = await request(app)
+      .get("/api/chat/conversations")
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(chatAfter.status, 200, JSON.stringify(chatAfter.body));
+  });
+
+  it("verifying the email unblocks login", async () => {
+    const client = await createClient({
+      email: "verify-unblocks@hardening.test",
+      isVerified: false,
+    });
+
+    const resend = await request(app)
+      .post("/api/auth/resendVerificationEmail")
+      .send({ email: client.user.email });
+    assert.equal(resend.status, 200);
+    const token = tokenFromEmail(
+      lastEmailPayload(emailStub),
+      /verifyAccount\?token=([a-f0-9]+)/,
+    );
+
+    const blocked = await request(app)
+      .post("/api/auth/login")
+      .send({ email: client.user.email, password: CLIENT_PASSWORD });
+    assert.equal(blocked.status, 403);
+    assert.equal(blocked.body.code, "EMAIL_NOT_VERIFIED");
+
+    const verified = await request(app)
+      .post("/api/auth/verifyAccount")
+      .send({ token, email: client.user.email });
+    assert.equal(verified.status, 200, JSON.stringify(verified.body));
+
+    const login = await request(app)
+      .post("/api/auth/login")
+      .send({ email: client.user.email, password: CLIENT_PASSWORD });
+    assert.equal(login.status, 200, JSON.stringify(login.body));
+    assert.ok(login.body.accessToken);
+    assert.ok(refreshCookieFrom(login));
+  });
+});

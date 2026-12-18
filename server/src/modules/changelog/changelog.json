@@ -2,6 +2,46 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "email-verification-gates-sessions",
+      "date": "2026-12-18",
+      "type": "fix",
+      "title": "Email verification is now required before any session is issued",
+      "summary": "Password signups no longer receive a session before verifying their email, and sign-in, token refresh and every authenticated route now reject accounts whose email is not verified. Abandoned signups can no longer use the platform until they verify, and the sign-in page offers a resend-verification action when an unverified account tries to sign in.",
+      "highlights": [
+        "Password signups (client, freelancer, company, affiliate and employer invite) create the account but no session; after verifying the email the user is handed off to sign in.",
+        "Signing in with a correct password on an unverified account now shows a verify-your-email state with a resend button instead of a generic failure.",
+        "Token refresh and two-factor completion reject unverified accounts, and a central guard blocks unverified sessions on every authenticated route; reading your own profile stays available for the pending screen.",
+        "Google sign-up is unchanged: Google-verified emails keep their session at creation.",
+        "A retention policy hard-deletes client accounts that stay unverified for 30 days; it runs in dry-run mode until explicitly enabled."
+      ],
+      "where": [
+        { "label": "Sign in", "to": "/signin" },
+        { "label": "Sign up", "to": "/signup" }
+      ],
+      "actors": ["guest", "client", "service_provider", "affiliate", "employer_root", "employer_rep", "admin"],
+      "authors": [
+        { "name": "Germany Assist team", "url": "https://github.com/Germany-Assist" }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Auth service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/auth/auth.service.js"
+        },
+        {
+          "label": "JWT middleware",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/middlewares/jwt.middleware.js"
+        },
+        {
+          "label": "Auth context",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/contexts/AuthContext.jsx"
+        },
+        {
+          "label": "Sign-in panel",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/auth/components/SigninRightPanel.jsx"
+        }
+      ]
+    },
+    {
       "id": "login-email-case-normalization",
       "date": "2026-12-18",
       "type": "fix",

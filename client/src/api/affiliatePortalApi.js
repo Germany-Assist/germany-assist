@@ -23,7 +23,7 @@ export const affiliateSignupRequest = async (payload) => {
   const res = await api.post("/auth/affiliate-signup", payload, {
     skipAuthRefresh: true,
   });
-  return res.data; // { user, accessToken }
+  return res.data; // { user, accessToken? } — accessToken only for Google signups (ADR 0016)
 };
 
 /* ------------------------- Affiliate portal ------------------------- */

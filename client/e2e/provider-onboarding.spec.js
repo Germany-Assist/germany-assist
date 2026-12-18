@@ -85,7 +85,7 @@ const liveService = {
 };
 
 test.describe("provider onboarding", () => {
-  test("fresh owner sees the setup card, working resend, blocked Add service and the Getting started guide", async ({
+  test("email-unverified owner is redirected from the dashboard to the verification-pending sign-in state", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -97,23 +97,75 @@ test.describe("provider onboarding", () => {
     });
     await page.goto("/dashboard");
 
+    // ADR 0016: an authenticated but email-unverified account (e.g. a legacy
+    // session) never renders a protected page. RequireAuth sends it to the
+    // sign-in verification-pending state, which keeps the working resend path
+    // the dashboard setup card used to offer.
+    await expect(page).toHaveURL(
+      /\/signin\?verified=pending&email=provider%40example\.com/,
+    );
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: /verify your email address/i,
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/provider@example\.com is not verified yet/i),
+    ).toBeVisible();
+
+    await page
+      .getByRole("button", { name: /^resend verification email$/i })
+      .click();
+    await expect.poll(() => resendLog.length).toBe(1);
+    expect(resendLog[0]).toEqual({ email: "provider@example.com" });
+    await expect(
+      page.getByText("Verification email sent. Check your inbox."),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /resend verification email \(\d+s\)/i }),
+    ).toBeDisabled();
+  });
+
+  test("fresh owner sees the setup card, blocked Add service and the Getting started guide", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    // Verified email + pending identity: after ADR 0016 the dashboard setup
+    // card is only reachable once the email step is done, so the card is
+    // exercised in its post-verification state.
+    await installApiMocks(page, {
+      ...freshFreelancerOptions,
+    });
+    await page.goto("/dashboard");
+
     await expect(
       page.getByRole("heading", { name: /welcome back, pia/i }),
     ).toBeVisible();
     await expect(
       page.getByRole("heading", { name: /get your services live/i }),
     ).toBeVisible();
-    await expect(page.getByText(/0 of 5 complete/i)).toBeVisible();
+    await expect(page.getByText(/1 of 5 complete/i)).toBeVisible();
     const card = page.locator("section", {
       has: page.getByRole("heading", { name: /get your services live/i }),
     });
     const progressbar = card.getByRole("progressbar");
     await expect(progressbar).toHaveAttribute("aria-valuemin", "0");
     await expect(progressbar).toHaveAttribute("aria-valuemax", "5");
-    await expect(progressbar).toHaveAttribute("aria-valuenow", "0");
+    await expect(progressbar).toHaveAttribute("aria-valuenow", "1");
     await expect(card.getByText("Next step")).toBeVisible();
-    await expect(card.getByText("Confirm your email").first()).toBeVisible();
-    await expect(card.getByText(/provider@example\.com/)).toBeVisible();
+    // The email step is complete post-verification; the next step is the
+    // public profile, and no resend action remains inside the card.
+    await expect(card.getByText("Confirm your email")).toHaveCount(0);
+    await expect(
+      card.getByText("Complete your public profile").first(),
+    ).toBeVisible();
+    await expect(
+      card.getByRole("link", { name: /edit profile/i }),
+    ).toBeVisible();
+    await expect(
+      card.getByRole("button", { name: /resend verification email/i }),
+    ).toHaveCount(0);
     await expect(
       page.getByRole("button", { name: /^add service$/i }),
     ).toHaveCount(0);
@@ -130,21 +182,6 @@ test.describe("provider onboarding", () => {
         /identity verification must be approved before services can be created|you need an approved identity and a verified category credential/i,
       ),
     ).toHaveCount(0);
-
-    const resend = card.getByRole("button", {
-      name: /resend verification email/i,
-    });
-    await resend.click();
-    await expect.poll(() => resendLog.length).toBe(1);
-    expect(resendLog[0]).toEqual({ email: "provider@example.com" });
-    await expect(
-      card.getByRole("button", { name: /resend in \d:\d\d/i }),
-    ).toBeDisabled();
-    await expect(
-      card.getByText(
-        /if provider@example\.com still needs verification, a new email is on its way/i,
-      ),
-    ).toBeVisible();
 
     await card.getByRole("link", { name: /view setup guide/i }).click();
     await expect(page).toHaveURL(/\/dashboard\/getting-started$/);
@@ -198,9 +235,11 @@ test.describe("provider onboarding", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
+    // Verified email + pending identity: ADR 0016 redirects email-unverified
+    // accounts to the sign-in verification-pending state before any
+    // dashboard page renders, so the card is exercised post-verification.
     await installApiMocks(page, {
       ...freshFreelancerOptions,
-      profile: { ...freshFreelancerOptions.profile, isVerified: false },
     });
     await page.goto("/dashboard");
     const cardHeading = page.getByRole("heading", {
@@ -688,9 +727,11 @@ test.describe("provider onboarding", () => {
   test("onboarding and signup surfaces pass accessibility, RTL, dark and 320px checks", async ({
     page,
   }) => {
+    // Verified email: ADR 0016 redirects email-unverified accounts away from
+    // every dashboard page, which would make these checks pass vacuously
+    // against the sign-in screen instead of the onboarding surfaces.
     await installApiMocks(page, {
       ...freshFreelancerOptions,
-      profile: { ...freshFreelancerOptions.profile, isVerified: false },
     });
     await page.addInitScript(() => {
       window.localStorage.setItem("ga_language", "ar");

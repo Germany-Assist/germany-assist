@@ -35,7 +35,6 @@ after(async () => {
 describe("userRouter.post/ create new client", () => {
   it("should create new client correctly and retrieve the correct data", async () => {
     const resp = await request(app).post("/api/user/").send(testUser);
-    const cookies = resp.headers["set-cookie"];
     assert.equal(resp.status, 201);
     assert.partialDeepStrictEqual(resp.body, {
       user: {
@@ -49,15 +48,14 @@ describe("userRouter.post/ create new client", () => {
         relatedId: null,
       },
     });
-    assert.ok(cookies);
-    assert.partialDeepStrictEqual(
-      jwtUtils.verifyRefreshToken(cookies[0].split(";")[0].split("=")[1]),
-      { role: "client", relatedType: "client", relatedId: null }
+    // ADR 0016: a password signup returns no session before email
+    // verification — no access token and no refresh cookie.
+    assert.equal(resp.body.accessToken, undefined);
+    const cookies = resp.headers["set-cookie"] || [];
+    const refreshCookie = cookies.find((cookie) =>
+      cookie.startsWith("refreshToken="),
     );
-    assert.partialDeepStrictEqual(
-      jwtUtils.verifyAccessToken(resp.body.accessToken),
-      { role: "client", relatedType: "client", relatedId: null }
-    );
+    assert.equal(refreshCookie, undefined);
   });
   it("should fail for validation", async () => {
     const resp = await request(app).post("/api/user/").send({

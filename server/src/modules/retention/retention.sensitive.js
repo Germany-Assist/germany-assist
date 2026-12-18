@@ -14,6 +14,7 @@ export const SENSITIVE_CATEGORIES = Object.freeze([
   "call_recordings",
   "support_reports",
   "event_content",
+  "unverified_accounts",
 ]);
 
 function idSet(rows) {
@@ -277,9 +278,197 @@ async function purgeEventContent({ models, config, now, dryRun }) {
   };
 }
 
+// ADR 0016 D4: models whose presence means an account holds business,
+// financial or content data. Such accounts are skipped by the stale-signup
+// purge and left to the full account-deletion flow instead of a hard delete.
+// Each entry is [model name, user foreign-key attribute]: most models key the
+// user as `userId`, but SupportReport keys its reporter as `reporterUserId`
+// (querying a wrong attribute would throw at runtime against real models).
+const UNVERIFIED_ACCOUNT_GUARD_MODELS = Object.freeze([
+  ["Order", "userId"],
+  ["Dispute", "userId"],
+  ["Review", "userId"],
+  ["Service", "userId"],
+  ["Variant", "userId"],
+  ["Comment", "userId"],
+  ["EventRegistration", "userId"],
+  ["SupportReport", "reporterUserId"],
+  ["AccountDeletionRequest", "userId"],
+  ["CreditReservation", "userId"],
+  ["Invoice", "userId"],
+  ["LedgerEntry", "userId"],
+  ["CallRecording", "userId"],
+  ["EmployerProfile", "userId"],
+  ["AffiliateProfile", "userId"],
+  ["UserTwoFactorSetting", "userId"],
+]);
+
+// Dependent rows a never-verified signup can hold, deleted before the user
+// row itself. Order matters: dependents first, the user row last.
+const UNVERIFIED_ACCOUNT_DEPENDENT_MODELS = Object.freeze([
+  "UserPermission",
+  "Token",
+  "Notification",
+  "Favorite",
+  "PathProgress",
+  "AnalyticsConsent",
+  "AnalyticsEvent",
+  "AnalyticsSession",
+  "Subscriber",
+  "UserProfile",
+]);
+
+/**
+ * ADR 0016 D4: hard-delete stale never-verified accounts (default 30 days).
+ *
+ * Only plain `client` accounts with no business, financial or content rows
+ * are eligible — anything else is skipped and left to the manual
+ * account-deletion flow. Runs as a sensitive category: dry-run until
+ * RETENTION_SENSITIVE_ENABLED=true (privacy-by-design gate sign-off).
+ */
+async function purgeUnverifiedAccounts({
+  models,
+  config,
+  now,
+  dryRun,
+  deleteObject,
+}) {
+  const cutoff = daysAgo(now, config.unverifiedAccountDays);
+  const users = await models.User.findAll({
+    where: { isVerified: false, createdAt: { [Op.lt]: cutoff } },
+    paranoid: false,
+  });
+  // Defensive JS-side filter (the sweep also runs against simple model
+  // doubles in tests): stale, never verified, not already deleted.
+  const stale = users.filter(
+    (user) =>
+      user &&
+      user.isVerified === false &&
+      !user.deletedAt &&
+      isBefore(user.createdAt, cutoff),
+  );
+  if (!stale.length) return zeroCounts();
+
+  const targets = [];
+  let skipped = 0;
+  for (const user of stale) {
+    const userId = user.id;
+    const sameUser = (row) =>
+      row && String(row.userId) === String(userId);
+
+    // Only plain client accounts are eligible; business and admin roles go
+    // through the manual account-deletion flow.
+    const roleRows = (
+      await models.UserRole.findAll({ where: { userId } })
+    ).filter(sameUser);
+    if (roleRows.length !== 1 || roleRows[0].role !== "client") {
+      skipped += 1;
+      continue;
+    }
+
+    let hasProtectedData = false;
+    for (const [name, fk] of UNVERIFIED_ACCOUNT_GUARD_MODELS) {
+      const model = models[name];
+      if (!model) continue;
+      const rows = await model.findAll({ where: { [fk]: userId } });
+      if (rows.some((row) => row && String(row[fk]) === String(userId))) {
+        hasProtectedData = true;
+        break;
+      }
+    }
+    // Chat threads store participants as a JSONB map keyed by user id.
+    if (!hasProtectedData && models.Chat) {
+      const chats = await models.Chat.findAll({
+        where: { [`participants.${userId}`]: { [Op.ne]: null } },
+      });
+      if (
+        chats.some(
+          (chat) =>
+            chat?.participants && chat.participants[String(userId)] != null,
+        )
+      ) {
+        hasProtectedData = true;
+      }
+    }
+    if (hasProtectedData) {
+      skipped += 1;
+      continue;
+    }
+    targets.push(user);
+  }
+
+  let deleted = 0;
+  if (!dryRun) {
+    for (const user of targets) {
+      const userId = user.id;
+      const sameUser = (row) => row && String(row.userId) === String(userId);
+
+      for (const name of UNVERIFIED_ACCOUNT_DEPENDENT_MODELS) {
+        const model = models[name];
+        if (!model) continue;
+        const rows = (await model.findAll({ where: { userId } })).filter(sameUser);
+        await destroyRows(model, rows, { dryRun: false, force: true });
+      }
+
+      // Signup verification requests and their asset links first, so no
+      // junction row can outlive the asset row it references (same order as
+      // the full account-deletion flow).
+      const requests = (
+        await models.VerificationRequest.findAll({ where: { userId } })
+      ).filter(sameUser);
+      for (const request of requests) {
+        if (models.VerificationRequestAsset) {
+          await models.VerificationRequestAsset.destroy({
+            where: { verificationRequestId: request.id },
+            force: true,
+          });
+        }
+        await models.VerificationRequest.destroy({
+          where: { id: request.id },
+          force: true,
+        });
+      }
+
+      // Profile images and signup documents: remove the stored objects, the
+      // user-asset links and the asset rows. Upload pipelines key every Asset
+      // row by userId, so verification documents are covered here too.
+      const assets = (
+        await models.Asset.findAll({ where: { userId } })
+      ).filter(sameUser);
+      for (const asset of assets) {
+        const keySource = asset.key || asset.url || "";
+        if (asset.isLocal !== false && keySource) {
+          await deleteObject(keySource);
+        }
+        if (models.UserAsset) {
+          await models.UserAsset.destroy({
+            where: { assetId: asset.id },
+            force: true,
+          });
+        }
+        await models.Asset.destroy({ where: { id: asset.id }, force: true });
+      }
+
+      await destroyRows(
+        models.UserRole,
+        (await models.UserRole.findAll({ where: { userId } })).filter(sameUser),
+        { dryRun: false, force: true },
+      );
+      const result = await models.User.destroy({
+        where: { id: userId },
+        force: true,
+      });
+      deleted += normalizeDestroyCount(result, 1);
+    }
+  }
+
+  return { ...zeroCounts(), found: stale.length, deleted, skipped };
+}
+
 export const SENSITIVE_PURGES = Object.freeze({
   verification_credentials: purgeVerificationCredentials,
   call_recordings: purgeCallRecordings,
   support_reports: purgeSupportReports,
   event_content: purgeEventContent,
+  unverified_accounts: purgeUnverifiedAccounts,
 });

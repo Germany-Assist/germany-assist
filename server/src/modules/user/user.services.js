@@ -121,7 +121,9 @@ export const registerClient = async (body, files, { referralCookie = null } = {}
     }
     const user = await userRepository.createUser(userData, t);
     await permissionServices.initPermissions(user.id, roleTemplates.client, t);
-    const { accessToken, refreshToken } = jwtUtils.generateTokens(user);
+    // ADR 0016: a password signup does not receive a session before email
+    // verification. Google signups are verified at creation and keep theirs.
+    const tokens = googleIdentity ? jwtUtils.generateTokens(user) : null;
     const sanitizedUser = await userMapper.sanitizeUser(user);
     if (profileImage) {
       await AssetService.uploadAsset({
@@ -181,8 +183,9 @@ export const registerClient = async (body, files, { referralCookie = null } = {}
     }
     return {
       user: sanitizedUser,
-      accessToken,
-      refreshToken,
+      ...(tokens
+        ? { accessToken: tokens.accessToken, refreshToken: tokens.refreshToken }
+        : {}),
     };
   } catch (error) {
     await t.rollback();

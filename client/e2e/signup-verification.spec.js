@@ -53,7 +53,7 @@ const FORBIDDEN_SIGNUP_FIELDS =
 const FORBIDDEN_BODY_TERMS = /escrow|treuhand|الضمان/i;
 
 test.describe("provider signup", () => {
-  test("freelancer signs up, verifies their email and continues to the dashboard", async ({
+  test("freelancer signs up, verifies their email and is handed off to sign in", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -126,7 +126,11 @@ test.describe("provider signup", () => {
       .fill("0123456789abcdef0123456789abcdef");
     await page.getByRole("button", { name: /^verify email$/i }).click();
 
-    await expect(page).toHaveURL(/\/dashboard$/);
+    // ADR 0016: password signup holds no session — after verification the
+    // user is handed off to sign in with the dashboard as next path.
+    await expect(page).toHaveURL(/\/signin\?/);
+    await expect(page).toHaveURL(/verified=1/);
+    await expect(page).toHaveURL(/next=%2Fdashboard/);
     expect(verifyLog).toEqual([
       {
         token: "0123456789abcdef0123456789abcdef",
@@ -134,6 +138,11 @@ test.describe("provider signup", () => {
       },
     ]);
     expect(await page.evaluate(() => sessionStorage.getItem("ga:signup-draft:v1"))).toBeNull();
+
+    // Signing in after verification lands on the dashboard.
+    await page.getByLabel(/^password/i).fill("Frida@2026");
+    await page.getByRole("button", { name: /^sign in$/i }).click();
+    await expect(page).toHaveURL(/\/dashboard$/);
   });
 
   test("company signup requires the company name and asks for no documents", async ({

@@ -6,7 +6,7 @@ import {
   REFRESH_TOKEN_EXPIRE_DURATION,
 } from "../configs/serverConfig.js";
 import jwt from "jsonwebtoken";
-import { AppError } from "../utils/error.class.js";
+import { AppError, codedAppError } from "../utils/error.class.js";
 import db from "../database/index.js";
 
 const PROVIDER_ROLES = ["service_provider_root", "service_provider_rep"];
@@ -189,6 +189,49 @@ const enforceDeactivationGuard = async (req, res, next) => {
   }
 };
 
+// ADR 0016: email verification gates every authenticated route centrally, not
+// only the ones that call checkRoleAndPermission, so a future route that
+// forgets the per-route check can no longer leak access to unverified users.
+// The allowlist keeps only what an unverified account legitimately needs with
+// a legacy session: reading its own profile for the verification-pending
+// screen. Verification and resend endpoints are unauthenticated token/email
+// flows and are unaffected by this guard.
+const VERIFIED_USER_ALLOWLIST = new Set([
+  "GET /api/auth/profile",
+  "GET /api/auth/login",
+]);
+
+const requireVerifiedUser = async (req, res, next) => {
+  if (!req.auth || !req.auth.id) return next();
+  const method = String(req.method || "").toUpperCase();
+  if (VERIFIED_USER_ALLOWLIST.has(`${method} ${requestPathname(req)}`)) {
+    return next();
+  }
+  try {
+    const user = await db.User.findOne({
+      where: { id: req.auth.id },
+      attributes: ["id", "isVerified"],
+      paranoid: false,
+    });
+    // Fail closed: a missing or soft-deleted account and an unverified account
+    // are both rejected. Deleted accounts are already stopped by
+    // enforceDeactivationGuard earlier in the chain.
+    if (!user || !user.isVerified) {
+      return next(
+        codedAppError(
+          403,
+          "EMAIL_NOT_VERIFIED",
+          "Unverified User",
+          "Please verify your email address to continue.",
+        ),
+      );
+    }
+    return next();
+  } catch (error) {
+    return next(error);
+  }
+};
+
 const authenticateJwt = [
   expressjwt({
     secret: ACCESS_TOKEN_SECRET,
@@ -198,10 +241,13 @@ const authenticateJwt = [
   rejectTwoFactorChallenge,
   requireActiveMembership,
   enforceDeactivationGuard,
+  requireVerifiedUser,
 ];
 
 // Used by public endpoints that behave differently for signed-in users
 // (e.g. event registration). A missing token is allowed; a bad token is not.
+// A presented token that belongs to an unverified account is rejected too:
+// anonymous access still works, but an unverified session gains nothing.
 const optionalAuthenticateJwt = [
   expressjwt({
     secret: ACCESS_TOKEN_SECRET,
@@ -212,6 +258,7 @@ const optionalAuthenticateJwt = [
   rejectTwoFactorChallenge,
   requireActiveMembership,
   enforceDeactivationGuard,
+  requireVerifiedUser,
 ];
 
 function verifyRefreshToken(token) {

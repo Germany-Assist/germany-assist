@@ -125,21 +125,43 @@ test.describe("profile pages across roles", () => {
     await expect(confirm).toHaveValue("");
   });
 
-  test("client unverified state shows the resend verification path", async ({
+  test("client unverified state is gated to the sign-in verification-pending path", async ({
     page,
   }) => {
-    await installApiMocks(page, { role: "client" });
+    const resendLog = [];
+    await installApiMocks(page, { role: "client", resendLog });
     await page.route(/\/api\/auth\/profile$/, (route) =>
       json(route, { ...clientProfile, isVerified: false }),
     );
-    await page.route(/\/api\/auth\/resendVerificationEmail$/, (route) =>
-      json(route, { success: true }),
-    );
 
     await page.goto("/dashboard/profile");
-    await expect(page.getByText(/verify your email address/i).first()).toBeVisible();
-    await page.getByRole("button", { name: /resend verification email/i }).first().click();
-    await expect(page.getByText(/verification email sent to client@example\.com/i)).toBeVisible();
+    // ADR 0016: an authenticated but unverified account (e.g. a legacy
+    // session) never renders a protected page. RequireAuth sends it to the
+    // sign-in verification-pending state, which keeps a working resend path.
+    await expect(page).toHaveURL(
+      /\/signin\?verified=pending&email=client%40example\.com/,
+    );
+    await expect(
+      page.getByRole("heading", {
+        level: 1,
+        name: /verify your email address/i,
+      }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/client@example\.com is not verified yet/i),
+    ).toBeVisible();
+
+    await page
+      .getByRole("button", { name: /^resend verification email$/i })
+      .click();
+    await expect.poll(() => resendLog.length).toBe(1);
+    expect(resendLog[0]).toEqual({ email: "client@example.com" });
+    await expect(
+      page.getByText("Verification email sent. Check your inbox."),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /resend verification email \(\d+s\)/i }),
+    ).toBeDisabled();
   });
 
   test("provider profile is rebuilt, truthful and keeps private details separate", async ({

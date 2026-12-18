@@ -19,6 +19,19 @@ export default function RequireAuth({ roles, children }) {
     return <Navigate to={`/signin?next=${next}`} replace />;
   }
 
+  // ADR 0016: an authenticated but unverified account (e.g. a legacy session
+  // minted before verification was enforced) never sees protected pages. Send
+  // it to the sign-in page's verification-pending state with a resend option.
+  const pendingRedirect = (email) => {
+    const query = email
+      ? `?verified=pending&email=${encodeURIComponent(email)}`
+      : "?verified=pending";
+    return <Navigate to={`/signin${query}`} replace />;
+  };
+  if (user?.isVerified === false) {
+    return pendingRedirect(user.email);
+  }
+
   // Right after sign-in the profile fetch has not started yet, so `loading` is
   // still false and `profile` is null. Do not bounce the user back to sign-in
   // in that window; show the pending state until ProfileContext reports an
@@ -46,6 +59,10 @@ export default function RequireAuth({ roles, children }) {
   if (!profile) {
     const next = encodeURIComponent(`${location.pathname}${location.search}`);
     return <Navigate to={`/signin?next=${next}`} replace />;
+  }
+
+  if (profile.isVerified === false) {
+    return pendingRedirect(profile.email || user?.email);
   }
 
   if (roles?.length && !roles.includes(profile.role)) {

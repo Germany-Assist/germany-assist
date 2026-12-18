@@ -150,20 +150,34 @@ describe("E2E: employer portal (ADR 0015)", () => {
       .send({ firstName: "Nina", lastName: "New", password: PASSWORD, city: "Berlin" });
     assert.equal(accepted.status, 201);
     assert.equal(accepted.body.user.role, "employer_root");
-    assert.ok(accepted.body.accessToken, "session created");
+    // ADR 0016: invite acceptance creates an unverified account and returns
+    // no session — the invitee verifies their email, then signs in.
+    assert.equal(accepted.body.accessToken, undefined);
 
     // The invite is now spent and can not be reused.
     const reused = await request(app).get(`/api/employer-invites/${token}`);
     assert.equal(reused.body.valid, false);
 
-    // The new employer can read their own profile.
+    // ADR 0016: login is blocked until the email is verified.
+    const blockedLogin = await request(app)
+      .post("/api/auth/login")
+      .send({ email: "new.employer@e2e.test", password: PASSWORD });
+    assert.equal(blockedLogin.status, 403);
+    assert.equal(blockedLogin.body.code, "EMAIL_NOT_VERIFIED");
+
+    // After verification the employer can sign in and read their profile.
+    await db.User.update(
+      { isVerified: true },
+      { where: { email: "new.employer@e2e.test" } },
+    );
+    const login = await request(app)
+      .post("/api/auth/login")
+      .send({ email: "new.employer@e2e.test", password: PASSWORD });
+    assert.equal(login.status, 200, JSON.stringify(login.body));
     const profile = await request(app)
       .get("/api/employer/profile")
-      .set(auth(accepted.body.accessToken));
-    // E-mail is unverified until the verification step, so the portal guard
-    // rejects the call — the honest existing signup behaviour. (ADR 0015 review
-    // L1: pin the expected status instead of accepting either.)
-    assert.equal(profile.status, 403);
+      .set(auth(login.body.accessToken));
+    assert.equal(profile.status, 200, JSON.stringify(profile.body));
   });
 
   it("blocks non-admins from invite management and non-employers from the portal", async () => {
@@ -488,18 +502,26 @@ describe("E2E: employer portal (ADR 0015)", () => {
       .send({ firstName: "Rep", lastName: "Member", password: PASSWORD });
     assert.equal(accepted.status, 201);
     assert.equal(accepted.body.user.role, "employer_rep");
+    // ADR 0016: no session at invite acceptance.
+    assert.equal(accepted.body.accessToken, undefined);
 
     const team = await request(app).get("/api/employer/team").set(auth(employer.token));
     assert.equal(team.status, 200);
     assert.equal(team.body.data.length, 2, "root + rep");
 
-    const repToken = accepted.body.accessToken;
-    assert.ok(repToken, "rep session created");
     const repUser = await db.User.findOne({ where: { email: "rep@e2e.test" } });
     // Verify the rep's email so the portal guard (which requires isVerified)
     // allows the "before" state — isolating the membership-revocation behaviour
     // this test targets (ADR 0015 review M1) from the email-verification gate.
     await db.User.update({ isVerified: true }, { where: { id: repUser.id } });
+    // ADR 0016: the session comes from login after verification, not from the
+    // invite acceptance.
+    const repLogin = await request(app)
+      .post("/api/auth/login")
+      .send({ email: "rep@e2e.test", password: PASSWORD });
+    assert.equal(repLogin.status, 200, JSON.stringify(repLogin.body));
+    const repToken = repLogin.body.accessToken;
+    assert.ok(repToken, "rep session created");
 
     // Before revocation the rep can use the portal and chat.
     const repOverviewBefore = await request(app)
@@ -543,9 +565,16 @@ describe("E2E: employer portal (ADR 0015)", () => {
       .post(`/api/employer-invites/${token}/accept`)
       .send({ firstName: "Rep", lastName: "Two", password: PASSWORD });
     assert.equal(accepted.status, 201);
-    const repToken = accepted.body.accessToken;
+    // ADR 0016: no session at invite acceptance.
+    assert.equal(accepted.body.accessToken, undefined);
     const repUser = await db.User.findOne({ where: { email: "m2-rep@e2e.test" } });
     await db.User.update({ isVerified: true }, { where: { id: repUser.id } });
+    // ADR 0016: the session comes from login after verification.
+    const repLogin = await request(app)
+      .post("/api/auth/login")
+      .send({ email: "m2-rep@e2e.test", password: PASSWORD });
+    assert.equal(repLogin.status, 200, JSON.stringify(repLogin.body));
+    const repToken = repLogin.body.accessToken;
 
     const client = await createClient({ email: "m2-candidate@e2e.test", openToWork: true });
 

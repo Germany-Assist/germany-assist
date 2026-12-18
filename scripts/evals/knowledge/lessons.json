@@ -553,6 +553,28 @@
       ]
     },
     {
+      "id": "change-email-verification-gates-sessions",
+      "kind": "change",
+      "category": "security",
+      "statement": "Email verification is now required before any session is issued",
+      "details": [
+        "Password signups no longer receive a session before verifying their email, and sign-in, token refresh and every authenticated route now reject accounts whose email is not verified. Abandoned signups can no longer use…",
+        "Password signups (client, freelancer, company, affiliate and employer invite) create the account but no session; after verifying the email the user is handed off to sign in.",
+        "Signing in with a correct password on an unverified account now shows a verify-your-email state with a resend button instead of a generic failure."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "email-verification-session-gate",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "email-verification-gates-sessions",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
       "id": "change-employer-portal-invite-only-hiring",
       "kind": "change",
       "category": "security",
@@ -2962,6 +2984,26 @@
       ]
     },
     {
+      "id": "adr-design-0021-verification-pending-signin-state",
+      "kind": "adr",
+      "category": "security",
+      "statement": "ADR: Verification-pending sign-in state and post-verify handoff (ADR 0016)",
+      "details": [
+        "Design constraints kept. Existing tokens and component classes only (eyebrow, font-display h1 at the auth-page 40px scale, btn-primary, border-paper-line/bg-paper-subtle chip, semantic red/emerald alert and status…"
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "signup-journey-truthful-and-accessible",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "design/0021-verification-pending-signin-state.md",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
       "id": "adr-design-design-adr-guest-homepage",
       "kind": "adr",
       "category": "accessibility",
@@ -3368,10 +3410,10 @@
         "Add a central requireVerifiedUser guard to the authenticateJwt middleware chain so no route can accidentally stay open; keep an explicit allowlist only for endpoints an unverified user legitimately needs (profile read…",
         "Data hygiene. Add a cleanup policy for stale unverified accounts (e.g. hard-delete accounts unverified for 30+ days, since they hold a password hash and personal data for an email never proven to belong to the…"
       ],
-      "status": "dismissed",
+      "status": "linked",
       "gated": true,
-      "standard": null,
-      "reason": "Provisional dismissal: ADR-0016 is status Proposed and owned by a concurrent session (watcher: pending); it describes planned signup-gate behavior (verified-session enforcement, stale-unverified cleanup) that does not exist in tracked files yet, so no existing standard covers it. Re-triage when the owning session implements the change.",
+      "standard": "email-verification-session-gate",
+      "reason": null,
       "sources": [
         {
           "kind": "local-adr",
@@ -3576,6 +3618,26 @@
         {
           "kind": "local-adr",
           "ref": "security/0010-trust-safety-privacy-review.md",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
+      "id": "adr-security-0011-unverified-account-retention",
+      "kind": "adr",
+      "category": "security",
+      "statement": "Security records stay local and untracked",
+      "details": [
+        "Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "privacy-by-design-gate",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "security/0011-unverified-account-retention.md",
           "date": "2026-12-18"
         }
       ]

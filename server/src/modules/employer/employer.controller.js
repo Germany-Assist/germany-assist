@@ -1,6 +1,5 @@
 import employerServices from "./employer.services.js";
 import authUtil from "../../utils/authorize.util.js";
-import authDomain from "../auth/auth.domain.js";
 import { AppError } from "../../utils/error.class.js";
 
 const EMPLOYER_ROLES = ["employer_root", "employer_rep"];
@@ -80,10 +79,9 @@ export async function acceptInvite(req, res, next) {
       ...(req.body || {}),
       token: req.params.token,
     });
-    res
-      .cookie("refreshToken", result.refreshToken, authDomain.cookieOptions)
-      .status(201)
-      .json({ accessToken: result.accessToken, user: result.user });
+    // ADR 0016: invite acceptance returns no session; the invitee verifies
+    // their email and then signs in.
+    res.status(201).json({ user: result.user });
   } catch (error) {
     next(error);
   }

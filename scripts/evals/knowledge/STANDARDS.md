@@ -14,8 +14,8 @@
 
 ## Summary
 
-- Active standards: **52** (47 automated, 5 manual)
-- Captured lessons: **164** (0 awaiting triage)
+- Active standards: **53** (48 automated, 5 manual)
+- Captured lessons: **167** (0 awaiting triage)
 - Session notes: **126**
 
 ## Active standards
@@ -47,6 +47,14 @@
 - **Evidence:** adr:security/SECURITY_AUDIT_ACTION_PLAN.md 2026-12-16, adr:engineering/0002-staging-first-deployment-workflow.md 2026-12-16
 
 ### security
+
+#### `email-verification-session-gate` — Unverified accounts cannot obtain or keep a session by any path
+
+- **Statement:** Email verification gates every session-issuance point (ADR 0016): loginUser rejects unverified accounts after the credential check with the coded 403 EMAIL_NOT_VERIFIED, refreshUserToken and loginWith2fa reject them too, and a central requireVerifiedUser guard in both the authenticateJwt and optionalAuthenticateJwt chains blocks unverified sessions on every route with an explicit allowlist only for the own-profile read (GET /api/auth/profile, GET /api/auth/login). Password signups (client, freelancer, company, affiliate, employer invite) return the created user without tokens; Google signups are verified at creation and keep their session. The client handles EMAIL_NOT_VERIFIED with a verify-your-email state plus resend on the sign-in page and RequireAuth redirects authenticated-but-unverified users to it. Stale never-verified client accounts are hard-deleted after 30 days by the unverified_accounts sensitive retention category (dry-run until RETENTION_SENSITIVE_ENABLED=true).
+- **Severity:** error
+- **Enforced by:** automated check `email-verification-gate`
+- **Why:** Users who abandoned password signup could previously sign in with email + password and use the platform because verification was enforced nowhere at session issuance: signup minted a full session, login ignored isVerified, refresh kept working, and JWT-only routes (e.g. chat) were fully open. ADR 0016 closed all four paths defense-in-depth and added a retention policy for the personal data abandoned accounts hold.
+- **Evidence:** adr:engineering/0016-email-verification-signup-gate.md 2026-12-18, adr:security/0011-unverified-account-retention.md 2026-12-18, changelog:email-verification-gates-sessions 2026-12-18, test:server/tests/routes/authHardening.e2e.test.js 2026-12-18, test:server/tests/utils/retention.test.js 2026-12-18
 
 #### `eval-knowledge-safe` — Eval knowledge never stores secrets or personal data
 
@@ -158,7 +166,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `privacy-by-design-gate`
 - **Why:** The 2026-12-17 GDPR gap assessment found no privacy review gate in the engineering workflow, so new fields, vendors, tracking and retention kept arriving without ROPA, DPIA, notice, retention or processor/transfer checks. The tracked checklist, contributor instruction and automated contract check add that gate without publishing the local security ADR.
-- **Evidence:** doc:docs/privacy-by-design.md 2026-12-17, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, changelog:privacy-consent-and-recorded-call-controls 2026-12-17, changelog:signup-terms-and-age-evidence 2026-12-17, changelog:affiliate-program-invite-only-referrals 2026-12-18, adr:security/0004-stripe-multi-currency-presentment-privacy-review.md 2026-12-18, adr:security/0006-affiliate-program-privacy-review.md 2026-12-18, changelog:employer-portal-invite-only-hiring 2026-12-18, adr:security/0007-employer-portal-privacy-review.md 2026-12-18, adr:security/0008-provider-type-request-privacy-review.md 2026-12-18, changelog:employer-portal-privacy-access-hardening 2026-12-18, adr:security/0009-seeded-demo-actor-accounts.md, adr:design/0017-admin-hiring-marketplace-completion.md 2026-12-18, adr:design/0018-affiliate-visibility-and-sharing.md 2026-12-18, changelog:admin-hiring-marketplace-oversight 2026-12-18, changelog:trust-safety-suspicious-activity-detection 2026-12-18, adr:engineering/0013-trust-safety-suspicious-activity-detection.md 2026-12-18
+- **Evidence:** doc:docs/privacy-by-design.md 2026-12-17, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, changelog:privacy-consent-and-recorded-call-controls 2026-12-17, changelog:signup-terms-and-age-evidence 2026-12-17, changelog:affiliate-program-invite-only-referrals 2026-12-18, adr:security/0004-stripe-multi-currency-presentment-privacy-review.md 2026-12-18, adr:security/0006-affiliate-program-privacy-review.md 2026-12-18, changelog:employer-portal-invite-only-hiring 2026-12-18, adr:security/0007-employer-portal-privacy-review.md 2026-12-18, adr:security/0008-provider-type-request-privacy-review.md 2026-12-18, changelog:employer-portal-privacy-access-hardening 2026-12-18, adr:security/0009-seeded-demo-actor-accounts.md, adr:design/0017-admin-hiring-marketplace-completion.md 2026-12-18, adr:design/0018-affiliate-visibility-and-sharing.md 2026-12-18, changelog:admin-hiring-marketplace-oversight 2026-12-18, changelog:trust-safety-suspicious-activity-detection 2026-12-18, adr:engineering/0013-trust-safety-suspicious-activity-detection.md 2026-12-18, adr:security/0011-unverified-account-retention.md 2026-12-18
 
 #### `provider-type-change-gate` — Freelancer to company/school type changes require a verified request with admin approval
 
@@ -450,11 +458,11 @@
 
 #### `signup-journey-truthful-and-accessible` — Signup is a role-first, account-first, truthful and accessible journey
 
-- **Statement:** /signup is a one-screen role chooser that routes to client, freelancer or company accounts; Google sign-up verifies the ID token audience and email_verified === true server-side, returns only a 15-minute signup ticket stored in sessionStorage (ga:google-signup:v1), requires an explicit role choice plus Terms/Privacy and 18+ acceptance recorded server-side before creating an email-verified account without a password, rejects duplicate or conflicting Google bindings, skips Google profile-image downloads, and links legacy unverified accounts by clearing the unproven password and bumping tokenVersion; platform tokens require a role and Google signup tickets are rejected by access/refresh validation and bearer routes; account anonymisation clears googleId; account submission creates the session, verification accepts a pasted link or 32-character code and continues to /onboarding or /dashboard, sensitive documents move to the dashboard, non-sensitive draft fields survive refresh/back without passwords, role-specific signup copy carries no escrow/ranking/legacy claims, the verification email is brand green with a readable code, Google Identity Services loads only with the Google button and not globally, and name validation is Unicode-aware across UI, API and models.
+- **Statement:** /signup is a one-screen role chooser that routes to client, freelancer or company accounts; Google sign-up verifies the ID token audience and email_verified === true server-side, returns only a 15-minute signup ticket stored in sessionStorage (ga:google-signup:v1), requires an explicit role choice plus Terms/Privacy and 18+ acceptance recorded server-side before creating an email-verified account without a password, rejects duplicate or conflicting Google bindings, skips Google profile-image downloads, and links legacy unverified accounts by clearing the unproven password and bumping tokenVersion; platform tokens require a role and Google signup tickets are rejected by access/refresh validation and bearer routes; account anonymisation clears googleId; password account submission creates no session before email verification (Google signup keeps its session, verified at creation), verification accepts a pasted link or 32-character code and hands off to /signin?next=<postVerifyPath>&verified=1 when no session exists, or continues to /onboarding or /dashboard when a Google session does, sensitive documents move to the dashboard, non-sensitive draft fields survive refresh/back without passwords, role-specific signup copy carries no escrow/ranking/legacy claims, the verification email is brand green with a readable code, Google Identity Services loads only with the Google button and not globally, and name validation is Unicode-aware across UI, API and models.
 - **Severity:** error
 - **Enforced by:** automated check `signup-journey-contract`
-- **Why:** The signup journey review found a four-screen interview and interstitial, documents collected before email verification, a forced re-login, escrow and ranking claims, wrong role copy, an RTL drawer leak, low-contrast/undersized text and Arabic names rejected by the API; later the Google button only pre-filled the form while unknown Google sign-ins returned 404 and unverified accounts reached a broken session. The Google signup privacy hardening also added token audience and verified-email checks, duplicate-binding rejection, password clearing and session revocation on linking, no signup profile-image fetch, sessionStorage-only 15-minute tickets rejected as session tokens, on-demand Google script loading, mandatory Terms/Privacy and 18+ confirmation on Google role signup, and googleId clearing on anonymisation. The source contract check plus client/e2e/signup.spec.js and signup-verification.spec.js keep the collapsed role-first flow, explicit Google role selection, truthful copy, draft security, RTL/accessibility, validation parity and these privacy safeguards from regressing.
-- **Evidence:** changelog:signup-journey-role-first-verification-truthful 2026-12-16, changelog:google-signup-role-chooser-verified-account 2026-12-17, changelog:google-signup-ticket-privacy-safeguards 2026-12-17, adr:design/0002-signup-journey-ux-review.md 2026-12-16, adr:design/0008-google-signup-role-chooser.md 2026-12-17, adr:engineering/0008-google-signup-role-selection.md 2026-12-17, adr:security/0003-google-signup-ticket-privacy.md 2026-12-17, adr:design/0013-first-login-onboarding-empty-states.md 2026-12-18, adr:design/0015-employer-portal-phase-1.md 2026-12-18, changelog:city-select-location-pickers 2026-12-18
+- **Why:** The signup journey review found a four-screen interview and interstitial, documents collected before email verification, a forced re-login, escrow and ranking claims, wrong role copy, an RTL drawer leak, low-contrast/undersized text and Arabic names rejected by the API; later the Google button only pre-filled the form while unknown Google sign-ins returned 404 and unverified accounts reached a broken session. The Google signup privacy hardening also added token audience and verified-email checks, duplicate-binding rejection, password clearing and session revocation on linking, no signup profile-image fetch, sessionStorage-only 15-minute tickets rejected as session tokens, on-demand Google script loading, mandatory Terms/Privacy and 18+ confirmation on Google role signup, and googleId clearing on anonymisation. The source contract check plus client/e2e/signup.spec.js and signup-verification.spec.js keep the collapsed role-first flow, explicit Google role selection, truthful copy, draft security, RTL/accessibility, validation parity and these privacy safeguards from regressing. ADR 0016 (2026-12-18) closed the abandoned-signup gap: password signups no longer mint a session before email verification, login/refresh/2FA and a central JWT middleware guard reject unverified accounts with the coded EMAIL_NOT_VERIFIED error, and the client gates on isVerified with a resend action on the sign-in page.
+- **Evidence:** changelog:signup-journey-role-first-verification-truthful 2026-12-16, changelog:google-signup-role-chooser-verified-account 2026-12-17, changelog:google-signup-ticket-privacy-safeguards 2026-12-17, adr:design/0002-signup-journey-ux-review.md 2026-12-16, adr:design/0008-google-signup-role-chooser.md 2026-12-17, adr:engineering/0008-google-signup-role-selection.md 2026-12-17, adr:security/0003-google-signup-ticket-privacy.md 2026-12-17, adr:design/0013-first-login-onboarding-empty-states.md 2026-12-18, adr:design/0015-employer-portal-phase-1.md 2026-12-18, changelog:city-select-location-pickers 2026-12-18, adr:engineering/0016-email-verification-signup-gate.md 2026-12-18, adr:design/0021-verification-pending-signin-state.md 2026-12-18
 
 ### privacy
 
@@ -558,6 +566,10 @@
   - Direct API calls to affiliate signup now get a clear 422 for weak passwords, malformed emails or invite codes instead of weak accounts or server errors; a concurrent double-submit of a provider type request now returns…
   - POST /api/auth/affiliate-signup validates the password policy, email format, name pattern and invite code shape before hashing — invalid input answers 422 and creates no account.
   - A missing password on the password signup path answers 422 instead of a 500.
+- [linked] → `email-verification-session-gate` **change-email-verification-gates-sessions** — Email verification is now required before any session is issued
+  - Password signups no longer receive a session before verifying their email, and sign-in, token refresh and every authenticated route now reject accounts whose email is not verified. Abandoned signups can no longer use…
+  - Password signups (client, freelancer, company, affiliate and employer invite) create the account but no session; after verifying the email the user is handed off to sign in.
+  - Signing in with a correct password on an unverified account now shows a verify-your-email state with a resend button instead of a generic failure.
 - [linked] → `privacy-by-design-gate` **change-employer-portal-invite-only-hiring** — Invite-only employer portal for posting jobs and finding candidates
   - Admins can now invite employers, who get a dedicated portal to post jobs, search clients who opted in as open to work, and manage every introduction in one place. Clients control their visibility with an open-to-work…
   - Employer accounts are invitation-only: admins generate invite links under Employer invites and employers sign up through a separate /join/employer/:token flow that never appears in the public signup role chooser.
@@ -590,6 +602,8 @@
   - /signup keeps one <h1> and the three role cards, and adds a chalk outlined "Continue with Google" action above an "or choose a role" hairline divider. It follows the existing ink/paper/brand tokens, 44px controls and…
   - The role account form shows the same identity as a status card, locks the email field with a hint, replaces the password input with one sentence ("You'll sign in with Google. No password is needed.") and offers "Use…
   - Copy is localised in EN, DE and AR; the unavailable state is an inline role="alert" and never throws when Google Identity Services is blocked.
+- [linked] → `signup-journey-truthful-and-accessible` **adr-design-0021-verification-pending-signin-state** — ADR: Verification-pending sign-in state and post-verify handoff (ADR 0016)
+  - Design constraints kept. Existing tokens and component classes only (eyebrow, font-display h1 at the auth-page 40px scale, btn-primary, border-paper-line/bg-paper-subtle chip, semantic red/emerald alert and status…
 - [linked] → `reset-password-link-flow` **adr-engineering-0005-password-reset-link-flow** — ADR: Password reset email link and token exchange
   - Password reset emails always link to ${FRONTEND_URL}/forgot-password?token=<32-char hex token>.
   - POST /api/auth/password-reset/confirm continues to accept only passwordChange tokens; the raw passwordReset token from the email cannot set a password directly.
@@ -597,7 +611,7 @@
 - [linked] → `signup-journey-truthful-and-accessible` **adr-engineering-0008-google-signup-role-selection** — ADR: Engineering ADR — Google sign-up requires an explicit role
   - For an unknown email it returns no session, cookie or user row: only a 15-minute signed google_signup ticket plus the public Google profile.
   - The three signup endpoints accept a Google ticket instead of a password, create the explicitly chosen role, set googleId, isVerified: true and password: null, skip the verification email and return a real session.…
-- [dismissed] **adr-engineering-0016-email-verification-signup-gate** — ADR: Engineering ADR — Email verification must gate signup sessions and login — Provisional dismissal: ADR-0016 is status Proposed and owned by a concurrent session (watcher: pending); it describes planned signup-gate behavior (verified-session enforcement, stale-unverified cleanup) that does not exist in tracked files yet, so no existing standard covers it. Re-triage when the owning session implements the change.
+- [linked] → `email-verification-session-gate` **adr-engineering-0016-email-verification-signup-gate** — ADR: Engineering ADR — Email verification must gate signup sessions and login
   - loginUser: after the credential check, reject !user.isVerified with a coded 403 (e.g. EMAIL_NOT_VERIFIED) so the client can offer a resend-verification action. Revealing verification status is safe here: the caller…
   - refreshUserToken (and loginWith2fa for completeness): reject unverified users, killing the signup-minted refresh token.
   - Add a central requireVerifiedUser guard to the authenticateJwt middleware chain so no route can accidentally stay open; keep an explicit allowlist only for endpoints an unverified user legitimately needs (profile read…
@@ -621,6 +635,8 @@
 - [linked] → `privacy-by-design-gate` **adr-security-0009-seeded-demo-actor-accounts** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
 - [linked] → `adrs-local-and-categorized` **adr-security-0010-trust-safety-privacy-review** — Security records stay local and untracked
+  - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
+- [linked] → `privacy-by-design-gate` **adr-security-0011-unverified-account-retention** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
 - [captured] **adr-security-security-audit-action-plan** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
@@ -1296,7 +1312,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 111
-- Local ADRs indexed: 53
-- Lessons: 164
+- Changelog entries indexed: 112
+- Local ADRs indexed: 55
+- Lessons: 167
 - Session notes: 126

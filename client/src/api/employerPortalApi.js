@@ -17,7 +17,7 @@ export const acceptEmployerInvite = async (token, payload) => {
     payload,
     { skipAuthRefresh: true },
   );
-  return res.data; // { user, accessToken }
+  return res.data; // { user } — no session at invite acceptance (ADR 0016); the invitee verifies email, then signs in
 };
 
 /* ------------------------- Employer portal ------------------------- */

@@ -322,7 +322,9 @@ export async function registerAffiliate({
     const freshUser = await db.User.findByPk(user.id, {
       include: [{ model: db.UserRole }],
     });
-    const { accessToken, refreshToken } = jwtUtils.generateTokens(freshUser);
+    // ADR 0016: a password signup does not receive a session before email
+    // verification. Google signups are verified at creation and keep theirs.
+    const tokens = googleIdentity ? jwtUtils.generateTokens(freshUser) : null;
     return {
       user: {
         id: freshUser.id,
@@ -331,8 +333,9 @@ export async function registerAffiliate({
         lastName: freshUser.lastName,
         role: "affiliate",
       },
-      accessToken,
-      refreshToken,
+      ...(tokens
+        ? { accessToken: tokens.accessToken, refreshToken: tokens.refreshToken }
+        : {}),
       referralCode: profile.referralCode,
     };
   } catch (error) {

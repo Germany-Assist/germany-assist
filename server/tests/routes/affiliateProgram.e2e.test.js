@@ -246,7 +246,30 @@ describe("E2E: affiliate program (ADR 0014)", () => {
       });
     assert.equal(signup.status, 201);
     assert.equal(signup.body.user.role, "affiliate");
-    assert.ok(signup.body.accessToken);
+    // ADR 0016: password signup returns no session before email verification.
+    assert.equal(signup.body.accessToken, undefined);
+    const signupCookies = signup.headers["set-cookie"] || [];
+    assert.equal(
+      signupCookies.some((c) => c.startsWith("refreshToken=")),
+      false,
+      "no refresh cookie before verification",
+    );
+
+    // Login is blocked until the email is verified, then succeeds.
+    const blockedLogin = await request(app)
+      .post("/api/auth/login")
+      .send({ email: "invited@e2e.test", password: PASSWORD });
+    assert.equal(blockedLogin.status, 403);
+    assert.equal(blockedLogin.body.code, "EMAIL_NOT_VERIFIED");
+    await db.User.update(
+      { isVerified: true },
+      { where: { email: "invited@e2e.test" } },
+    );
+    const login = await request(app)
+      .post("/api/auth/login")
+      .send({ email: "invited@e2e.test", password: PASSWORD });
+    assert.equal(login.status, 200, JSON.stringify(login.body));
+    assert.ok(login.body.accessToken);
 
     const profile = await db.AffiliateProfile.findOne({
       include: [{ model: db.User, as: "user", where: { email: "invited@e2e.test" } }],

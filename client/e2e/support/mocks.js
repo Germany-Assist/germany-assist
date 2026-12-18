@@ -2893,7 +2893,12 @@ export async function installApiMocks(page, options = {}) {
         relatedType: "client",
         isVerified: hasGoogleTicket,
       });
-      return { profile: nextProfile, accessToken: buildMockToken(2) };
+      return {
+        profile: nextProfile,
+        // ADR 0016: password signups receive no session before email
+        // verification; only Google signups (verified at creation) do.
+        accessToken: hasGoogleTicket ? buildMockToken(2) : null,
+      };
     }
     const isCompany = path.includes("/company/");
     const companyName = readSignupField(raw, "companyName") || "Example GmbH";
@@ -2915,7 +2920,10 @@ export async function installApiMocks(page, options = {}) {
       name: displayName,
       isVerified: hasGoogleTicket,
     });
-    return { profile: nextProfile, accessToken: buildMockToken(7) };
+    return {
+      profile: nextProfile,
+      accessToken: hasGoogleTicket ? buildMockToken(7) : null,
+    };
   };
 
   // In-memory provider team state so invite/access/remove flows behave
@@ -3233,12 +3241,17 @@ export async function installApiMocks(page, options = {}) {
           options.signupErrorStatus || 500,
         );
       }
-      signupSession = buildSignupSession(path, raw);
+      const session = buildSignupSession(path, raw);
+      // ADR 0016: password signups return no session before email
+      // verification; only Google signups (verified at creation) do.
+      signupSession = session.accessToken ? session : null;
       return json(
         route,
         {
-          accessToken: signupSession.accessToken,
-          user: signupSession.profile,
+          ...(session.accessToken
+            ? { accessToken: session.accessToken }
+            : {}),
+          user: session.profile,
           success: true,
           message: "Account created successfully",
         },
@@ -3358,6 +3371,18 @@ export async function installApiMocks(page, options = {}) {
       return json(route, { success: true });
     }
     if (path === "/auth/login" && method === "POST") {
+      if (options.loginUnverified) {
+        // ADR 0016: correct password, unverified email.
+        return json(
+          route,
+          {
+            success: false,
+            message: "Please verify your email address to continue.",
+            code: "EMAIL_NOT_VERIFIED",
+          },
+          403,
+        );
+      }
       if (twoFactor) {
         return json(route, {
           requires2fa: true,

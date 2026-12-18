@@ -77,6 +77,22 @@ function assertMembershipActive(user) {
   }
 }
 
+// ADR 0016: email verification gates every session-issuance point. The caller
+// proved knowledge of the password (login) or holds a session token (refresh,
+// 2FA), so revealing that the account exists but is unverified is safe here.
+// The stable EMAIL_NOT_VERIFIED code lets the client offer a resend action
+// instead of a generic failure.
+function assertEmailVerified(user) {
+  if (!user?.isVerified) {
+    throw codedAppError(
+      403,
+      "EMAIL_NOT_VERIFIED",
+      "email not verified",
+      "Please verify your email address to continue. You can resend the verification email from the sign-in page.",
+    );
+  }
+}
+
 // 16 random bytes = 128 bits. Rendered as 32 lowercase hex characters.
 const generateSecureToken = () => crypto.randomBytes(16).toString("hex");
 const generateToken = (x = 32) => crypto.randomBytes(x).toString("hex");
@@ -486,6 +502,9 @@ export async function refreshUserToken(refreshToken) {
   const decoded = jwtUtils.verifyRefreshToken(refreshToken);
   const user = await userRepository.getUserById(decoded.id);
   assertMembershipActive(user);
+  // ADR 0016: a refresh token minted before email verification (e.g. at
+  // signup) stops working until the account is verified.
+  assertEmailVerified(user);
   if (Number(decoded.tv ?? 0) !== Number(user.tokenVersion ?? 0)) {
     throw new AppError(401, "invalid token", true, "invalid token");
   }
@@ -522,6 +541,9 @@ export const loginUser = async (body = {}) => {
   if (!user || !user.password || !compare)
     throw new AppError(401, "invalid credentials", true, "invalid credentials");
   assertMembershipActive(user);
+  // ADR 0016: reject unverified accounts after the credential check so an
+  // abandoned signup cannot sign in later. No 2FA challenge is issued either.
+  assertEmailVerified(user);
 
   if (await requiresTwoFactor(user)) {
     return {
@@ -562,6 +584,9 @@ export async function loginWith2fa({ challengeToken, code } = {}) {
     throw new AppError(401, "Invalid challenge token", true, "Invalid challenge token");
   }
   assertMembershipActive(user);
+  // ADR 0016: defense in depth — never complete a session for an unverified
+  // account, even with a valid second factor.
+  assertEmailVerified(user);
 
   const role = user.UserRole?.role;
   let valid = false;

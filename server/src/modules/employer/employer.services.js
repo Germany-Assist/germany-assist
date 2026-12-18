@@ -3,7 +3,6 @@ import { Op } from "sequelize";
 import db from "../../database/index.js";
 import { sequelize } from "../../configs/database.js";
 import { roleTemplates } from "../../database/templates.js";
-import jwtUtils from "../../middlewares/jwt.middleware.js";
 import bcryptUtil from "../../utils/bcrypt.util.js";
 import { AppError } from "../../utils/error.class.js";
 import { errorLogger } from "../../utils/loggers.js";
@@ -472,20 +471,18 @@ export async function acceptInvite({
 
     await authServices.sendVerificationEmail(normalizedEmail, createdUser.id);
 
-    const freshUser = await db.User.findByPk(createdUser.id, {
-      include: [{ model: db.UserRole }],
-    });
-    const { accessToken, refreshToken } = jwtUtils.generateTokens(freshUser);
+    // ADR 0016: invite acceptance creates an unverified account, so it must
+    // not mint a session — the invitee verifies their email first, then signs
+    // in. (The admin-invite autoVerify flag verifies the employer *profile*,
+    // not the account email.)
     return {
       user: {
-        id: freshUser.id,
-        email: freshUser.email,
-        firstName: freshUser.firstName,
-        lastName: freshUser.lastName,
+        id: createdUser.id,
+        email: createdUser.email,
+        firstName: createdUser.firstName,
+        lastName: createdUser.lastName,
         role,
       },
-      accessToken,
-      refreshToken,
     };
   } catch (error) {
     if (!t.finished) await t.rollback();

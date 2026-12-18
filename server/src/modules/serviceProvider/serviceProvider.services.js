@@ -242,7 +242,9 @@ export const registerFreelancer = async (body, files) => {
       }
     }
 
-    const { accessToken, refreshToken } = jwtUtils.generateTokens(user);
+    // ADR 0016: a password signup does not receive a session before email
+    // verification. Google signups are verified at creation and keep theirs.
+    const tokens = googleIdentity ? jwtUtils.generateTokens(user) : null;
     const sanitizedUser = await userMapper.sanitizeUser(user);
 
     await t.commit();
@@ -252,8 +254,9 @@ export const registerFreelancer = async (body, files) => {
 
     return {
       user: sanitizedUser,
-      accessToken,
-      refreshToken,
+      ...(tokens
+        ? { accessToken: tokens.accessToken, refreshToken: tokens.refreshToken }
+        : {}),
     };
   } catch (error) {
     await t.rollback();
@@ -451,7 +454,9 @@ export const registerCompany = async (body, files) => {
       }
     }
 
-    const { accessToken, refreshToken } = jwtUtils.generateTokens(user);
+    // ADR 0016: a password signup does not receive a session before email
+    // verification. Google signups are verified at creation and keep theirs.
+    const tokens = googleIdentity ? jwtUtils.generateTokens(user) : null;
     const sanitizedUser = await userMapper.sanitizeUser(user);
 
     await t.commit();
@@ -461,8 +466,9 @@ export const registerCompany = async (body, files) => {
 
     return {
       user: sanitizedUser,
-      accessToken,
-      refreshToken,
+      ...(tokens
+        ? { accessToken: tokens.accessToken, refreshToken: tokens.refreshToken }
+        : {}),
     };
   } catch (error) {
     await t.rollback();

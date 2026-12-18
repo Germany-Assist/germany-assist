@@ -5,10 +5,12 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
+  Mail,
   ShieldCheck,
 } from "lucide-react";
 import { useAuth } from "../../../contexts/AuthContext";
 import { getErrorMessage } from "../../../api/errorMessages";
+import { resendVerificationEmail } from "../../../api/authService";
 import { useT } from "../../../i18n";
 import { safeReturnTo } from "../../../utils/safeUrl";
 import GoogleLoginButton from "./GoogleLoginButton";
@@ -22,6 +24,7 @@ const SigninRightPanel = () => {
   const emailParam = searchParams.get("email") || "";
   const justVerified = searchParams.get("verified") === "1";
   const verifyFailed = searchParams.get("verified") === "error";
+  const verifyPendingParam = searchParams.get("verified") === "pending";
 
   const [email, setEmail] = useState(emailParam);
   const [password, setPassword] = useState("");
@@ -34,6 +37,13 @@ const SigninRightPanel = () => {
   const [code, setCode] = useState(Array(CODE_LENGTH).fill(""));
   const [resendCooldown, setResendCooldown] = useState(0);
   const [isResending, setIsResending] = useState(false);
+  // ADR 0016: set when the account exists but the email is not verified yet
+  // (EMAIL_NOT_VERIFIED from login, or ?verified=pending from RequireAuth).
+  const [verificationPending, setVerificationPending] = useState(
+    verifyPendingParam ? { email: emailParam } : null,
+  );
+  const [verifyResendCooldown, setVerifyResendCooldown] = useState(0);
+  const [isVerifyResending, setIsVerifyResending] = useState(false);
 
   const codeRefs = useRef([]);
   const { login, complete2faLogin } = useAuth();
@@ -43,6 +53,12 @@ const SigninRightPanel = () => {
   }, [emailParam]);
 
   useEffect(() => {
+    if (verifyPendingParam) {
+      setVerificationPending({ email: emailParam });
+    }
+  }, [verifyPendingParam, emailParam]);
+
+  useEffect(() => {
     if (resendCooldown <= 0) return undefined;
     const timeout = setTimeout(
       () => setResendCooldown((value) => Math.max(0, value - 1)),
@@ -50,6 +66,15 @@ const SigninRightPanel = () => {
     );
     return () => clearTimeout(timeout);
   }, [resendCooldown]);
+
+  useEffect(() => {
+    if (verifyResendCooldown <= 0) return undefined;
+    const timeout = setTimeout(
+      () => setVerifyResendCooldown((value) => Math.max(0, value - 1)),
+      1000,
+    );
+    return () => clearTimeout(timeout);
+  }, [verifyResendCooldown]);
 
   useEffect(() => {
     if (challenge) codeRefs.current[0]?.focus();
@@ -90,6 +115,13 @@ const SigninRightPanel = () => {
         setChallenge({ challengeToken: result.challengeToken });
         setCode(Array(CODE_LENGTH).fill(""));
         setResendCooldown(30);
+      } else if (result?.requiresVerification) {
+        // ADR 0016: correct password, unverified email — offer a resend
+        // instead of a generic failure.
+        setVerificationPending({
+          email: result.email || email.trim(),
+        });
+        setVerifyResendCooldown(0);
       }
     } catch (err) {
       setError(getErrorMessage(err, t("common.error")));
@@ -202,6 +234,33 @@ const SigninRightPanel = () => {
     setCode(Array(CODE_LENGTH).fill(""));
     setError("");
     setStatus("");
+  };
+
+  // ADR 0016: resend the verification email for an unverified account. The
+  // endpoint is unauthenticated and answers generically, so this never reveals
+  // whether the account exists.
+  const handleResendVerification = async () => {
+    const targetEmail = (verificationPending?.email || email).trim();
+    if (!targetEmail || verifyResendCooldown > 0 || isVerifyResending) return;
+    setError("");
+    setStatus("");
+    setIsVerifyResending(true);
+    try {
+      await resendVerificationEmail(targetEmail);
+      setVerifyResendCooldown(180);
+      setStatus(t("auth.signin.verifyPendingSent"));
+    } catch (err) {
+      setError(getErrorMessage(err, t("common.error")));
+    } finally {
+      setIsVerifyResending(false);
+    }
+  };
+
+  const handleBackFromVerification = () => {
+    setVerificationPending(null);
+    setError("");
+    setStatus("");
+    setVerifyResendCooldown(0);
   };
 
   const handleGoogle2faChallenge = (result) => {
@@ -375,6 +434,77 @@ const SigninRightPanel = () => {
                 </button>
               </div>
             </form>
+          </>
+        ) : verificationPending ? (
+          <>
+            <p className="eyebrow">{t("auth.signin.eyebrow")}</p>
+            <h1 className="mt-3 font-display text-[40px] leading-[1.02] tracking-[-0.01em] text-[rgb(var(--ink-900))]">
+              {t("auth.signin.verifyPendingTitle")}
+            </h1>
+            <p className="mb-6 mt-3 text-[13.5px] leading-relaxed text-[rgb(var(--ink-500))]">
+              {t("auth.signin.verifyPendingBody", {
+                email: verificationPending.email || email,
+              })}
+            </p>
+
+            <div className="mb-4 flex items-center gap-2.5 rounded-lg border border-paper-line bg-paper-subtle p-3 text-[13px] text-ink-900">
+              <Mail
+                size={16}
+                className="flex-shrink-0 text-ink-900"
+                aria-hidden="true"
+              />
+              <span className="break-all">
+                {verificationPending.email || email}
+              </span>
+            </div>
+
+            {error && (
+              <div
+                role="alert"
+                className="mb-4 flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 p-3 text-[13px] text-red-800"
+              >
+                <AlertCircle
+                  className="mt-px h-4 w-4 shrink-0"
+                  aria-hidden="true"
+                />
+                <span>{error}</span>
+              </div>
+            )}
+            {status && (
+              <div
+                role="status"
+                className="mb-4 flex items-start gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-[13px] text-emerald-800"
+              >
+                <CheckCircle2
+                  className="mt-px h-4 w-4 shrink-0"
+                  aria-hidden="true"
+                />
+                <span>{status}</span>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={handleResendVerification}
+              disabled={verifyResendCooldown > 0 || isVerifyResending}
+              className="btn-primary w-full disabled:opacity-40"
+            >
+              {isVerifyResending
+                ? t("auth.signin.verifyPendingResending")
+                : verifyResendCooldown > 0
+                  ? `${t("auth.signin.verifyPendingResend")} (${verifyResendCooldown}s)`
+                  : t("auth.signin.verifyPendingResend")}
+            </button>
+
+            <div className="mt-4 flex justify-end">
+              <button
+                type="button"
+                onClick={handleBackFromVerification}
+                className="inline-flex min-h-11 items-center px-0 text-left text-sm text-ink-600 hover:text-ink-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+              >
+                ← {t("auth.signin.verifyPendingBack")}
+              </button>
+            </div>
           </>
         ) : (
           <>

@@ -213,7 +213,7 @@ test.describe("signup journey", () => {
     await expect(page.getByText(/signing up as company or organisation/i)).toBeVisible();
   });
 
-  test("client signup keeps the session, accepts a pasted verification link and lands on onboarding", async ({
+  test("client signup holds no session, accepts a pasted verification link and hands off to sign in", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -270,15 +270,24 @@ test.describe("signup journey", () => {
     await expect(verifyButton).toBeEnabled();
     await verifyButton.click();
 
-    await expect(page).toHaveURL(/\/onboarding$/);
-    await expect(page).not.toHaveURL(/\/signin/);
+    // ADR 0016: password signup holds no session, so after verification the
+    // user is handed off to sign in with the intended next path.
+    await expect(page).toHaveURL(/\/signin\?/);
+    await expect(page).toHaveURL(/verified=1/);
+    await expect(page).toHaveURL(/next=%2Fonboarding/);
+    await expect(page).toHaveURL(/email=amina%40example\.com/);
     expect(verifyLog).toEqual([{ token: TOKEN, email: "amina@example.com" }]);
     expect(
       await page.evaluate(() => sessionStorage.getItem("ga:signup-draft:v1")),
     ).toBeNull();
+
+    // Signing in after verification lands on the intended page.
+    await page.getByLabel(/^password/i).fill("Amina@2026");
+    await page.getByRole("button", { name: /^sign in$/i }).click();
+    await expect(page).toHaveURL(/\/onboarding$/);
   });
 
-  test("freelancer verify step survives back/refresh, normalizes a raw code and continues to the dashboard", async ({
+  test("freelancer verify step survives back/refresh, normalizes a raw code and hands off to sign in", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -334,12 +343,20 @@ test.describe("signup journey", () => {
     await expect(verifyButton).toBeEnabled();
     await verifyButton.click();
 
-    await expect(page).toHaveURL(/\/dashboard$/);
-    await expect(page).not.toHaveURL(/\/signin/);
+    // ADR 0016: password signup holds no session — after verification the
+    // user is handed off to sign in with the dashboard as next path.
+    await expect(page).toHaveURL(/\/signin\?/);
+    await expect(page).toHaveURL(/verified=1/);
+    await expect(page).toHaveURL(/next=%2Fdashboard/);
     expect(verifyLog).toEqual([{ token: TOKEN, email: "frida@example.com" }]);
     expect(
       await page.evaluate(() => sessionStorage.getItem("ga:signup-draft:v1")),
     ).toBeNull();
+
+    // Signing in after verification lands on the dashboard.
+    await page.getByLabel(/^password/i).fill("Frida@2026");
+    await page.getByRole("button", { name: /^sign in$/i }).click();
+    await expect(page).toHaveURL(/\/dashboard$/);
   });
 
   test("company signup states the publish requirement upfront and creates the account without documents", async ({
@@ -386,6 +403,17 @@ test.describe("signup journey", () => {
       .getByLabel(/verification link or code/i)
       .fill(TOKEN);
     await page.getByRole("button", { name: /^verify email$/i }).click();
+
+    // ADR 0016: password signup holds no session — after verification the
+    // user is handed off to sign in with the dashboard as next path.
+    await expect(page).toHaveURL(/\/signin\?/);
+    await expect(page).toHaveURL(/verified=1/);
+    await expect(page).toHaveURL(/next=%2Fdashboard/);
+    expect(verifyLog).toEqual([{ token: TOKEN, email: "sofia@example.com" }]);
+
+    // Signing in after verification lands on the dashboard.
+    await page.getByLabel(/^password/i).fill("Frida@2026");
+    await page.getByRole("button", { name: /^sign in$/i }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
   });
 

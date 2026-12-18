@@ -192,6 +192,14 @@ const messages = {
     "Dieser Bestätigungslink ist ungültig oder wurde bereits verwendet. Melde dich an und fordere eine neue E-Mail an.",
   "auth.signin.redirectHint":
     "Du wirst zu deinem vorherigen Ziel zurückgeleitet.",
+  "auth.signin.verifyPendingTitle": "Bestätige deine E-Mail-Adresse",
+  "auth.signin.verifyPendingBody":
+    "Dein Konto existiert, aber {email} ist noch nicht bestätigt. Öffne den Link in der Bestätigungs-E-Mail oder fordere unten eine neue an.",
+  "auth.signin.verifyPendingResend": "Bestätigungs-E-Mail erneut senden",
+  "auth.signin.verifyPendingResending": "Wird gesendet…",
+  "auth.signin.verifyPendingSent":
+    "Bestätigungs-E-Mail gesendet. Prüfe dein Postfach.",
+  "auth.signin.verifyPendingBack": "Zurück zur Anmeldung",
 
   "auth.2fa.title": "Zwei-Faktor-Authentifizierung",
   "auth.2fa.subtitle":

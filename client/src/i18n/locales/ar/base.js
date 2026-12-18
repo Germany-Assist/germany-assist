@@ -183,6 +183,14 @@ const messages = {
   "auth.signin.verifyFailed":
     "رابط التحقق غير صالح أو تم استخدامه بالفعل. سجّل الدخول واطلب رسالة جديدة.",
   "auth.signin.redirectHint": "سيتم إرجاعك إلى الصفحة التي كنت فيها.",
+  "auth.signin.verifyPendingTitle": "تحقق من بريدك الإلكتروني",
+  "auth.signin.verifyPendingBody":
+    "حسابك موجود، لكن {email} غير موثّق بعد. افتح الرابط في رسالة التحقق أو أعد إرسالها أدناه.",
+  "auth.signin.verifyPendingResend": "إعادة إرسال رسالة التحقق",
+  "auth.signin.verifyPendingResending": "جارٍ الإرسال…",
+  "auth.signin.verifyPendingSent":
+    "تم إرسال رسالة التحقق. تحقق من بريدك الوارد.",
+  "auth.signin.verifyPendingBack": "العودة إلى تسجيل الدخول",
 
   "auth.2fa.title": "المصادقة الثنائية",
   "auth.2fa.subtitle":

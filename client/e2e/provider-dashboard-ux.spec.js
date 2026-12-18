@@ -264,9 +264,11 @@ test("empty badges are not rendered but existing badges render as compact chips"
 test("fresh owner never sees the duplicate amber note while the setup card is visible", async ({
   page,
 }) => {
+  // Verified email + pending identity: ADR 0016 gates email-unverified
+  // accounts out of the dashboard entirely, so the setup card is exercised
+  // with the email step already done.
   await installApiMocks(page, {
     ...freshFreelancerOptions,
-    profile: { ...freshFreelancerOptions.profile, isVerified: false },
   });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/dashboard");

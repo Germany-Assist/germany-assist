@@ -39,6 +39,57 @@ test("sign-in email field disables mobile autocapitalization", async ({ page }) 
   );
 });
 
+test("ADR 0016: an unverified account gets a verify state with resend instead of a generic failure", async ({
+  page,
+}) => {
+  const resendLog = [];
+  await installApiMocks(page, {
+    role: "client",
+    authenticated: false,
+    loginUnverified: true,
+    resendLog,
+  });
+  await page.goto("/signin");
+
+  await page.getByLabel(/email address/i).fill("abandoned@example.com");
+  await page.getByLabel(/^password$/i).fill("Client@2026");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+
+  // No session is created and no generic error is shown.
+  await expect(page).toHaveURL(/\/signin$/);
+  await expect(
+    page.getByRole("heading", { name: /verify your email address/i }),
+  ).toBeVisible();
+  await expect(page.getByText(/abandoned@example\.com/i).first()).toBeVisible();
+
+  // The resend action hits the unauthenticated resend endpoint.
+  await page
+    .getByRole("button", { name: /resend verification email/i })
+    .click();
+  await expect(
+    page.getByText(/verification email sent/i),
+  ).toBeVisible();
+  expect(resendLog).toEqual([{ email: "abandoned@example.com" }]);
+
+  // Back returns to the credentials form.
+  await page.getByRole("button", { name: /back to sign in/i }).click();
+  await expect(
+    page.getByRole("heading", { name: /sign in to your account/i }),
+  ).toBeVisible();
+});
+
+test("ADR 0016: ?verified=pending shows the verify state with the email from the redirect", async ({
+  page,
+}) => {
+  await installApiMocks(page, { role: "client", authenticated: false });
+  await page.goto("/signin?verified=pending&email=legacy%40example.com");
+
+  await expect(
+    page.getByRole("heading", { name: /verify your email address/i }),
+  ).toBeVisible();
+  await expect(page.getByText(/legacy@example\.com/i).first()).toBeVisible();
+});
+
 test("client sign-in lands on the personalised discovery home", async ({
   page,
 }) => {

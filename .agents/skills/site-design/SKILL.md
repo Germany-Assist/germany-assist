@@ -287,9 +287,14 @@ dark; both are loaded before the app mounts.
    chooser), `/signup/client`, `/signup/freelancer`, `/signup/company`, and
    `/forgot-password` are the canonical entries; `/signup/individual` and
    `/signup/provider?subRole=freelancer|company` stay as working aliases.
-   Signup is account details → verify email → finish profile in the dashboard,
-   with the session created at signup so verification never forces a second
-   sign-in. Preserve role-aware redirects and the return path after sign-in.
+   Signup is account details → verify email → finish profile in the dashboard.
+   Password signups create **no session** before email verification (ADR 0016):
+   after verifying, the user is handed off to `/signin?next=<postVerifyPath>&verified=1`
+   and signs in; Google signups are verified at creation and keep their session,
+   continuing directly. Sign-in shows a verify-your-email state with a resend
+   action for unverified accounts (coded `EMAIL_NOT_VERIFIED`), and RequireAuth
+   redirects authenticated-but-unverified users to it. Preserve role-aware
+   redirects and the return path after sign-in.
    The nav shows "Log in / Sign up" when signed out and the
    avatar/notifications when signed in.
 6. **Progressive disclosure for catalogs.** Services are searched and filtered
@@ -340,7 +345,10 @@ dark; both are loaded before the app mounts.
 13. **Role-aware means honest.** Never show an action the current role cannot
     perform. Hide role tabs and route guards together. A client should not see
     "Manage timelines", and an unverified provider should see the verification
-    step, not a working payout form. Empty admin panels say "No records yet",
+    step, not a working payout form: email-unverified accounts are gated to the
+    sign-in verification-pending state with its resend action (ADR 0016), while
+    identity-unverified providers see the setup card and Verification Centre —
+    never a working payout form. Empty admin panels say "No records yet",
     not a fake number.
 14. **Money and status are literal.** Use EUR formatting with the data's real
     currency. Order, payment, dispute, and verification labels map to backend
@@ -664,12 +672,15 @@ Rules for new pages:
   chip, `field` controls with `placeholder:text-ink-500`, and one primary
   action. Account creation posts firstName/lastName/email/phone/nationality/
   countryOfResidence (+ companyName) with the password and consent, then
-  adopts the returned session and navigates to `?step=verify`; no
+  navigates to `?step=verify`; no
   email/password confirmation field, no sensitive document upload, and no
   interview or "Almost there" interstitial. Non-sensitive fields persist in
   `sessionStorage` under `ga:signup-draft:v1` (passwords are never stored and
   trigger a beforeunload guard), the verify step accepts a pasted 32-hex code
-  or verification link (`?token=`) and continues directly to `/onboarding`
+  or verification link (`?token=`) and — for password signups, which hold no
+  session (ADR 0016) — hands off to `/signin?next=/onboarding&verified=1`
+  (client) or `/signin?next=/dashboard&verified=1` (provider); Google signups
+  adopt their returned session and continue directly to `/onboarding`
   (client) or `/dashboard` (provider). Verification email uses brand green
   `#166534` with a readable code line and 24-hour expiry.
 - **Dashboards** — sidebar + topbar (`bg-white`) + sage `paper` canvas (provider
