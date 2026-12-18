@@ -5,6 +5,7 @@
       "id": "unverified-account-purge-safety-tests",
       "date": "2026-12-18",
       "type": "maintenance",
+      "commit": "6617921",
       "title": "Extra safety tests for the automatic cleanup of abandoned signups",
       "summary": "The retention sweep that hard-deletes never-verified client accounts 30 days after creation gained regression tests proving it skips accounts without exactly one client role and that an immediate re-run deletes nothing. The sweep itself is unchanged and still only reports pending counts until the legal sign-off is recorded.",
       "highlights": [
