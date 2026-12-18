@@ -530,6 +530,28 @@
       ]
     },
     {
+      "id": "change-google-account-password-setup",
+      "kind": "change",
+      "category": "i18n",
+      "statement": "Accounts without a password can now set their first one",
+      "details": [
+        "Client and provider accounts that signed up without a password can verify their email and set a first password from their existing password settings. Incorrect current passwords now show a specific inline error instead…",
+        "Client and provider password settings recognize accounts without a password and offer first-time setup with a 6-digit email code instead of asking for a current password.",
+        "Setup codes expire after 10 minutes, work once, and newer codes invalidate older ones; enrolled two-factor authentication requires an authenticator or recovery code."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "password-setup-reauth",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "google-account-password-setup",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
       "id": "change-google-signup-role-chooser-verified-account",
       "kind": "change",
       "category": "security",
@@ -2430,6 +2452,29 @@
       ]
     },
     {
+      "id": "adr-engineering-0012-google-account-password-setup",
+      "kind": "adr",
+      "category": "security",
+      "statement": "ADR: First-time password setup for Google-only accounts",
+      "details": [
+        "GET /api/auth/profile returns a derived boolean hasPassword. It distinguishes Google-only accounts from Google-linked accounts that already have a password. The response never contains password, googleId, a hash, or a…",
+        "PUT /api/auth/changePassword remains current-password-only for accounts that already have a password.",
+        "TOTP is required when the relevant provider or per-user 2FA setting is enabled. Recovery-code consumption and setup-code consumption occur in the same locked transaction. Deactivated accounts remain blocked by the…",
+        "The error middleware preserves an AppError's optional stable code alongside the public message. Only INVALID_CURRENT_PASSWORD bypasses the Axios refresh/retry path. Other 401 responses, including genuine session…"
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "password-setup-reauth",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "engineering/0012-google-account-password-setup.md",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
       "id": "adr-security-0001-gdpr-compliance-gap-assessment",
       "kind": "adr",
       "category": "security",
@@ -2505,6 +2550,26 @@
         {
           "kind": "local-adr",
           "ref": "security/0004-stripe-multi-currency-presentment-privacy-review.md",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
+      "id": "adr-security-0006-password-setup-privacy-review",
+      "kind": "adr",
+      "category": "security",
+      "statement": "Security records stay local and untracked",
+      "details": [
+        "Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "adrs-local-and-categorized",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "security/0006-password-setup-privacy-review.md",
           "date": "2026-12-18"
         }
       ]

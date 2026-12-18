@@ -1,6 +1,7 @@
 import { FRONTEND_URL } from "../../configs/serverConfig.js";
 import { errorLogger } from "../../utils/loggers.js";
 import authServices from "./auth.service.js";
+import passwordSetupService from "./passwordSetup.service.js";
 import { AppError } from "../../utils/error.class.js";
 import authUtil from "../../utils/authorize.util.js";
 import authDomain from "./auth.domain.js";
@@ -293,6 +294,30 @@ export async function updatePassword(req, res, next) {
     handleAuthError(res, next, error);
   }
 }
+export async function requestPasswordSetupCode(req, res, next) {
+  try {
+    const result = await passwordSetupService.requestPasswordSetupCode({
+      userId: req.auth.id,
+      locale: req.body?.locale,
+    });
+    res.status(200).json(result);
+  } catch (error) {
+    handleAuthError(res, next, error);
+  }
+}
+export async function setupPassword(req, res, next) {
+  try {
+    const result = await passwordSetupService.setupPassword({
+      userId: req.auth.id,
+      code: req.body?.code,
+      newPassword: req.body?.newPassword,
+      totpCode: req.body?.totpCode,
+    });
+    res.status(200).json(result);
+  } catch (error) {
+    handleAuthError(res, next, error);
+  }
+}
 export async function logout(req, res, next) {
   try {
     await authServices.logout(req.cookies?.refreshToken);
@@ -344,6 +369,8 @@ const authController = {
   verifyUserManual,
   refreshUserToken,
   updatePassword,
+  requestPasswordSetupCode,
+  setupPassword,
   logout,
   passwordReset,
   passwordResetConfirm,

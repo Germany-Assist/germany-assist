@@ -363,6 +363,37 @@ describe("operational retention sweep", () => {
     assert.equal(models.Notification.rows.length, 4);
   });
 
+  test("the generic expired-token sweep also purges passwordSetup code rows", async () => {
+    const models = buildModels({
+      Token: [
+        { id: 1, type: "passwordSetup", expiresAt: ago(40) },
+        { id: 2, type: "passwordSetup", expiresAt: ago(10) },
+        { id: 3, type: "passwordReset", expiresAt: ago(40) },
+        { id: 4, type: "passwordSetup", expiresAt: null },
+      ],
+    });
+    const result = await runRetentionSweep({
+      now: NOW,
+      models,
+      config: operationalConfig(),
+      categories: ["expired_tokens"],
+    });
+
+    // Rows past the 30-day grace are purged regardless of token purpose;
+    // recent and non-expiring rows stay.
+    assert.deepEqual(result.expired_tokens, {
+      found: 2,
+      deleted: 2,
+      anonymized: 0,
+      skipped: 0,
+      dryRun: false,
+    });
+    assert.deepEqual(
+      models.Token.rows.map((row) => row.id),
+      [2, 4],
+    );
+  });
+
   test("a failing category is isolated and does not block other categories", async () => {
     const models = buildOperationalModels();
     models.Token.findAll = async () => {

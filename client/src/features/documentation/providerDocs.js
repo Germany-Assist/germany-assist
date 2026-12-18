@@ -571,6 +571,11 @@ export const providerDocsConfig = {
               "provider.docs.settings.s4Title",
               "provider.docs.settings.s4Text",
             ),
+            step(
+              "settings-5",
+              "provider.docs.settings.s5Title",
+              "provider.docs.settings.s5Text",
+            ),
           ],
           link: { to: "/dashboard/settings" },
           noteKey: "provider.docs.settings.note",

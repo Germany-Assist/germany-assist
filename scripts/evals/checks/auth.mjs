@@ -159,6 +159,161 @@ export const authChecks = {
     );
   },
 
+  async "password-setup-reauth-contract"(repoRoot) {
+    assertFilesExist(
+      repoRoot,
+      [
+        "server/src/modules/auth/auth.service.js",
+        "server/src/modules/auth/passwordSetup.service.js",
+        "server/src/modules/auth/auth.routes.js",
+        "server/src/middlewares/error.middleware.js",
+        "server/src/database/models/tokens.js",
+        "server/src/database/migrations/versions/0020_password_setup_token.js",
+        "server/src/services/email/templates/passwordSetupEmailTemplate.js",
+        "server/tests/routes/authHardening.e2e.test.js",
+        "client/src/api/client.js",
+        "client/src/features/Dashboard/tabs/client/ClientProfile.jsx",
+        "client/src/features/updatedDashboard/pages/Settings.jsx",
+        "client/e2e/password-setup.spec.js",
+      ],
+      "password setup re-authentication files",
+    );
+
+    const routes = readText(
+      repoRoot,
+      "server/src/modules/auth/auth.routes.js",
+    );
+    for (const [route, guard] of [
+      ['"/password-setup/code"', "passwordSetupCodeRateLimit"],
+      ['"/password-setup"', "passwordSetupSubmitRateLimit"],
+    ]) {
+      const routePattern = new RegExp(
+        `${route.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}[\\s\\S]{0,220}?authenticateJwt[\\s\\S]{0,220}?${guard}`,
+      );
+      assert.match(
+        routes,
+        routePattern,
+        `${route} must require a session and its dedicated rate limit`,
+      );
+    }
+
+    const service = [
+      "server/src/modules/auth/auth.service.js",
+      "server/src/modules/auth/passwordSetup.service.js",
+    ]
+      .map((file) => readText(repoRoot, file))
+      .join("\n");
+    for (const pattern of [
+      /TOKENS_CONSTANTS\.PASSWORD_SETUP/,
+      /crypto\.randomInt/,
+      /INVALID_CURRENT_PASSWORD/,
+      /PASSWORD_SETUP_REQUIRED/,
+      /INVALID_PASSWORD_SETUP_CODE/,
+      /EXPIRED_PASSWORD_SETUP_CODE/,
+      /lock:\s*(?:t|transaction)\.LOCK\.UPDATE/,
+      /tokenVersion/,
+      /db\.User\.count\(/,
+    ]) {
+      assert.match(service, pattern, `password setup service missing ${pattern}`);
+    }
+    const setupService = readText(
+      repoRoot,
+      "server/src/modules/auth/passwordSetup.service.js",
+    );
+    for (const pattern of [
+      /UniqueConstraintError/,
+      /PASSWORD_SETUP_MAX_GENERATION_ATTEMPTS/,
+      /consumeFixedWindow\(/,
+      /retry:\s*\{\s*max:\s*0\s*\}/,
+    ]) {
+      assert.match(
+        setupService,
+        pattern,
+        `password setup hardening missing ${pattern}`,
+      );
+    }
+    const setupEmail = readText(
+      repoRoot,
+      "server/src/services/email/templates/passwordSetupEmailTemplate.js",
+    );
+    assert.match(setupEmail, /lang:\s*resolvedLocale/);
+    assert.match(setupEmail, /dir:\s*resolvedLocale\s*===\s*"ar"/);
+    const baseEmailLayout = readText(
+      repoRoot,
+      "server/src/services/email/templates/baseEmailLayout.js",
+    );
+    assert.match(baseEmailLayout, /langAttr/);
+    assert.match(baseEmailLayout, /dirAttr/);
+
+    const tokenModel = readText(
+      repoRoot,
+      "server/src/database/models/tokens.js",
+    );
+    assert.match(tokenModel, /"passwordSetup"/);
+    const migration = readText(
+      repoRoot,
+      "server/src/database/migrations/versions/0020_password_setup_token.js",
+    );
+    assert.match(migration, /ADD VALUE IF NOT EXISTS/);
+    assert.match(migration, /passwordSetup/);
+
+    const errorMiddleware = readText(
+      repoRoot,
+      "server/src/middlewares/error.middleware.js",
+    );
+    assert.match(
+      errorMiddleware,
+      /code:\s*err\.code|\.\.\.\([^\n]*err\.code/,
+      "AppError responses must preserve stable error codes",
+    );
+
+    const apiClient = readText(repoRoot, "client/src/api/client.js");
+    assert.match(
+      apiClient,
+      /INVALID_CURRENT_PASSWORD/,
+      "the response interceptor must recognize the credential-specific 401",
+    );
+    for (const file of [
+      "client/src/features/Dashboard/tabs/client/ClientProfile.jsx",
+      "client/src/features/updatedDashboard/pages/Settings.jsx",
+    ]) {
+      const form = readText(repoRoot, file);
+      assert.match(form, /hasPassword/, `${file} must choose setup vs change`);
+      assert.match(
+        form,
+        /INVALID_CURRENT_PASSWORD/,
+        `${file} must map the stable wrong-current-password code`,
+      );
+    }
+    const providerSettings = readText(
+      repoRoot,
+      "client/src/features/updatedDashboard/pages/Settings.jsx",
+    );
+    assert.ok(
+      !providerSettings.includes("/old|current/i"),
+      "provider password errors must not be assigned by English message regexes",
+    );
+    assert.match(
+      providerSettings,
+      /serverValidationErrors[\s\S]{0,240}message\?\.errors/,
+      "provider server validation errors must map inline by field path",
+    );
+
+    const serverTest = readText(
+      repoRoot,
+      "server/tests/routes/authHardening.e2e.test.js",
+    );
+    assert.match(serverTest, /password-setup/);
+    assert.match(serverTest, /INVALID_CURRENT_PASSWORD/);
+    const browserTest = readText(
+      repoRoot,
+      "client/e2e/password-setup.spec.js",
+    );
+    assert.match(browserTest, /hasPassword/);
+    assert.match(browserTest, /refresh-token/);
+    assert.match(browserTest, /INVALID_CURRENT_PASSWORD/);
+  },
+
   async "email-delivery-allowlist"(repoRoot) {
     assertFilesExist(
       repoRoot,

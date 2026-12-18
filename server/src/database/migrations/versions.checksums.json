@@ -18,6 +18,7 @@
     "0015_account_deletion_requests.js": "370f7459573c8a997d2bf1f818b3773e36b2e66cd3b49d8b706157f914a0557e",
     "0016_signup_legal_acceptance.js": "6a692c4ef2ee7e9b31d9e102fad9337dfdc1cd8f93d663aaf117d1877870684d",
     "0017_service_provider_anonymization_flag.js": "e1ffdb17695013fd3f76795bf2ff8f6a4e1a8ab185ef23adf1029db2b204db83",
-    "0019_order_presentment_columns.js": "18c007b3834a7efb81912b31e3b48c5ad6ed2b2fad49dfa8a7bf50e045232c97"
+    "0019_order_presentment_columns.js": "18c007b3834a7efb81912b31e3b48c5ad6ed2b2fad49dfa8a7bf50e045232c97",
+    "0020_password_setup_token.js": "33f661bde33c49b11109ea3286a01fc175e1159bed7dbd3fd021a2587b1aa42f"
   }
 }

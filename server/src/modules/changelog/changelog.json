@@ -2,6 +2,66 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "google-account-password-setup",
+      "date": "2026-12-18",
+      "type": "feature",
+      "title": "Accounts without a password can now set their first one",
+      "summary": "Client and provider accounts that signed up without a password can verify their email and set a first password from their existing password settings. Incorrect current passwords now show a specific inline error instead of being treated as an expired session.",
+      "highlights": [
+        "Client and provider password settings recognize accounts without a password and offer first-time setup with a 6-digit email code instead of asking for a current password.",
+        "Setup codes expire after 10 minutes, work once, and newer codes invalidate older ones; enrolled two-factor authentication requires an authenticator or recovery code.",
+        "An incorrect current password appears beneath the current-password field in both forms and does not trigger a session refresh or logout; other session-expiry responses keep the normal refresh behavior.",
+        "English, German and Arabic interface and email copy, plus the provider guide, explain setup, expiry and error states."
+      ],
+      "where": [
+        {
+          "label": "Profile",
+          "to": "/dashboard/profile"
+        },
+        {
+          "label": "Provider settings",
+          "to": "/dashboard/settings"
+        },
+        {
+          "label": "Provider guide",
+          "to": "/dashboard/guide"
+        }
+      ],
+      "actors": [
+        "client",
+        "service_provider_root",
+        "service_provider_rep"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Password setup service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/auth/passwordSetup.service.js"
+        },
+        {
+          "label": "Client profile password settings",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/client/ClientProfile.jsx"
+        },
+        {
+          "label": "Provider password settings",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/Settings.jsx"
+        },
+        {
+          "label": "Password setup browser tests",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/e2e/password-setup.spec.js"
+        },
+        {
+          "label": "Password setup token migration",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/database/migrations/versions/0020_password_setup_token.js"
+        }
+      ]
+    },
+    {
       "id": "staging-multi-currency-checkout-presentment",
       "date": "2026-12-18",
       "type": "feature",

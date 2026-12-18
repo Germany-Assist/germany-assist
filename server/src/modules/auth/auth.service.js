@@ -1,10 +1,11 @@
 import emailService from "../../services/email/email.service.js";
 import verificationEmailTemplate from "../../services/email/templates/verificationEmailTemplate.js";
 import crypto from "crypto";
+import { Op } from "sequelize";
 import { errorLogger } from "../../utils/loggers.js";
 import { APP_DOMAIN, FRONTEND_URL } from "../../configs/serverConfig.js";
 import userMapper from "../user/user.mapper.js";
-import { AppError } from "../../utils/error.class.js";
+import { AppError, codedAppError } from "../../utils/error.class.js";
 import userRepository from "../user/user.repository.js";
 import jwtUtils from "../../middlewares/jwt.middleware.js";
 import authRepository from "./auth.repository.js";
@@ -611,20 +612,46 @@ export async function getUserProfile(id) {
   const providerAccess = PROVIDER_ROLES.includes(user.UserRole?.role)
     ? await getProviderAccess(id)
     : null;
+  // Derived credential state only: count matching rows so the bcrypt hash is
+  // never loaded into memory; the hash itself (and googleId) is never exposed,
+  // and the shared sanitizer stays unchanged for other surfaces.
+  const usersWithPassword = await db.User.count({
+    where: { id, password: { [Op.ne]: null } },
+  });
   return {
     ...sanitizedUser,
+    hasPassword: usersWithPassword > 0,
     unReadNotifications: notifications,
     ...(providerAccess ? { providerAccess } : {}),
   };
 }
+
+const CURRENT_PASSWORD_MESSAGE = "Current password is incorrect";
+const PASSWORD_SETUP_REQUIRED_MESSAGE =
+  "This account does not have a password yet. Set up a password instead.";
+
 export async function updatePassword({ userId, oldPassword, newPassword }) {
   const existing = await userRepository.loginUserId(userId);
-  if (!existing || !existing.password) {
+  if (!existing) {
     throw new AppError(401, "wrong password", true, "invalid credentials");
+  }
+  if (!existing.password) {
+    // Passwordless (Google-only) accounts must use the setup flow instead.
+    throw codedAppError(
+      409,
+      "PASSWORD_SETUP_REQUIRED",
+      "password setup required",
+      PASSWORD_SETUP_REQUIRED_MESSAGE,
+    );
   }
   const compare = await bcryptUtil.hashCompareAsync(oldPassword, existing.password);
   if (!compare) {
-    throw new AppError(401, "wrong password", true, "invalid credentials");
+    throw codedAppError(
+      401,
+      "INVALID_CURRENT_PASSWORD",
+      "wrong password",
+      CURRENT_PASSWORD_MESSAGE,
+    );
   }
   const password = await bcryptUtil.hashPasswordAsync(newPassword);
 
@@ -633,8 +660,24 @@ export async function updatePassword({ userId, oldPassword, newPassword }) {
       transaction: t,
       lock: t.LOCK.UPDATE,
     });
-    if (!user || user.password !== existing.password) {
+    if (!user) {
       throw new AppError(401, "wrong password", true, "invalid credentials");
+    }
+    if (!user.password) {
+      throw codedAppError(
+        409,
+        "PASSWORD_SETUP_REQUIRED",
+        "password setup required",
+        PASSWORD_SETUP_REQUIRED_MESSAGE,
+      );
+    }
+    if (user.password !== existing.password) {
+      throw codedAppError(
+        401,
+        "INVALID_CURRENT_PASSWORD",
+        "wrong password",
+        CURRENT_PASSWORD_MESSAGE,
+      );
     }
     await user.update(
       {
@@ -651,6 +694,11 @@ export async function updatePassword({ userId, oldPassword, newPassword }) {
     await authRepository.invalidateTokens(
       userId,
       TOKENS_CONSTANTS.PASSWORD_CHANGE,
+      t,
+    );
+    await authRepository.invalidateTokens(
+      userId,
+      TOKENS_CONSTANTS.PASSWORD_SETUP,
       t,
     );
   });

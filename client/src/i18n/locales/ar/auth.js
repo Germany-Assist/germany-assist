@@ -226,6 +226,44 @@ const messages = {
   "auth.forgot.matchOk": "كلمتا المرور متطابقتان",
   "auth.forgot.matchFail": "كلمتا المرور غير متطابقتين",
 
+  // الإعداد الأول لكلمة المرور للحسابات التي لا تحتوي على كلمة مرور
+  "auth.passwordSetup.title": "إعداد كلمة مرور",
+  "auth.passwordSetup.intro":
+    "لا يحتوي هذا الحساب على كلمة مرور بعد. أعد كلمة مرور لتتمكن أيضًا من تسجيل الدخول ببريدك الإلكتروني وكلمة مرور. سنرسل رمزًا لمرة واحدة إلى {email}.",
+  "auth.passwordSetup.codeHint":
+    "الرمز صالح لمدة 10 دقائق ويمكن استخدامه مرة واحدة. عند طلب رمز جديد تصبح جميع الرموز السابقة غير صالحة.",
+  "auth.passwordSetup.sendCode": "إرسال الرمز",
+  "auth.passwordSetup.sendingCode": "جارٍ إرسال الرمز…",
+  "auth.passwordSetup.resendCode": "إرسال رمز جديد",
+  "auth.passwordSetup.codeSent":
+    "تم إرسال رمز مكوّن من 6 أرقام إلى {email}. وهو صالح لمدة 10 دقائق.",
+  "auth.passwordSetup.codeSendError":
+    "تعذّر إرسال الرمز. يرجى المحاولة مرة أخرى.",
+  "auth.passwordSetup.codeLabel": "رمز البريد الإلكتروني",
+  "auth.passwordSetup.codeRequired":
+    "أدخل الرمز المكوّن من 6 أرقام الوارد في البريد الإلكتروني.",
+  "auth.passwordSetup.codeInvalid":
+    "هذا الرمز غير صالح أو تم استخدامه مسبقًا. اطلب رمزًا جديدًا وحاول مرة أخرى.",
+  "auth.passwordSetup.codeExpired":
+    "انتهت صلاحية هذا الرمز. اطلب رمزًا جديدًا وحاول مرة أخرى.",
+  "auth.passwordSetup.totpLabel": "رمز تطبيق المصادقة أو رمز الاسترداد",
+  "auth.passwordSetup.totpHint":
+    "أدخل الرمز المكوّن من 6 أرقام من تطبيق المصادقة أو رمز استرداد.",
+  "auth.passwordSetup.totpRequired":
+    "أدخل رمز تطبيق المصادقة أو رمز الاسترداد للمتابعة.",
+  "auth.passwordSetup.totpInvalid":
+    "لم يتم قبول رمز تطبيق المصادقة أو رمز الاسترداد هذا. يرجى المحاولة مرة أخرى.",
+  "auth.passwordSetup.alreadySet":
+    "تم تعيين كلمة مرور لهذا الحساب بالفعل. استخدم نموذج تغيير كلمة المرور بدلًا من ذلك.",
+  "auth.passwordSetup.required":
+    "لا يحتوي هذا الحساب على كلمة مرور بعد. أعد واحدة باستخدام نموذج رمز البريد الإلكتروني.",
+  "auth.passwordSetup.submit": "تعيين كلمة المرور",
+  "auth.passwordSetup.saving": "جارٍ تعيين كلمة المرور…",
+  "auth.passwordSetup.success":
+    "تم تعيين كلمة المرور. يمكنك الآن تسجيل الدخول ببريدك الإلكتروني وكلمة المرور هذه.",
+  "auth.passwordSetup.error":
+    "تعذّر تعيين كلمة المرور. يرجى المحاولة مرة أخرى.",
+
   // Terms consent
   "auth.terms.agreePrefix": "أوافق على",
   "auth.terms.termsLabel": "شروط الخدمة",

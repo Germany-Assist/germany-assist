@@ -114,7 +114,13 @@
       - bearerAuth: []
     responses:
       200:
-        description: Returns the full user profile (mapped). Provider roles also include providerAccess with provider summary, permissions and flags canInviteTeam, canAccessFinance, isOwner, isOrganization and isActive.
+        description: >-
+          Returns the full mapped user profile, including the derived boolean
+          hasPassword so the client can choose first-time setup or change.
+          Provider roles also include providerAccess with provider summary,
+          permissions and flags canInviteTeam, canAccessFinance, isOwner,
+          isOrganization and isActive. Password hashes and googleId are never
+          returned.
 
 /auth/refresh-token:
   post:
@@ -173,6 +179,100 @@
     responses:
       200:
         description: Password changed
+      401:
+        description: >-
+          INVALID_CURRENT_PASSWORD — the current password is incorrect. This
+          credential error is distinct from an expired session.
+      409:
+        description: >-
+          PASSWORD_SETUP_REQUIRED — this account has no password yet; use the
+          first-time password-setup flow instead.
+      429:
+        description: Too many password change attempts
+
+/auth/password-setup/code:
+  post:
+    tags: [Authentication]
+    summary: Send a first-time password setup code
+    description: >-
+      Sends a six-digit, one-time code to the authenticated account's existing
+      email address. The code expires after 10 minutes and requesting a newer
+      code invalidates earlier codes. Accounts that already have a password
+      cannot use this endpoint.
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: false
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              locale:
+                { type: string, enum: [en, de, ar], default: en }
+    responses:
+      200:
+        description: Setup email accepted for delivery
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [success, requiresTotp]
+              properties:
+                success: { type: boolean, example: true }
+                requiresTotp:
+                  type: boolean
+                  description: Whether the enrolled second factor is also required
+      409:
+        description: PASSWORD_ALREADY_SET — use changePassword instead
+      429:
+        description: Too many setup-code requests
+      503:
+        description: >-
+          PASSWORD_SETUP_EMAIL_FAILED — the email could not be queued; the new
+          code was invalidated and the user can safely request another one.
+          PASSWORD_SETUP_CODE_GENERATION_FAILED — five bounded generations
+          collided with existing token hashes; no email was sent and any prior
+          code remains valid.
+
+/auth/password-setup:
+  put:
+    tags: [Authentication]
+    summary: Set the first password for a passwordless account
+    description: >-
+      Verifies the purpose-bound email code and, when enrolled, the TOTP or
+      recovery code. The user row is locked and checked again before the first
+      password is stored. Success consumes setup codes, increments tokenVersion
+      and invalidates password reset/change/setup tokens.
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [code, newPassword]
+            properties:
+              code:
+                { type: string, pattern: '^[0-9]{6}$' }
+              newPassword: { type: string, format: password }
+              totpCode:
+                type: string
+                description: Required when two-factor authentication is enrolled
+    responses:
+      200:
+        description: First password set successfully
+      403:
+        description: >-
+          INVALID_PASSWORD_SETUP_CODE, EXPIRED_PASSWORD_SETUP_CODE, or
+          INVALID_TOTP_CODE
+      409:
+        description: PASSWORD_ALREADY_SET — the account is no longer passwordless
+      422:
+        description: Invalid new password or TOTP_CODE_REQUIRED
+      429:
+        description: Too many setup attempts or invalid-code attempts
 
 /auth/password-reset:
   post:

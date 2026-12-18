@@ -1,12 +1,16 @@
 import { escapeHtml } from "../../../utils/escapeHtml.util.js";
 
-export default function baseLayout({ title, content }) {
+export default function baseLayout({ title, content, lang, dir }) {
   const year = new Date().getFullYear();
   const safeTitle = escapeHtml(title);
+  // Optional document language/direction. Omitted entirely when not passed so
+  // existing callers keep byte-identical output.
+  const langAttr = lang ? ` lang="${escapeHtml(lang)}"` : "";
+  const dirAttr = dir ? ` dir="${escapeHtml(dir)}"` : "";
 
   return `
   <!DOCTYPE html>
-  <html>
+  <html${langAttr}${dirAttr}>
     <head>
       <meta charset="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />

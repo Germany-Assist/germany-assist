@@ -3053,6 +3053,89 @@ export async function installApiMocks(page, options = {}) {
         message: "If the email exists, a verification email has been sent",
       });
     }
+    if (path === "/auth/changePassword" && method === "PUT") {
+      if (Array.isArray(options.changePasswordLog)) {
+        options.changePasswordLog.push(request.postDataJSON() || {});
+      }
+      if (Array.isArray(options.changePasswordValidationErrors)) {
+        // Mirrors validateExpress: 422 with message.errors = [{ path, msg }].
+        return json(
+          route,
+          {
+            success: false,
+            message: { errors: options.changePasswordValidationErrors },
+          },
+          422,
+        );
+      }
+      if (options.changePasswordError) {
+        return json(
+          route,
+          {
+            success: false,
+            message: options.changePasswordError,
+            ...(options.changePasswordErrorCode
+              ? { code: options.changePasswordErrorCode }
+              : {}),
+          },
+          options.changePasswordErrorStatus || 400,
+        );
+      }
+      return json(route, { success: true });
+    }
+    // First-time password setup for accounts that have no password yet.
+    if (path === "/auth/password-setup/code" && method === "POST") {
+      if (Array.isArray(options.passwordSetupCodeLog)) {
+        options.passwordSetupCodeLog.push(request.postDataJSON() || {});
+      }
+      if (options.passwordSetupCodeError) {
+        return json(
+          route,
+          {
+            success: false,
+            message: options.passwordSetupCodeError,
+            ...(options.passwordSetupCodeErrorCode
+              ? { code: options.passwordSetupCodeErrorCode }
+              : {}),
+          },
+          options.passwordSetupCodeErrorStatus || 500,
+        );
+      }
+      return json(route, {
+        success: true,
+        requiresTotp: Boolean(options.passwordSetupRequiresTotp),
+      });
+    }
+    if (path === "/auth/password-setup" && method === "PUT") {
+      if (Array.isArray(options.passwordSetupLog)) {
+        options.passwordSetupLog.push(request.postDataJSON() || {});
+      }
+      if (Array.isArray(options.passwordSetupValidationErrors)) {
+        // Mirrors validateExpress: 422 with message.errors = [{ path, msg }].
+        return json(
+          route,
+          {
+            success: false,
+            message: { errors: options.passwordSetupValidationErrors },
+          },
+          422,
+        );
+      }
+      if (options.passwordSetupError) {
+        return json(
+          route,
+          {
+            success: false,
+            message: options.passwordSetupError,
+            ...(options.passwordSetupErrorCode
+              ? { code: options.passwordSetupErrorCode }
+              : {}),
+          },
+          options.passwordSetupErrorStatus || 403,
+        );
+      }
+      return json(route, { success: true });
+    }
     if (path === "/auth/login" && method === "POST") {
       if (twoFactor) {
         return json(route, {

@@ -226,6 +226,42 @@ const messages = {
   "auth.forgot.matchOk": "Passwords match",
   "auth.forgot.matchFail": "Passwords do not match",
 
+  // First-time password setup for accounts that have no password yet
+  "auth.passwordSetup.title": "Set up a password",
+  "auth.passwordSetup.intro":
+    "This account has no password yet. Set one to also sign in with your email and a password. We will send a one-time code to {email}.",
+  "auth.passwordSetup.codeHint":
+    "The code is valid for 10 minutes and can be used once. Requesting a new code invalidates all earlier codes.",
+  "auth.passwordSetup.sendCode": "Send code",
+  "auth.passwordSetup.sendingCode": "Sending code…",
+  "auth.passwordSetup.resendCode": "Send a new code",
+  "auth.passwordSetup.codeSent":
+    "A 6-digit code was sent to {email}. It is valid for 10 minutes.",
+  "auth.passwordSetup.codeSendError":
+    "Could not send the code. Please try again.",
+  "auth.passwordSetup.codeLabel": "Email code",
+  "auth.passwordSetup.codeRequired": "Enter the 6-digit code from the email.",
+  "auth.passwordSetup.codeInvalid":
+    "This code is invalid or was already used. Request a new code and try again.",
+  "auth.passwordSetup.codeExpired":
+    "This code has expired. Request a new code and try again.",
+  "auth.passwordSetup.totpLabel": "Authenticator or recovery code",
+  "auth.passwordSetup.totpHint":
+    "Enter the 6-digit code from your authenticator app or a recovery code.",
+  "auth.passwordSetup.totpRequired":
+    "Enter your authenticator or recovery code to continue.",
+  "auth.passwordSetup.totpInvalid":
+    "This authenticator or recovery code was not accepted. Please try again.",
+  "auth.passwordSetup.alreadySet":
+    "A password is already set for this account. Use the change password form instead.",
+  "auth.passwordSetup.required":
+    "This account has no password yet. Set one up with the email code form.",
+  "auth.passwordSetup.submit": "Set password",
+  "auth.passwordSetup.saving": "Setting password…",
+  "auth.passwordSetup.success":
+    "Password set. You can now sign in with your email and this password.",
+  "auth.passwordSetup.error": "Could not set your password. Please try again.",
+
   // Terms consent
   "auth.terms.agreePrefix": "I agree to the",
   "auth.terms.termsLabel": "Terms of Service",

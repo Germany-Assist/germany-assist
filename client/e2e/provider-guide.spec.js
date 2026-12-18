@@ -65,7 +65,11 @@ test.describe("provider guide", () => {
     const settings = page.locator("#settings");
     await expect(settings).toBeVisible();
     await expect(settings.getByRole("heading", { level: 2 })).toBeVisible();
-    await expect(settings.locator("ol > li")).toHaveCount(4);
+    await expect(settings.locator("ol > li")).toHaveCount(5);
+    await expect(settings).toContainText(
+      /set up a first password after google sign-in/i,
+    );
+    await expect(settings).toContainText(/code expires after 10 minutes/i);
     await expect(settings).not.toContainText(/report a problem/i);
 
     const report = page.locator("#report");

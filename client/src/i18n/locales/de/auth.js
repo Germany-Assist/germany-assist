@@ -236,6 +236,44 @@ const messages = {
   "auth.forgot.matchOk": "Passwörter stimmen überein",
   "auth.forgot.matchFail": "Passwörter stimmen nicht überein",
 
+  // Ersteinrichtung eines Passworts für Konten ohne Passwort
+  "auth.passwordSetup.title": "Passwort einrichten",
+  "auth.passwordSetup.intro":
+    "Dieses Konto hat noch kein Passwort. Richte eines ein, um dich auch mit E-Mail und Passwort anzumelden. Wir senden einen einmaligen Code an {email}.",
+  "auth.passwordSetup.codeHint":
+    "Der Code ist 10 Minuten gültig und kann nur einmal verwendet werden. Durch das Anfordern eines neuen Codes werden alle früheren Codes ungültig.",
+  "auth.passwordSetup.sendCode": "Code senden",
+  "auth.passwordSetup.sendingCode": "Code wird gesendet…",
+  "auth.passwordSetup.resendCode": "Neuen Code senden",
+  "auth.passwordSetup.codeSent":
+    "Ein 6-stelliger Code wurde an {email} gesendet. Er ist 10 Minuten gültig.",
+  "auth.passwordSetup.codeSendError":
+    "Der Code konnte nicht gesendet werden. Bitte versuche es erneut.",
+  "auth.passwordSetup.codeLabel": "E-Mail-Code",
+  "auth.passwordSetup.codeRequired":
+    "Gib den 6-stelligen Code aus der E-Mail ein.",
+  "auth.passwordSetup.codeInvalid":
+    "Dieser Code ist ungültig oder wurde bereits verwendet. Fordere einen neuen Code an und versuche es erneut.",
+  "auth.passwordSetup.codeExpired":
+    "Dieser Code ist abgelaufen. Fordere einen neuen Code an und versuche es erneut.",
+  "auth.passwordSetup.totpLabel": "Authenticator- oder Wiederherstellungscode",
+  "auth.passwordSetup.totpHint":
+    "Gib den 6-stelligen Code aus deiner Authenticator-App oder einen Wiederherstellungscode ein.",
+  "auth.passwordSetup.totpRequired":
+    "Gib deinen Authenticator- oder Wiederherstellungscode ein, um fortzufahren.",
+  "auth.passwordSetup.totpInvalid":
+    "Dieser Authenticator- oder Wiederherstellungscode wurde nicht akzeptiert. Bitte versuche es erneut.",
+  "auth.passwordSetup.alreadySet":
+    "Für dieses Konto ist bereits ein Passwort festgelegt. Verwende stattdessen das Formular zum Ändern des Passworts.",
+  "auth.passwordSetup.required":
+    "Dieses Konto hat noch kein Passwort. Richte eines mit dem E-Mail-Code-Formular ein.",
+  "auth.passwordSetup.submit": "Passwort festlegen",
+  "auth.passwordSetup.saving": "Passwort wird festgelegt…",
+  "auth.passwordSetup.success":
+    "Passwort festgelegt. Du kannst dich jetzt mit deiner E-Mail und diesem Passwort anmelden.",
+  "auth.passwordSetup.error":
+    "Dein Passwort konnte nicht festgelegt werden. Bitte versuche es erneut.",
+
   // Terms consent
   "auth.terms.agreePrefix": "Ich stimme den",
   "auth.terms.termsLabel": "Nutzungsbedingungen",

@@ -14,6 +14,8 @@ export function errorMiddleware(err, req, res, next) {
     res.status(err.httpCode).json({
       success: false,
       message: err.publicMessage,
+      // Preserve the optional stable error code alongside the public message.
+      ...(err.code ? { code: err.code } : {}),
     });
     errorLogger(err, {
       requestId: req.requestId,

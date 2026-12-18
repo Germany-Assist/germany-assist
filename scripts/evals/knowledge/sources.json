@@ -580,6 +580,12 @@
       "type": "feature",
       "hash": "09eda267017d74e4",
       "baseline": false
+    },
+    "google-account-password-setup": {
+      "date": "2026-12-18",
+      "type": "feature",
+      "hash": "a0f031b6fd894978",
+      "baseline": false
     }
   },
   "adrs": {
@@ -731,7 +737,7 @@
       "baseline": false
     },
     "docs/adr/security/0001-gdpr-compliance-gap-assessment.md": {
-      "sha": "567eec61173dcbcb",
+      "sha": "60d5ee791c4bffb3",
       "title": "Local security record",
       "date": "2026-12-17",
       "category": "security",
@@ -795,6 +801,20 @@
     },
     "docs/adr/security/0004-stripe-multi-currency-presentment-privacy-review.md": {
       "sha": "41a9a3a239869f05",
+      "title": "Local security record",
+      "date": "2026-12-18",
+      "category": "security",
+      "baseline": false
+    },
+    "docs/adr/engineering/0012-google-account-password-setup.md": {
+      "sha": "34b9a3e236bf7be4",
+      "title": "First-time password setup for Google-only accounts",
+      "date": "2026-12-18",
+      "category": "security",
+      "baseline": false
+    },
+    "docs/adr/security/0006-password-setup-privacy-review.md": {
+      "sha": "a676aee231112dba",
       "title": "Local security record",
       "date": "2026-12-18",
       "category": "security",

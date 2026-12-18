@@ -153,6 +153,11 @@
           "kind": "adr",
           "ref": "security/0004-stripe-multi-currency-presentment-privacy-review.md",
           "date": "2026-12-18"
+        },
+        {
+          "kind": "adr",
+          "ref": "security/0006-password-setup-privacy-review.md",
+          "date": "2026-12-18"
         }
       ],
       "since": "2026-12-16"
@@ -529,6 +534,47 @@
         }
       ],
       "since": "2026-12-16"
+    },
+    {
+      "id": "password-setup-reauth",
+      "title": "Google-only password setup uses purpose-bound re-authentication and specific credential errors",
+      "category": "security",
+      "severity": "error",
+      "status": "active",
+      "statement": "GET /auth/profile exposes only a derived hasPassword boolean without loading the hash; Google-only accounts set a first password through authenticated, rate-limited email-code setup with a hashed single-use 10-minute passwordSetup token, latest-code invalidation, bounded regeneration on rare short-code hash collisions, an atomic five-submission cap, required TOTP where enrolled, a locked still-passwordless re-check and token revocation. Existing accounts still require their current password. INVALID_CURRENT_PASSWORD has a specific inline field error and is the only password-form 401 that bypasses session refresh; setup, expiry, validation and TOTP errors remain distinct and inline, with server/browser tests and the password-setup-reauth-contract eval guarding the flow.",
+      "rationale": "Google signup can create passwordless accounts that the old current-password-only form could never serve, while generic 401 handling confused a wrong current password with session expiry and could log the user out. A separate purpose-bound flow avoids allowing a stolen session to establish a permanent credential and avoids reusing deletion tokens.",
+      "enforcement": {
+        "type": "automated",
+        "check": "password-setup-reauth-contract"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "google-account-password-setup",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "adr",
+          "ref": "engineering/0012-google-account-password-setup.md",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "adr",
+          "ref": "security/0006-password-setup-privacy-review.md",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "test",
+          "ref": "server/tests/routes/authHardening.e2e.test.js",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "test",
+          "ref": "client/e2e/password-setup.spec.js",
+          "date": "2026-12-18"
+        }
+      ],
+      "since": "2026-12-18"
     },
     {
       "id": "admin-two-factor-required",

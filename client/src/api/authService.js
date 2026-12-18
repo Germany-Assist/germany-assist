@@ -114,6 +114,23 @@ export const changePassword = async ({ password, newPassword }) => {
   return res.data;
 };
 
+// First-time password setup for accounts that have no password yet. No
+// skipAuthRefresh here: setup/TOTP failures are non-401 by contract, and a
+// genuine session 401 must still go through the refresh flow.
+export const requestPasswordSetupCode = async ({ locale } = {}) => {
+  const res = await api.post("/auth/password-setup/code", { locale });
+  return res.data; // { success: true, requiresTotp }
+};
+
+export const setupPassword = async ({ code, newPassword, totpCode }) => {
+  const res = await api.put("/auth/password-setup", {
+    code,
+    newPassword,
+    ...(totpCode ? { totpCode } : {}),
+  });
+  return res.data; // { success: true }
+};
+
 export const getAdminTwoFactorStatus = async () => {
   const res = await api.get("/auth/admin/2fa/status");
   return res.data;

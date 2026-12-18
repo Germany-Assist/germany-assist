@@ -39,6 +39,14 @@ export const setupInterceptors = ({
       const original = err.config;
       if (original?.skipAuthRefresh) return Promise.reject(err);
 
+      // A wrong current password is a credential mistake, not an expired
+      // session. Only this stable code bypasses the refresh/retry path;
+      // every other 401 (including genuine session expiry) still refreshes.
+      // Setup/TOTP failures use non-401 statuses by contract.
+      if (err.response?.data?.code === "INVALID_CURRENT_PASSWORD") {
+        return Promise.reject(err);
+      }
+
       if (err.response?.status === 401 && !original._retry) {
         original._retry = true;
 

@@ -972,6 +972,7 @@ const messages = {
     "Fill in your current and new password.",
   "provider.settings.passwordMismatch": "New passwords do not match.",
   "provider.settings.passwordUpdated": "Password updated.",
+  "provider.settings.currentPasswordWrong": "Your current password is incorrect.",
   "provider.settings.twoFactorHint":
     "Authenticator app (TOTP). Enable it to protect your earnings and client data.",
   "provider.settings.enabled": "Enabled",
@@ -1640,7 +1641,10 @@ const messages = {
 
   "provider.docs.settings.s4Title": "Change your password.",
   "provider.docs.settings.s4Text":
-    "Under Account & security, enter your current password and choose a new password. Use at least 8 characters with uppercase and lowercase letters, a number and a special character. Validation errors appear inline next to each field, stay visible until corrected, and focus moves to the first invalid field.",
+    "Under Account & security, enter your current password and choose a new one. Use at least 8 characters with uppercase and lowercase letters, a number and a special character. If the current password is incorrect, the error appears beneath that field and you can correct it without being signed out. Other validation errors appear inline and focus moves to the first invalid field.",
+  "provider.docs.settings.s5Title": "Set up a first password after Google sign-in.",
+  "provider.docs.settings.s5Text":
+    "If your account has no password yet, Account & security shows Set up a password instead of Change password. Choose Send code, then enter the 6-digit code sent to your account email, a new password and its confirmation. The code expires after 10 minutes, works once, and a newer code invalidates earlier ones. If two-factor authentication is enabled, also enter your authenticator or recovery code. After setup, use Change password for later updates.",
   "provider.docs.settings.note":
     "Only the owner account can set up or disable two-factor authentication and view or change payout details; representatives see read-only notices. The login email used to sign in cannot be edited from Settings. Settings has four tabs: Account & security, Notifications, Payment & billing and Language & region.",
 

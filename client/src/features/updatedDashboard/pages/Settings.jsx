@@ -28,6 +28,10 @@ import {
   changePassword,
 } from "../../../api/providerPortalApi";
 import {
+  requestPasswordSetupCode,
+  setupPassword,
+} from "../../../api/authService";
+import {
   PageHeader,
   Card,
   CardHeader,
@@ -72,7 +76,7 @@ const TIMEZONES = [
 
 export default function Settings() {
   const t = useT();
-  const { profile } = useProfile();
+  const { profile, setProfile } = useProfile();
   const { language, setLanguage } = useLanguage();
   const { snack, showSnack } = useSnack();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -108,6 +112,20 @@ export default function Settings() {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [passwordErrors, setPasswordErrors] = useState({});
+  const [setupForm, setSetupForm] = useState({
+    code: "",
+    newPassword: "",
+    confirm: "",
+    totpCode: "",
+  });
+  const [setupErrors, setSetupErrors] = useState({});
+  const [setupSaving, setSetupSaving] = useState(false);
+  const [setupCodeState, setSetupCodeState] = useState({
+    sending: false,
+    sent: false,
+    requiresTotp: false,
+  });
+  const [setupNotice, setSetupNotice] = useState(null);
   const [payout, setPayout] = useState({ bank: "", iban: "", holder: "" });
   const [savingKeys, setSavingKeys] = useState(() => new Set());
   const [prefFeedbackByKey, setPrefFeedbackByKey] = useState({});
@@ -319,6 +337,37 @@ export default function Settings() {
     }, 0);
   };
 
+  // Server-side validation failures (HTTP 422) arrive as
+  // response.data.message.errors = [{ path, msg, … }]. Map known paths onto
+  // the current form's fields using the existing localized validation copy;
+  // anything unmapped keeps the toast/notice fallback. Path-based only —
+  // never match the English message text.
+  const serverValidationErrors = (err, allowedPaths) => {
+    if (err?.response?.status !== 422) return null;
+    const items = err?.response?.data?.message?.errors;
+    if (!Array.isArray(items)) return null;
+    const copyByPath = {
+      password: t(
+        "provider.settings.passwordCurrentRequired",
+        "Enter your current password.",
+      ),
+      newPassword: t(
+        "provider.settings.passwordRequirements",
+        "Use at least 8 characters with uppercase and lowercase letters, a number and a special character.",
+      ),
+      confirm: t("provider.settings.passwordMismatch"),
+      code: t("auth.passwordSetup.codeRequired"),
+      totpCode: t("auth.passwordSetup.totpRequired"),
+    };
+    const mapped = {};
+    for (const item of items) {
+      const path = item?.path;
+      if (!allowedPaths.includes(path) || !copyByPath[path]) continue;
+      if (!mapped[path]) mapped[path] = copyByPath[path];
+    }
+    return Object.keys(mapped).length > 0 ? mapped : null;
+  };
+
   const validatePasswordForm = () => {
     const errors = {};
     if (!passwordForm.password) {
@@ -360,6 +409,7 @@ export default function Settings() {
       return;
     }
     setSaving(true);
+    setSetupNotice(null);
     try {
       await changePassword({
         password: passwordForm.password,
@@ -369,18 +419,224 @@ export default function Settings() {
       setPasswordErrors({});
       showSnack(t("provider.settings.passwordUpdated"));
     } catch (err) {
-      const message = errorText(err, t);
-      const field = /old|current/i.test(message)
-        ? "password"
-        : /new password/i.test(message)
-          ? "newPassword"
-          : "confirm";
-      setPasswordErrors({ [field]: message });
-      focusPasswordField(field);
+      // Map stable error codes instead of matching English server text. A
+      // wrong current password belongs beneath the current field — never
+      // the confirm field and never a session-level notice.
+      const code = err?.response?.data?.code;
+      if (code === "INVALID_CURRENT_PASSWORD") {
+        setPasswordErrors({
+          password: t("provider.settings.currentPasswordWrong"),
+        });
+        focusPasswordField("password");
+      } else if (code === "PASSWORD_SETUP_REQUIRED") {
+        setProfile?.((current) =>
+          current ? { ...current, hasPassword: false } : current,
+        );
+      } else {
+        const validationErrors = serverValidationErrors(err, [
+          "password",
+          "newPassword",
+          "confirm",
+        ]);
+        if (validationErrors) {
+          setPasswordErrors(validationErrors);
+          focusPasswordField(
+            ["password", "newPassword", "confirm"].find(
+              (key) => validationErrors[key],
+            ),
+          );
+        } else {
+          showSnack(errorText(err, t), "error");
+        }
+      }
     } finally {
       setSaving(false);
     }
   };
+
+  // Only an explicit hasPassword === false switches this card to the
+  // first-time setup form; undefined/true keeps the change form.
+  const passwordSetupMode = profile?.hasPassword === false;
+
+  const sendSetupCode = async () => {
+    if (setupCodeState.sending || !profile?.email) return;
+    setSetupCodeState((current) => ({ ...current, sending: true }));
+    setSetupNotice(null);
+    try {
+      const result = await requestPasswordSetupCode({ locale: language });
+      setSetupCodeState({
+        sending: false,
+        sent: true,
+        requiresTotp: Boolean(result?.requiresTotp),
+      });
+      setSetupNotice({
+        tone: "success",
+        message: t("auth.passwordSetup.codeSent", { email: profile.email }),
+      });
+    } catch (err) {
+      setSetupCodeState((current) => ({ ...current, sending: false }));
+      setSetupNotice({ tone: "error", message: errorText(err, t) });
+    }
+  };
+
+  const validateSetupForm = () => {
+    const errors = {};
+    if (!setupForm.code.trim()) {
+      errors.code = t("auth.passwordSetup.codeRequired");
+    }
+    if (!setupForm.newPassword) {
+      errors.newPassword = t(
+        "provider.settings.passwordNewRequired",
+        "Enter a new password.",
+      );
+    } else if (
+      setupForm.newPassword.length < 8 ||
+      !/[A-Z]/.test(setupForm.newPassword) ||
+      !/[a-z]/.test(setupForm.newPassword) ||
+      !/[0-9]/.test(setupForm.newPassword) ||
+      !/[^a-zA-Z0-9]/.test(setupForm.newPassword)
+    ) {
+      errors.newPassword = t(
+        "provider.settings.passwordRequirements",
+        "Use at least 8 characters with uppercase and lowercase letters, a number and a special character.",
+      );
+    }
+    if (setupForm.newPassword !== setupForm.confirm) {
+      errors.confirm = t("provider.settings.passwordMismatch");
+    }
+    if (setupCodeState.requiresTotp && !setupForm.totpCode.trim()) {
+      errors.totpCode = t("auth.passwordSetup.totpRequired");
+    }
+    return errors;
+  };
+
+  const submitPasswordSetup = async () => {
+    const errors = validateSetupForm();
+    setSetupErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      focusPasswordField(
+        ["code", "newPassword", "confirm", "totpCode"].find(
+          (key) => errors[key],
+        ),
+      );
+      return;
+    }
+    setSetupSaving(true);
+    setSetupNotice(null);
+    try {
+      await setupPassword({
+        code: setupForm.code.trim(),
+        newPassword: setupForm.newPassword,
+        ...(setupCodeState.requiresTotp
+          ? { totpCode: setupForm.totpCode.trim() }
+          : {}),
+      });
+      setSetupForm({ code: "", newPassword: "", confirm: "", totpCode: "" });
+      setSetupErrors({});
+      setSetupCodeState({ sending: false, sent: false, requiresTotp: false });
+      setProfile?.((current) =>
+        current ? { ...current, hasPassword: true } : current,
+      );
+      setSetupNotice({
+        tone: "success",
+        message: t("auth.passwordSetup.success"),
+      });
+    } catch (err) {
+      const code = err?.response?.data?.code;
+      if (code === "INVALID_PASSWORD_SETUP_CODE") {
+        setSetupErrors({ code: t("auth.passwordSetup.codeInvalid") });
+        focusPasswordField("code");
+      } else if (code === "EXPIRED_PASSWORD_SETUP_CODE") {
+        setSetupErrors({ code: t("auth.passwordSetup.codeExpired") });
+        focusPasswordField("code");
+      } else if (code === "TOTP_CODE_REQUIRED") {
+        setSetupCodeState((current) => ({ ...current, requiresTotp: true }));
+        setSetupErrors({ totpCode: t("auth.passwordSetup.totpRequired") });
+        focusPasswordField("totpCode");
+      } else if (code === "INVALID_TOTP_CODE") {
+        setSetupErrors({ totpCode: t("auth.passwordSetup.totpInvalid") });
+        focusPasswordField("totpCode");
+      } else if (code === "PASSWORD_ALREADY_SET") {
+        setProfile?.((current) =>
+          current ? { ...current, hasPassword: true } : current,
+        );
+        showSnack(t("auth.passwordSetup.alreadySet"), "error");
+      } else {
+        const validationErrors = serverValidationErrors(err, [
+          "code",
+          "newPassword",
+          "confirm",
+          "totpCode",
+        ]);
+        if (validationErrors) {
+          setSetupErrors(validationErrors);
+          focusPasswordField(
+            ["code", "newPassword", "confirm", "totpCode"].find(
+              (key) => validationErrors[key],
+            ),
+          );
+        } else {
+          setSetupNotice({ tone: "error", message: errorText(err, t) });
+        }
+      }
+    } finally {
+      setSetupSaving(false);
+    }
+  };
+
+  const clearSetupError = (key) => {
+    setSetupErrors((current) => {
+      if (!current[key]) return current;
+      const updated = { ...current };
+      delete updated[key];
+      return updated;
+    });
+  };
+
+  const renderSetupPasswordRow = ({ name, label, autoComplete }) => (
+    <Field
+      key={name}
+      label={label}
+      error={setupErrors[name]}
+      required
+    >
+      <div style={{ position: "relative" }}>
+        <Input
+          name={name}
+          type={showPassword ? "text" : "password"}
+          autoComplete={autoComplete}
+          value={setupForm[name]}
+          onChange={(event) => {
+            setSetupForm({ ...setupForm, [name]: event.target.value });
+            clearSetupError(name);
+          }}
+          style={{ paddingRight: "44px" }}
+        />
+        <button
+          type="button"
+          onClick={() => setShowPassword(!showPassword)}
+          aria-label={t("provider.settings.togglePassword")}
+          style={{
+            position: "absolute",
+            insetInlineEnd: "2px",
+            top: "50%",
+            transform: "translateY(-50%)",
+            width: "44px",
+            height: "44px",
+            border: "none",
+            background: "transparent",
+            color: C.muted,
+            cursor: "pointer",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+        </button>
+      </div>
+    </Field>
+  );
 
   const mergedPreferences = mergeNotificationPreferences(
     settings?.notificationPreferences,
@@ -503,11 +759,21 @@ export default function Settings() {
 
               <Card>
                 <CardHeader
-                  title={t("provider.settings.changePassword")}
-                  subtitle={t(
-                    "provider.settings.passwordRequirements",
-                    "Use at least 8 characters with uppercase and lowercase letters, a number and a special character.",
-                  )}
+                  title={
+                    passwordSetupMode
+                      ? t("auth.passwordSetup.title")
+                      : t("provider.settings.changePassword")
+                  }
+                  subtitle={
+                    passwordSetupMode
+                      ? t("auth.passwordSetup.intro", {
+                          email: profile?.email || "",
+                        })
+                      : t(
+                          "provider.settings.passwordRequirements",
+                          "Use at least 8 characters with uppercase and lowercase letters, a number and a special character.",
+                        )
+                  }
                 />
                 <div
                   style={{
@@ -517,84 +783,198 @@ export default function Settings() {
                     maxWidth: "460px",
                   }}
                 >
-                  {[
-                    {
-                      key: "password",
-                      labelKey: "provider.settings.currentPassword",
-                    },
-                    {
-                      key: "newPassword",
-                      labelKey: "auth.forgot.newPasswordLabel",
-                    },
-                    {
-                      key: "confirm",
-                      labelKey: "provider.settings.confirmNew",
-                    },
-                  ].map((row) => (
-                    <Field
-                      key={row.key}
-                      label={t(row.labelKey)}
-                      error={passwordErrors[row.key]}
-                      required
-                    >
-                      <div style={{ position: "relative" }}>
-                        <Input
-                          name={row.key}
-                          type={showPassword ? "text" : "password"}
-                          value={passwordForm[row.key]}
-                          onChange={(event) => {
-                            const next = {
-                              ...passwordForm,
-                              [row.key]: event.target.value,
-                            };
-                            setPasswordForm(next);
-                            setPasswordErrors((current) => {
-                              if (!current[row.key]) return current;
-                              const updated = { ...current };
-                              delete updated[row.key];
-                              return updated;
-                            });
-                          }}
-                          style={{ paddingRight: "44px" }}
-                        />
-                        <button
-                          type="button"
-                          onClick={() => setShowPassword(!showPassword)}
-                          aria-label={t("provider.settings.togglePassword")}
-                          style={{
-                            position: "absolute",
-                            insetInlineEnd: "2px",
-                            top: "50%",
-                            transform: "translateY(-50%)",
-                            width: "44px",
-                            height: "44px",
-                            border: "none",
-                            background: "transparent",
-                            color: C.muted,
-                            cursor: "pointer",
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                          }}
-                        >
-                          {showPassword ? (
-                            <EyeOff size={16} />
-                          ) : (
-                            <Eye size={16} />
-                          )}
-                        </button>
+                  {setupNotice ? (
+                    setupNotice.tone === "error" ? (
+                      <ErrorBox>{setupNotice.message}</ErrorBox>
+                    ) : (
+                      <div
+                        role="status"
+                        style={{
+                          display: "flex",
+                          gap: "9px",
+                          alignItems: "center",
+                          background: "rgb(var(--c-emerald-50))",
+                          border: "1px solid rgb(var(--c-emerald-200))",
+                          borderRadius: "8px",
+                          padding: "10px 12px",
+                          fontSize: "12px",
+                          color: C.green,
+                        }}
+                      >
+                        <ShieldCheck size={15} aria-hidden="true" />
+                        <span>{setupNotice.message}</span>
                       </div>
-                    </Field>
-                  ))}
-                  <div>
-                    <Button
-                      icon={Lock}
-                      loading={saving}
-                      onClick={updatePassword}
-                    >
-                      {t("provider.settings.updatePassword")}
-                    </Button>
-                  </div>
+                    )
+                  ) : null}
+
+                  {passwordSetupMode ? (
+                    <>
+                      <div>
+                        <Button
+                          variant="secondary"
+                          loading={setupCodeState.sending}
+                          onClick={sendSetupCode}
+                          disabled={!profile?.email}
+                        >
+                          {setupCodeState.sent
+                            ? t("auth.passwordSetup.resendCode")
+                            : t("auth.passwordSetup.sendCode")}
+                        </Button>
+                      </div>
+                      <div
+                        style={{
+                          fontSize: "12px",
+                          color: C.muted,
+                          lineHeight: 1.55,
+                        }}
+                      >
+                        {t("auth.passwordSetup.codeHint")}
+                      </div>
+                      <Field
+                        label={t("auth.passwordSetup.codeLabel")}
+                        error={setupErrors.code}
+                        required
+                      >
+                        <Input
+                          name="code"
+                          inputMode="numeric"
+                          autoComplete="one-time-code"
+                          value={setupForm.code}
+                          onChange={(event) => {
+                            setSetupForm({
+                              ...setupForm,
+                              code: event.target.value,
+                            });
+                            clearSetupError("code");
+                          }}
+                        />
+                      </Field>
+                      {renderSetupPasswordRow({
+                        name: "newPassword",
+                        label: t("auth.forgot.newPasswordLabel"),
+                        autoComplete: "new-password",
+                      })}
+                      {renderSetupPasswordRow({
+                        name: "confirm",
+                        label: t("provider.settings.confirmNew"),
+                        autoComplete: "new-password",
+                      })}
+                      {setupCodeState.requiresTotp ? (
+                        <Field
+                          label={t("auth.passwordSetup.totpLabel")}
+                          hint={t("auth.passwordSetup.totpHint")}
+                          error={setupErrors.totpCode}
+                          required
+                        >
+                          <Input
+                            name="totpCode"
+                            inputMode="numeric"
+                            autoComplete="one-time-code"
+                            value={setupForm.totpCode}
+                            onChange={(event) => {
+                              setSetupForm({
+                                ...setupForm,
+                                totpCode: event.target.value,
+                              });
+                              clearSetupError("totpCode");
+                            }}
+                          />
+                        </Field>
+                      ) : null}
+                      <div>
+                        <Button
+                          icon={Lock}
+                          loading={setupSaving}
+                          onClick={submitPasswordSetup}
+                        >
+                          {setupSaving
+                            ? t("auth.passwordSetup.saving")
+                            : t("auth.passwordSetup.submit")}
+                        </Button>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      {[
+                        {
+                          key: "password",
+                          labelKey: "provider.settings.currentPassword",
+                        },
+                        {
+                          key: "newPassword",
+                          labelKey: "auth.forgot.newPasswordLabel",
+                        },
+                        {
+                          key: "confirm",
+                          labelKey: "provider.settings.confirmNew",
+                        },
+                      ].map((row) => (
+                        <Field
+                          key={row.key}
+                          label={t(row.labelKey)}
+                          error={passwordErrors[row.key]}
+                          required
+                        >
+                          <div style={{ position: "relative" }}>
+                            <Input
+                              name={row.key}
+                              type={showPassword ? "text" : "password"}
+                              value={passwordForm[row.key]}
+                              onChange={(event) => {
+                                const next = {
+                                  ...passwordForm,
+                                  [row.key]: event.target.value,
+                                };
+                                setPasswordForm(next);
+                                setPasswordErrors((current) => {
+                                  if (!current[row.key]) return current;
+                                  const updated = { ...current };
+                                  delete updated[row.key];
+                                  return updated;
+                                });
+                              }}
+                              style={{ paddingRight: "44px" }}
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setShowPassword(!showPassword)}
+                              aria-label={t("provider.settings.togglePassword")}
+                              style={{
+                                position: "absolute",
+                                insetInlineEnd: "2px",
+                                top: "50%",
+                                transform: "translateY(-50%)",
+                                width: "44px",
+                                height: "44px",
+                                border: "none",
+                                background: "transparent",
+                                color: C.muted,
+                                cursor: "pointer",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                              }}
+                            >
+                              {showPassword ? (
+                                <EyeOff size={16} />
+                              ) : (
+                                <Eye size={16} />
+                              )}
+                            </button>
+                          </div>
+                        </Field>
+                      ))}
+                      <div>
+                        <Button
+                          icon={Lock}
+                          loading={saving}
+                          onClick={updatePassword}
+                        >
+                          {t("provider.settings.updatePassword")}
+                        </Button>
+                      </div>
+                    </>
+                  )}
                 </div>
               </Card>
 

@@ -366,6 +366,60 @@ export const changePasswordRateLimit = createRateLimitMiddleware({
       : null,
 });
 
+// First-time password setup for passwordless (Google-only) accounts. Both
+// routes are authenticated, so the per-user scope keys on the JWT user id and
+// every key is stored as a SHA-256 digest (see rateLimit.js).
+const setupAccount = (req) =>
+  req.auth?.id !== undefined && req.auth?.id !== null
+    ? `user:${req.auth.id}`
+    : null;
+
+export const passwordSetupCodeRateLimit = createRateLimitMiddleware({
+  action: "password_setup_code",
+  message: "Too many password setup code requests. Please try again later.",
+  enabled: authEnabled,
+  rules: [
+    rule(
+      "ip",
+      "AUTH_RL_PASSWORD_SETUP_CODE_IP_LIMIT",
+      10,
+      "AUTH_RL_PASSWORD_SETUP_CODE_IP_WINDOW_SECONDS",
+      900,
+    ),
+    rule(
+      "account",
+      "AUTH_RL_PASSWORD_SETUP_CODE_ACCOUNT_LIMIT",
+      5,
+      "AUTH_RL_PASSWORD_SETUP_CODE_ACCOUNT_WINDOW_SECONDS",
+      900,
+    ),
+  ],
+  resolveAccount: setupAccount,
+});
+
+export const passwordSetupSubmitRateLimit = createRateLimitMiddleware({
+  action: "password_setup_submit",
+  message: "Too many password setup attempts. Please try again later.",
+  enabled: authEnabled,
+  rules: [
+    rule(
+      "ip",
+      "AUTH_RL_PASSWORD_SETUP_SUBMIT_IP_LIMIT",
+      10,
+      "AUTH_RL_PASSWORD_SETUP_SUBMIT_IP_WINDOW_SECONDS",
+      900,
+    ),
+    rule(
+      "account",
+      "AUTH_RL_PASSWORD_SETUP_SUBMIT_ACCOUNT_LIMIT",
+      10,
+      "AUTH_RL_PASSWORD_SETUP_SUBMIT_ACCOUNT_WINDOW_SECONDS",
+      900,
+    ),
+  ],
+  resolveAccount: setupAccount,
+});
+
 export const signupRateLimit = createRateLimitMiddleware({
   action: "signup",
   message: "Too many signup attempts. Please try again later.",
@@ -395,6 +449,8 @@ const authRateLimit = {
   googleRetrieveRateLimit,
   verifyAccountLinkRateLimit,
   changePasswordRateLimit,
+  passwordSetupCodeRateLimit,
+  passwordSetupSubmitRateLimit,
   signupRateLimit,
 };
 

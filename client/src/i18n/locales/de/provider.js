@@ -996,6 +996,7 @@ const messages = {
   "provider.settings.passwordMismatch":
     "Die neuen Passwörter stimmen nicht überein.",
   "provider.settings.passwordUpdated": "Passwort aktualisiert.",
+  "provider.settings.currentPasswordWrong": "Dein aktuelles Passwort ist falsch.",
   "provider.settings.twoFactorHint":
     "Authenticator-App (TOTP). Aktiviere sie, um deine Einnahmen und Kundendaten zu schützen.",
   "provider.settings.enabled": "Aktiviert",
@@ -1671,7 +1672,10 @@ const messages = {
 
   "provider.docs.settings.s4Title": "Dein Passwort ändern.",
   "provider.docs.settings.s4Text":
-    "Gib unter Konto & Sicherheit dein aktuelles Passwort ein und wähle ein neues Passwort. Verwende mindestens 8 Zeichen mit Groß- und Kleinbuchstaben, einer Zahl und einem Sonderzeichen. Validierungsfehler erscheinen direkt am Feld, bleiben bis zur Korrektur sichtbar und der Fokus springt zum ersten ungültigen Feld.",
+    "Unter Konto & Sicherheit gibst du dein aktuelles Passwort ein und wählst ein neues. Verwende mindestens 8 Zeichen mit Groß- und Kleinbuchstaben, einer Zahl und einem Sonderzeichen. Ist das aktuelle Passwort falsch, erscheint der Fehler direkt unter diesem Feld; du kannst ihn korrigieren, ohne abgemeldet zu werden. Andere Validierungsfehler erscheinen ebenfalls direkt am Feld, und der Fokus springt zum ersten ungültigen Feld.",
+  "provider.docs.settings.s5Title": "Erstes Passwort nach der Google-Anmeldung einrichten.",
+  "provider.docs.settings.s5Text":
+    "Wenn dein Konto noch kein Passwort hat, zeigt Konto & Sicherheit Passwort einrichten statt Passwort ändern. Wähle Code senden und gib den 6-stelligen Code ein, den wir an deine Konto-E-Mail geschickt haben, sowie ein neues Passwort und dessen Bestätigung. Der Code ist 10 Minuten gültig und kann nur einmal verwendet werden; ein neuerer Code macht frühere Codes ungültig. Ist die Zwei-Faktor-Authentifizierung aktiviert, gib zusätzlich deinen Authenticator- oder Wiederherstellungscode ein. Nach der Einrichtung nutzt du für spätere Änderungen Passwort ändern.",
   "provider.docs.settings.note":
     "Nur das Inhaberkonto kann die Zwei-Faktor-Authentifizierung einrichten oder deaktivieren und Auszahlungsdaten ansehen oder ändern; Teammitglieder sehen schreibgeschützte Hinweise. Die Anmelde-E-Mail für die Anmeldung kann nicht in den Einstellungen geändert werden. Die Einstellungen haben vier Tabs: Konto & Sicherheit, Benachrichtigungen, Zahlung & Abrechnung und Sprache & Region.",
 

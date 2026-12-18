@@ -14,8 +14,8 @@
 
 ## Summary
 
-- Active standards: **43** (39 automated, 4 manual)
-- Captured lessons: **115** (0 awaiting triage)
+- Active standards: **44** (40 automated, 4 manual)
+- Captured lessons: **118** (0 awaiting triage)
 - Session notes: **123**
 
 ## Active standards
@@ -103,6 +103,14 @@
 - **Enforced by:** automated check `auth-hardening`
 - **Why:** The security audit added auth rate limiting and login hardening, and e2e/route tests guard the behavior.
 - **Evidence:** changelog:versioned-migrations-security-hardening-and-staging-ops 2026-12-16, changelog:security-audit-remediation 2026-12-16, commit:aac2ebc, adr:security/SECURITY_AUDIT_ACTION_PLAN.md 2026-12-16
+
+#### `password-setup-reauth` — Google-only password setup uses purpose-bound re-authentication and specific credential errors
+
+- **Statement:** GET /auth/profile exposes only a derived hasPassword boolean without loading the hash; Google-only accounts set a first password through authenticated, rate-limited email-code setup with a hashed single-use 10-minute passwordSetup token, latest-code invalidation, bounded regeneration on rare short-code hash collisions, an atomic five-submission cap, required TOTP where enrolled, a locked still-passwordless re-check and token revocation. Existing accounts still require their current password. INVALID_CURRENT_PASSWORD has a specific inline field error and is the only password-form 401 that bypasses session refresh; setup, expiry, validation and TOTP errors remain distinct and inline, with server/browser tests and the password-setup-reauth-contract eval guarding the flow.
+- **Severity:** error
+- **Enforced by:** automated check `password-setup-reauth-contract`
+- **Why:** Google signup can create passwordless accounts that the old current-password-only form could never serve, while generic 401 handling confused a wrong current password with session expiry and could log the user out. A separate purpose-bound flow avoids allowing a stolen session to establish a permanent credential and avoids reusing deletion tokens.
+- **Evidence:** changelog:google-account-password-setup 2026-12-18, adr:engineering/0012-google-account-password-setup.md 2026-12-18, adr:security/0006-password-setup-privacy-review.md 2026-12-18, test:server/tests/routes/authHardening.e2e.test.js 2026-12-18, test:client/e2e/password-setup.spec.js 2026-12-18
 
 #### `admin-two-factor-required` — Admins use TOTP two-factor with short-lived challenge tokens
 
@@ -264,7 +272,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `adr-local-untracked`
 - **Why:** The owner requested separate local ADR folders and explicitly said ADRs should not be on GitHub or tracked in Git.
-- **Evidence:** changelog:adrs-untracked-local-only 2026-12-16, changelog:local-adr-categories-and-routing 2026-12-16, commit:44097a6, commit:6085743, session:ses_d81e1da54ffe2eBdyTAx3V77lv 2026-12-16, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, adr:security/0002-account-deletion-privacy-review.md 2026-12-17, adr:security/0004-stripe-multi-currency-presentment-privacy-review.md 2026-12-18
+- **Evidence:** changelog:adrs-untracked-local-only 2026-12-16, changelog:local-adr-categories-and-routing 2026-12-16, commit:44097a6, commit:6085743, session:ses_d81e1da54ffe2eBdyTAx3V77lv 2026-12-16, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, adr:security/0002-account-deletion-privacy-review.md 2026-12-17, adr:security/0004-stripe-multi-currency-presentment-privacy-review.md 2026-12-18, adr:security/0006-password-setup-privacy-review.md 2026-12-18
 
 #### `dashboard-guides-stay-current` — Admin and provider guides are product surfaces that stay current
 
@@ -499,6 +507,11 @@
 - [linked] → `signup-journey-truthful-and-accessible` **adr-engineering-0008-google-signup-role-selection** — ADR: Engineering ADR — Google sign-up requires an explicit role
   - For an unknown email it returns no session, cookie or user row: only a 15-minute signed google_signup ticket plus the public Google profile.
   - The three signup endpoints accept a Google ticket instead of a password, create the explicitly chosen role, set googleId, isVerified: true and password: null, skip the verification email and return a real session.…
+- [linked] → `password-setup-reauth` **adr-engineering-0012-google-account-password-setup** — ADR: First-time password setup for Google-only accounts
+  - GET /api/auth/profile returns a derived boolean hasPassword. It distinguishes Google-only accounts from Google-linked accounts that already have a password. The response never contains password, googleId, a hash, or a…
+  - PUT /api/auth/changePassword remains current-password-only for accounts that already have a password.
+  - TOTP is required when the relevant provider or per-user 2FA setting is enabled. Recovery-code consumption and setup-code consumption occur in the same locked transaction. Deactivated accounts remain blocked by the…
+  - The error middleware preserves an AppError's optional stable code alongside the public message. Only INVALID_CURRENT_PASSWORD bypasses the Axios refresh/retry path. Other 401 responses, including genuine session…
 - [linked] → `adrs-local-and-categorized` **adr-security-0001-gdpr-compliance-gap-assessment** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
 - [linked] → `adrs-local-and-categorized` **adr-security-0002-account-deletion-privacy-review** — Security records stay local and untracked
@@ -506,6 +519,8 @@
 - [linked] → `signup-journey-truthful-and-accessible` **adr-security-0003-google-signup-ticket-privacy** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
 - [linked] → `adrs-local-and-categorized` **adr-security-0004-stripe-multi-currency-presentment-privacy-review** — Security records stay local and untracked
+  - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
+- [linked] → `adrs-local-and-categorized` **adr-security-0006-password-setup-privacy-review** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
 - [captured] **adr-security-security-audit-action-plan** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
@@ -583,6 +598,13 @@
   - One <h1> per page. The shell topbar title is a label, not a content <h1>; keep one content heading per route and make topbar label and H1 agree on the canonical page name (see D8).
   - Accessibility floor (PRODUCT.md §Accessibility): no horizontal page scroll at 320px; buttons, icon buttons, chips, tabs and standalone text actions ≥ 44px tall (or 44px hit area for inline links); visible focus-visible…
   - Type floor (this ADR — D3): body text ≥ 13px, metadata/helper/table headers ≥ 12px, badges/eyebrows ≥ 11px and bold enough for their contrast; never ship 9–10.5px informational text.
+
+### i18n
+
+- [linked] → `password-setup-reauth` **change-google-account-password-setup** — Accounts without a password can now set their first one
+  - Client and provider accounts that signed up without a password can verify their email and set a first password from their existing password settings. Incorrect current passwords now show a specific inline error instead…
+  - Client and provider password settings recognize accounts without a password and offer first-time setup with a 6-digit email code instead of asking for a current password.
+  - Setup codes expire after 10 minutes, work once, and newer codes invalidate older ones; enrolled two-factor authentication requires an authenticator or recovery code.
 
 ### services
 
@@ -1026,7 +1048,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 84
-- Local ADRs indexed: 31
-- Lessons: 115
+- Changelog entries indexed: 85
+- Local ADRs indexed: 33
+- Lessons: 118
 - Session notes: 123

@@ -70,6 +70,7 @@ export const TOKENS_CONSTANTS = {
   PASSWORD_RESET: "passwordReset",
   PASSWORD_CHANGE: "passwordChange",
   EMAIL_VERIFICATION: "emailVerification",
+  PASSWORD_SETUP: "passwordSetup",
 };
 export const AUDIT_LOGS_CONSTANTS = {
   ORDER_CREATE: "order.create",

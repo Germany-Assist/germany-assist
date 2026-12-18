@@ -4,6 +4,8 @@ import {
   loginValidators,
   passwordResetConfirmValidators,
   passwordResetValidators,
+  passwordSetupCodeValidators,
+  passwordSetupValidators,
   updatePasswordValidators,
 } from "./auth.validators.js";
 import { validateExpress } from "../../middlewares/expressValidator.js";
@@ -16,6 +18,8 @@ import {
   loginRateLimit,
   passwordResetConfirmRateLimit,
   passwordResetRateLimit,
+  passwordSetupCodeRateLimit,
+  passwordSetupSubmitRateLimit,
   refreshTokenRateLimit,
   resendVerificationRateLimit,
   twoFactorRateLimit,
@@ -118,6 +122,27 @@ authRouter.put(
   updatePasswordValidators,
   validateExpress,
   authController.updatePassword,
+);
+
+// First-time password setup for passwordless (Google-only) accounts. Both
+// routes sit behind the standard JWT guard, so deactivated accounts stay
+// blocked by the existing mutation guard.
+authRouter.post(
+  "/password-setup/code",
+  jwtUtils.authenticateJwt,
+  passwordSetupCodeRateLimit,
+  passwordSetupCodeValidators,
+  validateExpress,
+  authController.requestPasswordSetupCode,
+);
+
+authRouter.put(
+  "/password-setup",
+  jwtUtils.authenticateJwt,
+  passwordSetupSubmitRateLimit,
+  passwordSetupValidators,
+  validateExpress,
+  authController.setupPassword,
 );
 
 authRouter.post(
