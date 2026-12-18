@@ -5,6 +5,7 @@
       "id": "provider-photo-upload-never-stores-broken-links",
       "date": "2026-12-18",
       "type": "fix",
+      "commit": "d18718a",
       "title": "Provider photo uploads can no longer save a broken image link",
       "summary": "Follow-up to the stable photo links release. The provider profile write path kept a fallback that saved a signed storage link with its signature removed — an address the private bucket refuses forever — whenever the stable address could not be computed. That fallback is removed, and the automated eval contract now rejects any signature-stripped stored URL so new uploads always keep a working photo.",
       "highlights": [
