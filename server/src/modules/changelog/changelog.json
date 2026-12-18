@@ -5,6 +5,7 @@
       "id": "employer-portal-privacy-access-hardening",
       "date": "2026-12-18",
       "type": "fix",
+      "commit": "d90cc77",
       "title": "Employer portal privacy and access hardening",
       "summary": "Follow-up to the invite-only employer portal: employer–candidate chat threads no longer expose either party's email or phone number, revoked team members lose access immediately on every route including chat, and contact-request threads are visible to the whole hiring team without creating duplicates.",
       "highlights": [
