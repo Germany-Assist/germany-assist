@@ -5,6 +5,7 @@
       "id": "seeded-affiliate-employer-demo-accounts",
       "date": "2026-12-18",
       "type": "maintenance",
+      "commit": "4956b44",
       "title": "Demo accounts for the affiliate and employer portals are now part of the seed data",
       "summary": "The deterministic dev-account seed now creates test accounts for the invite-only affiliate and employer actors, with referral attribution, commissions, job posts, opted-in candidates and introductions — so every portal state can be tested on staging without walking the invite flows first. Production signup stays invite-only and the seed still refuses to run in production.",
       "highlights": [
