@@ -5,6 +5,7 @@
       "id": "affiliate-visibility-and-sharing",
       "date": "2026-12-18",
       "type": "feature",
+      "commit": "ac95e1e",
       "title": "Affiliates can now track referrals, get signup alerts, and share rich link previews",
       "summary": "The affiliate portal gains a Referrals page showing every signup through the affiliate's link with order activity and commission generated (always anonymous — no client names or emails). Affiliates also receive an email and in-app notification each time someone signs up through their link, see a completed-orders count on the overview, and their referral links now render a professional Germany Assist preview image when shared on social media.",
       "highlights": [
@@ -72,24 +73,12 @@
       ],
       "sourceLinks": [
         {
-          "label": "Admin hiring services",
-          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/employer/adminHiring.services.js"
-        },
-        {
           "label": "Admin hiring routes",
           "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/employer/employer.routes.js"
         },
         {
-          "label": "Hiring overview page",
-          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/admin/AdminHiringOverview.jsx"
-        },
-        {
           "label": "Invite centre",
           "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/admin/AdminEmployerInvites.jsx"
-        },
-        {
-          "label": "Migration 0023",
-          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/database/migrations/versions/0023_admin_hiring_marketplace.js"
         }
       ]
     },
