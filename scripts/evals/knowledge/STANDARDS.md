@@ -15,7 +15,7 @@
 ## Summary
 
 - Active standards: **49** (44 automated, 5 manual)
-- Captured lessons: **152** (0 awaiting triage)
+- Captured lessons: **153** (0 awaiting triage)
 - Session notes: **126**
 
 ## Active standards
@@ -1227,7 +1227,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 103
+- Changelog entries indexed: 104
 - Local ADRs indexed: 49
-- Lessons: 152
+- Lessons: 153
 - Session notes: 126
