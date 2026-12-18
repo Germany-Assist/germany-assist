@@ -5,6 +5,7 @@
       "id": "affiliate-signup-validation-type-request-erasure",
       "date": "2026-12-18",
       "type": "fix",
+      "commit": "3081f5b",
       "title": "Affiliate signup validates input server-side and deleted providers' type requests are erased",
       "summary": "Direct API calls to affiliate signup now get a clear 422 for weak passwords, malformed emails or invite codes instead of weak accounts or server errors; a concurrent double-submit of a provider type request now returns a stable 409 code; deleting a provider account also erases the legal details stored on its type change requests; and database retries no longer mask constraint violations as generic server errors.",
       "highlights": [
@@ -57,6 +58,7 @@
       "id": "city-select-location-pickers",
       "date": "2026-12-18",
       "type": "improvement",
+      "commit": "3081f5b",
       "title": "City and country pickers speed up location entry on onboarding and provider profiles",
       "summary": "Onboarding and the provider profile editor now offer an autocomplete city picker with curated suggestions (free text still allowed) and an improved country dropdown that can emit the country name and portal its menu so it is not clipped inside scrollable modals.",
       "highlights": [
