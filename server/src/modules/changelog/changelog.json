@@ -5,6 +5,7 @@
       "id": "login-email-case-normalization",
       "date": "2026-12-18",
       "type": "fix",
+      "commit": "c7d88a4",
       "title": "Sign-in now accepts email addresses in any letter case",
       "summary": "Sign-in previously treated email addresses as case-sensitive, so a capitalized first letter could produce an invalid-credentials error even with the correct password. Login now normalizes the email before checking it, and the sign-in field no longer auto-capitalizes on mobile keyboards.",
       "highlights": [
