@@ -1104,6 +1104,11 @@
           "kind": "changelog",
           "ref": "events-host-power-tools",
           "date": "2026-12-18"
+        },
+        {
+          "kind": "changelog",
+          "ref": "trust-safety-docs-email-alert-wording",
+          "date": "2026-12-18"
         }
       ],
       "since": "2026-12-16"

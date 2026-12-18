@@ -1011,7 +1011,7 @@ const messages = {
     "The risk dashboard aggregates active signals into provider and user risk scores, recomputed every 6 hours. Open a provider risk profile for its cancellation rate versus the platform average, review velocity, chat-to-cancellation correlation and linked accounts.",
   "admin.docs.safety.s4Title": "Tune alert rules.",
   "admin.docs.safety.s4Text":
-    "Alert rules set the thresholds detection uses — cancellation rate, post-chat window, review burst, signup velocity and chargebacks. Changes apply to the next scheduled run, and critical signals can also notify admins by email.",
+    "Alert rules set the thresholds detection uses — cancellation rate, post-chat window, review burst, signup velocity and chargebacks. Changes apply to the next scheduled run, and high or critical signals can also notify admins by email when the rule includes the email channel.",
   "admin.docs.safety.note":
     "Raw signals are purged after 90 days; confirmed and escalated cases are kept as the enforcement record. Enforcement actions stay in provider management.",
 

@@ -2312,6 +2312,28 @@
       ]
     },
     {
+      "id": "change-trust-safety-docs-email-alert-wording",
+      "kind": "change",
+      "category": "i18n",
+      "statement": "Trust & Safety guide now describes email alerts accurately",
+      "details": [
+        "The Trust & Safety section of the admin documentation said email alerts fire only for critical signals. Detection actually emails admins for high or critical severity signals whenever the alert rule includes the email…",
+        "The admin documentation now states that high or critical signals can notify admins by email when the alert rule includes the email channel.",
+        "Copy updated in all three admin languages: English, German and Arabic. No detection behaviour changed."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "product-claims-match-backend",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "trust-safety-docs-email-alert-wording",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
       "id": "change-trust-safety-migration-seed-fix",
       "kind": "change",
       "category": "deployment",
@@ -3309,6 +3331,29 @@
         {
           "kind": "local-adr",
           "ref": "engineering/0015-event-recording-lifecycle.md",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
+      "id": "adr-engineering-0016-email-verification-signup-gate",
+      "kind": "adr",
+      "category": "security",
+      "statement": "ADR: Engineering ADR — Email verification must gate signup sessions and login",
+      "details": [
+        "loginUser: after the credential check, reject !user.isVerified with a coded 403 (e.g. EMAIL_NOT_VERIFIED) so the client can offer a resend-verification action. Revealing verification status is safe here: the caller…",
+        "refreshUserToken (and loginWith2fa for completeness): reject unverified users, killing the signup-minted refresh token.",
+        "Add a central requireVerifiedUser guard to the authenticateJwt middleware chain so no route can accidentally stay open; keep an explicit allowlist only for endpoints an unverified user legitimately needs (profile read…",
+        "Data hygiene. Add a cleanup policy for stale unverified accounts (e.g. hard-delete accounts unverified for 30+ days, since they hold a password hash and personal data for an email never proven to belong to the…"
+      ],
+      "status": "dismissed",
+      "gated": true,
+      "standard": null,
+      "reason": "Provisional dismissal: ADR-0016 is status Proposed and owned by a concurrent session (watcher: pending); it describes planned signup-gate behavior (verified-session enforcement, stale-unverified cleanup) that does not exist in tracked files yet, so no existing standard covers it. Re-triage when the owning session implements the change.",
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "engineering/0016-email-verification-signup-gate.md",
           "date": "2026-12-18"
         }
       ]

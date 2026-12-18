@@ -2,6 +2,43 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "trust-safety-docs-email-alert-wording",
+      "date": "2026-12-18",
+      "type": "fix",
+      "title": "Trust & Safety guide now describes email alerts accurately",
+      "summary": "The Trust & Safety section of the admin documentation said email alerts fire only for critical signals. Detection actually emails admins for high or critical severity signals whenever the alert rule includes the email channel, and the guide now says exactly that in English, German and Arabic.",
+      "highlights": [
+        "The admin documentation now states that high or critical signals can notify admins by email when the alert rule includes the email channel.",
+        "Copy updated in all three admin languages: English, German and Arabic. No detection behaviour changed."
+      ],
+      "where": [
+        { "label": "Admin documentation", "to": "/dashboard/documentation" },
+        { "label": "Trust & Safety", "to": "/dashboard/admin/trust-safety" }
+      ],
+      "actors": ["admin", "super_admin"],
+      "authors": [
+        { "name": "Germany Assist team", "url": "https://github.com/Germany-Assist" }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Admin docs section",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/documentation/adminDocs.js"
+        },
+        {
+          "label": "English admin copy",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/i18n/locales/en/admin.js"
+        },
+        {
+          "label": "German admin copy",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/i18n/locales/de/admin.js"
+        },
+        {
+          "label": "Arabic admin copy",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/i18n/locales/ar/admin.js"
+        }
+      ]
+    },
+    {
       "id": "error-page-home-link-full-reload",
       "date": "2026-12-18",
       "type": "fix",

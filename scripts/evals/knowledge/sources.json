@@ -730,6 +730,12 @@
       "type": "fix",
       "hash": "eac51d36eaaf39bc",
       "baseline": false
+    },
+    "trust-safety-docs-email-alert-wording": {
+      "date": "2026-12-18",
+      "type": "fix",
+      "hash": "415c8dc2c7b6e3e3",
+      "baseline": false
     }
   },
   "adrs": {
@@ -1000,7 +1006,7 @@
       "baseline": false
     },
     "docs/adr/security/0006-affiliate-program-privacy-review.md": {
-      "sha": "1d72a905be76a703",
+      "sha": "547ff2d5bf563bfc",
       "title": "Local security record",
       "date": "2026-12-18",
       "category": "security",
@@ -1049,14 +1055,14 @@
       "baseline": false
     },
     "docs/adr/engineering/0013-trust-safety-suspicious-activity-detection.md": {
-      "sha": "9a98f0b2259b9127",
+      "sha": "8c8beab28a6d0bd7",
       "title": "ADR-0013 (Engineering): Trust & Safety — Suspicious Activity Detection and Admin Visibility Panel",
       "date": "2026-12-18",
       "category": "events",
       "baseline": false
     },
     "docs/adr/design/0018-affiliate-visibility-and-sharing.md": {
-      "sha": "ec865ef381bf30dc",
+      "sha": "82807ce50cae5fdf",
       "title": "0018 — Affiliate Visibility & Social Sharing: Referral Analytics, Signup Notifications, OG Images (UX/UI +…",
       "date": "2026-12-18",
       "category": "notifications",
@@ -1091,8 +1097,15 @@
       "baseline": false
     },
     "docs/adr/security/0010-trust-safety-privacy-review.md": {
-      "sha": "149e455da8286cc5",
+      "sha": "15e3dcb7ccb0a911",
       "title": "Local security record",
+      "date": "2026-12-18",
+      "category": "security",
+      "baseline": false
+    },
+    "docs/adr/engineering/0016-email-verification-signup-gate.md": {
+      "sha": "d09f89c2a24c26c5",
+      "title": "Engineering ADR — Email verification must gate signup sessions and login",
       "date": "2026-12-18",
       "category": "security",
       "baseline": false

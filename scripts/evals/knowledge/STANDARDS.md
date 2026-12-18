@@ -15,7 +15,7 @@
 ## Summary
 
 - Active standards: **51** (46 automated, 5 manual)
-- Captured lessons: **161** (0 awaiting triage)
+- Captured lessons: **163** (0 awaiting triage)
 - Session notes: **126**
 
 ## Active standards
@@ -226,7 +226,7 @@
 - **Severity:** error
 - **Enforced by:** manual review — Compare new copy against backend behavior and PRODUCT.md; reject any claim the code does not enforce and remove actions the role cannot perform.
 - **Why:** Truthfulness is binding across PRODUCT.md, the design ADRs and repeated owner corrections; automated checks only cover the guest/provider copy surfaces, so reviewers must apply this broader rule to every change.
-- **Evidence:** changelog:guest-homepage-hardening 2026-12-16, adr:design/design-adr-guest-homepage.md 2026-12-16, changelog:support-reports-all-actors-ticket-loop 2026-12-17, adr:design/0005-report-problem-support-ux-review.md 2026-12-17, changelog:events-host-power-tools 2026-12-18
+- **Evidence:** changelog:guest-homepage-hardening 2026-12-16, adr:design/design-adr-guest-homepage.md 2026-12-16, changelog:support-reports-all-actors-ticket-loop 2026-12-17, adr:design/0005-report-problem-support-ux-review.md 2026-12-17, changelog:events-host-power-tools 2026-12-18, changelog:trust-safety-docs-email-alert-wording 2026-12-18
 
 #### `service-profile-guards` — The public service profile stays role-honest, truthful and accessible with browser guards
 
@@ -589,6 +589,11 @@
 - [linked] → `signup-journey-truthful-and-accessible` **adr-engineering-0008-google-signup-role-selection** — ADR: Engineering ADR — Google sign-up requires an explicit role
   - For an unknown email it returns no session, cookie or user row: only a 15-minute signed google_signup ticket plus the public Google profile.
   - The three signup endpoints accept a Google ticket instead of a password, create the explicitly chosen role, set googleId, isVerified: true and password: null, skip the verification email and return a real session.…
+- [dismissed] **adr-engineering-0016-email-verification-signup-gate** — ADR: Engineering ADR — Email verification must gate signup sessions and login — Provisional dismissal: ADR-0016 is status Proposed and owned by a concurrent session (watcher: pending); it describes planned signup-gate behavior (verified-session enforcement, stale-unverified cleanup) that does not exist in tracked files yet, so no existing standard covers it. Re-triage when the owning session implements the change.
+  - loginUser: after the credential check, reject !user.isVerified with a coded 403 (e.g. EMAIL_NOT_VERIFIED) so the client can offer a resend-verification action. Revealing verification status is safe here: the caller…
+  - refreshUserToken (and loginWith2fa for completeness): reject unverified users, killing the signup-minted refresh token.
+  - Add a central requireVerifiedUser guard to the authenticateJwt middleware chain so no route can accidentally stay open; keep an explicit allowlist only for endpoints an unverified user legitimately needs (profile read…
+  - Data hygiene. Add a cleanup policy for stale unverified accounts (e.g. hard-delete accounts unverified for 30+ days, since they hold a password hash and personal data for an email never proven to belong to the…
 - [linked] → `privacy-by-design-gate` **adr-security-0001-gdpr-compliance-gap-assessment** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
 - [linked] → `adrs-local-and-categorized` **adr-security-0002-account-deletion-privacy-review** — Security records stay local and untracked
@@ -708,6 +713,10 @@
   - When the app hits an unexpected error, visitors now see a calm full-page message that says the team is working on it, with a single link back home. The old error popup showed raw technical details and a refresh button…
   - The error screen is now a quiet full page in the site's normal style instead of a red popup over a blurred backdrop.
   - Raw error messages and technical details are no longer shown to visitors.
+- [linked] → `product-claims-match-backend` **change-trust-safety-docs-email-alert-wording** — Trust & Safety guide now describes email alerts accurately
+  - The Trust & Safety section of the admin documentation said email alerts fire only for critical signals. Detection actually emails admins for high or critical severity signals whenever the alert rule includes the email…
+  - The admin documentation now states that high or critical signals can notify admins by email when the alert rule includes the email channel.
+  - Copy updated in all three admin languages: English, German and Arabic. No detection behaviour changed.
 
 ### services
 
@@ -1275,7 +1284,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 109
-- Local ADRs indexed: 52
-- Lessons: 161
+- Changelog entries indexed: 110
+- Local ADRs indexed: 53
+- Lessons: 163
 - Session notes: 126

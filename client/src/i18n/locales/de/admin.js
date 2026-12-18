@@ -1036,7 +1036,7 @@ const messages = {
     "Das Risiko-Dashboard fasst aktive Signale zu Risiko-Werten für Anbieter und Nutzer zusammen, alle 6 Stunden neu berechnet. Öffne ein Anbieter-Risikoprofil für Stornierungsrate im Plattformvergleich, Bewertungsgeschwindigkeit, Chat-Stornierungs-Korrelation und verknüpfte Konten.",
   "admin.docs.safety.s4Title": "Alarmregeln anpassen.",
   "admin.docs.safety.s4Text":
-    "Alarmregeln legen die Schwellenwerte der Erkennung fest — Stornierungsrate, Chat-Fenster, Bewertungsschub, Anmelde-Geschwindigkeit und Chargebacks. Änderungen gelten für den nächsten geplanten Lauf; kritische Signale können Admins auch per E-Mail benachrichtigen.",
+    "Alarmregeln legen die Schwellenwerte der Erkennung fest — Stornierungsrate, Chat-Fenster, Bewertungsschub, Anmelde-Geschwindigkeit und Chargebacks. Änderungen gelten für den nächsten geplanten Lauf; Signale mit hoher oder kritischer Schwere können Admins auch per E-Mail benachrichtigen, wenn die Regel den E-Mail-Kanal enthält.",
   "admin.docs.safety.note":
     "Rohsignale werden nach 90 Tagen gelöscht; bestätigte und eskalierte Fälle bleiben als Maßnahmen-Nachweis erhalten. Maßnahmen bleiben in der Anbieter-Verwaltung.",
 
