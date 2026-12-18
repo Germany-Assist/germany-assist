@@ -5,6 +5,7 @@
       "id": "employer-portal-invite-only-hiring",
       "date": "2026-12-18",
       "type": "feature",
+      "commit": "de2d4b7",
       "title": "Invite-only employer portal for posting jobs and finding candidates",
       "summary": "Admins can now invite employers, who get a dedicated portal to post jobs, search clients who opted in as open to work, and manage every introduction in one place. Clients control their visibility with an open-to-work toggle, and all contact stays on-platform with contact details masked.",
       "highlights": [
