@@ -652,6 +652,18 @@
       "type": "maintenance",
       "hash": "61cb43e0d93bf059",
       "baseline": false
+    },
+    "admin-hiring-marketplace-oversight": {
+      "date": "2026-12-18",
+      "type": "feature",
+      "hash": "7e2eea4b63330a9f",
+      "baseline": false
+    },
+    "affiliate-visibility-and-sharing": {
+      "date": "2026-12-18",
+      "type": "feature",
+      "hash": "1d316a7851067afb",
+      "baseline": false
     }
   },
   "adrs": {
@@ -929,7 +941,7 @@
       "baseline": false
     },
     "docs/adr/security/0007-employer-portal-privacy-review.md": {
-      "sha": "598a51eb45e3fb1e",
+      "sha": "493c4a746ae7fea6",
       "title": "Local security record",
       "date": "2026-12-18",
       "category": "security",
@@ -954,6 +966,34 @@
       "title": "Local security record",
       "date": null,
       "category": "security",
+      "baseline": false
+    },
+    "docs/adr/design/0016-admin-experience-overhaul.md": {
+      "sha": "ac6961ed2c6ac379",
+      "title": "0016 — Admin Experience Overhaul: Autonomy, Automation & Communication",
+      "date": "2026-12-19",
+      "category": "product",
+      "baseline": false
+    },
+    "docs/adr/design/0017-admin-hiring-marketplace-completion.md": {
+      "sha": "0f5fd147eefd4c4b",
+      "title": "0017 — Admin Hiring Marketplace Completion: Jobs, Invites, Candidate Oversight & Benefit Capture (UX/UI +…",
+      "date": "2026-12-18",
+      "category": "product",
+      "baseline": false
+    },
+    "docs/adr/engineering/0013-trust-safety-suspicious-activity-detection.md": {
+      "sha": "b37771b2d9000d74",
+      "title": "ADR-0013 (Engineering): Trust & Safety — Suspicious Activity Detection and Admin Visibility Panel",
+      "date": "2026-12-18",
+      "category": "events",
+      "baseline": false
+    },
+    "docs/adr/design/0018-affiliate-visibility-and-sharing.md": {
+      "sha": "ec865ef381bf30dc",
+      "title": "0018 — Affiliate Visibility & Social Sharing: Referral Analytics, Signup Notifications, OG Images (UX/UI +…",
+      "date": "2026-12-18",
+      "category": "notifications",
       "baseline": false
     }
   }

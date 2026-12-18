@@ -38,6 +38,11 @@ export const getAffiliateCommissions = async (params = {}) => {
   return res.data;
 };
 
+export const getAffiliateReferrals = async (params = {}) => {
+  const res = await api.get("/affiliates/portal/referrals", { params });
+  return res.data;
+};
+
 export const getAffiliatePayouts = async () => {
   const res = await api.get("/affiliates/portal/payouts");
   return res.data;

@@ -69,6 +69,28 @@
       ]
     },
     {
+      "id": "change-admin-hiring-marketplace-oversight",
+      "kind": "change",
+      "category": "product",
+      "statement": "Admins can now oversee the whole hiring marketplace",
+      "details": [
+        "A new Hiring Marketplace section in the admin dashboard gives admins full visibility into every job post, invite, candidate interaction and introduction on the platform — with job-post moderation, an audit-logged…",
+        "New admin pages: hiring overview with the introduction funnel and conversion rates, job post oversight with pause/close/flag moderation (posts are never deleted), candidate search over the same opted-in pool employers…",
+        "Every admin candidate search and profile open is recorded in the audit log, and the UI says so; candidate email and phone are never shown on these surfaces, and employers' private notes are never exposed to admins."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "privacy-by-design-gate",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "admin-hiring-marketplace-oversight",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
       "id": "change-admin-provider-types-and-contact-details",
       "kind": "change",
       "category": "product",
@@ -218,6 +240,28 @@
         {
           "kind": "changelog",
           "ref": "affiliate-signup-validation-type-request-erasure",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
+      "id": "change-affiliate-visibility-and-sharing",
+      "kind": "change",
+      "category": "notifications",
+      "statement": "Affiliates can now track referrals, get signup alerts, and share rich link previews",
+      "details": [
+        "The affiliate portal gains a Referrals page showing every signup through the affiliate's link with order activity and commission generated (always anonymous — no client names or emails). Affiliates also receive an…",
+        "New Referrals page at /dashboard/referrals: summary strip (total signups, orders placed, orders completed, conversion rate) plus a paginated activity table with relative signup times, order counts, and commission per…",
+        "New signup notifications: affiliates get an in-app notification, real-time socket alert, and email the moment someone creates an account through their referral link — previously they heard nothing until a commission…"
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "affiliate-money-path",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "affiliate-visibility-and-sharing",
           "date": "2026-12-18"
         }
       ]
@@ -2520,6 +2564,75 @@
       ]
     },
     {
+      "id": "adr-design-0016-admin-experience-overhaul",
+      "kind": "adr",
+      "category": "product",
+      "statement": "ADR: 0016 — Admin Experience Overhaul: Autonomy, Automation & Communication",
+      "details": [
+        "Status: Proposed — owner review required before implementation. No product code, locales, tests, migrations or tracked documentation were changed by this ADR.",
+        "Out of scope: Changes to the client or provider portal UX (except where admin actions surface there), public-facing page redesigns, production deployment, pricing model decisions, Stripe Connect phase 2/3…",
+        "Deliverable: Local design ADR only. docs/adr/ is gitignored; never commit, publish or link this file from tracked docs, source comments or the changelog.",
+        "0014-affiliate-program-ux-implementation.md (design) — affiliate payout patterns; automated payouts must align."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "adrs-local-and-categorized",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "design/0016-admin-experience-overhaul.md",
+          "date": "2026-12-19"
+        }
+      ]
+    },
+    {
+      "id": "adr-design-0017-admin-hiring-marketplace-completion",
+      "kind": "adr",
+      "category": "product",
+      "statement": "ADR: 0017 — Admin Hiring Marketplace Completion: Jobs, Invites, Candidate Oversight & Benefit Capture (UX/UI +…",
+      "details": [
+        "Status: Proposed — owner review required before implementation. No product code, locales, tests, migrations or tracked documentation were changed by this ADR.",
+        "Deliverable: Local design ADR only. docs/adr/ is gitignored; never commit, publish or link this file from tracked docs, source comments or the changelog.",
+        "0016-admin-experience-overhaul.md (design) — proposed. Owns the broad admin IA. This ADR is the hiring-marketplace slice of that overhaul; where they overlap (auto-verify on invite = 0016 D1, unified user directory =…",
+        "docs/privacy-by-design.md — checklist must be run before implementation."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "privacy-by-design-gate",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "design/0017-admin-hiring-marketplace-completion.md",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
+      "id": "adr-design-0018-affiliate-visibility-and-sharing",
+      "kind": "adr",
+      "category": "notifications",
+      "statement": "ADR: 0018 — Affiliate Visibility & Social Sharing: Referral Analytics, Signup Notifications, OG Images (UX/UI +…",
+      "details": [
+        "Affiliates must never see client PII. Commission rows expose service title and amounts only. This ADR extends the same rule to the referrals page (D1) and signup notifications (D3): the affiliate learns *that* someone…",
+        "Context. The affiliate sees a referral count number but has no way to understand their funnel. They cannot see when signups happened, whether referred clients are active, or how many orders each referral has placed.…",
+        "No name, no email, no avatar, no profile link. The table is deliberately anonymous — affiliates see the shape of their funnel, not the people in it. This extends ADR 0014 §4.1's \"service title only\" rule to the…",
+        "Empty state (per ADR 0013 pattern): \"No referrals yet\" + copy-link button + \"Share your link to see your referrals here.\""
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "privacy-by-design-gate",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "design/0018-affiliate-visibility-and-sharing.md",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
       "id": "adr-design-design-adr-guest-homepage",
       "kind": "adr",
       "category": "accessibility",
@@ -2849,6 +2962,28 @@
       ]
     },
     {
+      "id": "adr-engineering-0013-trust-safety-suspicious-activity-detection",
+      "kind": "adr",
+      "category": "events",
+      "statement": "ADR: ADR-0013 (Engineering): Trust & Safety — Suspicious Activity Detection and Admin Visibility Panel",
+      "details": [
+        "Admin time required to review signals — needs clear triage workflows",
+        "Does not auto-suspend or auto-warn — all enforcement actions remain manual admin decisions",
+        "Does not replace existing contactMask.util.js — it complements it by recording detection events"
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "adrs-local-and-categorized",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "engineering/0013-trust-safety-suspicious-activity-detection.md",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
       "id": "adr-security-0001-gdpr-compliance-gap-assessment",
       "kind": "adr",
       "category": "security",
@@ -2978,7 +3113,7 @@
       ],
       "status": "linked",
       "gated": true,
-      "standard": "privacy-by-design-gate",
+      "standard": "adrs-local-and-categorized",
       "reason": null,
       "sources": [
         {

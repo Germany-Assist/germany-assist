@@ -2,6 +2,98 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "affiliate-visibility-and-sharing",
+      "date": "2026-12-18",
+      "type": "feature",
+      "title": "Affiliates can now track referrals, get signup alerts, and share rich link previews",
+      "summary": "The affiliate portal gains a Referrals page showing every signup through the affiliate's link with order activity and commission generated (always anonymous — no client names or emails). Affiliates also receive an email and in-app notification each time someone signs up through their link, see a completed-orders count on the overview, and their referral links now render a professional Germany Assist preview image when shared on social media.",
+      "highlights": [
+        "New Referrals page at /dashboard/referrals: summary strip (total signups, orders placed, orders completed, conversion rate) plus a paginated activity table with relative signup times, order counts, and commission per referral. Client names and emails are never exposed.",
+        "New signup notifications: affiliates get an in-app notification, real-time socket alert, and email the moment someone creates an account through their referral link — previously they heard nothing until a commission fired weeks later.",
+        "New 'Orders completed' stat card on the affiliate overview showing lifetime completed-order volume from referrals, alongside the existing referral count and earnings metrics.",
+        "Referral links (/r/:code) now serve Open Graph tags to social media crawlers, so sharing on WhatsApp, LinkedIn, Twitter/X, and Slack shows a branded 1200×630 Germany Assist preview image with a clear value proposition instead of a blank preview."
+      ],
+      "where": [
+        { "label": "Referrals", "to": "/dashboard/referrals" },
+        { "label": "Overview", "to": "/dashboard" },
+        { "label": "Guide", "to": "/dashboard/guide" }
+      ],
+      "actors": ["affiliate"],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Referrals page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/affiliatePortal/pages/AffiliateReferrals.jsx"
+        },
+        {
+          "label": "Affiliate services",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/affiliates/affiliates.services.js"
+        },
+        {
+          "label": "Referral signup notification handler",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/jobs/processors/notification.handlers/affiliate/affiliate.referral_signup.js"
+        },
+        {
+          "label": "OG share preview middleware",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/app.js"
+        }
+      ]
+    },
+    {
+      "id": "admin-hiring-marketplace-oversight",
+      "date": "2026-12-18",
+      "type": "feature",
+      "title": "Admins can now oversee the whole hiring marketplace",
+      "summary": "A new Hiring Marketplace section in the admin dashboard gives admins full visibility into every job post, invite, candidate interaction and introduction on the platform — with job-post moderation, an audit-logged candidate 360° view, a cross-employer introductions pipeline, and per-employer value reports. The invite centre gains bulk invites, personalised notes and auto-verify on join. Job creation stays employer-side and no payment is enforced.",
+      "highlights": [
+        "New admin pages: hiring overview with the introduction funnel and conversion rates, job post oversight with pause/close/flag moderation (posts are never deleted), candidate search over the same opted-in pool employers see, a candidate 360° view with full introduction history, and a cross-employer introductions pipeline.",
+        "Every admin candidate search and profile open is recorded in the audit log, and the UI says so; candidate email and phone are never shown on these surfaces, and employers' private notes are never exposed to admins.",
+        "The employer invite centre now supports bulk invites (one email per line, per-row results), an optional personalised note in the invite email, status funnel chips, and an auto-verify toggle — when on, accepting an admin invite marks the employer as verified.",
+        "Super admins can attach an admin note to a hire (for example verified with the employer by phone), and each employer has a value report aggregating job posts, candidates reached, response rate, conversations and hires for renewal conversations."
+      ],
+      "where": [
+        { "label": "Hiring overview", "to": "/dashboard/hiring/overview" },
+        { "label": "Job post oversight", "to": "/dashboard/hiring/job-posts" },
+        { "label": "Candidate oversight", "to": "/dashboard/hiring/candidates" },
+        { "label": "Introductions pipeline", "to": "/dashboard/hiring/introductions" },
+        { "label": "Employer invites", "to": "/dashboard/employer-invites" }
+      ],
+      "actors": ["admin", "super_admin"],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Admin hiring services",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/employer/adminHiring.services.js"
+        },
+        {
+          "label": "Admin hiring routes",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/employer/employer.routes.js"
+        },
+        {
+          "label": "Hiring overview page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/admin/AdminHiringOverview.jsx"
+        },
+        {
+          "label": "Invite centre",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/admin/AdminEmployerInvites.jsx"
+        },
+        {
+          "label": "Migration 0023",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/database/migrations/versions/0023_admin_hiring_marketplace.js"
+        }
+      ]
+    },
+    {
       "id": "seeded-affiliate-employer-demo-accounts",
       "date": "2026-12-18",
       "type": "maintenance",

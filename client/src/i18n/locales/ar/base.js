@@ -542,6 +542,9 @@ const messages = {
     "تم اكتشاف تسجيل دخول إلى حسابك من جهاز أو موقع جديد. إذا لم تكن أنت، فأمّن حسابك فورًا.",
   "common.notif.event.affiliate.welcome.title": "مرحبًا بك في برنامج الشركاء",
   "common.notif.event.affiliate.welcome.body": "رابط الإحالة الخاص بك جاهز: {referralUrl}",
+  "common.notif.event.affiliate.referral_signup.title": "تسجيل إحالة جديد",
+  "common.notif.event.affiliate.referral_signup.body":
+    "انضم شخص ما إلى Germany Assist عبر رابط الإحالة الخاص بك.",
   "common.notif.event.affiliate.commission_earned.title": "تم كسب عمولة",
   "common.notif.event.affiliate.commission_earned.body":
     "كسبت {amount} عمولة من طلب مكتمل.",
@@ -587,6 +590,11 @@ const messages = {
   "route.team-invite": "دعوة فريق",
   "route.invite": "دعوة",
   "route.type-requests": "طلبات نوع الحساب",
+  "route.employer-invites": "دعوات أصحاب العمل",
+  "route.hiring-overview": "نظرة عامة على التوظيف",
+  "route.hiring-job-posts": "إعلانات الوظائف",
+  "route.hiring-candidates": "المرشحون",
+  "route.hiring-introductions": "التعارف والتوظيف",
 };
 
 export default messages;

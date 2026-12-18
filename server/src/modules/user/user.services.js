@@ -7,6 +7,8 @@ import bcryptUtil from "../../utils/bcrypt.util.js";
 import { AppError } from "../../utils/error.class.js";
 import hashIdUtil from "../../utils/hashId.util.js";
 import { errorLogger } from "../../utils/loggers.js";
+import { NOTIFICATION_EVENTS } from "../../configs/constants.js";
+import notificationQueue from "../../jobs/queues/notification.queue.js";
 import AssetRepository from "../assets/assets.repository.js";
 import authServices from "../auth/auth.service.js";
 import { normalizeSignupLegalAcceptance } from "../auth/signupLegal.js";
@@ -164,6 +166,18 @@ export const registerClient = async (body, files, { referralCookie = null } = {}
     await t.commit();
     if (!googleIdentity) {
       await authServices.sendVerificationEmail(email, user.id);
+    }
+    // ADR 0018 D3: notify the affiliate when a referred client signs up.
+    // Fires once per attributed signup, after the transaction commits.
+    // No client PII is passed — the handler only needs the profile id.
+    if (referredByAffiliateId) {
+      await notificationQueue
+        .add(NOTIFICATION_EVENTS.AFFILIATE.REFERRAL_SIGNUP, {
+          affiliateProfileId: referredByAffiliateId,
+        })
+        .catch((error) =>
+          errorLogger("Failed to queue affiliate referral-signup notification:", error),
+        );
     }
     return {
       user: sanitizedUser,

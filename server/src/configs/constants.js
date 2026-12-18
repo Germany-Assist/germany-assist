@@ -66,6 +66,7 @@ export const NOTIFICATION_EVENTS = {
   },
   AFFILIATE: {
     WELCOME: "affiliate.welcome",
+    REFERRAL_SIGNUP: "affiliate.referral_signup",
     COMMISSION_EARNED: "affiliate.commission_earned",
     COMMISSION_CLAWED_BACK: "affiliate.commission_clawed_back",
     MONTHLY_SUMMARY: "affiliate.monthly_summary",

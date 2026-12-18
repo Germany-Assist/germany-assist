@@ -15,7 +15,7 @@
 ## Summary
 
 - Active standards: **48** (43 automated, 5 manual)
-- Captured lessons: **139** (0 awaiting triage)
+- Captured lessons: **145** (0 awaiting triage)
 - Session notes: **126**
 
 ## Active standards
@@ -150,7 +150,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `privacy-by-design-gate`
 - **Why:** The 2026-12-17 GDPR gap assessment found no privacy review gate in the engineering workflow, so new fields, vendors, tracking and retention kept arriving without ROPA, DPIA, notice, retention or processor/transfer checks. The tracked checklist, contributor instruction and automated contract check add that gate without publishing the local security ADR.
-- **Evidence:** doc:docs/privacy-by-design.md 2026-12-17, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, changelog:privacy-consent-and-recorded-call-controls 2026-12-17, changelog:signup-terms-and-age-evidence 2026-12-17, changelog:affiliate-program-invite-only-referrals 2026-12-18, adr:security/0004-stripe-multi-currency-presentment-privacy-review.md 2026-12-18, adr:security/0006-affiliate-program-privacy-review.md 2026-12-18, changelog:employer-portal-invite-only-hiring 2026-12-18, adr:security/0007-employer-portal-privacy-review.md 2026-12-18, adr:security/0008-provider-type-request-privacy-review.md 2026-12-18, changelog:employer-portal-privacy-access-hardening 2026-12-18, adr:security/0009-seeded-demo-actor-accounts.md
+- **Evidence:** doc:docs/privacy-by-design.md 2026-12-17, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, changelog:privacy-consent-and-recorded-call-controls 2026-12-17, changelog:signup-terms-and-age-evidence 2026-12-17, changelog:affiliate-program-invite-only-referrals 2026-12-18, adr:security/0004-stripe-multi-currency-presentment-privacy-review.md 2026-12-18, adr:security/0006-affiliate-program-privacy-review.md 2026-12-18, changelog:employer-portal-invite-only-hiring 2026-12-18, adr:security/0007-employer-portal-privacy-review.md 2026-12-18, adr:security/0008-provider-type-request-privacy-review.md 2026-12-18, changelog:employer-portal-privacy-access-hardening 2026-12-18, adr:security/0009-seeded-demo-actor-accounts.md, changelog:admin-hiring-marketplace-oversight 2026-12-18, adr:design/0017-admin-hiring-marketplace-completion.md 2026-12-18, adr:design/0018-affiliate-visibility-and-sharing.md 2026-12-18
 
 #### `provider-type-change-gate` — Freelancer to company/school type changes require a verified request with admin approval
 
@@ -296,7 +296,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `adr-local-untracked`
 - **Why:** The owner requested separate local ADR folders and explicitly said ADRs should not be on GitHub or tracked in Git.
-- **Evidence:** changelog:adrs-untracked-local-only 2026-12-16, changelog:local-adr-categories-and-routing 2026-12-16, commit:44097a6, commit:6085743, session:ses_d81e1da54ffe2eBdyTAx3V77lv 2026-12-16, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, adr:security/0002-account-deletion-privacy-review.md 2026-12-17, adr:security/0004-stripe-multi-currency-presentment-privacy-review.md 2026-12-18, adr:security/0006-password-setup-privacy-review.md 2026-12-18, adr:security/0005-low-cost-accessible-2fa.md 2026-12-18, adr:design/0015-employer-portal-phase-1.md 2026-12-18
+- **Evidence:** changelog:adrs-untracked-local-only 2026-12-16, changelog:local-adr-categories-and-routing 2026-12-16, commit:44097a6, commit:6085743, session:ses_d81e1da54ffe2eBdyTAx3V77lv 2026-12-16, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, adr:security/0002-account-deletion-privacy-review.md 2026-12-17, adr:security/0004-stripe-multi-currency-presentment-privacy-review.md 2026-12-18, adr:security/0006-password-setup-privacy-review.md 2026-12-18, adr:security/0005-low-cost-accessible-2fa.md 2026-12-18, adr:design/0015-employer-portal-phase-1.md 2026-12-18, adr:design/0016-admin-experience-overhaul.md 2026-12-19, adr:engineering/0013-trust-safety-suspicious-activity-detection.md 2026-12-18, adr:security/0007-employer-portal-privacy-review.md 2026-12-18
 
 #### `dashboard-guides-stay-current` — Admin and provider guides are product surfaces that stay current
 
@@ -350,7 +350,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `affiliate-money-path`
 - **Why:** ADR-0014 moves real money (1% of gross order value, monthly payouts). The eval keeps the transaction hooks, idempotency guard, ledger kinds, threshold, cron, PII-free serializer and signup validation from silently regressing; behavioral coverage lives in server/tests/routes/affiliateProgram.e2e.test.js. Added by the ADR-0014 independent review (finding 7).
-- **Evidence:** changelog:affiliate-program-invite-only-referrals 2026-12-18, changelog:affiliate-signup-validation-type-request-erasure 2026-12-18, adr:design/0014-affiliate-program-ux-implementation.md 2026-12-18
+- **Evidence:** changelog:affiliate-program-invite-only-referrals 2026-12-18, changelog:affiliate-signup-validation-type-request-erasure 2026-12-18, adr:design/0014-affiliate-program-ux-implementation.md 2026-12-18, changelog:affiliate-visibility-and-sharing 2026-12-18
 
 ### paths
 
@@ -569,7 +569,7 @@
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
 - [linked] → `privacy-by-design-gate` **adr-security-0006-affiliate-program-privacy-review** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
-- [linked] → `privacy-by-design-gate` **adr-security-0007-employer-portal-privacy-review** — Security records stay local and untracked
+- [linked] → `adrs-local-and-categorized` **adr-security-0007-employer-portal-privacy-review** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
 - [linked] → `privacy-by-design-gate` **adr-security-0008-provider-type-request-privacy-review** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
@@ -830,6 +830,10 @@
   - Events, past sessions and recordings live under one Events page for providers and clients, with a public session page, calendar invites, lifecycle emails, registrant management and truthful recording states.
   - Providers manage events and browse past sessions from one Events page; the separate Event Library sidebar entry is gone and /dashboard/event-library redirects to /dashboard/events?view=library.
   - Every public session has a shareable /events/:id page with description, host, start and end time in the event timezone, add-to-calendar .ics download, comments and published recording.
+- [linked] → `adrs-local-and-categorized` **adr-engineering-0013-trust-safety-suspicious-activity-detection** — ADR: ADR-0013 (Engineering): Trust & Safety — Suspicious Activity Detection and Admin Visibility Panel
+  - Admin time required to review signals — needs clear triage workflows
+  - Does not auto-suspend or auto-warn — all enforcement actions remain manual admin decisions
+  - Does not replace existing contactMask.util.js — it complements it by recording detection events
 
 ### verification
 
@@ -876,6 +880,10 @@
 
 ### notifications
 
+- [linked] → `affiliate-money-path` **change-affiliate-visibility-and-sharing** — Affiliates can now track referrals, get signup alerts, and share rich link previews
+  - The affiliate portal gains a Referrals page showing every signup through the affiliate's link with order activity and commission generated (always anonymous — no client names or emails). Affiliates also receive an…
+  - New Referrals page at /dashboard/referrals: summary strip (total signups, orders placed, orders completed, conversion rate) plus a paginated activity table with relative signup times, order counts, and commission per…
+  - New signup notifications: affiliates get an in-app notification, real-time socket alert, and email the moment someone creates an account through their referral link — previously they heard nothing until a commission…
 - [captured] **change-order-deadline-visibility-and-reminders** — Order deadlines are visible across every order view and approaching deadlines alert providers
   - Orders now show their acceptance, completion and review deadlines in the provider, client and admin views, including the order chat. Providers receive an email and a notifications-centre alert when an acceptance or…
   - The order deadline is displayed in the provider order list and detail, dashboard action list, service and timeline participant tables, client order cards, client home current services, admin orders table and both order…
@@ -885,6 +893,11 @@
   - DashboardSidebar reads useNotifications().unreadCount (profile.unReadNotifications) for Notifications and a new UnreadMessagesContext for the conversation unread total. Both render a compact solid pill at the row end…
   - UnreadMessagesContext sums conversation.unread from the existing GET /chat/conversations response when a client or provider enters /dashboard, then keeps the per-conversation map current from the existing chat:message…
   - The provider and client Messages pages call syncConversations() after loading the list and markConversationRead() after markConversationSeen succeeds, so the sidebar clears as soon as a thread is read and stays correct…
+- [linked] → `privacy-by-design-gate` **adr-design-0018-affiliate-visibility-and-sharing** — ADR: 0018 — Affiliate Visibility & Social Sharing: Referral Analytics, Signup Notifications, OG Images (UX/UI +…
+  - Affiliates must never see client PII. Commission rows expose service title and amounts only. This ADR extends the same rule to the referrals page (D1) and signup notifications (D3): the affiliate learns *that* someone…
+  - Context. The affiliate sees a referral count number but has no way to understand their funnel. They cannot see when signups happened, whether referred clients are active, or how many orders each referral has placed.…
+  - No name, no email, no avatar, no profile link. The table is deliberately anonymous — affiliates see the shape of their funnel, not the people in it. This extends ADR 0014 §4.1's "service title only" rule to the…
+  - Empty state (per ADR 0013 pattern): "No referrals yet" + copy-link button + "Share your link to see your referrals here."
 
 ### profile
 
@@ -942,6 +955,10 @@
 
 ### product
 
+- [linked] → `privacy-by-design-gate` **change-admin-hiring-marketplace-oversight** — Admins can now oversee the whole hiring marketplace
+  - A new Hiring Marketplace section in the admin dashboard gives admins full visibility into every job post, invite, candidate interaction and introduction on the platform — with job-post moderation, an audit-logged…
+  - New admin pages: hiring overview with the introduction funnel and conversion rates, job post oversight with pause/close/flag moderation (posts are never deleted), candidate search over the same opted-in pool employers…
+  - Every admin candidate search and profile open is recorded in the audit log, and the UI says so; candidate email and phone are never shown on these surfaces, and employers' private notes are never exposed to admins.
 - [captured] **change-admin-provider-types-and-contact-details** — Admins see provider types in the user registry and contact details on provider profiles
   - The User Registry now labels service provider accounts as freelancer, company or school providers, and opening a provider profile as an admin or super admin shows the provider's private email address and phone number.
   - Each user row has a Provider type column: provider accounts show Freelancer provider, Company provider or School provider, and the user details dialog repeats the same label.
@@ -1013,6 +1030,16 @@
   - Referral URL: [link]<referralCode> — a new public route (/r/:code) registered in routesConfig.js with no role requirement.
 - [linked] → `adrs-local-and-categorized` **adr-design-0015-employer-portal-phase-1** — ADR: 0015 — Employer Portal Phase 1: Invitation-Only Hiring on Germany Assist (UX/UI + Implementation)
   - Remove all legacy employer code. Build a new employer_root / employer_rep role with an invitation-only signup, a dedicated employer portal at /dashboard, job post management, candidate search over opted-in client…
+- [linked] → `adrs-local-and-categorized` **adr-design-0016-admin-experience-overhaul** — ADR: 0016 — Admin Experience Overhaul: Autonomy, Automation & Communication
+  - Status: Proposed — owner review required before implementation. No product code, locales, tests, migrations or tracked documentation were changed by this ADR.
+  - Out of scope: Changes to the client or provider portal UX (except where admin actions surface there), public-facing page redesigns, production deployment, pricing model decisions, Stripe Connect phase 2/3…
+  - Deliverable: Local design ADR only. docs/adr/ is gitignored; never commit, publish or link this file from tracked docs, source comments or the changelog.
+  - 0014-affiliate-program-ux-implementation.md (design) — affiliate payout patterns; automated payouts must align.
+- [linked] → `privacy-by-design-gate` **adr-design-0017-admin-hiring-marketplace-completion** — ADR: 0017 — Admin Hiring Marketplace Completion: Jobs, Invites, Candidate Oversight & Benefit Capture (UX/UI +…
+  - Status: Proposed — owner review required before implementation. No product code, locales, tests, migrations or tracked documentation were changed by this ADR.
+  - Deliverable: Local design ADR only. docs/adr/ is gitignored; never commit, publish or link this file from tracked docs, source comments or the changelog.
+  - 0016-admin-experience-overhaul.md (design) — proposed. Owns the broad admin IA. This ADR is the hiring-marketplace slice of that overhaul; where they overlap (auto-verify on invite = 0016 D1, unified user directory =…
+  - docs/privacy-by-design.md — checklist must be run before implementation.
 - [dismissed] **adr-design-design-adr-service-profile** — ADR: Public Service Profile UX/UI Review (Guest · Client · Provider) — Cross-reference note only: ADR-DESIGN-LIGHT-01 amends shared tokens/type; service profile findings and guards are unchanged.
   - payment-protection-copy-truthful and product-claims-match-backend — no escrow/Treuhand/الضمان custody claims; no invented counts/reviews/actions the role cannot perform; public copy says payment is protected until…
   - platform-changelog-required, evals-run-before-deploy, eval-knowledge-evolves — changelog entry + eval evolution/triage before push.
@@ -1159,7 +1186,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 96
-- Local ADRs indexed: 43
-- Lessons: 139
+- Changelog entries indexed: 98
+- Local ADRs indexed: 47
+- Lessons: 145
 - Session notes: 126

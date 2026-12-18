@@ -5,6 +5,7 @@ const messages = {
   // Portal shell / nav
   "affiliate.portal.navAria": "Affiliate portal navigation",
   "affiliate.nav.overview": "Overview",
+  "affiliate.nav.referrals": "Referrals",
   "affiliate.nav.commissions": "Commissions",
   "affiliate.nav.payouts": "Payouts",
   "affiliate.nav.guide": "Guide",
@@ -60,6 +61,8 @@ const messages = {
   "affiliate.overview.statPaid": "Total paid",
   "affiliate.overview.statPaidHint": "Lifetime payouts",
   "affiliate.overview.statReferrals": "Referred clients",
+  "affiliate.overview.statCompletedOrders": "Orders completed",
+  "affiliate.overview.statCompletedOrdersHint": "Completed orders from your referrals",
   "affiliate.overview.recentTitle": "Recent commissions",
   "affiliate.overview.viewAll": "View all commissions",
   "affiliate.overview.emptyTitle": "Share your link to start earning",
@@ -91,6 +94,33 @@ const messages = {
     "No commissions match this filter yet. Commissions appear here once a referred client's order completes.",
   "affiliate.commissions.privacyNote":
     "For privacy, affiliates only see the service title — never client names or contact details.",
+
+  // Portal — referrals (ADR 0018 D1)
+  "affiliate.referrals.title": "Your referrals",
+  "affiliate.referrals.subtitle":
+    "People who joined Germany Assist through your link. Names and contact details are never shown.",
+  "affiliate.referrals.summarySignups": "Total signups",
+  "affiliate.referrals.summaryOrders": "Orders placed",
+  "affiliate.referrals.summaryCompleted": "Orders completed",
+  "affiliate.referrals.summaryConversion": "Conversion rate",
+  "affiliate.referrals.listTitle": "Referral activity",
+  "affiliate.referrals.privacyNote": "Anonymous by design — no names or emails.",
+  "affiliate.referrals.colSignedUp": "Signed up",
+  "affiliate.referrals.colOrders": "Orders",
+  "affiliate.referrals.colCompleted": "Completed",
+  "affiliate.referrals.colCommission": "Commission",
+  "affiliate.referrals.colStatus": "Status",
+  "affiliate.referrals.status.active": "Active",
+  "affiliate.referrals.status.signed_up": "Signed up",
+  "affiliate.referrals.emptyTitle": "No referrals yet",
+  "affiliate.referrals.emptyBody":
+    "Share your link to see your referrals here. You'll get a notification each time someone signs up.",
+  "affiliate.referrals.timeToday": "Today",
+  "affiliate.referrals.timeYesterday": "Yesterday",
+  "affiliate.referrals.timeDaysAgo": "{count} days ago",
+  "affiliate.referrals.timeWeeksAgo": "{count} weeks ago",
+  "affiliate.referrals.timeMonthsAgo": "{count} months ago",
+  "affiliate.referrals.timeYearsAgo": "{count} years ago",
 
   // Portal — payouts
   "affiliate.payouts.title": "Payouts",
@@ -137,6 +167,9 @@ const messages = {
   "affiliate.guide.section5Title": "Bank details and SEPA",
   "affiliate.guide.section5Body":
     "Payouts require a SEPA-zone IBAN. Affiliates based outside the SEPA zone cannot receive payouts in v1; international transfers are a planned follow-up. Your bank details are only visible to you and platform admins.",
+  "affiliate.guide.section6Title": "Referrals and notifications",
+  "affiliate.guide.section6Body":
+    "The Referrals page shows everyone who signed up through your link — signup time, orders placed, and commission generated. Names and contact details are never shown. You get an email and in-app notification each time someone signs up through your link. When you share your link on social media, it displays a professional Germany Assist preview image.",
 
   // Status badges
   "affiliate.status.pending": "Pending",

@@ -556,6 +556,9 @@ const messages = {
   "common.notif.event.affiliate.welcome.title": "Welcome to the affiliate program",
   "common.notif.event.affiliate.welcome.body":
     "Your referral link is ready: {referralUrl}",
+  "common.notif.event.affiliate.referral_signup.title": "New referral signup",
+  "common.notif.event.affiliate.referral_signup.body":
+    "Someone joined Germany Assist through your referral link.",
   "common.notif.event.affiliate.commission_earned.title": "Commission earned",
   "common.notif.event.affiliate.commission_earned.body":
     "You earned {amount} in commission from a completed order.",
@@ -601,6 +604,11 @@ const messages = {
   "route.team-invite": "Team invite",
   "route.invite": "Invite",
   "route.type-requests": "Type requests",
+  "route.employer-invites": "Employer invites",
+  "route.hiring-overview": "Hiring overview",
+  "route.hiring-job-posts": "Hiring job posts",
+  "route.hiring-candidates": "Hiring candidates",
+  "route.hiring-introductions": "Hiring introductions",
 };
 
 export default messages;

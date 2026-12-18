@@ -25,6 +25,7 @@ import handleVerificationStatusUpdated from "./verification/verification.statusU
 
 // Affiliate
 import handleAffiliateWelcome from "./affiliate/affiliate.welcome.js";
+import handleAffiliateReferralSignup from "./affiliate/affiliate.referral_signup.js";
 import handleAffiliateCommissionEarned from "./affiliate/affiliate.commission_earned.js";
 import handleAffiliateCommissionClawedBack from "./affiliate/affiliate.commission_clawed_back.js";
 import handleAffiliatePayoutPaid from "./affiliate/affiliate.payout_paid.js";
@@ -66,6 +67,7 @@ export const handlers = {
 
   // Affiliate
   [NOTIFICATION_EVENTS.AFFILIATE.WELCOME]: handleAffiliateWelcome,
+  [NOTIFICATION_EVENTS.AFFILIATE.REFERRAL_SIGNUP]: handleAffiliateReferralSignup,
   [NOTIFICATION_EVENTS.AFFILIATE.COMMISSION_EARNED]: handleAffiliateCommissionEarned,
   [NOTIFICATION_EVENTS.AFFILIATE.COMMISSION_CLAWED_BACK]:
     handleAffiliateCommissionClawedBack,

@@ -7,6 +7,7 @@ import {
   Clock,
   Wallet,
   Users,
+  Package,
 } from "lucide-react";
 import { useT } from "../../../i18n";
 import { useAuth } from "../../../contexts/AuthContext";
@@ -150,6 +151,13 @@ export default function AffiliateOverview() {
           label={t("affiliate.overview.statReferrals")}
           value={String(data.stats.referralCount)}
           icon={Users}
+          tone={C.text}
+        />
+        <StatCard
+          label={t("affiliate.overview.statCompletedOrders")}
+          value={String(data.stats.completedOrderCount ?? 0)}
+          hint={t("affiliate.overview.statCompletedOrdersHint")}
+          icon={Package}
           tone={C.text}
         />
       </div>

@@ -95,6 +95,16 @@ const ADMIN_GROUPS = [
     "Events",
     "Calls",
   ],
+  // Hiring marketplace oversight (ADR 0017): one operational group for the
+  // employer hiring marketplace — overview, job posts, invites, candidates,
+  // introductions.
+  [
+    "Hiring overview",
+    "Hiring job posts",
+    "Employer invites",
+    "Hiring candidates",
+    "Hiring introductions",
+  ],
   ["Finance", "Affiliates"],
   ["Profile", "Changelog", "Documentation", "Report a problem"],
 ];
@@ -113,12 +123,13 @@ export function isProviderRole(role) {
 }
 
 /**
- * Affiliate portal navigation (ADR 0014 D4): exactly four items — Overview,
- * Commissions, Payouts, Guide. No chat, events, verification or team rows.
+ * Affiliate portal navigation (ADR 0014 D4, extended by ADR 0018 D1): five
+ * items — Overview, Referrals, Commissions, Payouts, Guide.
  */
 export const affiliateNavGroups = [
   [
     { to: "/dashboard", end: true, icon: LayoutDashboard, labelKey: "affiliate.nav.overview" },
+    { to: "/dashboard/referrals", icon: Users, labelKey: "affiliate.nav.referrals" },
     { to: "/dashboard/commissions", icon: Wallet, labelKey: "affiliate.nav.commissions" },
     { to: "/dashboard/payouts", icon: Wallet, labelKey: "affiliate.nav.payouts" },
     { to: "/dashboard/guide", icon: BookOpen, labelKey: "affiliate.nav.guide" },

@@ -101,6 +101,17 @@ export async function portalCommissions(req, res, next) {
   }
 }
 
+export async function portalReferrals(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, AFFILIATE_ROLES);
+    res
+      .status(200)
+      .json(await affiliatesServices.listPortalReferrals(req.auth.id, req.query));
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function portalPayouts(req, res, next) {
   try {
     await authUtil.checkRoleAndPermission(req.auth, AFFILIATE_ROLES);

@@ -11,7 +11,7 @@ export default function AffiliateGuide() {
   const t = useT();
   const rate = "1%";
   const minimum = "50,00 €";
-  const sections = [1, 2, 3, 4, 5].map((n) => ({
+  const sections = [1, 2, 3, 4, 5, 6].map((n) => ({
     title: t(`affiliate.guide.section${n}Title`),
     body: t(`affiliate.guide.section${n}Body`, { rate, minimum }),
   }));

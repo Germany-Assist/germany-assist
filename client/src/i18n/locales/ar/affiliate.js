@@ -5,6 +5,7 @@ const messages = {
   // Portal shell / nav
   "affiliate.portal.navAria": "تنقل بوابة الشركاء",
   "affiliate.nav.overview": "نظرة عامة",
+  "affiliate.nav.referrals": "الإحالات",
   "affiliate.nav.commissions": "العمولات",
   "affiliate.nav.payouts": "المدفوعات",
   "affiliate.nav.guide": "الدليل",
@@ -60,6 +61,8 @@ const messages = {
   "affiliate.overview.statPaid": "إجمالي المدفوع",
   "affiliate.overview.statPaidHint": "جميع المدفوعات السابقة",
   "affiliate.overview.statReferrals": "العملاء المُحالون",
+  "affiliate.overview.statCompletedOrders": "الطلبات المكتملة",
+  "affiliate.overview.statCompletedOrdersHint": "الطلبات المكتملة من إحالاتك",
   "affiliate.overview.recentTitle": "أحدث العمولات",
   "affiliate.overview.viewAll": "عرض كل العمولات",
   "affiliate.overview.emptyTitle": "شارك رابطك لتبدأ الكسب",
@@ -91,6 +94,33 @@ const messages = {
     "لا توجد عمولات تطابق هذا التصفية بعد. تظهر العمولات هنا عند اكتمال طلب أحد عملائك المُحالين.",
   "affiliate.commissions.privacyNote":
     "لأسباب الخصوصية، ترى عنوان الخدمة فقط — وليس أسماء العملاء أو بيانات اتصالهم أبدًا.",
+
+  // Portal — referrals (ADR 0018 D1)
+  "affiliate.referrals.title": "إحالاتك",
+  "affiliate.referrals.subtitle":
+    "الأشخاص الذين انضموا إلى Germany Assist عبر رابطك. لا يتم عرض الأسماء أو بيانات الاتصال أبدًا.",
+  "affiliate.referrals.summarySignups": "إجمالي التسجيلات",
+  "affiliate.referrals.summaryOrders": "الطلبات المقدمة",
+  "affiliate.referrals.summaryCompleted": "الطلبات المكتملة",
+  "affiliate.referrals.summaryConversion": "معدل التحويل",
+  "affiliate.referrals.listTitle": "نشاط الإحالات",
+  "affiliate.referrals.privacyNote": "مجهول الهوية بالتصميم — بدون أسماء أو رسائل بريد إلكتروني.",
+  "affiliate.referrals.colSignedUp": "تاريخ التسجيل",
+  "affiliate.referrals.colOrders": "الطلبات",
+  "affiliate.referrals.colCompleted": "مكتملة",
+  "affiliate.referrals.colCommission": "العمولة",
+  "affiliate.referrals.colStatus": "الحالة",
+  "affiliate.referrals.status.active": "نشط",
+  "affiliate.referrals.status.signed_up": "مسجل",
+  "affiliate.referrals.emptyTitle": "لا توجد إحالات بعد",
+  "affiliate.referrals.emptyBody":
+    "شارك رابطك لرؤية إحالاتك هنا. ستحصل على إشعار في كل مرة يسجل فيها شخص ما.",
+  "affiliate.referrals.timeToday": "اليوم",
+  "affiliate.referrals.timeYesterday": "أمس",
+  "affiliate.referrals.timeDaysAgo": "منذ {count} أيام",
+  "affiliate.referrals.timeWeeksAgo": "منذ {count} أسابيع",
+  "affiliate.referrals.timeMonthsAgo": "منذ {count} أشهر",
+  "affiliate.referrals.timeYearsAgo": "منذ {count} سنوات",
 
   // Portal — payouts
   "affiliate.payouts.title": "المدفوعات",
@@ -138,6 +168,9 @@ const messages = {
   "affiliate.guide.section5Title": "البيانات البنكية ومنطقة SEPA",
   "affiliate.guide.section5Body":
     "تتطلب المدفوعات حساب IBAN من منطقة SEPA. لا يمكن للشركاء خارج منطقة SEPA استلام مدفوعات في الإصدار الأول؛ والتحويلات الدولية ميزة مخططة لاحقًا. بياناتك البنكية لا يراها سوى أنت ومسؤولو المنصة.",
+  "affiliate.guide.section6Title": "الإحالات والإشعارات",
+  "affiliate.guide.section6Body":
+    "تعرض صفحة الإحالات جميع من سجلوا عبر رابطك — وقت التسجيل والطلبات المقدمة والعمولة المكتسبة. لا يتم عرض الأسماء أو بيانات الاتصال أبدًا. تصلك رسالة بريد إلكتروني وإشعار داخل التطبيق في كل مرة يسجل فيها شخص عبر رابطك. عند مشاركة رابطك على وسائل التواصل الاجتماعي، تظهر صورة معاينة احترافية لـ Germany Assist.",
 
   // Status badges
   "affiliate.status.pending": "قيد الانتظار",

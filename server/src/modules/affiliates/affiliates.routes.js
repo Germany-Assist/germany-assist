@@ -30,6 +30,11 @@ affiliatesRouter.get(
   controller.portalCommissions,
 );
 affiliatesRouter.get(
+  "/portal/referrals",
+  jwtUtils.authenticateJwt,
+  controller.portalReferrals,
+);
+affiliatesRouter.get(
   "/portal/payouts",
   jwtUtils.authenticateJwt,
   controller.portalPayouts,

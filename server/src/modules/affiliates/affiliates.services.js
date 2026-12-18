@@ -411,9 +411,20 @@ export async function getPortalOverview(userId) {
   );
   const payableCents = sum(["pending", "payable"]);
   const paidCents = sum(["paid"]);
-  const referralCount = await db.User.count({
-    where: { referredByAffiliateId: profile.id },
-  });
+  const [referralCount, completedOrderCount] = await Promise.all([
+    db.User.count({
+      where: { referredByAffiliateId: profile.id },
+    }),
+    // ADR 0018 D2: every commission row maps 1:1 to a completed order
+    // (ADR 0014 D3 idempotency guarantee). Count all non-clawed-back rows
+    // for an honest lifetime volume metric.
+    db.AffiliateCommission.count({
+      where: {
+        affiliateProfileId: profile.id,
+        status: { [Op.ne]: "clawed_back" },
+      },
+    }),
+  ]);
 
   return {
     profile: {
@@ -428,6 +439,7 @@ export async function getPortalOverview(userId) {
       payableCents,
       paidCents,
       referralCount,
+      completedOrderCount,
       payoutMinimumCents: Math.round(AFFILIATE_PAYOUT_MINIMUM_EUR * 100),
       // Balance that counts toward the next batch: completed, not yet paid.
       pendingBalanceCents: sum(["pending"]),
@@ -463,6 +475,92 @@ export async function listPortalCommissions(userId, { status = "all", page = 1, 
   });
   return {
     data: rows.map(commissionDto),
+    meta: {
+      page: pageNumber,
+      totalPages: Math.max(1, Math.ceil(count / pageSize)),
+      total: count,
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Affiliate portal — referrals (ADR 0018 D1). Never exposes client PII.
+// Only aggregate counts and relative signup time are returned.
+// ---------------------------------------------------------------------------
+
+export async function listPortalReferrals(userId, { page = 1, limit = 20 } = {}) {
+  const profile = await getProfileForUser(userId);
+  const pageNumber = Math.max(1, Number(page) || 1);
+  const pageSize = Math.min(50, Math.max(1, Number(limit) || 20));
+
+  const { rows: referrals, count } = await db.User.findAndCountAll({
+    where: { referredByAffiliateId: profile.id },
+    attributes: ["id", "createdAt"], // Never select PII columns (ADR 0018 §4.1)
+    order: [["createdAt", "DESC"]],
+    limit: pageSize,
+    offset: (pageNumber - 1) * pageSize,
+  });
+
+  const data = await Promise.all(
+    referrals.map(async (user) => {
+      const [orderCount, completedOrderCount, commissionCents] = await Promise.all([
+        db.Order.count({ where: { userId: user.id } }),
+        db.Order.count({ where: { userId: user.id, status: "completed" } }),
+        db.AffiliateCommission.sum("amountCents", {
+          where: {
+            affiliateProfileId: profile.id,
+            clientUserId: user.id,
+            status: { [Op.ne]: "clawed_back" },
+          },
+        }),
+      ]);
+      return {
+        id: user.id,
+        signedUpAt: user.createdAt,
+        orderCount,
+        completedOrderCount,
+        commissionCents: Number(commissionCents) || 0,
+        // Derived status — no PII, just an aggregate signal.
+        status: orderCount > 0 ? "active" : "signed_up",
+      };
+    }),
+  );
+
+  // Summary strip: total signups, total orders, conversion rate.
+  const [totalSignups, totalOrders, totalCompletedOrders] = await Promise.all([
+    db.User.count({ where: { referredByAffiliateId: profile.id } }),
+    db.Order.count({
+      include: [
+        {
+          model: db.User,
+          attributes: [],
+          where: { referredByAffiliateId: profile.id },
+        },
+      ],
+    }),
+    db.Order.count({
+      where: { status: "completed" },
+      include: [
+        {
+          model: db.User,
+          attributes: [],
+          where: { referredByAffiliateId: profile.id },
+        },
+      ],
+    }),
+  ]);
+
+  return {
+    data,
+    summary: {
+      totalSignups,
+      totalOrders,
+      totalCompletedOrders,
+      conversionRate:
+        totalSignups > 0
+          ? Math.round((totalCompletedOrders / totalSignups) * 100)
+          : 0,
+    },
     meta: {
       page: pageNumber,
       totalPages: Math.max(1, Math.ceil(count / pageSize)),
@@ -1005,6 +1103,7 @@ const affiliatesServices = {
   registerAffiliate,
   getPortalOverview,
   listPortalCommissions,
+  listPortalReferrals,
   getPortalPayouts,
   updatePayoutMethod,
   generateMonthlyPayoutBatches,

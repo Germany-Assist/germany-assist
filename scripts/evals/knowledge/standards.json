@@ -168,6 +168,21 @@
           "kind": "adr",
           "ref": "design/0015-employer-portal-phase-1.md",
           "date": "2026-12-18"
+        },
+        {
+          "kind": "adr",
+          "ref": "design/0016-admin-experience-overhaul.md",
+          "date": "2026-12-19"
+        },
+        {
+          "kind": "adr",
+          "ref": "engineering/0013-trust-safety-suspicious-activity-detection.md",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "adr",
+          "ref": "security/0007-employer-portal-privacy-review.md",
+          "date": "2026-12-18"
         }
       ],
       "since": "2026-12-16"
@@ -1437,6 +1452,21 @@
         {
           "kind": "adr",
           "ref": "security/0009-seeded-demo-actor-accounts.md"
+        },
+        {
+          "kind": "changelog",
+          "ref": "admin-hiring-marketplace-oversight",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "adr",
+          "ref": "design/0017-admin-hiring-marketplace-completion.md",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "adr",
+          "ref": "design/0018-affiliate-visibility-and-sharing.md",
+          "date": "2026-12-18"
         }
       ],
       "since": "2026-12-17"
@@ -1673,6 +1703,11 @@
         {
           "kind": "adr",
           "ref": "design/0014-affiliate-program-ux-implementation.md",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "changelog",
+          "ref": "affiliate-visibility-and-sharing",
           "date": "2026-12-18"
         }
       ],

@@ -215,6 +215,59 @@ async function serviceSharePreview(req, res, next) {
 
 app.get("/service/:id", serviceSharePreview);
 
+/**
+ * Social crawlers do not execute the SPA, so a referral link needs its
+ * title, description and thumbnail in the initial HTML to render a rich
+ * preview on WhatsApp, LinkedIn, Twitter/X, Slack, etc. (ADR 0018 D4).
+ * Regular browsers fall through to the SPA, which sets the ga_ref cookie
+ * and redirects to signup as usual.
+ */
+async function referralSharePreview(req, res, next) {
+  try {
+    const code = String(req.params.code || "").trim();
+    if (!code) return next();
+    const profile = await db.AffiliateProfile.findOne({
+      where: { referralCode: code, status: "active" },
+      attributes: ["id", "referralCode"],
+    });
+    if (!profile) return next();
+
+    const indexPath = path.join(clientPath, "index.html");
+    let html = await fs.readFile(indexPath, "utf8");
+    const canonical = `${String(FRONTEND_URL || "").replace(/\/$/, "")}/r/${profile.referralCode}`;
+    const ogImage = `${String(FRONTEND_URL || "").replace(/\/$/, "")}/og/referral-default.png`;
+    const title = "Join Germany Assist — Relocation help in Germany";
+    const description =
+      "Verified specialists for visas, housing, jobs, and everyday life in Germany. Sign up through this link to get started.";
+
+    const tags = [
+      `<meta property="og:type" content="website" />`,
+      `<meta property="og:site_name" content="Germany Assist" />`,
+      `<meta property="og:title" content="${escapeHtml(title)}" />`,
+      `<meta property="og:description" content="${escapeHtml(description)}" />`,
+      `<meta property="og:url" content="${escapeHtml(canonical)}" />`,
+      `<meta property="og:image" content="${escapeHtml(ogImage)}" />`,
+      `<meta property="og:image:width" content="1200" />`,
+      `<meta property="og:image:height" content="630" />`,
+      `<meta name="twitter:card" content="summary_large_image" />`,
+      `<meta name="twitter:title" content="${escapeHtml(title)}" />`,
+      `<meta name="twitter:description" content="${escapeHtml(description)}" />`,
+      `<meta name="twitter:image" content="${escapeHtml(ogImage)}" />`,
+    ].join("\n    ");
+
+    html = html.replace(
+      /<title>[\s\S]*?<\/title>/i,
+      () => `<title>${escapeHtml(title)}</title>`,
+    );
+    html = html.replace("</head>", () => `    ${tags}\n  </head>`);
+    res.status(200).type("html").send(html);
+  } catch {
+    next();
+  }
+}
+
+app.get("/r/:code", referralSharePreview);
+
 // Only public image prefixes may be served without authentication. Timeline
 // cohort attachments (images/post/attachments, images/comments/attachments),
 // videos, documents and verification files remain behind /api/media or the

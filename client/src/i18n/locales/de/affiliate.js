@@ -5,6 +5,7 @@ const messages = {
   // Portal shell / nav
   "affiliate.portal.navAria": "Navigation des Partnerportals",
   "affiliate.nav.overview": "Übersicht",
+  "affiliate.nav.referrals": "Empfehlungen",
   "affiliate.nav.commissions": "Provisionen",
   "affiliate.nav.payouts": "Auszahlungen",
   "affiliate.nav.guide": "Anleitung",
@@ -61,6 +62,8 @@ const messages = {
   "affiliate.overview.statPaid": "Gesamt ausgezahlt",
   "affiliate.overview.statPaidHint": "Alle bisherigen Auszahlungen",
   "affiliate.overview.statReferrals": "Geworbene Kunden",
+  "affiliate.overview.statCompletedOrders": "Abgeschlossene Bestellungen",
+  "affiliate.overview.statCompletedOrdersHint": "Abgeschlossene Bestellungen deiner Empfehlungen",
   "affiliate.overview.recentTitle": "Letzte Provisionen",
   "affiliate.overview.viewAll": "Alle Provisionen ansehen",
   "affiliate.overview.emptyTitle": "Teile deinen Link und starte",
@@ -92,6 +95,33 @@ const messages = {
     "Keine Provisionen für diesen Filter. Provisionen erscheinen hier, sobald die Bestellung eines geworbenen Kunden abgeschlossen ist.",
   "affiliate.commissions.privacyNote":
     "Aus Datenschutzgründen siehst du nur den Leistungstitel — niemals Kundennamen oder Kontaktdaten.",
+
+  // Portal — referrals (ADR 0018 D1)
+  "affiliate.referrals.title": "Deine Empfehlungen",
+  "affiliate.referrals.subtitle":
+    "Personen, die über deinen Link zu Germany Assist gekommen sind. Namen und Kontaktdaten werden niemals angezeigt.",
+  "affiliate.referrals.summarySignups": "Anmeldungen gesamt",
+  "affiliate.referrals.summaryOrders": "Bestellungen",
+  "affiliate.referrals.summaryCompleted": "Abgeschlossen",
+  "affiliate.referrals.summaryConversion": "Conversion-Rate",
+  "affiliate.referrals.listTitle": "Empfehlungsaktivität",
+  "affiliate.referrals.privacyNote": "Anonym by Design — keine Namen oder E-Mails.",
+  "affiliate.referrals.colSignedUp": "Angemeldet",
+  "affiliate.referrals.colOrders": "Bestellungen",
+  "affiliate.referrals.colCompleted": "Abgeschlossen",
+  "affiliate.referrals.colCommission": "Provision",
+  "affiliate.referrals.colStatus": "Status",
+  "affiliate.referrals.status.active": "Aktiv",
+  "affiliate.referrals.status.signed_up": "Angemeldet",
+  "affiliate.referrals.emptyTitle": "Noch keine Empfehlungen",
+  "affiliate.referrals.emptyBody":
+    "Teile deinen Link, um hier deine Empfehlungen zu sehen. Du erhältst eine Benachrichtigung, wenn sich jemand anmeldet.",
+  "affiliate.referrals.timeToday": "Heute",
+  "affiliate.referrals.timeYesterday": "Gestern",
+  "affiliate.referrals.timeDaysAgo": "vor {count} Tagen",
+  "affiliate.referrals.timeWeeksAgo": "vor {count} Wochen",
+  "affiliate.referrals.timeMonthsAgo": "vor {count} Monaten",
+  "affiliate.referrals.timeYearsAgo": "vor {count} Jahren",
 
   // Portal — payouts
   "affiliate.payouts.title": "Auszahlungen",
@@ -139,6 +169,9 @@ const messages = {
   "affiliate.guide.section5Title": "Bankdaten und SEPA",
   "affiliate.guide.section5Body":
     "Auszahlungen erfordern eine SEPA-IBAN. Partner außerhalb der SEPA-Zone können in Version 1 keine Auszahlungen erhalten; internationale Überweisungen sind als Folgefunktion geplant. Deine Bankdaten sind nur für dich und Plattform-Admins sichtbar.",
+  "affiliate.guide.section6Title": "Empfehlungen und Benachrichtigungen",
+  "affiliate.guide.section6Body":
+    "Die Empfehlungen-Seite zeigt alle, die sich über deinen Link angemeldet haben — Anmeldezeitpunkt, Bestellungen und verdiente Provision. Namen und Kontaktdaten werden niemals angezeigt. Du erhältst eine E-Mail und In-App-Benachrichtigung, wenn sich jemand über deinen Link anmeldet. Wenn du deinen Link in sozialen Medien teilst, wird ein professionelles Germany-Assist-Vorschaubild angezeigt.",
 
   // Status badges
   "affiliate.status.pending": "Ausstehend",

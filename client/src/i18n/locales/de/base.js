@@ -573,6 +573,9 @@ const messages = {
   "common.notif.event.affiliate.welcome.title": "Willkommen im Partnerprogramm",
   "common.notif.event.affiliate.welcome.body":
     "Dein Empfehlungslink ist bereit: {referralUrl}",
+  "common.notif.event.affiliate.referral_signup.title": "Neue Empfehlung",
+  "common.notif.event.affiliate.referral_signup.body":
+    "Jemand hat sich über deinen Empfehlungslink bei Germany Assist angemeldet.",
   "common.notif.event.affiliate.commission_earned.title": "Provision verdient",
   "common.notif.event.affiliate.commission_earned.body":
     "Du hast {amount} Provision für eine abgeschlossene Bestellung verdient.",
@@ -618,6 +621,11 @@ const messages = {
   "route.team-invite": "Teameinladung",
   "route.invite": "Einladung",
   "route.type-requests": "Kontotyp-Anfragen",
+  "route.employer-invites": "Arbeitgeber-Einladungen",
+  "route.hiring-overview": "Hiring-Übersicht",
+  "route.hiring-job-posts": "Hiring-Stellenanzeigen",
+  "route.hiring-candidates": "Hiring-Kandidaten",
+  "route.hiring-introductions": "Hiring-Kontakte",
 };
 
 export default messages;
