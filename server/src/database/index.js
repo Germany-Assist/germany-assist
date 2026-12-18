@@ -10,7 +10,6 @@ import CallRecording from "./models/callRecording.js";
 import Permission from "./models/permission.js";
 import UserPermission from "./models/user_permission.js";
 import UserRole from "./models/user_role.js";
-import Employer from "./models/employer.js";
 import Category from "./models/category.js";
 import Order from "./models/order.js";
 import StripeEvent from "./models/stripe_event.js";
@@ -61,6 +60,10 @@ import AffiliateProfile from "./models/affiliateProfile.js";
 import AffiliateCommission from "./models/affiliateCommission.js";
 import AffiliatePayoutBatch from "./models/affiliatePayoutBatch.js";
 import AffiliateInvite from "./models/affiliateInvite.js";
+import EmployerProfile from "./models/employerProfile.js";
+import EmployerInvite from "./models/employerInvite.js";
+import JobPost from "./models/jobPost.js";
+import Introduction from "./models/introduction.js";
 export const defineConstrains = () => {
   if (sequelize.associationsDefined) return;
   sequelize.associationsDefined = true;
@@ -186,10 +189,10 @@ export const defineConstrains = () => {
   User.hasMany(Token, { foreignKey: "userId" });
   //user Role
   UserRole.belongsTo(User, { foreignKey: "userId" });
-  UserRole.belongsTo(Employer, {
+  UserRole.belongsTo(EmployerProfile, {
     foreignKey: "relatedId",
     constraints: false,
-    as: "employer",
+    as: "employerProfile",
   });
   UserRole.belongsTo(ServiceProvider, {
     foreignKey: "relatedId",
@@ -427,14 +430,50 @@ export const defineConstrains = () => {
     foreignKey: "categoryId",
   });
 
-  // Employer
-  Employer.hasMany(UserRole, {
+  // Employer portal (ADR 0015)
+  EmployerProfile.belongsTo(User, { foreignKey: "userId", as: "user" });
+  User.hasOne(EmployerProfile, { foreignKey: "userId", as: "employerProfile" });
+  EmployerProfile.hasMany(UserRole, {
     foreignKey: "relatedId",
     constraints: false,
     scope: {
-      relatedType: "Employer",
+      relatedType: "EmployerProfile",
     },
     as: "roles",
+  });
+  EmployerProfile.hasMany(JobPost, {
+    foreignKey: "employerProfileId",
+    as: "jobPosts",
+  });
+  JobPost.belongsTo(EmployerProfile, {
+    foreignKey: "employerProfileId",
+    as: "employerProfile",
+  });
+  JobPost.belongsTo(User, { foreignKey: "createdByUserId", as: "createdBy" });
+  EmployerProfile.hasMany(Introduction, {
+    foreignKey: "employerProfileId",
+    as: "introductions",
+  });
+  Introduction.belongsTo(EmployerProfile, {
+    foreignKey: "employerProfileId",
+    as: "employerProfile",
+  });
+  Introduction.belongsTo(User, {
+    foreignKey: "candidateUserId",
+    as: "candidate",
+  });
+  Introduction.belongsTo(JobPost, {
+    foreignKey: "jobPostId",
+    as: "jobPost",
+    constraints: false,
+  });
+  EmployerInvite.belongsTo(User, {
+    foreignKey: "invitedByUserId",
+    as: "invitedBy",
+  });
+  EmployerInvite.belongsTo(User, {
+    foreignKey: "acceptedByUserId",
+    as: "acceptedBy",
   });
 
   //favorite
@@ -568,7 +607,6 @@ const db = {
   UserPermission,
   UserRole,
   UserProfile,
-  Employer,
   Timeline,
   Variant,
   Post,
@@ -617,6 +655,10 @@ const db = {
   AffiliateCommission,
   AffiliatePayoutBatch,
   AffiliateInvite,
+  EmployerProfile,
+  EmployerInvite,
+  JobPost,
+  Introduction,
 };
 
 export default db;

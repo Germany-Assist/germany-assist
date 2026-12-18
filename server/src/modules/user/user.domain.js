@@ -13,7 +13,7 @@ function setRoleAndType(type) {
       firstName = "root";
       lastName = "employer";
       rootRole = "employer_root";
-      rootRelatedType = "Employer";
+      rootRelatedType = "EmployerProfile";
       break;
     default:
       throw new AppError(400, "failed to set role", false);
@@ -29,7 +29,7 @@ function setRoleAndTypeRep(parentRole) {
       break;
     case "employer_root":
       role = "employer_rep";
-      relatedType = "Employer";
+      relatedType = "EmployerProfile";
       break;
     default:
       throw new AppError(400, "failed to set role", false);

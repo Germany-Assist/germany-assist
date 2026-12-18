@@ -610,6 +610,12 @@
       "type": "feature",
       "hash": "52d5936775aa8ad0",
       "baseline": false
+    },
+    "employer-portal-invite-only-hiring": {
+      "date": "2026-12-18",
+      "type": "feature",
+      "hash": "9d708d77acea6ae8",
+      "baseline": false
     }
   },
   "adrs": {
@@ -852,7 +858,7 @@
       "baseline": false
     },
     "docs/adr/design/0014-affiliate-program-ux-implementation.md": {
-      "sha": "b70f9333946f7df3",
+      "sha": "1768eb24b2ffb6d7",
       "title": "0014 — Affiliate Program: Invite-Only Referral Commissions (UX/UI + Implementation)",
       "date": "2026-12-18",
       "category": "product",
@@ -881,6 +887,13 @@
     },
     "docs/adr/security/0006-affiliate-program-privacy-review.md": {
       "sha": "0dca8773bf2673e8",
+      "title": "Local security record",
+      "date": "2026-12-18",
+      "category": "security",
+      "baseline": false
+    },
+    "docs/adr/security/0007-employer-portal-privacy-review.md": {
+      "sha": "bc25aa1005d37497",
       "title": "Local security record",
       "date": "2026-12-18",
       "category": "security",

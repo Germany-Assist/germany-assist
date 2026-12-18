@@ -54,7 +54,7 @@ const TITLE_IMAGE_RULES = [
     category: "relocation-services",
   },
   {
-    match: /recruit|employer|hiring|networking|integration|workshop/i,
+    match: /recruit|hiring|networking|integration|workshop/i,
     category: "recruitment-services",
   },
   {

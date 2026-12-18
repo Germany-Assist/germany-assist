@@ -494,6 +494,13 @@ const messages = {
   "public.legal.privacy.data.technicalLabel": "Technical data:",
   "public.legal.privacy.data.technicalBody":
     "IP address, device and browser information, log files, approximate location derived from IP, and cookie identifiers.",
+  "public.legal.privacy.data.employerTitle": "Employer access to opted-in profiles",
+  "public.legal.privacy.data.employerP1":
+    "If you turn on the \"Open to work\" setting in your profile, verified employers on the Platform can find your profile in candidate search and send you contact requests. This is always opt-in and is off by default.",
+  "public.legal.privacy.data.employerP2":
+    "When you opt in, employers can see your name, profile photo, professional background, language levels, city, nationality, readiness and objective. Your email address and phone number are never shown to employers — all contact happens through Platform messaging, and contact details in messages are filtered automatically.",
+  "public.legal.privacy.data.employerP3":
+    "You can turn \"Open to work\" off at any time in your profile settings; your profile is then immediately hidden from candidate search. Employers only receive your profile data on the basis of your consent, which you can withdraw at any time.",
   "public.legal.privacy.purposes.title": "3. Purposes and legal bases",
   "public.legal.privacy.purposes.intro":
     "We process personal data for the following purposes and legal bases:",

@@ -21,6 +21,7 @@
     "0018_provider_type_requests.js": "ab3a43b70c0b88c801454c024068fcb7aeffad8fdb40ab5032d71b1e1026a26d",
     "0019_order_presentment_columns.js": "18c007b3834a7efb81912b31e3b48c5ad6ed2b2fad49dfa8a7bf50e045232c97",
     "0020_password_setup_token.js": "33f661bde33c49b11109ea3286a01fc175e1159bed7dbd3fd021a2587b1aa42f",
-    "0021_affiliate_program.js": "c1c1efcb87fc3150f61732a9104e09266426cb9717ee83cedd78e8846446391d"
+    "0021_affiliate_program.js": "c1c1efcb87fc3150f61732a9104e09266426cb9717ee83cedd78e8846446391d",
+    "0022_employer_portal.js": "a2438a340523532edb40a566125cac5ecdf4dade514dc85721d52b6ccbbd7ca1"
   }
 }

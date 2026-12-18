@@ -98,18 +98,9 @@ const ACCOUNTS = {
     lastName: "Kumar",
     role: "service_provider_root",
   },
-  employer: {
-    email: "employer@germanyassist.dev",
-    firstName: "Stefan",
-    lastName: "Wagner",
-    role: "employer_root",
-  },
-  employerRep: {
-    email: "employer.rep@germanyassist.dev",
-    firstName: "Nina",
-    lastName: "Rep",
-    role: "employer_rep",
-  },
+  // Legacy employer dev accounts (employer@ / employer.rep@) were removed in
+  // ADR 0015: employers are invite-only and are created through the admin
+  // invite flow (/join/employer/:token), not seeded here.
 };
 
 const seedCredentials = {};
@@ -564,23 +555,8 @@ export default async function seedDevAccounts() {
       totalReviews: 18,
     },
   });
-  const [employer] = await db.Employer.findOrCreate({
-    where: { email: "jobs@munichtech.dev" },
-    defaults: {
-      name: "MunichTech GmbH",
-      about:
-        "Software company hiring international engineers and supporting relocation to Munich.",
-      description:
-        "MunichTech hires engineers from all over the world and offers visa sponsorship, relocation support and German courses.",
-      email: "jobs@munichtech.dev",
-      phoneNumber: "+498912345678",
-      image: "https://picsum.photos/seed/munichtech/400/400",
-      isVerified: true,
-      views: 87,
-      rating: 4.6,
-      totalReviews: 12,
-    },
-  });
+  // Legacy Employer entity seed removed in ADR 0015 (invite-only employers
+  // use the new EmployerProfile model, created via the admin invite flow).
 
   const providerFor = {
     provider: provider,
@@ -618,7 +594,6 @@ export default async function seedDevAccounts() {
   accounts.provider.serviceProvider = provider;
   accounts.providerRep.serviceProvider = provider;
   accounts.providerTwo.serviceProvider = providerTwo;
-  accounts.employer.employer = employer;
 
   const client = accounts.client;
   const providerUser = accounts.provider;

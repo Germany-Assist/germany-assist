@@ -29,6 +29,12 @@ import {
 } from "../modules/accountDeletion/accountDeletion.routes.js";
 import providerTypeRequestRouter from "../modules/providerTypeRequests/providerTypeRequest.routes.js";
 import affiliatesRouter from "../modules/affiliates/affiliates.routes.js";
+import {
+  adminEmployerInvitesRouter,
+  publicEmployerInvitesRouter,
+  employerPortalRouter,
+  clientEmployerRouter,
+} from "../modules/employer/employer.routes.js";
 
 const apiRouter = Router();
 apiRouter
@@ -60,6 +66,12 @@ apiRouter
   .use("/user/account-deletion", userAccountDeletionRouter)
   .use("/admin/account-deletions", adminAccountDeletionRouter)
   .use("/provider-type-requests", providerTypeRequestRouter)
-  .use("/affiliates", affiliatesRouter);
+  .use("/affiliates", affiliatesRouter)
+  // Employer portal (ADR 0015): admin invites, public token-gated signup,
+  // the employer portal and the candidate-side endpoints.
+  .use("/admin/employer-invites", adminEmployerInvitesRouter)
+  .use("/employer-invites", publicEmployerInvitesRouter)
+  .use("/employer", employerPortalRouter)
+  .use("/client", clientEmployerRouter);
 
 export default apiRouter;

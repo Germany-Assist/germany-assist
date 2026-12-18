@@ -17,7 +17,7 @@ UserRole.init(
     },
     relatedType: {
       type: DataTypes.ENUM(
-        "Employer",
+        "EmployerProfile",
         "ServiceProvider",
         "client",
         "admin",

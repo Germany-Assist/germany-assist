@@ -234,6 +234,34 @@ export default function PrivacyPage() {
                 />
               </li>
             </ul>
+
+            <h3
+              id="employer-access-h"
+              className="mt-5 mb-2 font-sans text-[16px] font-semibold tracking-[-0.01em] text-ink-950"
+            >
+              {t(
+                "public.legal.privacy.data.employerTitle",
+                "Employer access to opted-in profiles",
+              )}
+            </h3>
+            <p>
+              {t(
+                "public.legal.privacy.data.employerP1",
+                "If you turn on the \"Open to work\" setting in your profile, verified employers on the Platform can find your profile in candidate search and send you contact requests. This is always opt-in and is off by default.",
+              )}
+            </p>
+            <p className="mt-3">
+              {t(
+                "public.legal.privacy.data.employerP2",
+                "When you opt in, employers can see your name, profile photo, professional background, language levels, city, nationality, readiness and objective. Your email address and phone number are never shown to employers — all contact happens through Platform messaging, and contact details in messages are filtered automatically.",
+              )}
+            </p>
+            <p className="mt-3">
+              {t(
+                "public.legal.privacy.data.employerP3",
+                "You can turn \"Open to work\" off at any time in your profile settings; your profile is then immediately hidden from candidate search. Employers only receive your profile data on the basis of your consent, which you can withdraw at any time.",
+              )}
+            </p>
           </section>
 
           <section id="purposes" aria-labelledby="purposes-h">

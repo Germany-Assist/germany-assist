@@ -315,6 +315,31 @@ export const adminDocsConfig = {
           link: { to: "/dashboard/service-providers/type-requests" },
           noteKey: "admin.docs.typeRequests.note",
         },
+        {
+          id: "employers",
+          icon: Building2,
+          titleKey: "admin.docs.employers.title",
+          summaryKey: "admin.docs.employers.summary",
+          steps: [
+            step(
+              "employers-1",
+              "admin.docs.employers.s1Title",
+              "admin.docs.employers.s1Text",
+            ),
+            step(
+              "employers-2",
+              "admin.docs.employers.s2Title",
+              "admin.docs.employers.s2Text",
+            ),
+            step(
+              "employers-3",
+              "admin.docs.employers.s3Title",
+              "admin.docs.employers.s3Text",
+            ),
+          ],
+          link: { to: "/dashboard/employer-invites" },
+          noteKey: "admin.docs.employers.note",
+        },
       ],
     },
     {

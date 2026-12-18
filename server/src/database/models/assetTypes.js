@@ -37,7 +37,6 @@ AssetTypes.init(
         "service",
         "post",
         "comment",
-        "employer",
         "verificationRequest",
       ),
       allowNull: false,

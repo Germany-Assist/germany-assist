@@ -67,6 +67,18 @@ UserProfile.init(
       type: DataTypes.STRING(120),
       allowNull: true,
     },
+    // Employer candidate-search opt-in (ADR 0015). Default off — explicit,
+    // granular, revocable consent is the lawful basis for exposing the profile
+    // to verified employers. Enforced server-side in candidate search.
+    openToWork: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: false,
+    },
+    openToWorkSince: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
   },
   {
     sequelize,

@@ -129,6 +129,59 @@ export function isAffiliateRole(role) {
   return role === "affiliate";
 }
 
+/**
+ * Employer portal navigation (ADR 0015). Operate-mode hiring surface: overview,
+ * job posts, candidate search, introductions, messages, team (root only) and
+ * the company profile. Reuses the shared sidebar shell.
+ */
+export const employerNavGroups = [
+  [
+    { to: "/dashboard", end: true, icon: LayoutDashboard, labelKey: "employer.nav.overview" },
+    { to: "/dashboard/job-posts", icon: Briefcase, labelKey: "employer.nav.jobPosts" },
+    { to: "/dashboard/candidates", icon: Users, labelKey: "employer.nav.candidates" },
+    { to: "/dashboard/introductions", icon: ListChecks, labelKey: "employer.nav.introductions" },
+  ],
+  [
+    {
+      to: "/dashboard/messages",
+      icon: MessageSquare,
+      labelKey: "employer.nav.messages",
+      badge: "messages",
+    },
+    {
+      to: "/dashboard/notifications",
+      icon: Bell,
+      labelKey: "provider.nav.notifications",
+      badge: "notifications",
+    },
+  ],
+  [
+    {
+      to: "/dashboard/team",
+      icon: Users,
+      labelKey: "employer.nav.team",
+      employerAccess: "root",
+    },
+    { to: "/dashboard/profile", icon: UserCircle, labelKey: "employer.nav.profile" },
+    { to: "/dashboard/report", icon: Flag, labelKey: "provider.nav.reportProblem" },
+  ],
+];
+
+export function isEmployerRole(role) {
+  return role === "employer_root" || role === "employer_rep";
+}
+
+export function getEmployerNavGroups(flags = {}) {
+  return employerNavGroups
+    .map((group) =>
+      group.filter((item) => {
+        if (item.employerAccess === "root") return Boolean(flags.isRoot);
+        return true;
+      }),
+    )
+    .filter((group) => group.length > 0);
+}
+
 export function getProviderNavGroups(flags = {}) {
   return providerNavGroups
     .map((group) =>
@@ -215,6 +268,9 @@ export function buildRouteNavGroups(routes = [], role) {
 
 export function getNavGroups({ role, routes = [] }) {
   if (isAffiliateRole(role)) return affiliateNavGroups;
+  if (isEmployerRole(role)) {
+    return getEmployerNavGroups({ isRoot: role === "employer_root" });
+  }
   return isProviderRole(role)
     ? providerNavGroups
     : buildRouteNavGroups(routes, role);

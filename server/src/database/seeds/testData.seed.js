@@ -14,10 +14,8 @@ import Comment from "../models/comment.js";
 import Favorite from "../models/favorite.js";
 import Asset from "../models/assets.js";
 import Coupon from "../models/coupon.js";
-import Employer from "../models/employer.js";
 import UserRole from "../models/user_role.js";
 import Notification from "../models/notification.js";
-import Event from "../models/event.js";
 import Subscriber from "../models/subscriber.js";
 import Chat from "../models/chat.js";
 import Token from "../models/tokens.js";
@@ -309,34 +307,13 @@ export default async function seedTestData() {
     const createdServiceProviders = await ServiceProvider.bulkCreate(serviceProviders, { returning: true });
     console.log(`✅ Created ${createdServiceProviders.length} service providers`);
 
-    // 3. Seed Employers (15-30 records)
-    console.log("💼 Seeding Employers...");
-    const employerCount = randomInt(15, 30);
-    const employers = [];
-    for (let i = 0; i < employerCount; i++) {
-      const name = `${randomElement(lastNames)} GmbH`;
-      employers.push({
-        name,
-        about: `We are a leading employer in Germany, offering excellent opportunities for professionals.`,
-        description: `Join our team and advance your career in Germany. We offer competitive packages and a supportive work environment.`,
-        email: randomEmail(name),
-        phoneNumber: randomPhone(),
-        image: `https://picsum.photos/seed/${uuidv4()}/400/400`,
-        isVerified: Math.random() > 0.3, // 70% verified
-        views: randomInt(0, 500),
-        rating: parseFloat(randomFloat(3.0, 5.0).toFixed(1)),
-        totalReviews: randomInt(0, 30),
-      });
-    }
-    const createdEmployers = await Employer.bulkCreate(employers, { returning: true });
-    console.log(`✅ Created ${createdEmployers.length} employers`);
-
-    // 4. Seed User Roles
+    // 3. Seed User Roles
+    // (Legacy employer seeding removed in ADR 0015 — employers are now
+    // invite-only and created through the admin invite flow, not seeded.)
     console.log("👤 Seeding User Roles...");
     const userRoles = [];
     const roles = ["client", "admin", "super_admin"];
     const serviceProviderRoles = ["service_provider_root", "service_provider_rep"];
-    const employerRoles = ["employer_root", "employer_rep"];
 
     // Assign role to default user first (give it client role for basic testing)
     const defaultUserRole = await UserRole.findOne({ where: { userId: defaultUserRecord.id } });
@@ -363,14 +340,7 @@ export default async function seedTestData() {
         role = randomElement(serviceProviderRoles);
         relatedId = createdServiceProviders[adjustedIndex].id;
         relatedType = "ServiceProvider";
-      } else if (adjustedIndex < createdServiceProviders.length + createdEmployers.length) {
-        // Next users get employer roles
-        // (Employer PKs are UUIDs while UserRole.relatedId is an integer,
-        //  so employer roles are kept unlinked — routing works off the role)
-        role = randomElement(employerRoles);
-        relatedId = null;
-        relatedType = null;
-      } else if (adjustedIndex < createdServiceProviders.length + createdEmployers.length + 5) {
+      } else if (adjustedIndex < createdServiceProviders.length + 5) {
         // Some users get admin roles
         role = randomElement(["admin", "super_admin"]);
         relatedId = null;
@@ -695,27 +665,10 @@ export default async function seedTestData() {
     await Notification.bulkCreate(notifications);
     console.log(`✅ Created ${notifications.length} notifications`);
 
-    // 15. Seed Events (20-40 records)
-    // Note: Event.actor_id is a single UUID column, so only employer actors
-    // (Employer PKs are UUIDs) can be represented. Admin/service_provider
-    // actors cannot be stored and are skipped.
-    console.log("📊 Seeding Events...");
-    const eventCount = randomInt(20, 40);
-    const events = [];
-    const eventTypes = ["service_created", "service_approved", "order_placed", "review_submitted", "user_registered"];
-
-    for (let i = 0; i < eventCount; i++) {
-      const employer = randomElement(createdEmployers);
-
-      events.push({
-        eventType: randomElement(eventTypes),
-        providerActorId: employer.id,
-        actorType: "employer",
-        metadata: { test: true, timestamp: new Date().toISOString() },
-      });
-    }
-    await Event.bulkCreate(events);
-    console.log(`✅ Created ${events.length} events`);
+    // 15. Seed Events — removed in ADR 0015. The legacy events seed only ever
+    // created employer-actor rows (Event.actor_id is a single UUID column that
+    // cannot hold the INTEGER service_provider/admin ids), and the employer
+    // actor type was removed. No valid actor remains to seed.
 
     // 16. Seed Tokens (20-30 records)
     console.log("🔑 Seeding Tokens...");
@@ -774,7 +727,6 @@ export default async function seedTestData() {
     console.log("\n📊 Summary:");
     console.log(`   - Users: ${createdUsers.length}`);
     console.log(`   - Service Providers: ${createdServiceProviders.length}`);
-    console.log(`   - Employers: ${createdEmployers.length}`);
     console.log(`   - Services: ${createdServices.length}`);
     console.log(`   - Timelines: ${createdTimelines.length}`);
     console.log(`   - Orders: ${orders.length}`);

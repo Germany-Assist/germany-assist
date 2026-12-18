@@ -15,7 +15,7 @@
 ## Summary
 
 - Active standards: **45** (41 automated, 4 manual)
-- Captured lessons: **128** (0 awaiting triage)
+- Captured lessons: **130** (0 awaiting triage)
 - Session notes: **126**
 
 ## Active standards
@@ -150,7 +150,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `privacy-by-design-gate`
 - **Why:** The 2026-12-17 GDPR gap assessment found no privacy review gate in the engineering workflow, so new fields, vendors, tracking and retention kept arriving without ROPA, DPIA, notice, retention or processor/transfer checks. The tracked checklist, contributor instruction and automated contract check add that gate without publishing the local security ADR.
-- **Evidence:** doc:docs/privacy-by-design.md 2026-12-17, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, changelog:privacy-consent-and-recorded-call-controls 2026-12-17, changelog:signup-terms-and-age-evidence 2026-12-17, changelog:affiliate-program-invite-only-referrals 2026-12-18, adr:security/0004-stripe-multi-currency-presentment-privacy-review.md 2026-12-18, adr:security/0006-affiliate-program-privacy-review.md 2026-12-18
+- **Evidence:** doc:docs/privacy-by-design.md 2026-12-17, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, changelog:privacy-consent-and-recorded-call-controls 2026-12-17, changelog:signup-terms-and-age-evidence 2026-12-17, changelog:affiliate-program-invite-only-referrals 2026-12-18, adr:security/0004-stripe-multi-currency-presentment-privacy-review.md 2026-12-18, adr:security/0006-affiliate-program-privacy-review.md 2026-12-18, changelog:employer-portal-invite-only-hiring 2026-12-18, adr:security/0007-employer-portal-privacy-review.md 2026-12-18
 
 #### `provider-type-change-gate` — Freelancer to company/school type changes require a verified request with admin approval
 
@@ -480,6 +480,10 @@
 
 ### security
 
+- [linked] → `privacy-by-design-gate` **change-employer-portal-invite-only-hiring** — Invite-only employer portal for posting jobs and finding candidates
+  - Admins can now invite employers, who get a dedicated portal to post jobs, search clients who opted in as open to work, and manage every introduction in one place. Clients control their visibility with an open-to-work…
+  - Employer accounts are invitation-only: admins generate invite links under Employer invites and employers sign up through a separate /join/employer/:token flow that never appears in the public signup role chooser.
+  - The employer portal (the /dashboard shell for the employer_root and employer_rep roles) brings together an overview, job post creation and management, candidate search, an introductions pipeline, messages, team…
 - [linked] → `signup-journey-truthful-and-accessible` **change-google-signup-role-chooser-verified-account** — Google sign-up now chooses a role before creating a verified account
   - Continuing with Google proves the Google email first, then opens the role chooser so people explicitly pick Client, Freelancer or Company before any account or session exists.
   - Google sign-up no longer pre-fills a password form or assumes a provider account: an unknown Google email receives only a short-lived signup ticket and must choose a role on /signup.
@@ -526,6 +530,8 @@
 - [linked] → `admin-two-factor-required` **adr-security-0005-low-cost-accessible-2fa** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
 - [linked] → `privacy-by-design-gate` **adr-security-0006-affiliate-program-privacy-review** — Security records stay local and untracked
+  - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
+- [linked] → `privacy-by-design-gate` **adr-security-0007-employer-portal-privacy-review** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
 - [captured] **adr-security-security-audit-action-plan** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
@@ -1099,7 +1105,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 89
-- Local ADRs indexed: 39
-- Lessons: 128
+- Changelog entries indexed: 90
+- Local ADRs indexed: 40
+- Lessons: 130
 - Session notes: 126

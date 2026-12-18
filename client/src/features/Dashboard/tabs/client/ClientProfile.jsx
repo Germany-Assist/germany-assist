@@ -52,6 +52,8 @@ import {
   ProfileSection,
 } from "../../../profile/profileUi";
 import AccountDeletionSection from "../../../profile/AccountDeletionSection";
+import OpenToWorkSection from "../../../profile/OpenToWorkSection";
+import OpportunityRequestsSection from "../../../profile/OpportunityRequestsSection";
 
 const VERIFICATION_STATUS = {
   approved: {
@@ -1186,6 +1188,8 @@ export default function ClientProfile() {
         </div>
       </div>
 
+      <OpenToWorkSection />
+      <OpportunityRequestsSection />
       <AccountDeletionSection role={profile.role || "client"} />
     </div>
   );

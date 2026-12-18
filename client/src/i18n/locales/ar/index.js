@@ -10,6 +10,7 @@ import analyticsMessages from "./analytics.js";
 import callMessages from "./calls.js";
 import accountDeletionMessages from "./accountDeletion.js";
 import affiliateMessages from "./affiliate.js";
+import employerMessages from "./employer.js";
 
 const messages = {
   ...publicMessages,
@@ -23,6 +24,7 @@ const messages = {
   ...callMessages,
   ...accountDeletionMessages,
   ...affiliateMessages,
+  ...employerMessages,
 };
 
 export default { ...base, ...messages };

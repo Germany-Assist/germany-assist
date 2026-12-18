@@ -55,8 +55,9 @@ const sanitizeUser = async (user) => {
       role == "service_provider_rep"
     ) {
       return "accepted";
-    } else if (role == "employer") {
-      return "pending";
+    } else if (role == "employer_root" || role == "employer_rep") {
+      // Invite-only employers are pre-vetted by the admin invite (ADR 0015).
+      return "accepted";
     } else if (role == "admin") {
       return "alert";
     }
@@ -71,6 +72,10 @@ const sanitizeUser = async (user) => {
     nationality: user.UserProfile?.nationality || null,
     countryOfResidence: user.UserProfile?.countryOfResidence || null,
     city: user.UserProfile?.city || null,
+    // Employer candidate-search opt-in (ADR 0015) — exposed so the client can
+    // render the honest current state of the toggle.
+    openToWork: Boolean(user.UserProfile?.openToWork),
+    openToWorkSince: user.UserProfile?.openToWorkSince || null,
     image: signedImage,
     imageKey: imageKey,
     isVerified: user.isVerified,

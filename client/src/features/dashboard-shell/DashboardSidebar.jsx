@@ -27,6 +27,9 @@ const ROLE_KEYS = {
   admin: "provider.role.admin",
   super_admin: "provider.role.superAdmin",
   client: "provider.role.client",
+  affiliate: "affiliate.role.affiliate",
+  employer_root: "employer.role.employer",
+  employer_rep: "employer.role.employer",
 };
 
 const verifiableRequests = (requests) => {

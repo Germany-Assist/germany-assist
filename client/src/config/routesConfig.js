@@ -28,6 +28,7 @@ import {
   Inbox,
   ListChecks,
   UserX,
+  MailPlus,
 } from "lucide-react";
 
 // Updated Dashboard
@@ -170,6 +171,9 @@ const AdminTypeRequests = lazy(
 const AdminAffiliates = lazy(
   () => import("../features/Dashboard/tabs/admin/AdminAffiliates"),
 );
+const AdminEmployerInvites = lazy(
+  () => import("../features/Dashboard/tabs/admin/AdminEmployerInvites"),
+);
 const AdminNotifications = lazy(
   () => import("../features/Dashboard/tabs/admin/AdminNotifications"),
 );
@@ -247,6 +251,35 @@ const AffiliateGuide = lazy(
   () => import("../features/affiliatePortal/pages/AffiliateGuide"),
 );
 
+// Employer portal (ADR 0015) — invite-only hiring on Germany Assist.
+const EmployerJoinPage = lazy(
+  () => import("../features/auth/pages/EmployerJoinPage"),
+);
+const EmployerOverview = lazy(
+  () => import("../features/employerPortal/pages/EmployerOverview"),
+);
+const EmployerJobPosts = lazy(
+  () => import("../features/employerPortal/pages/EmployerJobPosts"),
+);
+const EmployerJobPostEditor = lazy(
+  () => import("../features/employerPortal/pages/EmployerJobPostEditor"),
+);
+const EmployerCandidateSearch = lazy(
+  () => import("../features/employerPortal/pages/EmployerCandidateSearch"),
+);
+const EmployerCandidateProfile = lazy(
+  () => import("../features/employerPortal/pages/EmployerCandidateProfile"),
+);
+const EmployerIntroductions = lazy(
+  () => import("../features/employerPortal/pages/EmployerIntroductions"),
+);
+const EmployerTeam = lazy(
+  () => import("../features/employerPortal/pages/EmployerTeam"),
+);
+const EmployerProfile = lazy(
+  () => import("../features/employerPortal/pages/EmployerProfile"),
+);
+
 export const routesConfig = [
   {
     path: "/",
@@ -321,6 +354,13 @@ export const routesConfig = [
     path: "/affiliate-signup/:code",
     element: AffiliateSignupPage,
     handle: { label: "Affiliate Signup" },
+  },
+  {
+    // Invite-only employer signup (ADR 0015). Not linked from the public
+    // site; only admin/employer-generated invite URLs reach this page.
+    path: "/join/employer/:token",
+    element: EmployerJoinPage,
+    handle: { label: "Employer Signup" },
   },
   {
     path: "/services",
@@ -479,6 +519,12 @@ export const routesConfig = [
         path: "affiliates",
         element: AdminAffiliates,
         handle: { label: "Affiliates", icon: Users },
+        roles: ["admin", "super_admin"],
+      },
+      {
+        path: "employer-invites",
+        element: AdminEmployerInvites,
+        handle: { label: "Employer invites", icon: MailPlus },
         roles: ["admin", "super_admin"],
       },
       {
@@ -810,6 +856,94 @@ export const routesConfig = [
         element: AffiliateGuide,
         handle: { label: "Guide", icon: BookOpen },
         roles: ["affiliate"],
+      },
+    ],
+  },
+  // Employer portal (ADR 0015). Shares the /dashboard URL with the other
+  // shells; role-based route filtering keeps the trees separate. Invite-only
+  // hiring: overview, job posts, candidate search (opted-in clients only),
+  // introductions pipeline, messages, team (root only) and company profile.
+  {
+    path: "/dashboard",
+    element: UpdatedDashboardLayout,
+    handle: { label: "Dashboard", icon: LayoutDashboard },
+    roles: ["employer_root", "employer_rep"],
+    children: [
+      {
+        path: "",
+        element: EmployerOverview,
+        handle: { label: "Overview", icon: LayoutDashboard },
+        roles: ["employer_root", "employer_rep"],
+      },
+      {
+        path: "job-posts",
+        element: EmployerJobPosts,
+        handle: { label: "Job posts", icon: Briefcase },
+        roles: ["employer_root", "employer_rep"],
+        children: [
+          {
+            path: "new",
+            element: EmployerJobPostEditor,
+            handle: { label: "New job post" },
+            roles: ["employer_root", "employer_rep"],
+          },
+          {
+            path: ":id/edit",
+            element: EmployerJobPostEditor,
+            handle: { label: "Edit job post" },
+            roles: ["employer_root", "employer_rep"],
+          },
+        ],
+      },
+      {
+        path: "candidates",
+        element: EmployerCandidateSearch,
+        handle: { label: "Candidate search", icon: Users },
+        roles: ["employer_root", "employer_rep"],
+        children: [
+          {
+            path: ":id",
+            element: EmployerCandidateProfile,
+            handle: { label: "Candidate" },
+            roles: ["employer_root", "employer_rep"],
+          },
+        ],
+      },
+      {
+        path: "introductions",
+        element: EmployerIntroductions,
+        handle: { label: "Introductions", icon: ListChecks },
+        roles: ["employer_root", "employer_rep"],
+      },
+      {
+        path: "messages",
+        element: UpdatedMessages,
+        handle: { label: "Messages", icon: MessageSquare },
+        roles: ["employer_root", "employer_rep"],
+      },
+      {
+        path: "notifications",
+        element: UpdatedNotifications,
+        handle: { label: "Notifications", icon: Bell },
+        roles: ["employer_root", "employer_rep"],
+      },
+      {
+        path: "team",
+        element: EmployerTeam,
+        handle: { label: "Team", icon: Users },
+        roles: ["employer_root"],
+      },
+      {
+        path: "profile",
+        element: EmployerProfile,
+        handle: { label: "Company profile", icon: UserCircle },
+        roles: ["employer_root", "employer_rep"],
+      },
+      {
+        path: "report",
+        element: ProviderReportProblem,
+        handle: { label: "Report a problem", icon: Flag },
+        roles: ["employer_root", "employer_rep"],
       },
     ],
   },

@@ -1403,6 +1403,16 @@
           "kind": "adr",
           "ref": "security/0006-affiliate-program-privacy-review.md",
           "date": "2026-12-18"
+        },
+        {
+          "kind": "changelog",
+          "ref": "employer-portal-invite-only-hiring",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "adr",
+          "ref": "security/0007-employer-portal-privacy-review.md",
+          "date": "2026-12-18"
         }
       ],
       "since": "2026-12-17"

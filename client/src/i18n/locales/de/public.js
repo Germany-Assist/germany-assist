@@ -504,6 +504,13 @@ const messages = {
   "public.legal.privacy.data.technicalLabel": "Technische Daten:",
   "public.legal.privacy.data.technicalBody":
     "IP-Adresse, Geräte- und Browserinformationen, Protokolldateien, ungefährer Standort aus der IP-Adresse und Cookie-Kennungen.",
+  "public.legal.privacy.data.employerTitle": "Arbeitgeberzugriff auf Profile mit Opt-in",
+  "public.legal.privacy.data.employerP1":
+    "Wenn Sie in Ihrem Profil die Einstellung \"Offen für Arbeit\" aktivieren, können verifizierte Arbeitgeber auf der Plattform Ihr Profil in der Kandidatensuche finden und Ihnen Kontaktanfragen senden. Dies ist stets eine Opt-in-Funktion und standardmäßig deaktiviert.",
+  "public.legal.privacy.data.employerP2":
+    "Wenn Sie sich anmelden, können Arbeitgeber Ihren Namen, Ihr Profilfoto, Ihren beruflichen Werdegang, Ihre Sprachkenntnisse, Ihren Wohnort, Ihre Staatsangehörigkeit, Ihre Verfügbarkeit und Ihr Ziel sehen. Ihre E-Mail-Adresse und Telefonnummer werden Arbeitgebern niemals angezeigt — die gesamte Kommunikation erfolgt über die Plattform-Nachrichten, und Kontaktdaten in Nachrichten werden automatisch gefiltert.",
+  "public.legal.privacy.data.employerP3":
+    "Sie können \"Offen für Arbeit\" jederzeit in Ihren Profileinstellungen deaktivieren; Ihr Profil wird dann sofort aus der Kandidatensuche ausgeblendet. Arbeitgeber erhalten Ihre Profildaten nur auf Grundlage Ihrer Einwilligung, die Sie jederzeit widerrufen können.",
   "public.legal.privacy.purposes.title": "3. Zwecke und Rechtsgrundlagen",
   "public.legal.privacy.purposes.intro":
     "Wir verarbeiten personenbezogene Daten zu den folgenden Zwecken und auf den folgenden Rechtsgrundlagen:",

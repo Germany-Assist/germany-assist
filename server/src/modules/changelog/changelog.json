@@ -2,6 +2,80 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "employer-portal-invite-only-hiring",
+      "date": "2026-12-18",
+      "type": "feature",
+      "title": "Invite-only employer portal for posting jobs and finding candidates",
+      "summary": "Admins can now invite employers, who get a dedicated portal to post jobs, search clients who opted in as open to work, and manage every introduction in one place. Clients control their visibility with an open-to-work toggle, and all contact stays on-platform with contact details masked.",
+      "highlights": [
+        "Employer accounts are invitation-only: admins generate invite links under Employer invites and employers sign up through a separate /join/employer/:token flow that never appears in the public signup role chooser.",
+        "The employer portal (the /dashboard shell for the employer_root and employer_rep roles) brings together an overview, job post creation and management, candidate search, an introductions pipeline, messages, team management (root only) and a company profile.",
+        "Candidate search only ever returns clients who explicitly turned on the open-to-work flag in their profile; the filter is enforced on the server and opening a non-opted-in profile is refused, so employers never see clients who did not opt in.",
+        "Clients get a new open-to-work toggle and an opportunity-requests inbox in their profile; they can accept or decline an employer contact request and can opt out at any time, which hides them from search immediately.",
+        "Employers never see a candidate's email address or phone number — contact happens through on-platform messaging and structured contact requests, and phone numbers, email addresses and external links in messages are masked automatically.",
+        "Every employer-candidate connection is recorded as an introduction (contact request or direct message), giving a single auditable record of each connection; the retired legacy employer model and code were removed.",
+        "The privacy notice now explains how employer access to opted-in profiles works, exactly what employers can see, and how to opt out."
+      ],
+      "where": [
+        {
+          "label": "Employer invites admin",
+          "to": "/dashboard/employer-invites"
+        },
+        {
+          "label": "Candidate search",
+          "to": "/dashboard/candidates"
+        },
+        {
+          "label": "Employer join",
+          "to": "/join/employer/:token"
+        }
+      ],
+      "actors": [
+        "admin",
+        "super_admin",
+        "client",
+        "guest",
+        "employer_root",
+        "employer_rep"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Employer module",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/employer/employer.routes.js"
+        },
+        {
+          "label": "Employer service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/employer/employer.services.js"
+        },
+        {
+          "label": "Migration",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/database/migrations/versions/0022_employer_portal.js"
+        },
+        {
+          "label": "Employer portal overview",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/employerPortal/pages/EmployerOverview.jsx"
+        },
+        {
+          "label": "Candidate search page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/employerPortal/pages/EmployerCandidateSearch.jsx"
+        },
+        {
+          "label": "Admin employer invites page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/admin/AdminEmployerInvites.jsx"
+        },
+        {
+          "label": "Employer join page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/auth/pages/EmployerJoinPage.jsx"
+        }
+      ]
+    },
+    {
       "id": "affiliate-program-invite-only-referrals",
       "date": "2026-12-18",
       "type": "feature",

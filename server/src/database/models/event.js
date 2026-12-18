@@ -4,7 +4,9 @@ import { sequelize } from "../../configs/database.js";
 
 /**
  * Event model: stores actions happening in the system
- * Actor can be admin, service_provider, or employer (polymorphic)
+ * Actor can be admin or service_provider (polymorphic).
+ * The legacy "employer" actor was removed in ADR 0015 (employers do not host
+ * events in Phase 1).
  */
 export default class Event extends Model {}
 
@@ -33,7 +35,7 @@ Event.init(
       field: "actor_id",
     },
     actorType: {
-      type: DataTypes.ENUM("admin", "service_provider", "employer"),
+      type: DataTypes.ENUM("admin", "service_provider"),
       allowNull: false,
       field: "actor_type",
     },

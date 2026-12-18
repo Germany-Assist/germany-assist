@@ -1,60 +1,40 @@
 //this will be moved to the database but currently is here for speed of development
 //however the mechanics of using it wont change since it will be loaded to the cache
 export const roleTemplates = {
+  // Employer owner (ADR 0015 §6). Replaces the legacy verbatim provider
+  // copies with employer-specific permissions: job posts, candidate search,
+  // introductions, team management and the company profile.
   employer_root: [
-    // Assets
-    { action: "create", resource: "asset" },
-    { action: "update", resource: "asset" },
-    { action: "delete", resource: "asset" },
-    { action: "statistical", resource: "asset" },
-    // Services
-    { action: "create", resource: "service" },
-    { action: "update", resource: "service" },
-    { action: "delete", resource: "service" },
-    { action: "pause", resource: "service" },
-    { action: "resume", resource: "service" },
-    { action: "statistical", resource: "service" },
-    // Posts
-    { action: "create", resource: "post" },
-    { action: "update", resource: "post" },
-    { action: "delete", resource: "post" },
-    { action: "restore", resource: "post" },
-    { action: "publish", resource: "post" },
-    { action: "unpublish", resource: "post" },
-    { action: "statistical", resource: "post" },
-
-    // Permissions
-    { action: "assign", resource: "permission" },
-    { action: "revoke", resource: "permission" },
-    { action: "list", resource: "permission" },
-
-    // serviceProvider
-    { action: "update", resource: "serviceProvider" },
-    { action: "delete", resource: "serviceProvider" },
-
-    // Users (reps)
+    // Job posts
+    { action: "create", resource: "jobPost" },
+    { action: "read", resource: "jobPost" },
+    { action: "update", resource: "jobPost" },
+    { action: "delete", resource: "jobPost" },
+    // Candidate search (opted-in clients only, enforced server-side)
+    { action: "search", resource: "candidate" },
+    { action: "read", resource: "candidate" },
+    // Introductions (the monetization anchor)
+    { action: "create", resource: "introduction" },
+    { action: "read", resource: "introduction" },
+    { action: "update", resource: "introduction" },
+    // Team (invite / revoke employer_reps)
     { action: "create", resource: "user" },
     { action: "read", resource: "user" },
-    { action: "update", resource: "user" },
     { action: "delete", resource: "user" },
+    // Company profile
+    { action: "update", resource: "employerProfile" },
   ],
-  // serviceProvider representative
+  // Employer representative (ADR 0015 §6). No team management and no job-post
+  // delete; can only update their own account (enforced by middleware).
   employer_rep: [
-    // Assets
-    { action: "create", resource: "asset" },
-    { action: "statistical", resource: "asset" },
-
-    // Services
-    { action: "create", resource: "service" },
-    { action: "update", resource: "service" },
-    { action: "statistical", resource: "service" },
-
-    // Posts
-    { action: "create", resource: "post" },
-    { action: "update", resource: "post" },
-    { action: "statistical", resource: "post" },
-
-    // Users rep (their own account only, enforced by middleware)
+    { action: "create", resource: "jobPost" },
+    { action: "read", resource: "jobPost" },
+    { action: "update", resource: "jobPost" },
+    { action: "search", resource: "candidate" },
+    { action: "read", resource: "candidate" },
+    { action: "create", resource: "introduction" },
+    { action: "read", resource: "introduction" },
+    { action: "update", resource: "introduction" },
     { action: "update", resource: "user" },
   ],
   // serviceProvider owner

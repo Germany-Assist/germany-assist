@@ -5,8 +5,10 @@ import { useProfile } from "../../contexts/ProfileContext";
 import DashboardSidebar from "../dashboard-shell/DashboardSidebar";
 import {
   affiliateNavGroups,
+  getEmployerNavGroups,
   getProviderNavGroups,
   isAffiliateRole,
+  isEmployerRole,
 } from "../dashboard-shell/navConfig";
 import { providerFlags } from "../../utils/providerAccess";
 import UpdatedDashboardTopbar from "./UpdatedDashboardTopbar";
@@ -22,17 +24,18 @@ export default function UpdatedDashboardLayout() {
   const { language, setLanguage } = useLanguage();
   const { logOut, user } = useAuth();
   const { profile } = useProfile();
-  // The shell is shared by the provider portal and the affiliate portal
-  // (ADR 0014 D4): affiliates get their own four-item nav, providers the
-  // curated provider groups.
-  const isAffiliate = isAffiliateRole(user?.role || profile?.role);
-  const navGroups = useMemo(
-    () =>
-      isAffiliate
-        ? affiliateNavGroups
-        : getProviderNavGroups(providerFlags(profile)),
-    [isAffiliate, profile],
-  );
+  // The shell is shared by the provider, affiliate and employer portals
+  // (ADR 0014 D4, ADR 0015): each role family gets its own nav groups.
+  const role = user?.role || profile?.role;
+  const isAffiliate = isAffiliateRole(role);
+  const isEmployer = isEmployerRole(role);
+  const navGroups = useMemo(() => {
+    if (isAffiliate) return affiliateNavGroups;
+    if (isEmployer) {
+      return getEmployerNavGroups({ isRoot: role === "employer_root" });
+    }
+    return getProviderNavGroups(providerFlags(profile));
+  }, [isAffiliate, isEmployer, role, profile]);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const isDesktop = useMediaQuery("(min-width: 1024px)");
   const location = useLocation();
@@ -45,9 +48,9 @@ export default function UpdatedDashboardLayout() {
   }, [language]);
 
   useEffect(() => {
-    // Affiliates have no provider settings row; skip the provider language
-    // hydration for them (ADR 0014 D4).
-    if (isAffiliate) return undefined;
+    // Affiliates and employers have no provider settings row; skip the
+    // provider language hydration for them (ADR 0014 D4, ADR 0015).
+    if (isAffiliate || isEmployer) return undefined;
     let cancelled = false;
     getProviderSettings()
       .then((settings) => {
@@ -65,7 +68,7 @@ export default function UpdatedDashboardLayout() {
     return () => {
       cancelled = true;
     };
-  }, [setLanguage, isAffiliate]);
+  }, [setLanguage, isAffiliate, isEmployer]);
 
   const toggleSidebar = () => setSidebarOpen((value) => !value);
   const closeSidebar = () => setSidebarOpen(false);
@@ -122,14 +125,16 @@ export default function UpdatedDashboardLayout() {
         navLabel={
           isAffiliate
             ? t("affiliate.portal.navAria")
-            : t("provider.portal.navAria")
+            : isEmployer
+              ? t("employer.portal.navAria")
+              : t("provider.portal.navAria")
         }
         sectionsLabel={t("client.sidebar.sections")}
         mobileOpen={sidebarOpen}
         onClose={closeSidebar}
         onLogOut={() => logOut(true)}
         profileTo={isAffiliate ? "/dashboard" : "/dashboard/profile"}
-        helpTo="/dashboard/guide"
+        helpTo={isAffiliate || isEmployer ? null : "/dashboard/guide"}
         returnFocusRef={menuButtonRef}
         mobileA11y
       />

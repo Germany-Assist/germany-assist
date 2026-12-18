@@ -19,6 +19,7 @@ import { errorLogger } from "../../utils/loggers.js";
 import { orderAmountCents } from "../../utils/money.util.js";
 
 const PROVIDER_ROLES = ["service_provider_root", "service_provider_rep"];
+const EMPLOYER_ROLES = ["employer_root", "employer_rep"];
 
 /*
  * Chat gating rules (enforced server-side, never trusted from the client):
@@ -525,6 +526,84 @@ export async function startConversation(userId, otherUserId) {
     if (changed) await chat.update({ participants });
   }
   return getConversation(chat.id, userId);
+}
+
+/**
+ * Find or create the direct employer <-> candidate thread (ADR 0015). Reuses
+ * the existing Chat model and message pipeline — contact masking runs in
+ * sendMessage, so employer-candidate messages are masked like every other
+ * chat. Gating mirrors candidate search: the employer side must hold an active
+ * employer role and the candidate must be a client who has explicitly opted in
+ * (openToWork). A revoked opt-in closes the door here too, server-side.
+ */
+export async function startEmployerCandidateConversation(employerUserId, candidateUserId) {
+  if (!candidateUserId || Number(candidateUserId) === Number(employerUserId)) {
+    throw new AppError(422, "Invalid participant", true, "Invalid participant");
+  }
+  const employerRole = await db.UserRole.findOne({
+    where: {
+      userId: employerUserId,
+      role: { [Op.in]: EMPLOYER_ROLES },
+      isActive: true,
+    },
+    attributes: ["role"],
+  });
+  if (!employerRole) {
+    throw new AppError(403, "Forbidden", true, "Forbidden");
+  }
+  const candidate = await db.User.findByPk(candidateUserId, {
+    include: [
+      {
+        model: db.UserRole,
+        required: true,
+        where: { role: "client", isActive: true },
+      },
+      {
+        model: db.UserProfile,
+        required: true,
+        where: { openToWork: true },
+      },
+    ],
+  });
+  if (!candidate) {
+    throw new AppError(
+      403,
+      "Candidate is not available for contact",
+      true,
+      "Candidate is not available for contact",
+    );
+  }
+  const expectedParticipants = participantMap([employerUserId, candidateUserId]);
+  let chat = await db.Chat.findOne({
+    where: {
+      context: "general",
+      orderId: null,
+      serviceId: null,
+      timelineId: null,
+      [Op.and]: [
+        { [`participants.${employerUserId}`]: { [Op.ne]: null } },
+        { [`participants.${candidateUserId}`]: { [Op.ne]: null } },
+      ],
+    },
+  });
+  if (!chat) {
+    chat = await db.Chat.create({
+      conversation: [],
+      participants: expectedParticipants,
+    });
+  } else {
+    const participants = { ...(chat.participants || {}) };
+    const now = Date.now().toString();
+    let changed = false;
+    Object.keys(expectedParticipants).forEach((id) => {
+      if (!participants[id]) {
+        participants[id] = { lastFetch: now, lastUpdated: now };
+        changed = true;
+      }
+    });
+    if (changed) await chat.update({ participants });
+  }
+  return getConversation(chat.id, employerUserId);
 }
 
 /**
@@ -1090,6 +1169,7 @@ const chatService = {
   listConversations,
   getConversation,
   startConversation,
+  startEmployerCandidateConversation,
   startServiceConversation,
   startOrderConversation,
   startTimelineConversation,
