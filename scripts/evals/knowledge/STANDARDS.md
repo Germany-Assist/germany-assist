@@ -15,7 +15,7 @@
 ## Summary
 
 - Active standards: **45** (41 automated, 4 manual)
-- Captured lessons: **131** (0 awaiting triage)
+- Captured lessons: **132** (0 awaiting triage)
 - Session notes: **126**
 
 ## Active standards
@@ -702,6 +702,10 @@
   - Clients and service providers can delete their account from Profile after a fixed 14-day waiting period. The account is deactivated immediately, money and open obligations must be settled first, and admins get a…
   - Profile now has a Danger zone with a four-step deletion flow: reason, financial and obligation blockers, typed confirmation with re-authentication (password, email code for Google-only accounts or TOTP when 2FA is on),…
   - Deletion is blocked server-side while a provider still has an available balance, a requested or processing withdrawal, open orders or disputes, pending earnings, or active organisation members, services or events;…
+- [linked] → `privacy-by-design-gate` **change-affiliate-privacy-erasure-and-welcome-transparency** — Affiliate program privacy hardening: thorough erasure and a clearer welcome email
+  - Account deletion now also removes a deleted user's referral attribution while keeping the statutory commission records, and the affiliate welcome email now states the 30-day referral cookie and the 14-day review window…
+  - When an account is deleted, its referral attribution (which affiliate referred them) is cleared from the user record; commission and payout rows are retained unchanged as financial records.
+  - Deleting an affiliate account clears their stored bank details, terminates the affiliate profile and revokes pending invites addressed to their email — now covered by end-to-end tests.
 - [captured] **change-client-orders-actionable-groups-and-trust** — Client orders are grouped by urgency with provider context and accurate totals
   - The client orders page now puts orders that need action first, shows who provides each order and what was bought, and keeps filters in the URL. Wallet totals and dispute filters now match the orders customers see.
   - Orders are grouped into Needs attention, In progress and Completed & closed; awaiting-confirmation orders show the customer review deadline and Review & confirm, while completed orders no longer show delivery deadlines.
@@ -1109,7 +1113,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 91
+- Changelog entries indexed: 92
 - Local ADRs indexed: 40
-- Lessons: 131
+- Lessons: 132
 - Session notes: 126

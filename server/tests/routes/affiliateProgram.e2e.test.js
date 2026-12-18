@@ -16,6 +16,8 @@ import notificationQueue from "../../src/jobs/queues/notification.queue.js";
 import escrowService from "../../src/services/escrow.service.js";
 import refundService from "../../src/services/refund.service.js";
 import affiliatesServices from "../../src/modules/affiliates/affiliates.services.js";
+import { anonymizeAccount } from "../../src/modules/accountDeletion/accountDeletion.anonymize.js";
+import affiliateWelcomeTemplate from "../../src/services/email/templates/affiliateWelcomeTemplate.js";
 
 const PASSWORD = "Affiliate@2026";
 
@@ -652,5 +654,94 @@ describe("E2E: affiliate program (ADR 0014)", () => {
       .set("Authorization", `Bearer ${plainAdmin.token}`);
     assert.equal(detail.status, 200);
     assert.equal(detail.body.email, "susp2@e2e.test");
+  });
+
+  it("erases affiliate personal data on account deletion and retains financial rows", async () => {
+    const affiliate = await createAffiliate({ email: "erase-affiliate@e2e.test" });
+    affiliate.profile.payoutMethod = {
+      bank: "Test Bank",
+      iban: "DE89370400440532013000",
+      holder: "Erase Affiliate",
+    };
+    await affiliate.profile.save();
+
+    // A pending invite addressed to the affiliate's email must be revoked.
+    const invite = await db.AffiliateInvite.create({
+      code: "erase-invite-code-1",
+      email: "erase-affiliate@e2e.test",
+      status: "pending",
+    });
+
+    // A referred client with a completed order produces a commission row.
+    const provider = await createProvider({
+      email: "provider-erase@affiliate-e2e.test",
+    });
+    const client = await createClient({
+      email: "erase-client@e2e.test",
+      referredByAffiliateId: affiliate.profile.id,
+    });
+    const { order } = await seedOrder({ provider, client, amount: 10000 });
+    await escrowService.releaseOrderToPayout({ orderId: order.id, notify: false });
+    const commission = await db.AffiliateCommission.findOne({
+      where: { orderId: order.id },
+    });
+    assert.ok(commission, "commission created before erasure");
+
+    // Deleting the referred client removes the referral attribution from the
+    // user row (ADR 0006 §7) but retains the commission as a financial record.
+    await anonymizeAccount(client.user.id);
+    const erasedClient = await db.User.findByPk(client.user.id, {
+      paranoid: false,
+    });
+    assert.equal(
+      erasedClient.referredByAffiliateId,
+      null,
+      "referral attribution removed on anonymisation",
+    );
+    assert.equal(erasedClient.email, `deleted-${client.user.id}@deleted.invalid`);
+    const retainedAfterClientErasure = await db.AffiliateCommission.findByPk(
+      commission.id,
+    );
+    assert.ok(retainedAfterClientErasure, "commission row retained for audit");
+    assert.equal(retainedAfterClientErasure.clientUserId, client.user.id);
+
+    // Deleting the affiliate neutralizes the profile (bank details are PII),
+    // revokes pending invites to the removed email and keeps financial rows.
+    await anonymizeAccount(affiliate.user.id);
+    await affiliate.profile.reload();
+    assert.equal(
+      affiliate.profile.payoutMethod,
+      null,
+      "payout method (IBAN) cleared on erasure",
+    );
+    assert.equal(affiliate.profile.status, "terminated");
+    await invite.reload();
+    assert.equal(
+      invite.status,
+      "revoked",
+      "pending invite addressed to the removed email is revoked",
+    );
+    assert.ok(
+      await db.AffiliateCommission.findByPk(commission.id),
+      "commission rows retained as statutory financial records",
+    );
+  });
+
+  it("welcome email states the cookie, review window, threshold and SEPA rule", async () => {
+    // Transparency guard (ADR 0006 §4): the welcome email must state the same
+    // enforced behaviour as the guide page — 30-day first-touch cookie, 14-day
+    // review window, 1% rate, €50 threshold with rollover, SEPA-only payouts.
+    const html = affiliateWelcomeTemplate({
+      recipientName: "Fiona",
+      referralUrl: "https://staging.germany-assist.com/r/abc123",
+      commissionPercent: "1",
+      payoutMinimumEur: 50,
+    });
+    assert.match(html, /30-day first-touch cookie/);
+    assert.match(html, /14-day review window/);
+    assert.match(html, /1% of the order amount/);
+    assert.match(html, /€50/);
+    assert.match(html, /roll over automatically/);
+    assert.match(html, /SEPA-zone IBAN/);
   });
 });

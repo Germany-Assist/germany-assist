@@ -2,6 +2,53 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "affiliate-privacy-erasure-and-welcome-transparency",
+      "date": "2026-12-18",
+      "type": "fix",
+      "title": "Affiliate program privacy hardening: thorough erasure and a clearer welcome email",
+      "summary": "Account deletion now also removes a deleted user's referral attribution while keeping the statutory commission records, and the affiliate welcome email now states the 30-day referral cookie and the 14-day review window next to the payout rules.",
+      "highlights": [
+        "When an account is deleted, its referral attribution (which affiliate referred them) is cleared from the user record; commission and payout rows are retained unchanged as financial records.",
+        "Deleting an affiliate account clears their stored bank details, terminates the affiliate profile and revokes pending invites addressed to their email — now covered by end-to-end tests.",
+        "The affiliate welcome email now explains the 30-day first-touch cookie and the 14-day review window, matching the affiliate guide and the behaviour the platform enforces."
+      ],
+      "where": [
+        {
+          "label": "Affiliate guide",
+          "to": "/dashboard/guide"
+        },
+        {
+          "label": "Affiliate payouts",
+          "to": "/dashboard/payouts"
+        }
+      ],
+      "actors": [
+        "affiliate",
+        "admin",
+        "super_admin"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Account deletion anonymisation",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/accountDeletion/accountDeletion.anonymize.js"
+        },
+        {
+          "label": "Affiliate welcome email template",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/services/email/templates/affiliateWelcomeTemplate.js"
+        },
+        {
+          "label": "Affiliate program e2e tests",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/tests/routes/affiliateProgram.e2e.test.js"
+        }
+      ]
+    },
+    {
       "id": "employer-portal-privacy-access-hardening",
       "date": "2026-12-18",
       "type": "fix",

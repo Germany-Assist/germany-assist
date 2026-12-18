@@ -1016,6 +1016,10 @@ export async function anonymizeAccount(
         onboardingCompletedAt: null,
         isDeactivated: true,
         tokenVersion: Number(user.tokenVersion ?? 0) + 1,
+        // Referral attribution is personal data, not a financial record:
+        // clear it on erasure (ADR 0006 §7). Commission rows keep their own
+        // clientUserId snapshot for the statutory audit trail.
+        referredByAffiliateId: null,
       },
       { transaction: t, validate: false },
     );

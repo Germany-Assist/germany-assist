@@ -622,6 +622,12 @@
       "type": "fix",
       "hash": "92115054f434d817",
       "baseline": false
+    },
+    "affiliate-privacy-erasure-and-welcome-transparency": {
+      "date": "2026-12-18",
+      "type": "fix",
+      "hash": "c65e66e9fbb6f689",
+      "baseline": false
     }
   },
   "adrs": {
@@ -892,14 +898,14 @@
       "baseline": false
     },
     "docs/adr/security/0006-affiliate-program-privacy-review.md": {
-      "sha": "0dca8773bf2673e8",
+      "sha": "1d72a905be76a703",
       "title": "Local security record",
       "date": "2026-12-18",
       "category": "security",
       "baseline": false
     },
     "docs/adr/security/0007-employer-portal-privacy-review.md": {
-      "sha": "bc25aa1005d37497",
+      "sha": "598a51eb45e3fb1e",
       "title": "Local security record",
       "date": "2026-12-18",
       "category": "security",

@@ -25,6 +25,7 @@ export default function affiliateWelcomeTemplate({
     <p>When a client signs up through your link and their order completes, you earn ${escapeHtml(
       commissionPercent,
     )}% of the order amount. Commissions accumulate and are paid out at the beginning of the following month.</p>
+    <p><strong>How attribution works:</strong> your link stores a 30-day first-touch cookie in the visitor's browser — the first link clicked wins and is never overwritten. An order completes after the 14-day review window passes with no dispute, and only then does your commission arise.</p>
     <p><strong>Payout rule:</strong> no money is sent until your balance reaches €${escapeHtml(
       payoutMinimumEur,
     )}. Below that threshold your earnings roll over automatically to the next month. Payouts require a SEPA-zone IBAN — add your bank details in the affiliate portal under Payouts.</p>

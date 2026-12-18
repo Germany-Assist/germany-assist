@@ -157,6 +157,28 @@
       ]
     },
     {
+      "id": "change-affiliate-privacy-erasure-and-welcome-transparency",
+      "kind": "change",
+      "category": "orders",
+      "statement": "Affiliate program privacy hardening: thorough erasure and a clearer welcome email",
+      "details": [
+        "Account deletion now also removes a deleted user's referral attribution while keeping the statutory commission records, and the affiliate welcome email now states the 30-day referral cookie and the 14-day review window…",
+        "When an account is deleted, its referral attribution (which affiliate referred them) is cleared from the user record; commission and payout rows are retained unchanged as financial records.",
+        "Deleting an affiliate account clears their stored bank details, terminates the affiliate profile and revokes pending invites addressed to their email — now covered by end-to-end tests."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "privacy-by-design-gate",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "affiliate-privacy-erasure-and-welcome-transparency",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
       "id": "change-affiliate-program-invite-only-referrals",
       "kind": "change",
       "category": "product",
