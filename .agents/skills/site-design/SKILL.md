@@ -744,6 +744,15 @@ Rules for new pages:
   for navigation — the service card currently does and should be fixed when
   touched (wrap the card in a `Link`, keep the favorite button outside the
   link or stop propagation).
+- **Error fallback recovery links (`error-fallback-clean-remount`):** inside
+  the app-wide ErrorBoundary fallback
+  (`client/src/components/ErrorBoundary/FallbackUI.jsx`), every link home must
+  trigger a full document load — `Link` with `reloadDocument` or a plain
+  anchor without a click handler. Client-side navigation keeps the boundary's
+  error state mounted, so the URL would change while the error page stayed on
+  screen; recovery must remount the app from a clean state (ADR 0019), and
+  `ErrorBoundary.jsx` must never reset state into the crashed tree. Enforced
+  by the `error-fallback-clean-remount` eval check.
 - **Text separation inside flex containers:** when two text runs must stay
   apart inside a `flex`/`inline-flex` container (question + action links,
   label + value rows), separate them with a `gap-*` or logical margin utility

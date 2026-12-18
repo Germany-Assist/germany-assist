@@ -792,4 +792,60 @@ export const designChecks = {
       "the design playbook must document the flex-item-text-spacing rule",
     );
   },
+
+  async "error-fallback-clean-remount"(repoRoot) {
+    const fallback = "client/src/components/ErrorBoundary/FallbackUI.jsx";
+    const boundary = "client/src/components/ErrorBoundary/ErrorBoundary.jsx";
+    const playbook = ".agents/skills/site-design/SKILL.md";
+    assertFilesExist(
+      repoRoot,
+      [fallback, boundary, playbook],
+      "error fallback surfaces",
+    );
+
+    const src = readText(repoRoot, fallback);
+    // The fallback must offer a way back home.
+    assert.match(
+      src,
+      /(?:to|href)="\/"/,
+      `${fallback}: the error fallback must link back home`,
+    );
+    // Every router Link in the fallback must trigger a full document load:
+    // client-side navigation keeps the crashed boundary mounted, so the URL
+    // would change while the error page stayed on screen. ADR 0019 requires
+    // recovery to remount from a clean state, never a re-render of the
+    // crashed tree.
+    const linkTags = src.match(/<Link\b[^>]*>/g) || [];
+    for (const tag of linkTags) {
+      assert.match(
+        tag,
+        /reloadDocument/,
+        `${fallback}: every Link in the error fallback must use reloadDocument so recovery is a full page load, got: ${tag}`,
+      );
+    }
+    // Plain anchors are full document loads by default; they must not be
+    // turned into client-side navigation with a click handler.
+    const anchorTags = src.match(/<a\b[^>]*>/g) || [];
+    for (const tag of anchorTags) {
+      assert.doesNotMatch(
+        tag,
+        /onClick/,
+        `${fallback}: anchors in the error fallback must stay plain full-load links`,
+      );
+    }
+
+    const boundarySrc = readText(repoRoot, boundary);
+    // No state reset that re-renders the crashed subtree (ADR 0019 D3).
+    assert.doesNotMatch(
+      boundarySrc,
+      /resetError|onRetry|setState/,
+      `${boundary}: the error boundary must not reset state to re-render the crashed tree`,
+    );
+
+    assert.match(
+      readText(repoRoot, playbook),
+      /error-fallback-clean-remount/,
+      "the design playbook must document the error-fallback-clean-remount rule",
+    );
+  },
 };

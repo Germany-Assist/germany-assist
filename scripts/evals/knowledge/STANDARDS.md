@@ -14,8 +14,8 @@
 
 ## Summary
 
-- Active standards: **50** (45 automated, 5 manual)
-- Captured lessons: **160** (0 awaiting triage)
+- Active standards: **51** (46 automated, 5 manual)
+- Captured lessons: **161** (0 awaiting triage)
 - Session notes: **126**
 
 ## Active standards
@@ -403,6 +403,14 @@
 - **Enforced by:** automated check `flex-item-text-spacing`
 - **Why:** On 2026-12-18 the signup and signin header account links rendered the question text and the bold action text touching (gap measured at exactly 0px) in EN, DE and AR at every width >= 640px, because the separating space was a trailing {" "} inside a span that the inline-flex link blockified as a flex item. A route x width x language audit found no other rendered occurrence, but the pattern was one edit away from recurring anywhere, so the fix ships with a rendered browser matrix plus a static source guard.
 - **Evidence:** changelog:auth-header-text-spacing-fix 2026-12-18, adr:design/0020-auth-header-text-spacing.md 2026-12-18, test:client/e2e/auth-header-layout.spec.js 2026-12-18
+
+#### `error-fallback-clean-remount` — Error fallback recovery links trigger a full page load, and the boundary never resets state into the crashed tree
+
+- **Statement:** The app-wide ErrorBoundary fallback (client/src/components/ErrorBoundary/FallbackUI.jsx) offers exactly one way back: a link home. Every router Link inside the fallback must carry reloadDocument (or be a plain anchor without a click handler) so recovery is a full document load that remounts the app from a clean state; client-side navigation keeps the boundary's error state mounted, so the URL would change while the error page stayed on screen. ErrorBoundary.jsx must not contain reset machinery (resetError, onRetry, setState) that re-renders the crashed subtree. The error-fallback-clean-remount eval check enforces both statically.
+- **Severity:** error
+- **Enforced by:** automated check `error-fallback-clean-remount`
+- **Why:** ADR 0019 (design/0019-error-fallback-page.md) removed the retry button because resetting state re-rendered the crashed tree, and requires any recovery affordance to remount from a clean state. The first implementation shipped the home link as a client-side Link: clicking it changed the URL to / but left the error page rendered, because the boundary instance and its hasError state survive route changes. A temporary crash route plus Playwright proved the gap (error heading still visible after the click) and the fix (hero content visible after the click with reloadDocument). The rule is one edit away from recurring, so it ships with a static source guard.
+- **Evidence:** changelog:error-page-home-link-full-reload 2026-12-18, adr:design/0019-error-fallback-page.md 2026-12-18
 
 ### quality
 
@@ -981,6 +989,13 @@
   - buildPath() rejects every other country code with PathBuildError, so legacy URLs such as /paths/software-engineer/IN render the "not available" state instead of a generic plan.
   - PathPicker options come from COUNTRY_CODES (no more full world list); PathSpotlight defaults to Egypt; the /paths examples cover all six countries and all four goals.
 
+### analytics
+
+- [linked] → `error-fallback-clean-remount` **change-error-page-home-link-full-reload** — The error page's home link now really takes you home
+  - On the app-wide error page, the home link and the logo used client-side navigation, which changed the address but left the error page on screen because the error boundary stays mounted. Both links now trigger a full…
+  - Clicking "Go to home page" or the logo on the error page now loads the home page instead of leaving the error message on screen.
+  - Recovery from an app crash is a fresh page load, so the broken screen is fully remounted rather than re-rendered.
+
 ### design
 
 - [captured] **change-profile-ux-rebuild** — Every role gets a rebuilt, truthful profile page
@@ -1260,7 +1275,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 108
+- Changelog entries indexed: 109
 - Local ADRs indexed: 52
-- Lessons: 160
+- Lessons: 161
 - Session notes: 126

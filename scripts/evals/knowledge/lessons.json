@@ -597,6 +597,28 @@
       ]
     },
     {
+      "id": "change-error-page-home-link-full-reload",
+      "kind": "change",
+      "category": "analytics",
+      "statement": "The error page's home link now really takes you home",
+      "details": [
+        "On the app-wide error page, the home link and the logo used client-side navigation, which changed the address but left the error page on screen because the error boundary stays mounted. Both links now trigger a full…",
+        "Clicking \"Go to home page\" or the logo on the error page now loads the home page instead of leaving the error message on screen.",
+        "Recovery from an app crash is a fresh page load, so the broken screen is fully remounted rather than re-rendered."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "error-fallback-clean-remount",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "error-page-home-link-full-reload",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
       "id": "change-escrow-cancellation-notifications-and-reminders",
       "kind": "change",
       "category": "orders",

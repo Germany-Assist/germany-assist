@@ -1646,6 +1646,32 @@
       "since": "2026-12-18"
     },
     {
+      "id": "error-fallback-clean-remount",
+      "title": "Error fallback recovery links trigger a full page load, and the boundary never resets state into the crashed tree",
+      "category": "design",
+      "severity": "error",
+      "status": "active",
+      "statement": "The app-wide ErrorBoundary fallback (client/src/components/ErrorBoundary/FallbackUI.jsx) offers exactly one way back: a link home. Every router Link inside the fallback must carry reloadDocument (or be a plain anchor without a click handler) so recovery is a full document load that remounts the app from a clean state; client-side navigation keeps the boundary's error state mounted, so the URL would change while the error page stayed on screen. ErrorBoundary.jsx must not contain reset machinery (resetError, onRetry, setState) that re-renders the crashed subtree. The error-fallback-clean-remount eval check enforces both statically.",
+      "rationale": "ADR 0019 (design/0019-error-fallback-page.md) removed the retry button because resetting state re-rendered the crashed tree, and requires any recovery affordance to remount from a clean state. The first implementation shipped the home link as a client-side Link: clicking it changed the URL to / but left the error page rendered, because the boundary instance and its hasError state survive route changes. A temporary crash route plus Playwright proved the gap (error heading still visible after the click) and the fix (hero content visible after the click with reloadDocument). The rule is one edit away from recurring, so it ships with a static source guard.",
+      "enforcement": {
+        "type": "automated",
+        "check": "error-fallback-clean-remount"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "error-page-home-link-full-reload",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "adr",
+          "ref": "design/0019-error-fallback-page.md",
+          "date": "2026-12-18"
+        }
+      ],
+      "since": "2026-12-18"
+    },
+    {
       "id": "applied-migrations-immutable",
       "title": "Applied database migrations are immutable and checksum-guarded",
       "category": "data",

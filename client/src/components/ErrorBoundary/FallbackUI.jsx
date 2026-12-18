@@ -13,6 +13,11 @@ import { useT } from "../../i18n";
  * depend on the state that failed. One statement, one explanation, one way
  * back home; no retry button (re-rendering the crashed tree just crashes
  * again) and no raw error details shown to the user.
+ *
+ * Both home links use `reloadDocument`: a client-side navigation would keep
+ * the boundary's error state mounted (the URL would change but this page
+ * would stay), so recovery must be a full document load that remounts the
+ * app from a clean state.
  */
 function FallbackUI() {
   const t = useT();
@@ -22,6 +27,7 @@ function FallbackUI() {
         <div className="mx-auto flex h-16 max-w-[1240px] items-center px-4 sm:px-6">
           <Link
             to="/"
+            reloadDocument
             aria-label={t("common.home", "Home")}
             className="inline-flex min-h-11 items-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
           >
@@ -48,7 +54,7 @@ function FallbackUI() {
         </div>
 
         <div className="mt-9">
-          <Link to="/" className="btn-primary min-h-12 px-6">
+          <Link to="/" reloadDocument className="btn-primary min-h-12 px-6">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             {t("public.error.home", "Go to home page")}
           </Link>

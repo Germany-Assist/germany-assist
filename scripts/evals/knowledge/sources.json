@@ -724,6 +724,12 @@
       "type": "feature",
       "hash": "d05c039cefc55a02",
       "baseline": false
+    },
+    "error-page-home-link-full-reload": {
+      "date": "2026-12-18",
+      "type": "fix",
+      "hash": "eac51d36eaaf39bc",
+      "baseline": false
     }
   },
   "adrs": {

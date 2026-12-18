@@ -2,6 +2,31 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "error-page-home-link-full-reload",
+      "date": "2026-12-18",
+      "type": "fix",
+      "title": "The error page's home link now really takes you home",
+      "summary": "On the app-wide error page, the home link and the logo used client-side navigation, which changed the address but left the error page on screen because the error boundary stays mounted. Both links now trigger a full page load, so visitors actually get back to a working home page.",
+      "highlights": [
+        "Clicking \"Go to home page\" or the logo on the error page now loads the home page instead of leaving the error message on screen.",
+        "Recovery from an app crash is a fresh page load, so the broken screen is fully remounted rather than re-rendered.",
+        "No other part of the error page changed: it still shows one calm message, no technical details and no buttons."
+      ],
+      "where": [
+        { "label": "Home", "to": "/" }
+      ],
+      "actors": ["guest", "client", "service_provider", "service_provider_root", "service_provider_rep", "admin", "super_admin"],
+      "authors": [
+        { "name": "Germany Assist team", "url": "https://github.com/Germany-Assist" }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Error page fallback",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/components/ErrorBoundary/FallbackUI.jsx"
+        }
+      ]
+    },
+    {
       "id": "event-recording-lifecycle-ui-and-notifications",
       "date": "2026-12-18",
       "type": "feature",
