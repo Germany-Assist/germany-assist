@@ -1630,6 +1630,28 @@
       ]
     },
     {
+      "id": "change-seeded-affiliate-employer-demo-accounts",
+      "kind": "change",
+      "category": "deployment",
+      "statement": "Demo accounts for the affiliate and employer portals are now part of the seed data",
+      "details": [
+        "The deterministic dev-account seed now creates test accounts for the invite-only affiliate and employer actors, with referral attribution, commissions, job posts, opted-in candidates and introductions — so every portal…",
+        "Three demo affiliate accounts are seeded: two active ones with working referral links and pending commissions on referred clients' completed orders, and one suspended one for testing admin status actions.",
+        "Two demo employer companies plus one team representative are seeded, with active and draft job posts, candidates opted in to search, and introductions in sent and accepted states."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "seeded-affiliate-employer-demo-accounts",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
       "id": "change-self-evolving-eval-builder",
       "kind": "change",
       "category": "security",
@@ -2467,7 +2489,7 @@
       ],
       "status": "linked",
       "gated": true,
-      "standard": "dashboard-guides-stay-current",
+      "standard": "affiliate-money-path",
       "reason": null,
       "sources": [
         {
@@ -2487,7 +2509,7 @@
       ],
       "status": "linked",
       "gated": true,
-      "standard": "signup-journey-truthful-and-accessible",
+      "standard": "adrs-local-and-categorized",
       "reason": null,
       "sources": [
         {
@@ -2983,6 +3005,26 @@
           "kind": "local-adr",
           "ref": "security/0008-provider-type-request-privacy-review.md",
           "date": "2026-12-18"
+        }
+      ]
+    },
+    {
+      "id": "adr-security-0009-seeded-demo-actor-accounts",
+      "kind": "adr",
+      "category": "security",
+      "statement": "Security records stay local and untracked",
+      "details": [
+        "Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "privacy-by-design-gate",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "security/0009-seeded-demo-actor-accounts.md",
+          "date": null
         }
       ]
     },

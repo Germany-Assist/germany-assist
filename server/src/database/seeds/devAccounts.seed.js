@@ -7,6 +7,7 @@ import { Op } from "sequelize";
 import { roleTemplates } from "../templates.js";
 import { NODE_ENV } from "../../configs/serverConfig.js";
 import { recomputeServiceReviewAggregates } from "../../modules/service/service.services.js";
+import ledgerService from "../../services/ledger.service.js";
 
 /**
  * Deterministic development accounts and the data linked to them.
@@ -98,9 +99,52 @@ const ACCOUNTS = {
     lastName: "Kumar",
     role: "service_provider_root",
   },
-  // Legacy employer dev accounts (employer@ / employer.rep@) were removed in
-  // ADR 0015: employers are invite-only and are created through the admin
-  // invite flow (/join/employer/:token), not seeded here.
+  // Invite-only actors (ADR 0014 affiliates, ADR 0015 employers). Owner
+  // decision 2026-12-18: deterministic demo accounts for these actors are
+  // seeded like every other demo role (this supersedes the ADR 0015
+  // "employers are not seeded here" note; recorded in the local ADRs). The
+  // invite-only production signup flows are unchanged — these rows only give
+  // the owner test accounts. The usual gates apply: staging requires
+  // DEV_SEED_LOCAL_TOOL=true plus env-supplied passwords, production is
+  // always refused, and no credentials are stored in the repo. Fresh emails
+  // are used on purpose: the legacy employer@ / employer.rep@ accounts may
+  // still exist in older databases with obsolete role rows.
+  affiliate: {
+    email: "affiliate@germanyassist.dev",
+    firstName: "Aylin",
+    lastName: "Demir",
+    role: "affiliate",
+  },
+  affiliate2: {
+    email: "affiliate2@germanyassist.dev",
+    firstName: "Marco",
+    lastName: "Rossi",
+    role: "affiliate",
+  },
+  affiliate3: {
+    email: "affiliate3@germanyassist.dev",
+    firstName: "Sara",
+    lastName: "Ahmed",
+    role: "affiliate",
+  },
+  employer1: {
+    email: "employer1@germanyassist.dev",
+    firstName: "Jonas",
+    lastName: "Weber",
+    role: "employer_root",
+  },
+  employer2: {
+    email: "employer2@germanyassist.dev",
+    firstName: "Petra",
+    lastName: "Fischer",
+    role: "employer_root",
+  },
+  employerRep: {
+    email: "employer.team@germanyassist.dev",
+    firstName: "Tim",
+    lastName: "Wagner",
+    role: "employer_rep",
+  },
 };
 
 const seedCredentials = {};
@@ -1924,6 +1968,326 @@ export default async function seedDevAccounts() {
     },
   });
 
+  // ---------------- Affiliate demo accounts (ADR 0014) ----------------
+  // Mirrors the invite-accept flow in affiliates.services.js: User + UserRole
+  // (created by the generic loop above with a null relatedId) + AffiliateProfile
+  // linked onto the role. Referral codes are deterministic so the owner can
+  // share /r/<code> links when testing.
+  const affiliateDefs = [
+    {
+      key: "affiliate",
+      referralCode: "DEVAYLIN",
+      status: "active",
+      payoutMethod: {
+        holder: "Aylin Demir",
+        bank: "Deutsche Bank",
+        iban: "DE89 3704 0044 0532 0130 00",
+      },
+      referredClients: ["student", "student2"],
+    },
+    {
+      key: "affiliate2",
+      referralCode: "DEVMARCO",
+      status: "active",
+      payoutMethod: null,
+      referredClients: ["student3"],
+    },
+    {
+      // Suspended on purpose: lets the admin test status changes and proves
+      // suspended affiliates keep history but earn nothing new.
+      key: "affiliate3",
+      referralCode: "DEVSARA1",
+      status: "suspended",
+      payoutMethod: null,
+      referredClients: [],
+    },
+  ];
+  const affiliateProfiles = {};
+  for (const def of affiliateDefs) {
+    const user = accounts[def.key];
+    const values = {
+      referralCode: def.referralCode,
+      commissionRate: 0.01,
+      status: def.status,
+      payoutMethod: def.payoutMethod,
+      cookieDays: 30,
+    };
+    const [profile] = await db.AffiliateProfile.findOrCreate({
+      where: { userId: user.id },
+      defaults: { userId: user.id, ...values },
+    });
+    await profile.update(values);
+    await db.UserRole.update(
+      { relatedId: profile.id, relatedType: "Affiliate" },
+      { where: { userId: user.id, role: "affiliate" } },
+    );
+    affiliateProfiles[def.key] = profile;
+    // First-touch attribution, sticky like production: the referred demo
+    // clients keep this affiliate for every future order.
+    for (const clientKey of def.referredClients) {
+      await accounts[clientKey].update({ referredByAffiliateId: profile.id });
+    }
+  }
+
+  // Demo commissions for the referred clients' completed orders. This mirrors
+  // createAffiliateCommission (server/src/services/affiliateCommission.service.js)
+  // row for row — same idempotent per-order guard, same ledger entry and
+  // reference — but inlined so the seed stays DB-only (importing that service
+  // would open a Redis queue connection at import time). Only clean completed
+  // orders are used: disputed/refunded orders would need a clawback row.
+  const commissionSeedDefs = [
+    {
+      affiliateKey: "affiliate",
+      orderKeys: ["aisha-anmeldung", "aisha-interview", "omar-cv"],
+    },
+    {
+      affiliateKey: "affiliate2",
+      orderKeys: ["sofia-coaching", "sofia-career"],
+    },
+  ];
+  let seededCommissionCount = 0;
+  for (const def of commissionSeedDefs) {
+    const profile = affiliateProfiles[def.affiliateKey];
+    if (!profile || profile.status !== "active") continue;
+    for (const orderKey of def.orderKeys) {
+      const order = orders[orderKey];
+      if (!order) continue;
+      const grossCents = Math.max(Math.round(Number(order.amount) * 100), 0);
+      const rate = Number(profile.commissionRate);
+      const amountCents = Math.round(grossCents * rate);
+      if (!Number.isFinite(rate) || rate <= 0 || amountCents <= 0) continue;
+      const [commission, created] = await db.AffiliateCommission.findOrCreate({
+        where: { orderId: order.id },
+        defaults: {
+          affiliateProfileId: profile.id,
+          orderId: order.id,
+          clientUserId: order.userId,
+          orderGrossCents: grossCents,
+          commissionRate: rate,
+          amountCents,
+          currency: order.currency || "eur",
+          status: "pending",
+        },
+      });
+      if (!created) continue;
+      await ledgerService.postEntry({
+        userId: profile.userId,
+        orderId: order.id,
+        kind: "affiliate_commission",
+        amount: amountCents / 100,
+        currency: order.currency || "eur",
+        description: "Affiliate commission",
+        reference: `order:${order.id}:affiliate-commission`,
+        metadata: {
+          affiliateProfileId: profile.id,
+          commissionId: commission.id,
+          commissionRate: rate,
+          orderGrossCents: grossCents,
+          source: "dev_seed",
+        },
+        actorType: "system",
+      });
+      seededCommissionCount += 1;
+    }
+  }
+
+  // ---------------- Employer demo accounts (ADR 0015) ----------------
+  // Mirrors acceptInvite in employer.services.js: employer_root gets a fresh
+  // EmployerProfile linked onto its UserRole; the employer_rep is linked to
+  // the root's company exactly like a team-invite accept.
+  const employerDefs = [
+    {
+      key: "employer1",
+      companyName: "Berlin Tech Ventures",
+      about:
+        "Berlin-based software company hiring international professionals for engineering and data roles. Demo employer account for the invite-only employer portal.",
+      website: "https://example.com/berlin-tech-ventures",
+      city: "Berlin",
+      industry: "Software",
+      isVerified: true,
+    },
+    {
+      key: "employer2",
+      companyName: "Munich Health Labs",
+      about:
+        "Munich diagnostics laboratory group. Demo employer account with an unverified company profile.",
+      website: null,
+      city: "Munich",
+      industry: "Healthcare",
+      isVerified: false,
+    },
+  ];
+  const employerProfiles = {};
+  for (const def of employerDefs) {
+    const user = accounts[def.key];
+    const values = {
+      companyName: def.companyName,
+      about: def.about,
+      website: def.website,
+      city: def.city,
+      industry: def.industry,
+      isVerified: def.isVerified,
+    };
+    const [profile] = await db.EmployerProfile.findOrCreate({
+      where: { userId: user.id },
+      defaults: { userId: user.id, ...values },
+    });
+    await profile.update(values);
+    await db.UserRole.update(
+      { relatedId: profile.id, relatedType: "EmployerProfile" },
+      { where: { userId: user.id, role: "employer_root" } },
+    );
+    employerProfiles[def.key] = profile;
+  }
+  // Team rep linked to employer1's company (mirrors a team-invite accept).
+  await db.UserRole.update(
+    {
+      relatedId: employerProfiles.employer1.id,
+      relatedType: "EmployerProfile",
+    },
+    { where: { userId: accounts.employerRep.id, role: "employer_rep" } },
+  );
+
+  // Job posts: a mix of active and draft so every portal state is visible.
+  const jobPostDefs = [
+    {
+      employerKey: "employer1",
+      title: "Frontend Engineer (React)",
+      description:
+        "Build and ship customer-facing React features for our relocation platform. Remote-friendly within Germany, visa sponsorship possible for the right candidate.",
+      professionCategory: "Software Development",
+      employmentType: "full_time",
+      location: "Berlin",
+      salaryMin: 55000,
+      salaryMax: 75000,
+      germanLevelRequired: "b1",
+      englishLevelRequired: "c1",
+      status: "active",
+      viewsCount: 12,
+    },
+    {
+      employerKey: "employer1",
+      title: "Working Student — Data Analytics",
+      description:
+        "Part-time working student position supporting the data team with dashboards and reporting. Draft — still being edited.",
+      professionCategory: "Data & Analytics",
+      employmentType: "part_time",
+      location: "Berlin",
+      salaryMin: null,
+      salaryMax: null,
+      germanLevelRequired: "a2",
+      englishLevelRequired: "b2",
+      status: "draft",
+      viewsCount: 0,
+    },
+    {
+      employerKey: "employer2",
+      title: "Laboratory Technician",
+      description:
+        "Run diagnostic samples and maintain lab documentation at our Munich site. Recognition of foreign qualifications supported.",
+      professionCategory: "Healthcare",
+      employmentType: "full_time",
+      location: "Munich",
+      salaryMin: 42000,
+      salaryMax: 52000,
+      germanLevelRequired: "b2",
+      englishLevelRequired: "b1",
+      status: "active",
+      viewsCount: 4,
+    },
+  ];
+  const jobPostsByTitle = new Map();
+  for (const def of jobPostDefs) {
+    const profile = employerProfiles[def.employerKey];
+    const values = {
+      description: def.description,
+      professionCategory: def.professionCategory,
+      employmentType: def.employmentType,
+      location: def.location,
+      salaryMin: def.salaryMin,
+      salaryMax: def.salaryMax,
+      germanLevelRequired: def.germanLevelRequired,
+      englishLevelRequired: def.englishLevelRequired,
+      status: def.status,
+      viewsCount: def.viewsCount,
+      createdByUserId: accounts[def.employerKey].id,
+    };
+    const [post] = await db.JobPost.findOrCreate({
+      where: { employerProfileId: profile.id, title: def.title },
+      defaults: { employerProfileId: profile.id, title: def.title, ...values },
+    });
+    await post.update(values);
+    jobPostsByTitle.set(def.title, post);
+  }
+
+  // Demo candidates opt in to employer search (ADR 0015 candidate side), so
+  // the candidate search and opportunity-request flows have real rows.
+  for (const key of ["student", "student2", "student3"]) {
+    await db.UserProfile.update(
+      { openToWork: true, openToWorkSince: daysFromNow(-20) },
+      { where: { userId: accounts[key].id } },
+    );
+  }
+
+  // Introductions: the monetization/attribution anchor (ADR 0015). One sent
+  // request the candidate can accept/decline, one already accepted, and one
+  // from the second employer.
+  const introductionDefs = [
+    {
+      employerKey: "employer1",
+      candidateKey: "student",
+      jobPostTitle: "Frontend Engineer (React)",
+      status: "sent",
+      message:
+        "Hi Aisha — your profile matches our Frontend Engineer role. Would you be open to a first call next week?",
+      employerNotes: "Strong B1 German; check visa status on the call.",
+    },
+    {
+      employerKey: "employer1",
+      candidateKey: "student2",
+      jobPostTitle: "Frontend Engineer (React)",
+      status: "accepted",
+      message:
+        "Hi Omar — we liked your CV makeover results. Interested in our Frontend Engineer opening?",
+      employerNotes: null,
+    },
+    {
+      employerKey: "employer2",
+      candidateKey: "student3",
+      jobPostTitle: "Laboratory Technician",
+      status: "sent",
+      message:
+        "Hello Sofia — your background fits our Laboratory Technician position in Munich. Happy to answer questions.",
+      employerNotes: null,
+    },
+  ];
+  for (const def of introductionDefs) {
+    const profile = employerProfiles[def.employerKey];
+    const post = jobPostsByTitle.get(def.jobPostTitle);
+    const values = {
+      jobPostId: post ? post.id : null,
+      source: "contact_request",
+      status: def.status,
+      message: def.message,
+      employerNotes: def.employerNotes,
+    };
+    const existing = await db.Introduction.findOne({
+      where: {
+        employerProfileId: profile.id,
+        candidateUserId: accounts[def.candidateKey].id,
+      },
+    });
+    if (existing) {
+      await existing.update(values);
+    } else {
+      await db.Introduction.create({
+        employerProfileId: profile.id,
+        candidateUserId: accounts[def.candidateKey].id,
+        ...values,
+      });
+    }
+  }
+
   // Notifications for the demo accounts
   const notificationDefs = [
     {
@@ -2248,6 +2612,12 @@ export default async function seedDevAccounts() {
     `   Marketplace seeds: ${serviceByTitle.size} services, ` +
       `${Object.keys(orders).length} orders, ${disputeDefs.length} disputes, ` +
       `${chatCount} chats`,
+  );
+  console.log(
+    `   Affiliate/employer seeds: ${Object.keys(affiliateProfiles).length} affiliates ` +
+      `(${seededCommissionCount} commissions), ` +
+      `${Object.keys(employerProfiles).length} employers, ` +
+      `${jobPostsByTitle.size} job posts, ${introductionDefs.length} introductions`,
   );
 
   console.log("✅ Dev accounts ready:");

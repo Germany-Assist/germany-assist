@@ -646,6 +646,12 @@
       "type": "maintenance",
       "hash": "4e55ee87a109068b",
       "baseline": false
+    },
+    "seeded-affiliate-employer-demo-accounts": {
+      "date": "2026-12-18",
+      "type": "maintenance",
+      "hash": "61cb43e0d93bf059",
+      "baseline": false
     }
   },
   "adrs": {
@@ -888,7 +894,7 @@
       "baseline": false
     },
     "docs/adr/design/0014-affiliate-program-ux-implementation.md": {
-      "sha": "548916c3cc1b9453",
+      "sha": "74645c64bd3523d2",
       "title": "0014 — Affiliate Program: Invite-Only Referral Commissions (UX/UI + Implementation)",
       "date": "2026-12-18",
       "category": "product",
@@ -909,7 +915,7 @@
       "baseline": false
     },
     "docs/adr/design/0015-employer-portal-phase-1.md": {
-      "sha": "173e9950aa37f7a8",
+      "sha": "7e2e1482004e4ff2",
       "title": "0015 — Employer Portal Phase 1: Invitation-Only Hiring on Germany Assist (UX/UI + Implementation)",
       "date": "2026-12-18",
       "category": "product",
@@ -940,6 +946,13 @@
       "sha": "66fd630964a2f8a4",
       "title": "Local security record",
       "date": "2026-12-18",
+      "category": "security",
+      "baseline": false
+    },
+    "docs/adr/security/0009-seeded-demo-actor-accounts.md": {
+      "sha": "6eb7726dd6d5d074",
+      "title": "Local security record",
+      "date": null,
       "category": "security",
       "baseline": false
     }

@@ -15,7 +15,7 @@
 ## Summary
 
 - Active standards: **48** (43 automated, 5 manual)
-- Captured lessons: **137** (0 awaiting triage)
+- Captured lessons: **139** (0 awaiting triage)
 - Session notes: **126**
 
 ## Active standards
@@ -150,7 +150,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `privacy-by-design-gate`
 - **Why:** The 2026-12-17 GDPR gap assessment found no privacy review gate in the engineering workflow, so new fields, vendors, tracking and retention kept arriving without ROPA, DPIA, notice, retention or processor/transfer checks. The tracked checklist, contributor instruction and automated contract check add that gate without publishing the local security ADR.
-- **Evidence:** doc:docs/privacy-by-design.md 2026-12-17, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, changelog:privacy-consent-and-recorded-call-controls 2026-12-17, changelog:signup-terms-and-age-evidence 2026-12-17, changelog:affiliate-program-invite-only-referrals 2026-12-18, adr:security/0004-stripe-multi-currency-presentment-privacy-review.md 2026-12-18, adr:security/0006-affiliate-program-privacy-review.md 2026-12-18, changelog:employer-portal-invite-only-hiring 2026-12-18, adr:security/0007-employer-portal-privacy-review.md 2026-12-18, adr:security/0008-provider-type-request-privacy-review.md 2026-12-18, changelog:employer-portal-privacy-access-hardening 2026-12-18
+- **Evidence:** doc:docs/privacy-by-design.md 2026-12-17, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, changelog:privacy-consent-and-recorded-call-controls 2026-12-17, changelog:signup-terms-and-age-evidence 2026-12-17, changelog:affiliate-program-invite-only-referrals 2026-12-18, adr:security/0004-stripe-multi-currency-presentment-privacy-review.md 2026-12-18, adr:security/0006-affiliate-program-privacy-review.md 2026-12-18, changelog:employer-portal-invite-only-hiring 2026-12-18, adr:security/0007-employer-portal-privacy-review.md 2026-12-18, adr:security/0008-provider-type-request-privacy-review.md 2026-12-18, changelog:employer-portal-privacy-access-hardening 2026-12-18, adr:security/0009-seeded-demo-actor-accounts.md
 
 #### `provider-type-change-gate` — Freelancer to company/school type changes require a verified request with admin approval
 
@@ -296,7 +296,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `adr-local-untracked`
 - **Why:** The owner requested separate local ADR folders and explicitly said ADRs should not be on GitHub or tracked in Git.
-- **Evidence:** changelog:adrs-untracked-local-only 2026-12-16, changelog:local-adr-categories-and-routing 2026-12-16, commit:44097a6, commit:6085743, session:ses_d81e1da54ffe2eBdyTAx3V77lv 2026-12-16, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, adr:security/0002-account-deletion-privacy-review.md 2026-12-17, adr:security/0004-stripe-multi-currency-presentment-privacy-review.md 2026-12-18, adr:security/0006-password-setup-privacy-review.md 2026-12-18, adr:security/0005-low-cost-accessible-2fa.md 2026-12-18
+- **Evidence:** changelog:adrs-untracked-local-only 2026-12-16, changelog:local-adr-categories-and-routing 2026-12-16, commit:44097a6, commit:6085743, session:ses_d81e1da54ffe2eBdyTAx3V77lv 2026-12-16, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, adr:security/0002-account-deletion-privacy-review.md 2026-12-17, adr:security/0004-stripe-multi-currency-presentment-privacy-review.md 2026-12-18, adr:security/0006-password-setup-privacy-review.md 2026-12-18, adr:security/0005-low-cost-accessible-2fa.md 2026-12-18, adr:design/0015-employer-portal-phase-1.md 2026-12-18
 
 #### `dashboard-guides-stay-current` — Admin and provider guides are product surfaces that stay current
 
@@ -466,6 +466,10 @@
   - The owner chose to keep the existing S3 credentials instead of rotating them. Repository history, server, Docker, nginx, journal and recent CI logs were audited for credential values and contain none.
   - The staging and production separation S3 credential task (T1) is closed as an owner-accepted risk: the shared S3 IAM key stays in use in GitHub environment secrets and chmod-600 server files.
   - Repository history, server/Docker/nginx/compressed logs, the system journal and recent GitHub Actions logs were checked for S3 credential values and found clean.
+- [captured] **change-seeded-affiliate-employer-demo-accounts** — Demo accounts for the affiliate and employer portals are now part of the seed data
+  - The deterministic dev-account seed now creates test accounts for the invite-only affiliate and employer actors, with referral attribution, commissions, job posts, opted-in candidates and introductions — so every portal…
+  - Three demo affiliate accounts are seeded: two active ones with working referral links and pending commissions on referred clients' completed orders, and one suspended one for testing admin status actions.
+  - Two demo employer companies plus one team representative are seeded, with active and draft job posts, candidates opted in to search, and introductions in sent and accepted states.
 - [linked] → `applied-migrations-immutable` **change-service-catalogue-schema-repair** — Service listings load reliably for guests and signed-in users
   - Homepage service discovery and the public catalogue load again after restoring a missing database column, and deployed migrations now fail fast if an already-applied file changes.
   - Fixed the missing service-provider column that made the homepage service section show a connection error for guests and every signed-in role.
@@ -568,6 +572,8 @@
 - [linked] → `privacy-by-design-gate` **adr-security-0007-employer-portal-privacy-review** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
 - [linked] → `privacy-by-design-gate` **adr-security-0008-provider-type-request-privacy-review** — Security records stay local and untracked
+  - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
+- [linked] → `privacy-by-design-gate` **adr-security-0009-seeded-demo-actor-accounts** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
 - [captured] **adr-security-security-audit-action-plan** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
@@ -1000,12 +1006,12 @@
   - Context. Clients land on /dashboard after sign-in with zero context. A new client sees empty panels, zero counts, and no guidance. There is no mechanism to detect "this is their first login" or to show a one-time…
   - Add a firstLoginAt timestamp to the client profile (server-side, set on first authenticated session). If server change is not feasible for v1, use localStorage: ga:client-welcomed:v1:<userId>.
   - If onboarding complete but no orders: "Your path to Germany starts here." → CTA: "Explore your relocation path" → /paths + secondary "Browse services" → /services
-- [linked] → `dashboard-guides-stay-current` **adr-design-0014-affiliate-program-ux-implementation** — ADR: 0014 — Affiliate Program: Invite-Only Referral Commissions (UX/UI + Implementation)
+- [linked] → `affiliate-money-path` **adr-design-0014-affiliate-program-ux-implementation** — ADR: 0014 — Affiliate Program: Invite-Only Referral Commissions (UX/UI + Implementation)
   - Add a new affiliate role to the platform with the smallest possible surface: an invite-only signup, a referral link, a read-mostly dashboard, IBAN payout settings, and a monthly admin-approved payout batch.
   - VALID_ACCOUNT_ROLES change affects every authenticated endpoint — must be tested against all existing role guards.
   - Context. No attribution system exists (the old client-invite flow was retired). The owner chose referral-link attribution.
   - Referral URL: [link]<referralCode> — a new public route (/r/:code) registered in routesConfig.js with no role requirement.
-- [linked] → `signup-journey-truthful-and-accessible` **adr-design-0015-employer-portal-phase-1** — ADR: 0015 — Employer Portal Phase 1: Invitation-Only Hiring on Germany Assist (UX/UI + Implementation)
+- [linked] → `adrs-local-and-categorized` **adr-design-0015-employer-portal-phase-1** — ADR: 0015 — Employer Portal Phase 1: Invitation-Only Hiring on Germany Assist (UX/UI + Implementation)
   - Remove all legacy employer code. Build a new employer_root / employer_rep role with an invitation-only signup, a dedicated employer portal at /dashboard, job post management, candidate search over opted-in client…
 - [dismissed] **adr-design-design-adr-service-profile** — ADR: Public Service Profile UX/UI Review (Guest · Client · Provider) — Cross-reference note only: ADR-DESIGN-LIGHT-01 amends shared tokens/type; service profile findings and guards are unchanged.
   - payment-protection-copy-truthful and product-claims-match-backend — no escrow/Treuhand/الضمان custody claims; no invented counts/reviews/actions the role cannot perform; public copy says payment is protected until…
@@ -1153,7 +1159,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 95
-- Local ADRs indexed: 42
-- Lessons: 137
+- Changelog entries indexed: 96
+- Local ADRs indexed: 43
+- Lessons: 139
 - Session notes: 126

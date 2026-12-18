@@ -163,6 +163,11 @@
           "kind": "adr",
           "ref": "security/0005-low-cost-accessible-2fa.md",
           "date": "2026-12-18"
+        },
+        {
+          "kind": "adr",
+          "ref": "design/0015-employer-portal-phase-1.md",
+          "date": "2026-12-18"
         }
       ],
       "since": "2026-12-16"
@@ -1428,6 +1433,10 @@
           "kind": "changelog",
           "ref": "employer-portal-privacy-access-hardening",
           "date": "2026-12-18"
+        },
+        {
+          "kind": "adr",
+          "ref": "security/0009-seeded-demo-actor-accounts.md"
         }
       ],
       "since": "2026-12-17"

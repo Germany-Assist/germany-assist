@@ -2,6 +2,47 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "seeded-affiliate-employer-demo-accounts",
+      "date": "2026-12-18",
+      "type": "maintenance",
+      "title": "Demo accounts for the affiliate and employer portals are now part of the seed data",
+      "summary": "The deterministic dev-account seed now creates test accounts for the invite-only affiliate and employer actors, with referral attribution, commissions, job posts, opted-in candidates and introductions — so every portal state can be tested on staging without walking the invite flows first. Production signup stays invite-only and the seed still refuses to run in production.",
+      "highlights": [
+        "Three demo affiliate accounts are seeded: two active ones with working referral links and pending commissions on referred clients' completed orders, and one suspended one for testing admin status actions.",
+        "Two demo employer companies plus one team representative are seeded, with active and draft job posts, candidates opted in to search, and introductions in sent and accepted states.",
+        "The seed stays idempotent and keeps its existing gates: staging requires an explicit opt-in plus environment-supplied passwords, and production always refuses to run it."
+      ],
+      "where": [
+        {
+          "label": "Changelog",
+          "to": "/dashboard/changelog"
+        },
+        {
+          "label": "Dashboard",
+          "to": "/dashboard"
+        }
+      ],
+      "actors": [
+        "admin",
+        "super_admin",
+        "affiliate",
+        "employer_root",
+        "employer_rep"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Dev accounts seed",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/database/seeds/devAccounts.seed.js"
+        }
+      ]
+    },
+    {
       "id": "migration-sequencing-guardrails",
       "date": "2026-12-18",
       "type": "maintenance",
