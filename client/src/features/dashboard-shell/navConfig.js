@@ -232,7 +232,15 @@ const ROUTE_BADGES = {
   "Trust & Safety": "safety",
 };
 
-function routeItems(routes) {
+// Admin-only badges (ADR-ENG-EVENTS-RECORDING-01 D2): the Events row shows the
+// count of recordings pending admin escalation. Scoped by role so the client
+// Events row never fetches the admin-only count endpoint.
+const ADMIN_ROUTE_BADGES = {
+  Events: "recordings",
+};
+
+function routeItems(routes, role) {
+  const roleBadges = ADMIN_ROLES.includes(role) ? ADMIN_ROUTE_BADGES : {};
   return routes.map((route) => {
     const label = route.handle?.label || route.path || "Dashboard";
     return {
@@ -241,7 +249,7 @@ function routeItems(routes) {
       label,
       labelKey: routeLabelKey(label),
       icon: route.handle?.icon,
-      badge: ROUTE_BADGES[label],
+      badge: ROUTE_BADGES[label] || roleBadges[label],
       children: childItems(route, label),
     };
   });
@@ -252,7 +260,7 @@ function groupOrderFor(role) {
 }
 
 export function buildRouteNavGroups(routes = [], role) {
-  const items = routeItems(routes);
+  const items = routeItems(routes, role);
   const byLabel = new Map(items.map((item) => [item.label, item]));
   const used = new Set();
 

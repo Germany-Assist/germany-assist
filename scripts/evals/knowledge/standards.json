@@ -888,6 +888,11 @@
           "kind": "adr",
           "ref": "design/0012-events-flow-comprehensive-review.md",
           "date": "2026-12-18"
+        },
+        {
+          "kind": "changelog",
+          "ref": "event-recording-lifecycle-ui-and-notifications",
+          "date": "2026-12-18"
         }
       ],
       "since": "2026-12-16"

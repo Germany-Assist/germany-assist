@@ -11,9 +11,16 @@ import {
  * Renders a labelled chip next to recording links so users know where the
  * recording is hosted (Zoom, Google Drive, YouTube, etc.).
  */
-export function RecordingProviderBadge({ url, className = "" }) {
+export function RecordingProviderBadge({ url, className = "", t }) {
   if (!url) return null;
-  const label = recordingProviderLabel(url);
+  const provider = detectRecordingProvider(url);
+  // Brand names stay as-is; the generic fallback is localized.
+  const label =
+    provider === "other"
+      ? t
+        ? t("common.recordingExternalLink", "External link")
+        : "External link"
+      : recordingProviderLabel(url);
 
   return (
     <span
@@ -118,7 +125,7 @@ export function RecordingQuickAdd({
 
       {provider && (
         <div className="mt-2 flex items-center gap-2">
-          <RecordingProviderBadge url={url} />
+          <RecordingProviderBadge url={url} t={t} />
           <span className="text-[12px] text-ink-400">
             {t(
               "provider.events.recordingProviderDetected",
@@ -151,7 +158,7 @@ export function RecordingQuickAdd({
         >
           {saving
             ? t("provider.events.savingRecording", "Saving…")
-            : t("provider.events.saveRecording", "Save recording")}
+            : t("provider.events.saveRecording", "Publish recording")}
         </button>
         {onCancel && (
           <button

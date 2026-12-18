@@ -743,6 +743,9 @@ const messages = {
   "public.events.recordingPublishedOn": "Published {date}",
   "public.events.recordingWatchNote": "Watch the session recording at your own pace.",
   "public.events.watchRecording": "Watch recording",
+  "public.events.recordingComingSoonLabel": "Recording status",
+  "public.events.recordingComingSoon":
+    "Recording coming soon — the host has not published it yet.",
   "public.events.addToCalendar": "Add to calendar",
   "public.events.calendarIcs": "Calendar file (.ics)",
   "public.events.calendarGoogle": "Google Calendar",

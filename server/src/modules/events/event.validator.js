@@ -221,6 +221,10 @@ export const listEventsQueryValidator = [
     .optional()
     .isIn(["true", "false"])
     .withMessage("needsAttention must be true or false"),
+  query("recordingsPending")
+    .optional()
+    .isIn(["true", "false"])
+    .withMessage("recordingsPending must be true or false"),
   query("status")
     .optional()
     .isIn(["all", "active", "completed", "cancelled", "archived"])

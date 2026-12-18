@@ -8,6 +8,7 @@ import { v4 as uuid } from "uuid";
 import sharp from "sharp";
 import s3Utils from "../../configs/s3Configs.js";
 import eventEmailService from "./eventEmail.service.js";
+import socketNotificationServices from "../../sockets/services/notificationService.js";
 import {
   EVENT_THUMBNAIL_MAX_BYTES,
   EVENT_THUMBNAIL_PREFIX,
@@ -354,6 +355,19 @@ function needsAttentionCondition(today) {
   };
 }
 
+// Completed events whose recording URL or publish timestamp is still missing.
+// Matches the summary-strip recordingsPending stat (ADR-ENG-EVENTS-RECORDING-01 D4.2).
+function recordingsPendingCondition() {
+  return {
+    status: "completed",
+    [Op.or]: [
+      { recordingUrl: null },
+      { recordingUrl: "" },
+      { recordingPublishedAt: null },
+    ],
+  };
+}
+
 function scopeCondition(filters, target) {
   const providerId = filters.serviceProviderId;
   const hasProvider = providerId !== null && providerId !== undefined;
@@ -418,6 +432,10 @@ export async function listEvents(filters = {}, options = {}) {
   if (filters.needsAttention === "true") {
     and.push(needsAttentionCondition(today));
   }
+  // Dedicated recordings-pending segment (ADR-ENG-EVENTS-RECORDING-01 D4.2).
+  if (filters.recordingsPending === "true") {
+    and.push(recordingsPendingCondition());
+  }
   if (filters.past === "true") {
     const explicitStatus =
       filters.status && filters.status !== "all" ? filters.status : null;
@@ -469,6 +487,9 @@ export async function listEvents(filters = {}, options = {}) {
     }
     if (filters.needsAttention === "true") {
       baseAnd.push(needsAttentionCondition(today));
+    }
+    if (filters.recordingsPending === "true") {
+      baseAnd.push(recordingsPendingCondition());
     }
     if (baseAnd.length) baseWhere[Op.and] = baseAnd;
     const statusRows = await db.ProviderEvent.findAll({
@@ -685,6 +706,50 @@ async function notifyConfirmedRegistrations(event, notifier) {
   }
 }
 
+/**
+ * In-app mirror of the recording-published email (ADR-ENG-EVENTS-RECORDING-01
+ * D4.5). Only registrants with an account get an in-app row; guest
+ * registrations stay email-only. Failures never block the update.
+ */
+async function notifyRegistrantsRecordingPublishedInApp(event) {
+  try {
+    const registrations = await db.EventRegistration.findAll({
+      where: {
+        eventId: event.id,
+        status: "confirmed",
+        userId: { [Op.ne]: null },
+      },
+    });
+    if (registrations.length === 0) return;
+    const url = `/events/${hashIdUtil.hashIdEncode(event.id)}`;
+    for (const registration of registrations) {
+      const row = await db.Notification.create({
+        title: `Recording available: ${event.title}`,
+        message: `The recording of "${event.title}" is now available. Watch it at your own pace.`,
+        url,
+        type: "info",
+        category: "system",
+        tag: "event_recording",
+        userId: registration.userId,
+        metadata: {
+          eventId: event.id,
+          templateKey: "event.recordingPublished",
+          templateParams: {
+            eventTitle: event.title,
+            date: event.eventDate ? String(event.eventDate) : "",
+          },
+        },
+      });
+      socketNotificationServices.sendSocketNotification(registration.userId, {
+        id: hashIdUtil.hashIdEncode(row.id),
+        message: row.message,
+      });
+    }
+  } catch (error) {
+    errorLogger(error);
+  }
+}
+
 export async function updateEvent(
   eventId,
   payload,
@@ -794,6 +859,7 @@ export async function updateEvent(
     await notifyConfirmedRegistrations(event, (target, registrations) =>
       eventEmailService.notifyRecordingPublished(target, registrations),
     );
+    await notifyRegistrantsRecordingPublishedInApp(event);
   } else if (scheduleChanged) {
     await notifyConfirmedRegistrations(event, (target, registrations) =>
       eventEmailService.notifyEventUpdated(target, registrations),

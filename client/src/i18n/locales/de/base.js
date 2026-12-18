@@ -383,6 +383,7 @@ const messages = {
   "common.notif.tag.order_cancelled": "Bestellung storniert",
   "common.notif.tag.order_closed": "Bestellung abgeschlossen",
   "common.notif.tag.order_completed": "Bestellung erledigt",
+  "common.notif.tag.event_recording": "Event-Aufzeichnung",
   "common.notif.tag.order_refunded": "Bestellung erstattet",
   "common.notif.tag.payment": "Zahlung",
   "common.notif.tag.payout": "Auszahlung",
@@ -447,6 +448,8 @@ const messages = {
     "Benachrichtigungseinstellungen",
   "common.notif.actions.markingAll": "Alle werden als gelesen markiert…",
   "common.notif.counts.unread": "{count} ungelesen",
+  "common.notif.counts.recordingsPending": "{count} Aufzeichnungen ausstehend",
+  "common.recordingExternalLink": "Externer Link",
   "common.notif.states.loading": "Benachrichtigungen werden geladen…",
   "common.notif.states.updating": "Wird aktualisiert…",
   "common.notif.empty.filteredTitle":
@@ -490,6 +493,18 @@ const messages = {
   "common.notif.disputeStatus.disputed": "strittig",
   "common.notif.disputeStatus.under_review": "unter Prüfung",
   "common.notif.event.note": "Hinweis des Prüfers: {note}",
+  "common.notif.event.event.recordingReminder.title":
+    "Erinnerung zur Aufzeichnung: {eventTitle}",
+  "common.notif.event.event.recordingReminder.body":
+    "Die Aufzeichnung für {eventTitle} fehlt noch. Füge die Aufzeichnungs-URL hinzu, damit Teilnehmende die Sitzung ansehen können.",
+  "common.notif.event.event.recordingEscalated.title":
+    "Aufzeichnung fehlt: {eventTitle}",
+  "common.notif.event.event.recordingEscalated.body":
+    "Die Aufzeichnung für {eventTitle} ist nach zwei Erinnerungen überfällig. Kontaktiere den Gastgeber oder veröffentliche einen Platzhalter.",
+  "common.notif.event.event.recordingPublished.title":
+    "Aufzeichnung verfügbar: {eventTitle}",
+  "common.notif.event.event.recordingPublished.body":
+    "Die Aufzeichnung von {eventTitle} ist jetzt verfügbar. Sieh sie dir in deinem Tempo an.",
   "common.notif.event.order.accepted.title": "Bestellung angenommen",
   "common.notif.event.order.accepted.body":
     "Die Bestellung {orderRef} für {serviceTitle} wurde angenommen.",

@@ -720,6 +720,9 @@ const messages = {
   "public.events.recordingPublishedOn": "نُشر في {date}",
   "public.events.recordingWatchNote": "شاهد تسجيل الجلسة بالسرعة التي تناسبك.",
   "public.events.watchRecording": "شاهد التسجيل",
+  "public.events.recordingComingSoonLabel": "حالة التسجيل",
+  "public.events.recordingComingSoon":
+    "التسجيل قادم قريبًا — لم ينشره المضيف بعد.",
   "public.events.addToCalendar": "أضف إلى التقويم",
   "public.events.calendarIcs": "ملف التقويم (.ics)",
   "public.events.calendarGoogle": "تقويم Google",

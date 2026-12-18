@@ -516,6 +516,11 @@ export const adminDocsConfig = {
               "admin.docs.events.s7Title",
               "admin.docs.events.s7Text",
             ),
+            step(
+              "events-8",
+              "admin.docs.events.s8Title",
+              "admin.docs.events.s8Text",
+            ),
           ],
           link: { to: "/dashboard/events" },
           noteKey: "admin.docs.events.note",

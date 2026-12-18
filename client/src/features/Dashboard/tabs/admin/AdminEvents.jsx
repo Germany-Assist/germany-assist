@@ -13,6 +13,7 @@ import {
   Pencil,
   RefreshCw,
   Search,
+  Send,
   Users,
 } from "lucide-react";
 import {
@@ -21,6 +22,7 @@ import {
   updateAdminEvent,
   changeAdminEventStatus,
   exportAllEventRegistrations,
+  sendAdminRecordingReminder,
 } from "../../../../api/providerPortalApi";
 import EventDetailModal from "../../../events/EventDetailModal";
 import EventFormFields from "../../../events/EventFormFields";
@@ -87,6 +89,10 @@ const HOST_OPTIONS = [
 
 const QUICK_SEGMENTS = [
   { key: "needsAttention", labelKey: "admin.events.filters.needsAttention" },
+  {
+    key: "recordingsPending",
+    labelKey: "admin.events.filters.recordingsPending",
+  },
   { key: "upcoming", labelKey: "admin.events.filters.upcoming" },
   { key: "past", labelKey: "admin.events.filters.past" },
 ];
@@ -208,6 +214,7 @@ export default function AdminEvents() {
   const [host, setHost] = useState("all");
   const [when, setWhen] = useState("");
   const [needsAttention, setNeedsAttention] = useState(false);
+  const [recordingsPending, setRecordingsPending] = useState(false);
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [stats, setStats] = useState({
@@ -230,6 +237,7 @@ export default function AdminEvents() {
   const [statusTarget, setStatusTarget] = useState(null);
   const [working, setWorking] = useState(false);
   const [exportingAll, setExportingAll] = useState(false);
+  const [reminderWorkingId, setReminderWorkingId] = useState(null);
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(search.trim()), 250);
@@ -252,6 +260,7 @@ export default function AdminEvents() {
         if (host !== "all") params.host = host;
         if (when) params.when = when;
         if (needsAttention) params.needsAttention = true;
+        if (recordingsPending) params.recordingsPending = true;
         const data = await getAdminEvents(params);
         const rows = data.data || [];
         setEvents(rows);
@@ -286,7 +295,7 @@ export default function AdminEvents() {
         setLoading(false);
       }
     },
-    [debouncedSearch, host, needsAttention, tab, t, when],
+    [debouncedSearch, host, needsAttention, recordingsPending, tab, t, when],
   );
 
   useEffect(() => {
@@ -483,17 +492,43 @@ export default function AdminEvents() {
   };
 
   const toggleSegment = (segment) => {
-    if (segment === "needsAttention") {
-      const next = !needsAttention;
-      setNeedsAttention(next);
-      if (next) setWhen("");
+    if (segment === "needsAttention" || segment === "recordingsPending") {
+      const isAttention = segment === "needsAttention";
+      const next = isAttention ? !needsAttention : !recordingsPending;
+      if (isAttention) setNeedsAttention(next);
+      else setRecordingsPending(next);
+      if (next) {
+        setWhen("");
+        if (isAttention) setRecordingsPending(false);
+        else setNeedsAttention(false);
+      }
     } else {
       const next = when === segment ? "" : segment;
       setWhen(next);
-      if (next) setNeedsAttention(false);
+      if (next) {
+        setNeedsAttention(false);
+        setRecordingsPending(false);
+      }
     }
     setTab("all");
     setPage(1);
+  };
+
+  // Manual "Send reminder" (ADR-ENG-EVENTS-RECORDING-01 D4.2): triggers the
+  // creator reminder email for one event immediately.
+  const sendReminder = async (event) => {
+    setReminderWorkingId(event.id);
+    try {
+      await sendAdminRecordingReminder(event.id);
+      showSnack(t("admin.events.recordingReminderSent"));
+      // A manual reminder can exhaust the cadence and change the sidebar
+      // recordings-pending badge — ask the shell to refetch it.
+      window.dispatchEvent(new Event("ga:recordings-updated"));
+    } catch (err) {
+      showSnack(errorText(err, t), "error");
+    } finally {
+      setReminderWorkingId(null);
+    }
   };
 
   const editFromDetail = () => {
@@ -662,13 +697,30 @@ export default function AdminEvents() {
             count: stats.fillRate ?? 0,
           })}
         </span>
-        <span className="tabular-nums">
+        <button
+          type="button"
+          onClick={() => toggleSegment("recordingsPending")}
+          aria-pressed={recordingsPending}
+          className="tabular-nums link-underline"
+          style={{
+            minHeight: "44px",
+            display: "inline-flex",
+            alignItems: "center",
+            background: "none",
+            border: "none",
+            padding: 0,
+            cursor: "pointer",
+            color: recordingsPending ? C.text : C.muted,
+            fontWeight: recordingsPending ? 600 : 400,
+            fontSize: "inherit",
+          }}
+        >
           {t(
             "admin.events.stats.stripRecordingsPending",
             "Recordings pending: {count}",
             { count: stats.recordingsPending ?? 0 },
           )}
-        </span>
+        </button>
       </div>
 
       <section
@@ -759,7 +811,9 @@ export default function AdminEvents() {
               const active =
                 segment.key === "needsAttention"
                   ? needsAttention
-                  : when === segment.key;
+                  : segment.key === "recordingsPending"
+                    ? recordingsPending
+                    : when === segment.key;
               return (
                 <button
                   key={segment.key}
@@ -823,6 +877,8 @@ export default function AdminEvents() {
             onView={setDetail}
             onEdit={openEdit}
             onStatus={askStatus}
+            onSendReminder={sendReminder}
+            reminderWorkingId={reminderWorkingId}
           />
         ) : (
           <EventsCardList
@@ -831,6 +887,8 @@ export default function AdminEvents() {
             onView={setDetail}
             onEdit={openEdit}
             onStatus={askStatus}
+            onSendReminder={sendReminder}
+            reminderWorkingId={reminderWorkingId}
           />
         )}
         <Pagination
@@ -1073,7 +1131,7 @@ function HostCell({ event, t }) {
   );
 }
 
-function EventsTable({ events, t, onView, onEdit, onStatus }) {
+function EventsTable({ events, t, onView, onEdit, onStatus, onSendReminder, reminderWorkingId }) {
   const headers = [
     t("admin.events.table.event"),
     t("admin.events.table.host"),
@@ -1210,6 +1268,19 @@ function EventsTable({ events, t, onView, onEdit, onStatus }) {
                       {t("admin.events.addRecording")}
                     </Button>
                   )}
+                  {event.status === "completed" &&
+                    !event.recordingUrl &&
+                    onSendReminder && (
+                      <Button
+                        variant="secondary"
+                        icon={Send}
+                        loading={reminderWorkingId === event.id}
+                        disabled={reminderWorkingId === event.id}
+                        onClick={() => onSendReminder(event)}
+                      >
+                        {t("admin.events.sendRecordingReminder")}
+                      </Button>
+                    )}
                 </div>
               </td>
             </tr>
@@ -1220,7 +1291,7 @@ function EventsTable({ events, t, onView, onEdit, onStatus }) {
   );
 }
 
-function EventsCardList({ events, t, onView, onEdit, onStatus }) {
+function EventsCardList({ events, t, onView, onEdit, onStatus, onSendReminder, reminderWorkingId }) {
   return (
     <ul
       aria-label={t("admin.events.listLabel")}
@@ -1349,6 +1420,19 @@ function EventsCardList({ events, t, onView, onEdit, onStatus }) {
                 {t("admin.events.addRecording")}
               </Button>
             )}
+            {event.status === "completed" &&
+              !event.recordingUrl &&
+              onSendReminder && (
+                <Button
+                  variant="secondary"
+                  icon={Send}
+                  loading={reminderWorkingId === event.id}
+                  disabled={reminderWorkingId === event.id}
+                  onClick={() => onSendReminder(event)}
+                >
+                  {t("admin.events.sendRecordingReminder")}
+                </Button>
+              )}
           </div>
         </li>
       ))}

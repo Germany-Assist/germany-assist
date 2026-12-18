@@ -663,6 +663,28 @@
       ]
     },
     {
+      "id": "change-event-recording-lifecycle-ui-and-notifications",
+      "kind": "change",
+      "category": "events",
+      "statement": "Recording lifecycle is now manageable in the dashboard and mirrors into notifications",
+      "details": [
+        "Completes the event recording lifecycle: providers publish a recording URL inline from the event card or the detail sheet, admins get a recordings-pending filter with a manual send-reminder action and a sidebar count…",
+        "Providers add a recording with the Add recording quick action on past event cards or the Recording section in the event detail sheet — with URL validation, host detection (Zoom, Google Drive, YouTube, Vimeo, Dropbox)…",
+        "Admins filter completed events missing a recording with the Recordings pending segment (also clickable in the summary strip) and can send the creator reminder email manually from the event row."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "events-safety-limits",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "event-recording-lifecycle-ui-and-notifications",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
       "id": "change-event-same-day-schedule-and-500-attendee-limit",
       "kind": "change",
       "category": "events",

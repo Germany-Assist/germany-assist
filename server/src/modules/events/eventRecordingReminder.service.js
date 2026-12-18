@@ -1,6 +1,8 @@
 import { Op } from "sequelize";
 import db from "../../database/index.js";
 import { errorLogger } from "../../utils/loggers.js";
+import hashIdUtil from "../../utils/hashId.util.js";
+import socketNotificationServices from "../../sockets/services/notificationService.js";
 import eventEmailService from "./eventEmail.service.js";
 import { formatEventDateLabel } from "./eventTime.util.js";
 import { publicEventUrl } from "./calendar.service.js";
@@ -37,6 +39,20 @@ function daysOverdue(event, now) {
   return Math.max(0, Math.floor((now.getTime() - end) / DAY_MS));
 }
 
+const CREATOR_INCLUDES = [
+  {
+    model: db.ServiceProvider,
+    attributes: ["id", "name"],
+    required: false,
+  },
+  {
+    model: db.User,
+    as: "creator",
+    attributes: ["id", "firstName", "lastName", "email"],
+    required: false,
+  },
+];
+
 /**
  * Find events that are recorded, have ended, and still lack a recording URL.
  * Includes both "completed" events and "active" events whose date has passed
@@ -63,19 +79,7 @@ async function findRecordedEventsMissingRecording(now) {
         },
       ],
     },
-    include: [
-      {
-        model: db.ServiceProvider,
-        attributes: ["id", "name"],
-        required: false,
-      },
-      {
-        model: db.User,
-        as: "creator",
-        attributes: ["id", "firstName", "lastName", "email"],
-        required: false,
-      },
-    ],
+    include: CREATOR_INCLUDES,
   });
 }
 
@@ -107,6 +111,8 @@ async function resolveCreatorContact(event) {
           "Event host",
         email: providerRole.User.email,
         isProvider: true,
+        serviceProviderId: event.serviceProviderId,
+        userId: providerRole.User.id,
       };
     }
     return null;
@@ -120,9 +126,71 @@ async function resolveCreatorContact(event) {
         "Admin",
       email: event.creator.email,
       isProvider: false,
+      serviceProviderId: null,
+      userId: event.creator.id,
     };
   }
   return null;
+}
+
+/**
+ * In-app mirror of the recording lifecycle emails (ADR-ENG-EVENTS-RECORDING-01
+ * D4.5). Creators are reached through their provider team room or the shared
+ * admin inbox (platform events are admin-owned); escalations always land in
+ * the admin inbox. Socket delivery is best-effort — the row is the durable
+ * record.
+ */
+async function createRecordingNotification({
+  event,
+  contact = null,
+  admins = false,
+  templateKey,
+  title,
+  message,
+  url,
+}) {
+  const recipient = admins
+    ? { isAdmin: true }
+    : contact?.isProvider
+      ? { serviceProviderId: contact.serviceProviderId }
+      : { isAdmin: true }; // platform-event creators are admins
+  let row;
+  try {
+    row = await db.Notification.create({
+      title,
+      message,
+      url,
+      type: "info",
+      category: "system",
+      tag: "event_recording",
+      ...recipient,
+      metadata: {
+        eventId: event.id,
+        templateKey,
+        templateParams: {
+          eventTitle: event.title,
+          date: event.eventDate ? String(event.eventDate) : "",
+        },
+      },
+    });
+  } catch (error) {
+    errorLogger(error);
+    return null;
+  }
+
+  const payload = {
+    id: hashIdUtil.hashIdEncode(row.id),
+    message,
+  };
+  if (admins || !contact || !contact.isProvider) {
+    socketNotificationServices.sendSocketNotificationAdmin(payload);
+  } else {
+    socketNotificationServices.sendSocketNotificationToProvider(
+      contact.serviceProviderId,
+      payload,
+    );
+  }
+  return row;
 }
 
 /**
@@ -190,6 +258,14 @@ export async function runRecordingReminders({
               recordingReminderSentAt: now,
               recordingReminderCount: reminderCount + 1,
             });
+            await createRecordingNotification({
+              event,
+              contact,
+              templateKey: "event.recordingReminder",
+              title: `Recording reminder: ${event.title}`,
+              message: `The recording for "${event.title}" is still missing. Add the recording URL so attendees can watch the session.`,
+              url: "/dashboard/events",
+            });
             summary.remindersSent += 1;
           }
           continue;
@@ -214,6 +290,14 @@ export async function runRecordingReminders({
 
           if (sent) {
             await event.update({ recordingEscalatedAt: now });
+            await createRecordingNotification({
+              event,
+              admins: true,
+              templateKey: "event.recordingEscalated",
+              title: `Recording missing: ${event.title}`,
+              message: `The recording for "${event.title}" is ${daysOverdue(event, now)} days overdue after two reminders. Follow up with the host or publish a placeholder.`,
+              url: "/dashboard/events",
+            });
             summary.escalationsSent += 1;
           }
         }
@@ -227,4 +311,74 @@ export async function runRecordingReminders({
   return summary;
 }
 
-export default { runRecordingReminders };
+/**
+ * Manually send the D1 reminder email for one event (admin "Send reminder"
+ * action, ADR-ENG-EVENTS-RECORDING-01 D4.2). Unlike the scheduled cadence this
+ * ignores the 24h/72h delays, but it never spams: the automatic cadence still
+ * respects recordingReminderSentAt, and the reminder count never exceeds
+ * MAX_REMINDERS.
+ */
+export async function sendManualRecordingReminder(
+  eventId,
+  { now = new Date(), deliverReminder = eventEmailService.sendRecordingReminder } = {},
+) {
+  const event = await db.ProviderEvent.findByPk(eventId, {
+    include: CREATOR_INCLUDES,
+  });
+  if (!event) {
+    return { sent: false, reason: "not_found" };
+  }
+  if (!event.isRecorded || event.recordingUrl) {
+    return { sent: false, reason: "recording_not_missing" };
+  }
+
+  const contact = await resolveCreatorContact(event);
+  if (!contact) {
+    return { sent: false, reason: "no_creator" };
+  }
+
+  const reminderCount = event.recordingReminderCount || 0;
+  const sent = await deliverReminder(event, contact, {
+    reminderNumber: Math.min(reminderCount + 1, MAX_REMINDERS),
+    isFinalReminder: reminderCount + 1 >= MAX_REMINDERS,
+    eventDate: formatEventDateLabel(event.eventDate),
+    eventPageUrl: publicEventUrl(event),
+  });
+  if (!sent) {
+    return { sent: false, reason: "delivery_failed" };
+  }
+
+  await event.update({
+    recordingReminderSentAt: now,
+    recordingReminderCount: Math.min(reminderCount + 1, MAX_REMINDERS),
+  });
+  await createRecordingNotification({
+    event,
+    contact,
+    templateKey: "event.recordingReminder",
+    title: `Recording reminder: ${event.title}`,
+    message: `The recording for "${event.title}" is still missing. Add the recording URL so attendees can watch the session.`,
+    url: "/dashboard/events",
+  });
+  return { sent: true };
+}
+
+/**
+ * Count events whose recording is pending admin escalation (both reminders
+ * sent, still no recording URL) — the admin sidebar badge (D2).
+ */
+export async function countRecordingsPendingEscalation() {
+  return db.ProviderEvent.count({
+    where: {
+      isRecorded: true,
+      recordingReminderCount: { [Op.gte]: MAX_REMINDERS },
+      [Op.or]: [{ recordingUrl: null }, { recordingUrl: "" }],
+    },
+  });
+}
+
+export default {
+  runRecordingReminders,
+  sendManualRecordingReminder,
+  countRecordingsPendingEscalation,
+};

@@ -340,6 +340,11 @@ export const providerDocsConfig = {
               "provider.docs.events.s6Title",
               "provider.docs.events.s6Text",
             ),
+            step(
+              "events-7",
+              "provider.docs.events.s7Title",
+              "provider.docs.events.s7Text",
+            ),
           ],
           link: { to: "/dashboard/events" },
           noteKey: "provider.docs.events.note",

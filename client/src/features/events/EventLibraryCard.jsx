@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { Calendar, Clock, ExternalLink, Video } from "lucide-react";
+import { Calendar, Clock, ExternalLink, Play, Video } from "lucide-react";
 import { useT } from "../../i18n";
 import {
   eventDateLabel,
@@ -9,6 +9,7 @@ import {
   eventTimeLabel,
   formatEventDate,
 } from "./eventUtils";
+import { RecordingProviderBadge } from "./RecordingQuickAdd";
 
 export default function EventLibraryCard({ event, linkToEvent = true }) {
   const t = useT();
@@ -36,6 +37,16 @@ export default function EventLibraryCard({ event, linkToEvent = true }) {
           <div className="flex h-full w-full items-center justify-center text-ink-400">
             <Video className="h-6 w-6" aria-hidden="true" />
           </div>
+        )}
+        {url && (
+          <span
+            className="absolute inset-0 flex items-center justify-center bg-ink-950/35"
+            aria-hidden="true"
+          >
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-solid text-on-solid">
+              <Play className="h-4 w-4" aria-hidden="true" />
+            </span>
+          </span>
         )}
       </div>
 
@@ -96,15 +107,18 @@ export default function EventLibraryCard({ event, linkToEvent = true }) {
 
         <div className="mt-3 flex flex-wrap items-center gap-3">
           {url ? (
-            <a
-              href={url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-solid px-4 text-[13px] font-semibold text-on-solid transition-colors hover:bg-solid-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
-            >
-              {t("provider.eventLibrary.openRecording", "Watch recording")}
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
+            <>
+              <a
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full bg-solid px-4 text-[13px] font-semibold text-on-solid transition-colors hover:bg-solid-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+              >
+                {t("provider.eventLibrary.openRecording", "Watch recording")}
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+              <RecordingProviderBadge url={url} t={t} />
+            </>
           ) : (
             <p
               role="note"

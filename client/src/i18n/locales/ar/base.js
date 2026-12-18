@@ -365,6 +365,7 @@ const messages = {
   "common.notif.tag.order_cancelled": "تم إلغاء الطلب",
   "common.notif.tag.order_closed": "تم إغلاق الطلب",
   "common.notif.tag.order_completed": "تم إكمال الطلب",
+  "common.notif.tag.event_recording": "تسجيل الحدث",
   "common.notif.tag.order_refunded": "تم استرداد مبلغ الطلب",
   "common.notif.tag.payment": "الدفع",
   "common.notif.tag.payout": "السحب",
@@ -428,6 +429,8 @@ const messages = {
   "common.notif.actions.notificationSettings": "إعدادات الإشعارات",
   "common.notif.actions.markingAll": "جارٍ تحديد الكل كمقروء…",
   "common.notif.counts.unread": "{count} غير مقروء",
+  "common.notif.counts.recordingsPending": "{count} تسجيلات معلقة",
+  "common.recordingExternalLink": "رابط خارجي",
   "common.notif.states.loading": "جارٍ تحميل الإشعارات…",
   "common.notif.states.updating": "جارٍ التحديث…",
   "common.notif.empty.filteredTitle": "لا توجد إشعارات تطابق هذه التصفية",
@@ -465,6 +468,18 @@ const messages = {
   "common.notif.disputeStatus.disputed": "متنازع عليه",
   "common.notif.disputeStatus.under_review": "تحت المراجعة",
   "common.notif.event.note": "ملاحظة المراجع: {note}",
+  "common.notif.event.event.recordingReminder.title":
+    "تذكير بالتسجيل: {eventTitle}",
+  "common.notif.event.event.recordingReminder.body":
+    "التسجيل الخاص بـ {eventTitle} ما زال مفقودًا. أضف رابط التسجيل ليتمكن الحضور من مشاهدة الجلسة.",
+  "common.notif.event.event.recordingEscalated.title":
+    "التسجيل مفقود: {eventTitle}",
+  "common.notif.event.event.recordingEscalated.body":
+    "تأخر تسجيل {eventTitle} بعد تذكيرين. تواصل مع المضيف أو انشر رابطًا مؤقتًا.",
+  "common.notif.event.event.recordingPublished.title":
+    "التسجيل متاح: {eventTitle}",
+  "common.notif.event.event.recordingPublished.body":
+    "أصبح تسجيل {eventTitle} متاحًا الآن. شاهده بالسرعة التي تناسبك.",
   "common.notif.event.order.accepted.title": "تم قبول الطلب",
   "common.notif.event.order.accepted.body":
     "تم قبول الطلب {orderRef} الخاص بـ {serviceTitle}.",

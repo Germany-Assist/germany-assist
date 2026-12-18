@@ -5,7 +5,7 @@ import { useProfile } from "../../contexts/ProfileContext";
 import { useNotifications } from "../../contexts/NotificationContext";
 import { useUnreadMessages } from "../../contexts/UnreadMessagesContext";
 import { openPrivacySettings } from "../analytics/components/consentSettingsBus";
-import { getVerificationProfile } from "../../api/providerPortalApi";
+import { getVerificationProfile, getAdminRecordingsPendingCount } from "../../api/providerPortalApi";
 import { getSafetyUnreadCount } from "../../api/adminSafetyApi";
 import LanguageSwitcher from "../../components/ui/LanguageSwitcher";
 import ThemeToggle from "../../components/ui/ThemeToggle";
@@ -88,6 +88,8 @@ export default function DashboardSidebar({
   const [verificationTick, setVerificationTick] = useState(0);
   const [safetyCount, setSafetyCount] = useState(0);
   const [safetyTick, setSafetyTick] = useState(0);
+  const [recordingsCount, setRecordingsCount] = useState(0);
+  const [recordingsTick, setRecordingsTick] = useState(0);
   const sidebarRef = useRef(null);
   const navRef = useRef(null);
   const closeButtonRef = useRef(null);
@@ -114,6 +116,35 @@ export default function DashboardSidebar({
     () => groups.some((group) => group.some((item) => item.badge === "safety")),
     [groups],
   );
+
+  const needsRecordingsBadge = useMemo(
+    () =>
+      groups.some((group) => group.some((item) => item.badge === "recordings")),
+    [groups],
+  );
+
+  useEffect(() => {
+    const handler = () => setRecordingsTick((value) => value + 1);
+    window.addEventListener("ga:recordings-updated", handler);
+    return () => window.removeEventListener("ga:recordings-updated", handler);
+  }, []);
+
+  useEffect(() => {
+    if (!needsRecordingsBadge) return undefined;
+    let cancelled = false;
+    getAdminRecordingsPendingCount()
+      .then((data) => {
+        if (!cancelled) {
+          setRecordingsCount(Math.max(0, Math.floor(Number(data?.count) || 0)));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setRecordingsCount(0);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [needsRecordingsBadge, recordingsTick, location.pathname]);
 
   useEffect(() => {
     const handler = () => setSafetyTick((value) => value + 1);
@@ -269,6 +300,15 @@ export default function DashboardSidebar({
     if (item.badge === "safety") {
       return unreadBadgeFor(safetyCount);
     }
+    if (item.badge === "recordings") {
+      // Recordings pending admin escalation (ADR-ENG-EVENTS-RECORDING-01 D2).
+      if (recordingsCount <= 0) return null;
+      return {
+        kind: "recordings",
+        value: recordingsCount > 99 ? "99+" : String(recordingsCount),
+        count: recordingsCount,
+      };
+    }
     if (item.badge === "verification") {
       return verificationBadge
         ? { kind: "verification", value: "!" }
@@ -403,7 +443,10 @@ export default function DashboardSidebar({
                                 badge.kind === "unread" ? "true" : undefined
                               }
                               aria-live={
-                                badge.kind === "unread" ? "polite" : undefined
+                                badge.kind === "unread" ||
+                                badge.kind === "recordings"
+                                  ? "polite"
+                                  : undefined
                               }
                               aria-label={
                                 badge.kind === "verification"
@@ -414,7 +457,13 @@ export default function DashboardSidebar({
                                         "{count} unread",
                                         { count: badge.count },
                                       )
-                                    : undefined
+                                    : badge.kind === "recordings"
+                                      ? t(
+                                          "common.notif.counts.recordingsPending",
+                                          "{count} recordings pending",
+                                          { count: badge.count },
+                                        )
+                                      : undefined
                               }
                               className={`ms-auto inline-flex min-w-[18px] shrink-0 items-center justify-center rounded-full px-1.5 text-xs font-semibold leading-4 tabular-nums ${
                                 badge.kind === "verification"

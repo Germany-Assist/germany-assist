@@ -77,6 +77,13 @@ eventRouter.get(
   jwtUtils.authenticateJwt,
   eventController.adminExportAllRegistrations,
 );
+/* Sidebar badge count: recordings pending admin escalation (admin only).
+ * Registered before /admin/:id so the literal segment is not parsed as an id. */
+eventRouter.get(
+  "/admin/recordings-pending-count",
+  jwtUtils.authenticateJwt,
+  eventController.adminRecordingsPendingCount,
+);
 eventRouter.post(
   "/admin",
   jwtUtils.authenticateJwt,
@@ -106,6 +113,14 @@ eventRouter.patch(
   eventStatusValidator,
   validateExpress,
   eventController.adminChangeStatus,
+);
+/* Manual "Send reminder" for a missing recording (admin only) */
+eventRouter.post(
+  "/admin/:id/recording-reminder",
+  jwtUtils.authenticateJwt,
+  idHashedParamValidator,
+  validateExpress,
+  eventController.adminSendRecordingReminder,
 );
 eventRouter.get(
   "/admin/:id/registrations",

@@ -3939,6 +3939,14 @@ export async function installApiMocks(page, options = {}) {
         meta: { page, limit, total, totalPages },
       });
     }
+    // Sidebar badge count: recordings pending admin escalation
+    // (ADR-ENG-EVENTS-RECORDING-01 D2). Defaults to zero; specs override.
+    if (path === "/events/admin/recordings-pending-count" && method === "GET") {
+      if (!["admin", "super_admin"].includes(role)) {
+        return json(route, { message: "Improper Role" }, 403);
+      }
+      return json(route, { count: 0 });
+    }
     if (path === "/events/admin" && method === "GET") {
       if (!["admin", "super_admin"].includes(role)) {
         return json(route, { message: "Improper Role" }, 403);

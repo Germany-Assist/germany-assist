@@ -26,9 +26,11 @@ import {
   eventDateLabel,
   eventHasRecording,
   eventHostName,
+  eventLifecycle,
   eventTimeLabel,
   isLiveSoon,
 } from "../features/events/eventUtils";
+import { RecordingProviderBadge } from "../features/events/RecordingQuickAdd";
 import { useT } from "../i18n";
 
 export default function EventDetailPage() {
@@ -92,6 +94,16 @@ export default function EventDetailPage() {
       ? t("public.events.soldOut", "Sold out")
       : t("public.events.registrationClosed", "Registration closed");
   const recordingAvailable = eventHasRecording(event);
+  // ADR-ENG-EVENTS-RECORDING-01 D4.3: past recorded sessions without a
+  // published recording yet set the "Recording coming soon" expectation.
+  const lifecycle = event ? eventLifecycle(event) : null;
+  const recordingComingSoon = Boolean(
+    event &&
+      !recordingAvailable &&
+      event.isRecorded !== false &&
+      (lifecycle?.state === "completed" ||
+        lifecycle?.state === "endedNeedsCompletion"),
+  );
   const liveSoon = isLiveSoon(event);
   const spotsLeft = Number(event?.spotsLeft);
   const capacity = Number(event?.capacity) || 0;
@@ -230,9 +242,10 @@ export default function EventDetailPage() {
                   <section className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
                     <div className="flex flex-wrap items-center justify-between gap-4">
                       <div>
-                        <h2 className="flex items-center gap-2 text-[15px] font-semibold text-emerald-950">
+                        <h2 className="flex flex-wrap items-center gap-2 text-[15px] font-semibold text-emerald-950">
                           <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                           {t("public.events.recordingAvailable", "Recording available")}
+                          <RecordingProviderBadge url={event.recordingUrl} t={t} />
                         </h2>
                         <p className="mt-1 text-[13px] text-emerald-900">
                           {event.recordingPublishedAt
@@ -255,6 +268,23 @@ export default function EventDetailPage() {
                         <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                       </a>
                     </div>
+                  </section>
+                )}
+
+                {recordingComingSoon && (
+                  <section
+                    aria-label={t(
+                      "public.events.recordingComingSoonLabel",
+                      "Recording status",
+                    )}
+                    className="rounded-2xl border border-paper-line bg-white p-5"
+                  >
+                    <p role="note" className="text-[13px] leading-relaxed text-ink-500">
+                      {t(
+                        "public.events.recordingComingSoon",
+                        "Recording coming soon — the host has not published it yet.",
+                      )}
+                    </p>
                   </section>
                 )}
 

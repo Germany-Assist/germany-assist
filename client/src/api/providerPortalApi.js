@@ -70,6 +70,16 @@ export const changeAdminEventStatus = async (id, action) => {
   const res = await api.patch(`/events/admin/${id}/status`, { action });
   return res.data;
 };
+/* Manual recording reminder for a missing recording (ADR-ENG-EVENTS-RECORDING-01 D4.2) */
+export const sendAdminRecordingReminder = async (id) => {
+  const res = await api.post(`/events/admin/${id}/recording-reminder`);
+  return res.data;
+};
+/* Sidebar badge count: recordings pending admin escalation (D2) */
+export const getAdminRecordingsPendingCount = async () => {
+  const res = await api.get("/events/admin/recordings-pending-count");
+  return res.data;
+};
 
 /* Event registrations (provider & admin) */
 const registrationBase = (scope, eventId) =>

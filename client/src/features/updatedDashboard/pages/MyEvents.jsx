@@ -31,6 +31,10 @@ import EventComments from "../../events/EventComments";
 import EventThumbnail from "../../events/EventThumbnail";
 import EventDetailModal from "../../events/EventDetailModal";
 import PastSessionsPanel from "../../events/PastSessionsPanel";
+import {
+  RecordingQuickAdd,
+  RecordingProviderBadge,
+} from "../../events/RecordingQuickAdd";
 import { useT } from "../../../i18n";
 import {
   PageHeader,
@@ -341,6 +345,7 @@ export default function MyEvents() {
   const [statusTarget, setStatusTarget] = useState(null);
   const [statusWorking, setStatusWorking] = useState(false);
   const [openMenuId, setOpenMenuId] = useState(null);
+  const [recordingQuickAddId, setRecordingQuickAddId] = useState(null);
   const loadRequestRef = useRef(0);
 
   useEffect(() => {
@@ -575,6 +580,31 @@ export default function MyEvents() {
     setCreateOpen(true);
   };
 
+  // Inline recording publish (ADR-ENG-EVENTS-RECORDING-01 D4.1): save just the
+  // recording URL from the card quick-action or the detail Recording section.
+  // Publishing emails confirmed registrants (server-side) and the list reload
+  // reflects the new state everywhere.
+  const saveRecordingUrl = async (event, url) => {
+    try {
+      await updateProviderEvent(event.id, { recordingUrl: url || null });
+      showSnack(
+        url
+          ? t(
+              "provider.events.recordingSaved",
+              "Recording link saved.",
+            )
+          : t(
+              "provider.events.recordingRemoved",
+              "Recording link removed.",
+            ),
+      );
+      setRecordingQuickAddId(null);
+      await load(page);
+    } catch (err) {
+      showSnack(errorText(err, t), "error");
+    }
+  };
+
   const cardMenuItems = (event) => {
     const items = [];
     if (eventIsPubliclyVisible(event)) {
@@ -800,31 +830,26 @@ export default function MyEvents() {
         )}
       {recordingWarningEligible(detail, detailLifecycle) &&
         detailLifecycle?.state === "completed" && (
-          <div
-            style={{
-              display: "flex",
-              gap: "6px",
-              alignItems: "flex-start",
-              marginBottom: "10px",
-              background: "rgb(var(--c-amber-50))",
-              border: "1px solid rgb(var(--c-amber-200))",
-              borderRadius: "8px",
-              padding: "8px 10px",
-              fontSize: "12px",
-              color: "rgb(var(--c-amber-800))",
-              lineHeight: 1.5,
-            }}
+          <section
+            aria-label={t("provider.events.recordingSection", "Recording")}
+            style={{ marginBottom: "12px" }}
           >
-            <AlertTriangle
-              size={13}
-              style={{ flexShrink: 0, marginTop: "1px" }}
-              aria-hidden="true"
+            <h3
+              style={{
+                fontSize: "13px",
+                fontWeight: 600,
+                color: C.text,
+                margin: "0 0 6px",
+              }}
+            >
+              {t("provider.events.recordingSection", "Recording")}
+            </h3>
+            <RecordingQuickAdd
+              initialUrl={detail.recordingUrl || ""}
+              onSave={(url) => saveRecordingUrl(detail, url)}
+              t={t}
             />
-            {t(
-              "provider.events.recordingRequired",
-              "No recording yet. Add the recording URL from Edit so attendees can watch it.",
-            )}
-          </div>
+          </section>
         )}
       {platformRecordingPending(detail, detailLifecycle) && (
         <p
@@ -897,15 +922,25 @@ export default function MyEvents() {
             </a>
           )}
           {detail.recordingUrl && (
-            <a
-              href={detail.recordingUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ga-btn ga-btn-secondary"
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                flexWrap: "wrap",
+              }}
             >
-              <ExternalLink size={14} aria-hidden="true" />
-              {t("provider.events.openRecording", "Open recording")}
-            </a>
+              <a
+                href={detail.recordingUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ga-btn ga-btn-secondary"
+              >
+                <ExternalLink size={14} aria-hidden="true" />
+                {t("provider.events.openRecording", "Open recording")}
+              </a>
+              <RecordingProviderBadge url={detail.recordingUrl} t={t} />
+            </span>
           )}
           {eventIsPubliclyVisible(detail) && (
             <Button variant="ghost" to={`/events/${detail.id}`}>
@@ -1510,32 +1545,69 @@ export default function MyEvents() {
                           </div>
                         )}
                         {showRecordingWarning && (
-                          <div
-                            style={{
-                              display: "flex",
-                              gap: "6px",
-                              alignItems: "flex-start",
-                              marginTop: "9px",
-                              background: "rgb(var(--c-amber-50))",
-                              border:
-                                "1px solid rgb(var(--c-amber-200))",
-                              borderRadius: "8px",
-                              padding: "7px 9px",
-                              fontSize: "12px",
-                              color: "rgb(var(--c-amber-800))",
-                              lineHeight: 1.5,
-                            }}
-                          >
-                            <AlertTriangle
-                              size={12}
-                              style={{ flexShrink: 0, marginTop: "1px" }}
-                              aria-hidden="true"
-                            />
-                            {t(
-                              "provider.events.recordingRequired",
-                              "No recording yet. Add the recording URL from Edit so attendees can watch it.",
+                          <>
+                            <div
+                              style={{
+                                display: "flex",
+                                gap: "6px",
+                                alignItems: "flex-start",
+                                marginTop: "9px",
+                                background: "rgb(var(--c-amber-50))",
+                                border:
+                                  "1px solid rgb(var(--c-amber-200))",
+                                borderRadius: "8px",
+                                padding: "7px 9px",
+                                fontSize: "12px",
+                                color: "rgb(var(--c-amber-800))",
+                                lineHeight: 1.5,
+                              }}
+                            >
+                              <AlertTriangle
+                                size={12}
+                                style={{ flexShrink: 0, marginTop: "1px" }}
+                                aria-hidden="true"
+                              />
+                              {t(
+                                "provider.events.recordingRequired",
+                                "No recording yet. Add the recording URL so attendees can watch it.",
+                              )}
+                            </div>
+                            <div style={{ marginTop: "8px" }}>
+                              <Button
+                                variant="secondary"
+                                icon={Link2}
+                                aria-expanded={
+                                  recordingQuickAddId === event.id
+                                }
+                                onClick={() =>
+                                  setRecordingQuickAddId(
+                                    recordingQuickAddId === event.id
+                                      ? null
+                                      : event.id,
+                                  )
+                                }
+                              >
+                                {t(
+                                  "provider.events.addRecordingQuickAction",
+                                  "Add recording",
+                                )}
+                              </Button>
+                            </div>
+                            {recordingQuickAddId === event.id && (
+                              <div style={{ marginTop: "8px" }}>
+                                <RecordingQuickAdd
+                                  initialUrl={event.recordingUrl || ""}
+                                  onSave={(url) =>
+                                    saveRecordingUrl(event, url)
+                                  }
+                                  onCancel={() =>
+                                    setRecordingQuickAddId(null)
+                                  }
+                                  t={t}
+                                />
+                              </div>
                             )}
-                          </div>
+                          </>
                         )}
                         {platformRecordingPending(event, lifecycle) && (
                           <p

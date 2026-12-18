@@ -1,6 +1,7 @@
 import eventService from "./event.services.js";
 import eventCommentService from "./eventComment.service.js";
 import eventRegistrationService from "./eventRegistration.service.js";
+import eventRecordingReminderService from "./eventRecordingReminder.service.js";
 import calendarService from "./calendar.service.js";
 import authUtil from "../../utils/authorize.util.js";
 import hashIdUtil from "../../utils/hashId.util.js";
@@ -116,6 +117,44 @@ export async function adminChangeStatus(req, res, next) {
           req.body.action,
         ),
       );
+  } catch (error) {
+    next(error);
+  }
+}
+
+/* Manual "Send reminder" action for a missing recording (ADR-ENG-EVENTS-RECORDING-01 D4.2). */
+export async function adminSendRecordingReminder(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, ADMIN_ROLES);
+    const eventId = hashIdUtil.hashIdDecode(req.params.id);
+    if (!eventId) {
+      throw new AppError(404, "Event not found", true, "Event not found");
+    }
+    const result =
+      await eventRecordingReminderService.sendManualRecordingReminder(eventId);
+    if (!result.sent) {
+      const status = result.reason === "not_found" ? 404 : 422;
+      throw new AppError(
+        status,
+        "Recording reminder could not be sent",
+        true,
+        "Recording reminder could not be sent",
+      );
+    }
+    res.status(200).json({ sent: true });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/* Sidebar badge count: recordings pending admin escalation (D2). */
+export async function adminRecordingsPendingCount(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, ADMIN_ROLES);
+    res.status(200).json({
+      count:
+        await eventRecordingReminderService.countRecordingsPendingEscalation(),
+    });
   } catch (error) {
     next(error);
   }
@@ -487,6 +526,8 @@ const eventController = {
   adminGet,
   adminUpdate,
   adminChangeStatus,
+  adminSendRecordingReminder,
+  adminRecordingsPendingCount,
   adminListRegistrations,
   adminUpdateRegistration,
   adminExportRegistrations,

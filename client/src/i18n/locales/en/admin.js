@@ -705,6 +705,9 @@ const messages = {
   "admin.docs.events.s7Title": "Summary strip, fill rate and bulk export.",
   "admin.docs.events.s7Text":
     "A summary strip above the list shows upcoming events, current registrations, average fill rate and recordings pending, all derived from existing data. Capacity cells include a fill-rate bar. Needs-attention rows offer inline Mark completed for ended active sessions and Add recording for completed sessions without a recording. Export all registrations in the header downloads every registration across all events as one CSV with an event column.",
+  "admin.docs.events.s8Title": "Follow up on missing recordings.",
+  "admin.docs.events.s8Text":
+    "Recordings pending in the summary strip is a button: it applies the Recordings pending quick segment, which lists completed events whose recording URL is still missing. When a recording is missing, the platform emails the creator a reminder 24 hours after the event ends and a final reminder after 72 hours; if it is still missing after 7 days, every admin receives an escalation email and an in-app notification, repeated every 14 days until it is resolved. The Events sidebar row shows a count badge while recordings are pending escalation. On a completed event without a recording, Send reminder emails the creator immediately, regardless of the automatic schedule; the stored reminder count stays capped at two, so the automatic escalation timeline is unchanged.",
   "admin.docs.events.note":
     "Provider events are managed by their host unless an admin steps in. Past events stay active until someone marks them completed, so they appear under Needs attention as Ended — needs completion. The Events guide link in the Events page header opens this manual. Changes to the schedule or join link email registrants the updated details; cancelling emails them that the session was cancelled. All events are free.",
 

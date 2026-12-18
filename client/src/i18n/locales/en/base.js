@@ -376,6 +376,7 @@ const messages = {
   "common.notif.tag.order_cancelled": "Order cancelled",
   "common.notif.tag.order_closed": "Order closed",
   "common.notif.tag.order_completed": "Order completed",
+  "common.notif.tag.event_recording": "Event recording",
   "common.notif.tag.order_refunded": "Order refunded",
   "common.notif.tag.payment": "Payment",
   "common.notif.tag.payout": "Payout",
@@ -439,6 +440,8 @@ const messages = {
   "common.notif.actions.notificationSettings": "Notification settings",
   "common.notif.actions.markingAll": "Marking all as read…",
   "common.notif.counts.unread": "{count} unread",
+  "common.notif.counts.recordingsPending": "{count} recordings pending",
+  "common.recordingExternalLink": "External link",
   "common.notif.states.loading": "Loading notifications…",
   "common.notif.states.updating": "Updating…",
   "common.notif.empty.filteredTitle": "No notifications match these filters",
@@ -476,6 +479,18 @@ const messages = {
   "common.notif.disputeStatus.disputed": "disputed",
   "common.notif.disputeStatus.under_review": "under review",
   "common.notif.event.note": "Reviewer note: {note}",
+  "common.notif.event.event.recordingReminder.title":
+    "Recording reminder: {eventTitle}",
+  "common.notif.event.event.recordingReminder.body":
+    "The recording for {eventTitle} is still missing. Add the recording URL so attendees can watch the session.",
+  "common.notif.event.event.recordingEscalated.title":
+    "Recording missing: {eventTitle}",
+  "common.notif.event.event.recordingEscalated.body":
+    "The recording for {eventTitle} is overdue after two reminders. Follow up with the host or publish a placeholder.",
+  "common.notif.event.event.recordingPublished.title":
+    "Recording available: {eventTitle}",
+  "common.notif.event.event.recordingPublished.body":
+    "The recording of {eventTitle} is now available. Watch it at your own pace.",
   "common.notif.event.order.accepted.title": "Order accepted",
   "common.notif.event.order.accepted.body":
     "Order {orderRef} for {serviceTitle} was accepted.",

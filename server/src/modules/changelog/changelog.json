@@ -2,6 +2,52 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "event-recording-lifecycle-ui-and-notifications",
+      "date": "2026-12-18",
+      "type": "feature",
+      "title": "Recording lifecycle is now manageable in the dashboard and mirrors into notifications",
+      "summary": "Completes the event recording lifecycle: providers publish a recording URL inline from the event card or the detail sheet, admins get a recordings-pending filter with a manual send-reminder action and a sidebar count badge, and the reminder, escalation and recording-published moments now also appear as in-app notifications. Public event pages set a calm recording-coming-soon expectation and label the recording host.",
+      "highlights": [
+        "Providers add a recording with the Add recording quick action on past event cards or the Recording section in the event detail sheet — with URL validation, host detection (Zoom, Google Drive, YouTube, Vimeo, Dropbox) and a copy-link button.",
+        "Admins filter completed events missing a recording with the Recordings pending segment (also clickable in the summary strip) and can send the creator reminder email manually from the event row.",
+        "The admin sidebar Events row shows a count badge while recordings are pending escalation.",
+        "Recording reminders, admin escalations and recording-published moments now create in-app notifications for creators, admins and registered attendees alongside the existing emails.",
+        "Public event pages show a muted Recording coming soon note for past recorded sessions without a link, and label the hosting provider next to the Watch recording action."
+      ],
+      "where": [
+        { "label": "My Events", "to": "/dashboard/events" },
+        { "label": "Admin Events", "to": "/dashboard/events" },
+        { "label": "Public event page", "to": "/events/:id" },
+        { "label": "Notifications", "to": "/dashboard/notifications" }
+      ],
+      "actors": ["admin", "super_admin", "service_provider_root", "service_provider_rep", "client", "guest"],
+      "authors": [
+        { "name": "Germany Assist team", "url": "https://github.com/Germany-Assist" }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Recording reminder service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/events/eventRecordingReminder.service.js"
+        },
+        {
+          "label": "Provider events page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/MyEvents.jsx"
+        },
+        {
+          "label": "Admin events tab",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/admin/AdminEvents.jsx"
+        },
+        {
+          "label": "Public event detail page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/pages/EventDetailPage.jsx"
+        },
+        {
+          "label": "Dashboard sidebar",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/dashboard-shell/DashboardSidebar.jsx"
+        }
+      ]
+    },
+    {
       "id": "auth-header-text-spacing-fix",
       "date": "2026-12-18",
       "type": "fix",
