@@ -5,6 +5,7 @@
       "id": "trust-safety-docs-email-alert-wording",
       "date": "2026-12-18",
       "type": "fix",
+      "commit": "8cf39d9",
       "title": "Trust & Safety guide now describes email alerts accurately",
       "summary": "The Trust & Safety section of the admin documentation said email alerts fire only for critical signals. Detection actually emails admins for high or critical severity signals whenever the alert rule includes the email channel, and the guide now says exactly that in English, German and Arabic.",
       "highlights": [
