@@ -1019,6 +1019,23 @@ const messages = {
     "Verschiebe einen Bericht in In Prüfung, während du daran arbeitest, und in Gelöst, wenn er erledigt ist. Interne Notizen sehen nur Admins.",
   "admin.docs.support.note":
     "Berichte werden in der Plattformdatenbank gespeichert und können auf dieser Seite nicht gelöscht werden. Füge niemals Passwörter, Kartennummern oder Geheimnisse in interne Notizen ein.",
+  "admin.docs.safety.title": "Trust & Safety",
+  "admin.docs.safety.summary":
+    "Prüfe erkannte Signale für verdächtige Aktivitäten, beobachte das Risiko von Anbietern und Nutzern und passe die Erkennungsschwellen an.",
+  "admin.docs.safety.s1Title": "Trust & Safety öffnen.",
+  "admin.docs.safety.s1Text":
+    "Öffne Trust & Safety in der Dashboard-Seitenleiste. Der Signal-Feed listet jedes erkannte Signal — geteilte Kontaktdaten, Zahlungs-Steuerung, Stornierungen nach Chat, Bewertungsschübe, Geschwindigkeitsanomalien, Mehrfachkonten und Chargebacks — filterbar nach Typ, Schweregrad und Status.",
+  "admin.docs.safety.s2Title": "Ein Signal prüfen.",
+  "admin.docs.safety.s2Text":
+    "Markiere ein Signal während der Prüfung als In Prüfung und danach als Bestätigt, Eskaliert oder Abgewiesen. Signale speichern nur Verweise und berechnete Metadaten, niemals Nachrichteninhalte. Die Erkennung sperrt oder warnt niemanden automatisch.",
+  "admin.docs.safety.s3Title": "Risiko beobachten.",
+  "admin.docs.safety.s3Text":
+    "Das Risiko-Dashboard fasst aktive Signale zu Risiko-Werten für Anbieter und Nutzer zusammen, alle 6 Stunden neu berechnet. Öffne ein Anbieter-Risikoprofil für Stornierungsrate im Plattformvergleich, Bewertungsgeschwindigkeit, Chat-Stornierungs-Korrelation und verknüpfte Konten.",
+  "admin.docs.safety.s4Title": "Alarmregeln anpassen.",
+  "admin.docs.safety.s4Text":
+    "Alarmregeln legen die Schwellenwerte der Erkennung fest — Stornierungsrate, Chat-Fenster, Bewertungsschub, Anmelde-Geschwindigkeit und Chargebacks. Änderungen gelten für den nächsten geplanten Lauf; kritische Signale können Admins auch per E-Mail benachrichtigen.",
+  "admin.docs.safety.note":
+    "Rohsignale werden nach 90 Tagen gelöscht; bestätigte und eskalierte Fälle bleiben als Maßnahmen-Nachweis erhalten. Maßnahmen bleiben in der Anbieter-Verwaltung.",
 
   "admin.supportReports.title": "Supportberichte",
   "admin.supportReports.subtitle":

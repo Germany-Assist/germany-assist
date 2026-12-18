@@ -5,6 +5,8 @@ export const STRIPE_EVENTS = {
   PAYMENT_CREATED: "payment_intent.created",
   PAYMENT_FAILED: "payment_intent.payment_failed",
   PAYMENT_CANCELED: "payment_intent.canceled",
+  // Chargebacks (ADR 0013): recorded as trust & safety signals.
+  CHARGE_DISPUTE_CREATED: "charge.dispute.created",
   // Connect / payout events wired for the staging test environment. The
   // processor records and acknowledges them today; transfer/payout side
   // effects arrive with the automated-payouts phase.

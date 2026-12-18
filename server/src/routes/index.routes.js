@@ -36,6 +36,7 @@ import {
   employerPortalRouter,
   clientEmployerRouter,
 } from "../modules/employer/employer.routes.js";
+import safetyRouter from "../modules/safety/safety.routes.js";
 
 const apiRouter = Router();
 apiRouter
@@ -73,6 +74,8 @@ apiRouter
   .use("/admin/employer-invites", adminEmployerInvitesRouter)
   // Admin hiring marketplace oversight (ADR 0017).
   .use("/admin/hiring", adminHiringRouter)
+  // Trust & Safety admin panel API (ADR 0013).
+  .use("/admin/safety", safetyRouter)
   .use("/employer-invites", publicEmployerInvitesRouter)
   .use("/employer", employerPortalRouter)
   .use("/client", clientEmployerRouter);

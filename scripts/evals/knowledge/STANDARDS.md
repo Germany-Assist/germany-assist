@@ -15,7 +15,7 @@
 ## Summary
 
 - Active standards: **49** (44 automated, 5 manual)
-- Captured lessons: **150** (0 awaiting triage)
+- Captured lessons: **151** (0 awaiting triage)
 - Session notes: **126**
 
 ## Active standards
@@ -150,7 +150,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `privacy-by-design-gate`
 - **Why:** The 2026-12-17 GDPR gap assessment found no privacy review gate in the engineering workflow, so new fields, vendors, tracking and retention kept arriving without ROPA, DPIA, notice, retention or processor/transfer checks. The tracked checklist, contributor instruction and automated contract check add that gate without publishing the local security ADR.
-- **Evidence:** doc:docs/privacy-by-design.md 2026-12-17, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, changelog:privacy-consent-and-recorded-call-controls 2026-12-17, changelog:signup-terms-and-age-evidence 2026-12-17, changelog:affiliate-program-invite-only-referrals 2026-12-18, adr:security/0004-stripe-multi-currency-presentment-privacy-review.md 2026-12-18, adr:security/0006-affiliate-program-privacy-review.md 2026-12-18, changelog:employer-portal-invite-only-hiring 2026-12-18, adr:security/0007-employer-portal-privacy-review.md 2026-12-18, adr:security/0008-provider-type-request-privacy-review.md 2026-12-18, changelog:employer-portal-privacy-access-hardening 2026-12-18, adr:security/0009-seeded-demo-actor-accounts.md, adr:design/0017-admin-hiring-marketplace-completion.md 2026-12-18, adr:design/0018-affiliate-visibility-and-sharing.md 2026-12-18, changelog:admin-hiring-marketplace-oversight 2026-12-18
+- **Evidence:** doc:docs/privacy-by-design.md 2026-12-17, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, changelog:privacy-consent-and-recorded-call-controls 2026-12-17, changelog:signup-terms-and-age-evidence 2026-12-17, changelog:affiliate-program-invite-only-referrals 2026-12-18, adr:security/0004-stripe-multi-currency-presentment-privacy-review.md 2026-12-18, adr:security/0006-affiliate-program-privacy-review.md 2026-12-18, changelog:employer-portal-invite-only-hiring 2026-12-18, adr:security/0007-employer-portal-privacy-review.md 2026-12-18, adr:security/0008-provider-type-request-privacy-review.md 2026-12-18, changelog:employer-portal-privacy-access-hardening 2026-12-18, adr:security/0009-seeded-demo-actor-accounts.md, adr:design/0017-admin-hiring-marketplace-completion.md 2026-12-18, adr:design/0018-affiliate-visibility-and-sharing.md 2026-12-18, changelog:admin-hiring-marketplace-oversight 2026-12-18, changelog:trust-safety-suspicious-activity-detection 2026-12-18
 
 #### `provider-type-change-gate` — Freelancer to company/school type changes require a verified request with admin approval
 
@@ -908,6 +908,10 @@
   - Orders now show their acceptance, completion and review deadlines in the provider, client and admin views, including the order chat. Providers receive an email and a notifications-centre alert when an acceptance or…
   - The order deadline is displayed in the provider order list and detail, dashboard action list, service and timeline participant tables, client order cards, client home current services, admin orders table and both order…
   - Overdue and due-soon states are highlighted for the provider, and the order detail page calls out an approaching completion deadline.
+- [linked] → `privacy-by-design-gate` **change-trust-safety-suspicious-activity-detection** — Trust & Safety centre: suspicious-activity signals and admin risk panel
+  - Admins gain a new Trust & Safety section that collects detection signals for marketplace abuse — contact sharing, payment steering, post-chat cancellations, review bursts, signup velocity, multi-accounting and…
+  - New admin section at /dashboard/admin/trust-safety with four tabs: signal feed, risk dashboard, provider risk profiles and alert rules.
+  - Chat messages with masked contact info or payment-steering phrases now raise signals; provider cancellations shortly after chat activity, fast signup-to-purchase/review velocity, review bursts and Stripe chargebacks…
 - [linked] → `dashboard-sidebar-unread-counts` **adr-design-0010-dashboard-sidebar-unread-counts** — ADR: 0010 — Dashboard sidebar shows unread notification and message counts
   - navConfig.js tags the Notifications and Messages rows with badge: "notifications" and badge: "messages" for providers and route-generated client/admin rows (admin has no Messages route, so no badge appears there).
   - DashboardSidebar reads useNotifications().unreadCount (profile.unReadNotifications) for Notifications and a new UnreadMessagesContext for the conversation unread total. Both render a compact solid pill at the row end…
@@ -1215,7 +1219,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 101
+- Changelog entries indexed: 102
 - Local ADRs indexed: 49
-- Lessons: 150
+- Lessons: 151
 - Session notes: 126

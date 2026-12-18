@@ -21,6 +21,7 @@ import {
 } from "../../configs/serverConfig.js";
 import { errorLogger } from "../../utils/loggers.js";
 import { endOfUtcDay } from "../../utils/date.util.js";
+import safetyEmissionService from "../safety/safetyEmission.service.js";
 
 const LIVE_ORDER_STATUSES = [
   "pending_acceptance",
@@ -447,6 +448,9 @@ async function createImmediateOrder({
     },
     transaction,
   );
+  // ADR 0013 Layer 1: signup-to-purchase velocity signal (same transaction,
+  // so a rolled-back checkout leaves no signal behind).
+  await safetyEmissionService.recordOrderCreatedSignal({ order, transaction });
   return {
     order,
     creditApplied,
@@ -1025,6 +1029,12 @@ export async function declineOrder({ orderId, auth, user, reason }) {
     throw error;
   }
   await queueOrderCanceledNotification(order, { trigger: "declined" });
+  // ADR 0013 Layer 1: post-chat cancellation signal for provider declines.
+  await safetyEmissionService.recordProviderCancellationSignal({
+    order,
+    actorUserId: auth.id,
+    cancelledBy: "provider",
+  });
   return order;
 }
 
@@ -1172,6 +1182,15 @@ export async function cancelOrderMutually({ orderId, auth, user, reason }) {
   await queueOrderCanceledNotification(order, {
     trigger: order.cancelledBy === "client" ? "client_request_agreed" : "provider_cancelled",
   });
+  // ADR 0013 Layer 1: post-chat cancellation signal. Only provider-initiated
+  // cancellations are signaled — agreeing to a client request is not abuse.
+  if (order.cancelledBy === "provider") {
+    await safetyEmissionService.recordProviderCancellationSignal({
+      order,
+      actorUserId: auth.id,
+      cancelledBy: "provider",
+    });
+  }
   return order;
 }
 

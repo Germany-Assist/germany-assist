@@ -128,6 +128,9 @@ const normalizeDashboardLink = (link, userType) => {
   if (isAdminRole(userType)) {
     if (tab === "settings") return `/dashboard/profile${suffix}`;
     if (tab === "orders") return `/dashboard/orders${suffix}`;
+    // Nested admin sections (e.g. /dashboard/admin/trust-safety, ADR 0013)
+    // are valid admin destinations; keep them as-is.
+    if (tab === "admin") return link;
     if (tab === "verification") {
       return `/dashboard/service-providers/verification${suffix}`;
     }

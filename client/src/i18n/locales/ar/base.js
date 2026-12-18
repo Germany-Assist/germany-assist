@@ -315,6 +315,7 @@ const messages = {
   "route.sign-up": "إنشاء حساب",
   "route.terms-of-service": "شروط الخدمة",
   "route.timeline": "الجدول الزمني",
+  "route.trust-safety": "الثقة والأمان",
   "route.users": "المستخدمون",
   "route.verification": "التحقق",
   "route.verification-centre": "مركز التحقق",

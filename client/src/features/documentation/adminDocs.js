@@ -115,6 +115,36 @@ export const adminDocsConfig = {
           noteKey: "admin.docs.support.note",
         },
         {
+          id: "safety",
+          icon: ShieldCheck,
+          titleKey: "admin.docs.safety.title",
+          summaryKey: "admin.docs.safety.summary",
+          steps: [
+            step(
+              "safety-1",
+              "admin.docs.safety.s1Title",
+              "admin.docs.safety.s1Text",
+            ),
+            step(
+              "safety-2",
+              "admin.docs.safety.s2Title",
+              "admin.docs.safety.s2Text",
+            ),
+            step(
+              "safety-3",
+              "admin.docs.safety.s3Title",
+              "admin.docs.safety.s3Text",
+            ),
+            step(
+              "safety-4",
+              "admin.docs.safety.s4Title",
+              "admin.docs.safety.s4Text",
+            ),
+          ],
+          link: { to: "/dashboard/admin/trust-safety" },
+          noteKey: "admin.docs.safety.note",
+        },
+        {
           id: "changelog",
           icon: History,
           titleKey: "admin.docs.changelog.title",

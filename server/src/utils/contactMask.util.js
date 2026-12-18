@@ -24,7 +24,7 @@ export const CONTACT_MASK = {
   social: "[handle hidden]",
 };
 
-function maskPhones(value) {
+function maskPhones(value, onMatch = null) {
   return value.replace(PHONE_CANDIDATE_RE, (candidate) => {
     const digits = candidate.replace(/\D/g, "");
     // 8+ digits is a phone number, not a price, year or order id.
@@ -33,6 +33,9 @@ function maskPhones(value) {
     // currency amounts such as 1.200,00 (no leading +/00, 4 digits).
     if (!/(?:\+|00)\d/.test(candidate) && digits.length < 9) return candidate;
     if (/^\d{4}-\d{2}-\d{2}$/.test(candidate.trim())) return candidate;
+    // Record the match kind so callers (e.g. ADR 0013 contact_share signals)
+    // can tell a phone was masked, like email/url/social already do.
+    if (onMatch) onMatch("phone");
     return CONTACT_MASK.phone;
   });
 }
@@ -62,7 +65,7 @@ export function maskContactInfo(input) {
   });
 
   // Phone candidates need a digit-count guard, so they are replaced below.
-  text = maskPhones(text);
+  text = maskPhones(text, (kind) => matches.push(kind));
 
   // Collapse repeated masks ("[phone hidden] [phone hidden]").
   text = text.replace(

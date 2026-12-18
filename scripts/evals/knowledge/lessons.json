@@ -2180,6 +2180,28 @@
       ]
     },
     {
+      "id": "change-trust-safety-suspicious-activity-detection",
+      "kind": "change",
+      "category": "notifications",
+      "statement": "Trust & Safety centre: suspicious-activity signals and admin risk panel",
+      "details": [
+        "Admins gain a new Trust & Safety section that collects detection signals for marketplace abuse — contact sharing, payment steering, post-chat cancellations, review bursts, signup velocity, multi-accounting and…",
+        "New admin section at /dashboard/admin/trust-safety with four tabs: signal feed, risk dashboard, provider risk profiles and alert rules.",
+        "Chat messages with masked contact info or payment-steering phrases now raise signals; provider cancellations shortly after chat activity, fast signup-to-purchase/review velocity, review bursts and Stripe chargebacks…"
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "privacy-by-design-gate",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "trust-safety-suspicious-activity-detection",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
       "id": "change-versioned-migrations-security-hardening-and-staging-ops",
       "kind": "change",
       "category": "deployment",

@@ -13,6 +13,7 @@ import orderService from "../../modules/order/order.services.js";
 import ledgerService from "../../services/ledger.service.js";
 import stripeUtils from "../../utils/stripe.util.js";
 import auditLogsRepository from "../../modules/auditLogs/auditLogs.repository.js";
+import safetyEmissionService from "../../modules/safety/safetyEmission.service.js";
 import { ACCEPTANCE_WINDOW_DAYS } from "../../configs/serverConfig.js";
 
 function addDays(date, days) {
@@ -417,6 +418,11 @@ export async function stripeProcessor(job) {
             actorType: "system",
           };
           await auditLogsRepository.createNewLogRecord(logData, t);
+          // ADR 0013 Layer 1: signup-to-purchase velocity signal.
+          await safetyEmissionService.recordOrderCreatedSignal({
+            order,
+            transaction: t,
+          });
           notifyOrderData = orderNotificationPayload(order);
           break;
         }
@@ -428,6 +434,17 @@ export async function stripeProcessor(job) {
         case STRIPE_EVENTS.PAYMENT_CANCELED: {
           debugLogger(`Payment Canceled: ${event.id}`);
           await releaseReservationFromEvent(metadata, t, "payment_canceled");
+          break;
+        }
+        case STRIPE_EVENTS.CHARGE_DISPUTE_CREATED: {
+          // ADR 0013 Layer 1: chargeback signal (individual record + spike
+          // marker when the provider reaches the configured threshold).
+          infoLogger(`Charge dispute received: ${event.id}`);
+          await safetyEmissionService.recordChargebackSignal({
+            paymentIntentId: event.data.object?.payment_intent || null,
+            eventId: event.id,
+            transaction: t,
+          });
           break;
         }
         case STRIPE_EVENTS.TRANSFER_CREATED:

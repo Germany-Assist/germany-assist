@@ -1472,6 +1472,11 @@
           "kind": "changelog",
           "ref": "admin-hiring-marketplace-oversight",
           "date": "2026-12-18"
+        },
+        {
+          "kind": "changelog",
+          "ref": "trust-safety-suspicious-activity-detection",
+          "date": "2026-12-18"
         }
       ],
       "since": "2026-12-17"

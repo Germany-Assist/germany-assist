@@ -85,7 +85,7 @@ export const providerNavGroups = [
 ];
 
 const ADMIN_GROUPS = [
-  ["General", "Analytics", "Support reports", "Notifications"],
+  ["General", "Analytics", "Support reports", "Trust & Safety", "Notifications"],
   [
     "Users",
     "Account deletions",
@@ -229,6 +229,7 @@ function childItems(route, label) {
 const ROUTE_BADGES = {
   Notifications: "notifications",
   Messages: "messages",
+  "Trust & Safety": "safety",
 };
 
 function routeItems(routes) {

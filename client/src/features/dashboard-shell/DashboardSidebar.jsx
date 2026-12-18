@@ -6,6 +6,7 @@ import { useNotifications } from "../../contexts/NotificationContext";
 import { useUnreadMessages } from "../../contexts/UnreadMessagesContext";
 import { openPrivacySettings } from "../analytics/components/consentSettingsBus";
 import { getVerificationProfile } from "../../api/providerPortalApi";
+import { getSafetyUnreadCount } from "../../api/adminSafetyApi";
 import LanguageSwitcher from "../../components/ui/LanguageSwitcher";
 import ThemeToggle from "../../components/ui/ThemeToggle";
 import { useT } from "../../i18n";
@@ -85,6 +86,8 @@ export default function DashboardSidebar({
   const [expanded, setExpanded] = useState({});
   const [verificationBadge, setVerificationBadge] = useState(false);
   const [verificationTick, setVerificationTick] = useState(0);
+  const [safetyCount, setSafetyCount] = useState(0);
+  const [safetyTick, setSafetyTick] = useState(0);
   const sidebarRef = useRef(null);
   const navRef = useRef(null);
   const closeButtonRef = useRef(null);
@@ -106,6 +109,34 @@ export default function DashboardSidebar({
     () => groups.some((group) => group.some((item) => item.badge === "verification")),
     [groups],
   );
+
+  const needsSafetyBadge = useMemo(
+    () => groups.some((group) => group.some((item) => item.badge === "safety")),
+    [groups],
+  );
+
+  useEffect(() => {
+    const handler = () => setSafetyTick((value) => value + 1);
+    window.addEventListener("ga:safety-updated", handler);
+    return () => window.removeEventListener("ga:safety-updated", handler);
+  }, []);
+
+  useEffect(() => {
+    if (!needsSafetyBadge) return undefined;
+    let cancelled = false;
+    getSafetyUnreadCount()
+      .then((data) => {
+        if (!cancelled) {
+          setSafetyCount(Math.max(0, Math.floor(Number(data?.count) || 0)));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setSafetyCount(0);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [needsSafetyBadge, safetyTick]);
 
   useEffect(() => {
     const handler = () => setVerificationTick((value) => value + 1);
@@ -234,6 +265,9 @@ export default function DashboardSidebar({
     }
     if (item.badge === "messages") {
       return unreadBadgeFor(unreadMessages);
+    }
+    if (item.badge === "safety") {
+      return unreadBadgeFor(safetyCount);
     }
     if (item.badge === "verification") {
       return verificationBadge

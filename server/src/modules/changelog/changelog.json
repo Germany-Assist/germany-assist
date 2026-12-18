@@ -2,6 +2,57 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "trust-safety-suspicious-activity-detection",
+      "date": "2026-12-18",
+      "type": "feature",
+      "title": "Trust & Safety centre: suspicious-activity signals and admin risk panel",
+      "summary": "Admins gain a new Trust & Safety section that collects detection signals for marketplace abuse — contact sharing, payment steering, post-chat cancellations, review bursts, signup velocity, multi-accounting and chargebacks — and aggregates them into provider and user risk scores with configurable alert thresholds.",
+      "highlights": [
+        "New admin section at /dashboard/admin/trust-safety with four tabs: signal feed, risk dashboard, provider risk profiles and alert rules.",
+        "Chat messages with masked contact info or payment-steering phrases now raise signals; provider cancellations shortly after chat activity, fast signup-to-purchase/review velocity, review bursts and Stripe chargebacks are detected too.",
+        "Scheduled detection jobs (hourly, daily and every 6 hours) recompute provider and user risk scores; the sidebar shows an unread signal count badge.",
+        "Alert rules let admins tune thresholds (cancellation rate, post-chat window, review burst, signup velocity, chargebacks) and choose in-app or email notifications without a code change.",
+        "Signals store entity references and computed metadata only — never message content — and raw signals are purged after 90 days while confirmed cases are kept."
+      ],
+      "where": [
+        { "label": "Trust & Safety", "to": "/dashboard/admin/trust-safety" },
+        { "label": "Documentation", "to": "/dashboard/documentation" }
+      ],
+      "actors": ["admin", "super_admin"],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Safety module (signals, detection, alerts)",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/safety/safetySignals.service.js"
+        },
+        {
+          "label": "Detection engine",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/safety/safetyDetection.service.js"
+        },
+        {
+          "label": "Safety admin routes",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/safety/safety.routes.js"
+        },
+        {
+          "label": "Trust & Safety admin page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/admin/AdminTrustSafety.jsx"
+        },
+        {
+          "label": "Signal feed tab",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/admin/AdminSafetySignals.jsx"
+        },
+        {
+          "label": "Safety migration",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/database/migrations/versions/0024_trust_safety.js"
+        }
+      ]
+    },
+    {
       "id": "event-recording-lifecycle-automation",
       "date": "2026-12-18",
       "type": "feature",

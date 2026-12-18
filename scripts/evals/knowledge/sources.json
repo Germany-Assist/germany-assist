@@ -682,6 +682,12 @@
       "type": "feature",
       "hash": "96f14009333a5a32",
       "baseline": false
+    },
+    "trust-safety-suspicious-activity-detection": {
+      "date": "2026-12-18",
+      "type": "feature",
+      "hash": "67f5484bc9690229",
+      "baseline": false
     }
   },
   "adrs": {

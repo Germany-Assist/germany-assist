@@ -1,6 +1,7 @@
 import { Op } from "sequelize";
 import db from "../../database/index.js";
 import { AppError } from "../../utils/error.class.js";
+import safetyEmissionService from "../safety/safetyEmission.service.js";
 
 // A client may review a service once an order for it has reached a terminal
 // outcome: completed, cancelled, or disputed (any dispute record on the order).
@@ -72,7 +73,7 @@ export const createReview = async (data, t) => {
       "You can only review a service once. Edit your existing review instead."
     );
   }
-  return await db.Review.create(
+  const review = await db.Review.create(
     {
       body,
       rating,
@@ -81,6 +82,10 @@ export const createReview = async (data, t) => {
     },
     { transaction: t }
   );
+  // ADR 0013 Layer 1: signup-to-review velocity + review burst signals
+  // (same transaction, so a rolled-back review leaves no signal behind).
+  await safetyEmissionService.recordReviewCreatedSignal({ review, transaction: t });
+  return review;
 };
 
 export const updateReview = async (data, t) => {

@@ -64,6 +64,9 @@ import EmployerProfile from "./models/employerProfile.js";
 import EmployerInvite from "./models/employerInvite.js";
 import JobPost from "./models/jobPost.js";
 import Introduction from "./models/introduction.js";
+import SafetySignal from "./models/safetySignal.js";
+import SafetyAlertRule from "./models/safetyAlertRule.js";
+import SafetyRiskScore from "./models/safetyRiskScore.js";
 export const defineConstrains = () => {
   if (sequelize.associationsDefined) return;
   sequelize.associationsDefined = true;
@@ -660,6 +663,9 @@ const db = {
   EmployerInvite,
   JobPost,
   Introduction,
+  SafetySignal,
+  SafetyAlertRule,
+  SafetyRiskScore,
 };
 
 export default db;

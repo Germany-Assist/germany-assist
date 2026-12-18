@@ -329,6 +329,7 @@ const messages = {
   "route.sign-up": "Registrieren",
   "route.terms-of-service": "Nutzungsbedingungen",
   "route.timeline": "Zeitplan",
+  "route.trust-safety": "Trust & Safety",
   "route.users": "Benutzer",
   "route.verification": "Verifizierung",
   "route.verification-centre": "Verifizierungszentrum",

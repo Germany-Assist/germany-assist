@@ -11,6 +11,7 @@ import {
   MessageSquare,
   AlertCircle,
   ShieldCheck,
+  ShieldAlert,
   Home,
   Info,
   Briefcase as JobsIcon,
@@ -216,6 +217,10 @@ const AdminEvents = lazy(
 );
 const AdminCalls = lazy(
   () => import("../features/Dashboard/tabs/admin/AdminCalls"),
+);
+// Trust & Safety admin section (ADR 0013).
+const AdminTrustSafety = lazy(
+  () => import("../features/Dashboard/tabs/admin/AdminTrustSafety"),
 );
 const CreateNewSP = lazy(
   () => import("../features/Dashboard/tabs/admin/features/CreateNewSP"),
@@ -520,6 +525,14 @@ export const routesConfig = [
         path: "calls",
         element: AdminCalls,
         handle: { label: "Calls", icon: Phone },
+        roles: ["admin", "super_admin"],
+      },
+      {
+        // Trust & Safety admin section (ADR 0013): signal feed, risk
+        // dashboard, provider risk profiles and alert rules.
+        path: "admin/trust-safety",
+        element: AdminTrustSafety,
+        handle: { label: "Trust & Safety", icon: ShieldAlert },
         roles: ["admin", "super_admin"],
       },
       {

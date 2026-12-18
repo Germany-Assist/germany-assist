@@ -11,6 +11,7 @@ import {
   serializeAttachments,
 } from "../../utils/attachment.util.js";
 import { maskContactInfo } from "../../utils/contactMask.util.js";
+import safetyEmissionService from "../safety/safetyEmission.service.js";
 import { SERVICES_STATUS } from "../../configs/constants.js";
 import socketNotificationServices from "../../sockets/services/notificationService.js";
 import chatRealtimeService from "../../sockets/services/chatRealtimeService.js";
@@ -1124,6 +1125,15 @@ export async function sendMessage(conversationId, userId, body, files = []) {
     if (!t.finished) await t.rollback();
     throw error;
   }
+
+  // ADR 0013 Layer 1: record contact_share / payment_steering signals for the
+  // sent message. Failure-isolated — a detection error never fails the send.
+  await safetyEmissionService.recordChatMessageSignals({
+    chat,
+    userId,
+    originalText: text,
+    masked,
+  });
 
   // ADR 0015 §1/§3.3.5: the serialized message is returned to the sender AND
   // broadcast to every participant over realtime, so in employer threads the

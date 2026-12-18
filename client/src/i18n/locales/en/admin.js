@@ -994,6 +994,23 @@ const messages = {
     "Move a report to In review while you work on it and to Resolved when it is done. Internal notes are only visible to admins.",
   "admin.docs.support.note":
     "Reports are stored in the platform database and cannot be deleted from this page. Never paste passwords, card numbers or secrets into internal notes.",
+  "admin.docs.safety.title": "Trust & Safety",
+  "admin.docs.safety.summary":
+    "Review detected suspicious-activity signals, watch provider and user risk, and tune detection thresholds.",
+  "admin.docs.safety.s1Title": "Open Trust & Safety.",
+  "admin.docs.safety.s1Text":
+    "Open Trust & Safety from the dashboard sidebar. The signal feed lists every detected signal — contact sharing, payment steering, post-chat cancellations, review bursts, velocity anomalies, multi-accounting and chargebacks — filterable by type, severity and status.",
+  "admin.docs.safety.s2Title": "Triage a signal.",
+  "admin.docs.safety.s2Text":
+    "Mark a signal Reviewing while you investigate, then Confirmed, Escalated or Dismissed. Signals store entity references and computed metadata only, never message content. Detection never suspends or warns anyone automatically.",
+  "admin.docs.safety.s3Title": "Watch risk.",
+  "admin.docs.safety.s3Text":
+    "The risk dashboard aggregates active signals into provider and user risk scores, recomputed every 6 hours. Open a provider risk profile for its cancellation rate versus the platform average, review velocity, chat-to-cancellation correlation and linked accounts.",
+  "admin.docs.safety.s4Title": "Tune alert rules.",
+  "admin.docs.safety.s4Text":
+    "Alert rules set the thresholds detection uses — cancellation rate, post-chat window, review burst, signup velocity and chargebacks. Changes apply to the next scheduled run, and critical signals can also notify admins by email.",
+  "admin.docs.safety.note":
+    "Raw signals are purged after 90 days; confirmed and escalated cases are kept as the enforcement record. Enforcement actions stay in provider management.",
 
   "admin.supportReports.title": "Support reports",
   "admin.supportReports.subtitle":
