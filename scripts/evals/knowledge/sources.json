@@ -718,6 +718,12 @@
       "type": "fix",
       "hash": "e715ed69bafd67a4",
       "baseline": false
+    },
+    "event-recording-lifecycle-ui-and-notifications": {
+      "date": "2026-12-18",
+      "type": "feature",
+      "hash": "d05c039cefc55a02",
+      "baseline": false
     }
   },
   "adrs": {

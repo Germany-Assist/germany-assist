@@ -15,7 +15,7 @@
 ## Summary
 
 - Active standards: **50** (45 automated, 5 manual)
-- Captured lessons: **159** (0 awaiting triage)
+- Captured lessons: **160** (0 awaiting triage)
 - Session notes: **126**
 
 ## Active standards
@@ -340,7 +340,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `event-limits`
 - **Why:** The owner asked for a 500-attendee cap and same-day schedule after the events hardening; the latest user instruction overrides the older 1,000-seat sentence in PRODUCT.md.
-- **Evidence:** changelog:event-same-day-schedule-and-500-attendee-limit 2026-12-15, changelog:events-unified-hub-and-lifecycle 2026-12-15, session:ses_d845d9288ffeYhVyFBDwhZU8CB 2026-12-15, changelog:events-join-session-in-product 2026-12-18, adr:design/0012-events-flow-comprehensive-review.md 2026-12-18
+- **Evidence:** changelog:event-same-day-schedule-and-500-attendee-limit 2026-12-15, changelog:events-unified-hub-and-lifecycle 2026-12-15, session:ses_d845d9288ffeYhVyFBDwhZU8CB 2026-12-15, changelog:events-join-session-in-product 2026-12-18, adr:design/0012-events-flow-comprehensive-review.md 2026-12-18, changelog:event-recording-lifecycle-ui-and-notifications 2026-12-18
 
 ### payments
 
@@ -853,6 +853,10 @@
   - Events marked as recorded now trigger automatic email reminders to the creator when the recording URL is missing after the event ends, and escalate to admins if the recording stays missing. Recording links also show…
   - Creators receive a reminder email 24 hours and 72 hours after a recorded event ends if no recording link has been added yet.
   - If the recording is still missing after 7 days and both reminders, admins receive an escalation email with the event details and days overdue.
+- [linked] → `events-safety-limits` **change-event-recording-lifecycle-ui-and-notifications** — Recording lifecycle is now manageable in the dashboard and mirrors into notifications
+  - Completes the event recording lifecycle: providers publish a recording URL inline from the event card or the detail sheet, admins get a recordings-pending filter with a manual send-reminder action and a sidebar count…
+  - Providers add a recording with the Add recording quick action on past event cards or the Recording section in the event detail sheet — with URL validation, host detection (Zoom, Google Drive, YouTube, Vimeo, Dropbox)…
+  - Admins filter completed events missing a recording with the Recordings pending segment (also clickable in the summary strip) and can send the creator reminder email manually from the event row.
 - [captured] **change-event-same-day-schedule-and-500-attendee-limit** — Events stay within one day and registration stops at 500 attendees
   - Event schedules now reject end times that are not after the start time, so sessions cannot cross midnight. Capacity is capped at 500 and registration is blocked once 500 attendees have joined.
   - Start and end times must belong to the same day: end times equal to or earlier than the start time are rejected on create and edit in the form and API.
@@ -1256,7 +1260,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 107
+- Changelog entries indexed: 108
 - Local ADRs indexed: 52
-- Lessons: 159
+- Lessons: 160
 - Session notes: 126
