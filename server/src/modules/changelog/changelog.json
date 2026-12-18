@@ -5,6 +5,7 @@
       "id": "events-join-session-in-product",
       "date": "2026-12-18",
       "type": "feature",
+      "commit": "e5ef30f",
       "title": "Confirmed registrants can join live sessions without digging through email",
       "summary": "An authenticated join endpoint now releases the session link only to confirmed registrants while the event is active and within 24 hours of the start through the end. Clients see a Join session button on their dashboard Next session card, on registration rows and on the public event page, with a sticky mobile action bar and a clear note outside the join window.",
       "highlights": [
@@ -68,6 +69,7 @@
       "id": "events-host-power-tools",
       "date": "2026-12-18",
       "type": "feature",
+      "commit": "e5ef30f",
       "title": "Providers and admins get fill-rate bars, quick actions and registration mail status",
       "summary": "Event cards and admin rows now show a fill-rate bar under seats taken, provider cards offer Copy event link and Create similar in their overflow menu, and registration rows show confirmation plus 24h/1h reminder email status. Admins get a summary strip, inline needs-attention actions and a bulk registration export.",
       "highlights": [
