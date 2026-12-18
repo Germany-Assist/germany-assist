@@ -512,7 +512,7 @@ async function requiresTwoFactor(user) {
 }
 
 export const loginUser = async (body = {}) => {
-  const email = String(body?.email || "").trim();
+  const email = String(body?.email || "").trim().toLowerCase();
   const password = typeof body?.password === "string" ? body.password : "";
   const user = await userRepository.loginUser(email);
   // Always run a real bcrypt comparison, even for unknown accounts, so the

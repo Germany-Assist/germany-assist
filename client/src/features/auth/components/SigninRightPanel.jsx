@@ -438,6 +438,7 @@ const SigninRightPanel = () => {
                   name="email"
                   type="email"
                   autoComplete="email"
+                  autoCapitalize="none"
                   value={email}
                   onChange={(e) => {
                     setEmail(e.target.value);

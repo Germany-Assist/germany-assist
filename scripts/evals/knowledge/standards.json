@@ -581,6 +581,37 @@
       "since": "2026-12-16"
     },
     {
+      "id": "login-email-normalization",
+      "title": "Password login normalizes email case before credential lookup",
+      "category": "security",
+      "severity": "error",
+      "status": "active",
+      "statement": "Password login trims and lowercases the email before user lookup, so letter case cannot change credential validation; the sign-in email input sets autoCapitalize=none, and server/browser regression tests plus the login-email-normalization eval guard both behaviors.",
+      "rationale": "On 2026-12-18 staging rejected a capitalized email with invalid credentials even though rate-limit identifiers were already normalized. Mobile autocapitalization could therefore block valid users; lookup and rate-limit normalization must stay consistent.",
+      "enforcement": {
+        "type": "automated",
+        "check": "login-email-normalization"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "login-email-case-normalization",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "test",
+          "ref": "server/tests/routes/authHardening.e2e.test.js",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "test",
+          "ref": "client/e2e/auth.spec.js",
+          "date": "2026-12-18"
+        }
+      ],
+      "since": "2026-12-18"
+    },
+    {
       "id": "password-setup-reauth",
       "title": "Google-only password setup uses purpose-bound re-authentication and specific credential errors",
       "category": "security",

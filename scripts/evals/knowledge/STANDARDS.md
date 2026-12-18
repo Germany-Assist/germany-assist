@@ -14,8 +14,8 @@
 
 ## Summary
 
-- Active standards: **51** (46 automated, 5 manual)
-- Captured lessons: **163** (0 awaiting triage)
+- Active standards: **52** (47 automated, 5 manual)
+- Captured lessons: **164** (0 awaiting triage)
 - Session notes: **126**
 
 ## Active standards
@@ -103,6 +103,14 @@
 - **Enforced by:** automated check `auth-hardening`
 - **Why:** The security audit added auth rate limiting and login hardening, and e2e/route tests guard the behavior.
 - **Evidence:** changelog:versioned-migrations-security-hardening-and-staging-ops 2026-12-16, changelog:security-audit-remediation 2026-12-16, commit:aac2ebc, adr:security/SECURITY_AUDIT_ACTION_PLAN.md 2026-12-16
+
+#### `login-email-normalization` — Password login normalizes email case before credential lookup
+
+- **Statement:** Password login trims and lowercases the email before user lookup, so letter case cannot change credential validation; the sign-in email input sets autoCapitalize=none, and server/browser regression tests plus the login-email-normalization eval guard both behaviors.
+- **Severity:** error
+- **Enforced by:** automated check `login-email-normalization`
+- **Why:** On 2026-12-18 staging rejected a capitalized email with invalid credentials even though rate-limit identifiers were already normalized. Mobile autocapitalization could therefore block valid users; lookup and rate-limit normalization must stay consistent.
+- **Evidence:** changelog:login-email-case-normalization 2026-12-18, test:server/tests/routes/authHardening.e2e.test.js 2026-12-18, test:client/e2e/auth.spec.js 2026-12-18
 
 #### `password-setup-reauth` — Google-only password setup uses purpose-bound re-authentication and specific credential errors
 
@@ -651,6 +659,10 @@
   - The light theme has a clearer surface hierarchy, readable borders and stronger contrast across public pages and all dashboards, while dark mode stays unchanged.
   - The page canvas is now deep sage (#DCE6D7) with chalk cards (#FBFCF6), darker section bands (#CBDAC8) and visible paper-line structural borders; unfilled controls use ink-300 borders at 3:1 or better and placeholder…
   - Instrument Sans replaces Inter for UI and body copy, Instrument Serif is limited to display headings at 28px or larger, and Geist Mono is reserved for genuine data such as IDs and timestamps. Uppercase tracked…
+- [linked] → `login-email-normalization` **change-login-email-case-normalization** — Sign-in now accepts email addresses in any letter case
+  - Sign-in previously treated email addresses as case-sensitive, so a capitalized first letter could produce an invalid-credentials error even with the correct password. Login now normalizes the email before checking it,…
+  - Mixed-case email addresses now sign in successfully with the correct password.
+  - The sign-in email field disables mobile autocapitalization, with server and browser regression coverage for the fix.
 - [captured] **change-modal-viewport-scroll-fix** — Dashboard dialogs stay on screen and scroll to their actions
   - Long dialogs such as Create event no longer get clipped at the top of the page. Every dialog now anchors to the viewport and scrolls its own content so fields and action buttons stay reachable on desktop and mobile.
   - Create event and Edit event in My Events now show the full dialog within the screen and scroll to Publish event and Save.
@@ -1284,7 +1296,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 110
+- Changelog entries indexed: 111
 - Local ADRs indexed: 53
-- Lessons: 163
+- Lessons: 164
 - Session notes: 126

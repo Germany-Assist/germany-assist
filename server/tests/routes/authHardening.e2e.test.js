@@ -901,6 +901,20 @@ describe("SEC-11: strong one-time tokens", () => {
   });
 });
 
+describe("Login email normalization", () => {
+  it("accepts a mixed-case email with the correct password", async () => {
+    const client = await createClient({ email: "case-login@hardening.test" });
+
+    const res = await request(app)
+      .post("/api/auth/login")
+      .send({ email: "  Case-Login@Hardening.Test  ", password: CLIENT_PASSWORD });
+
+    assert.equal(res.status, 200, JSON.stringify(res.body));
+    assert.ok(res.body.accessToken);
+    assert.equal(res.body.user.email, client.user.email);
+  });
+});
+
 describe("SEC-12: auth abuse controls and async bcrypt", () => {
   it("throttles repeated login attempts per IP with 429", async () => {
     for (let i = 0; i < 30; i += 1) {

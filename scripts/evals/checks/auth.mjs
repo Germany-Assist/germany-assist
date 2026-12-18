@@ -314,6 +314,39 @@ export const authChecks = {
     assert.match(browserTest, /INVALID_CURRENT_PASSWORD/);
   },
 
+  async "login-email-normalization"(repoRoot) {
+    const authService = readText(
+      repoRoot,
+      "server/src/modules/auth/auth.service.js",
+    );
+    assert.match(
+      authService,
+      /export const loginUser[\s\S]{0,240}?String\(body\?\.email \|\| ""\)\.trim\(\)\.toLowerCase\(\)/,
+      "password login must trim and lowercase the email before user lookup",
+    );
+
+    const signinPanel = readText(
+      repoRoot,
+      "client/src/features/auth/components/SigninRightPanel.jsx",
+    );
+    assert.match(
+      signinPanel,
+      /id="signin-email"[\s\S]{0,320}?autoCapitalize="none"/,
+      "the sign-in email input must disable mobile autocapitalization",
+    );
+
+    const serverTest = readText(
+      repoRoot,
+      "server/tests/routes/authHardening.e2e.test.js",
+    );
+    assert.match(serverTest, /Login email normalization/);
+    assert.match(serverTest, /Case-Login@Hardening\.Test/);
+
+    const clientTest = readText(repoRoot, "client/e2e/auth.spec.js");
+    assert.match(clientTest, /disables mobile autocapitalization/);
+    assert.match(clientTest, /"autocapitalize",\s*"none"/);
+  },
+
   async "email-delivery-allowlist"(repoRoot) {
     assertFilesExist(
       repoRoot,

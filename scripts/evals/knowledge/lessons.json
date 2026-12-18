@@ -1014,6 +1014,28 @@
       ]
     },
     {
+      "id": "change-login-email-case-normalization",
+      "kind": "change",
+      "category": "accessibility",
+      "statement": "Sign-in now accepts email addresses in any letter case",
+      "details": [
+        "Sign-in previously treated email addresses as case-sensitive, so a capitalized first letter could produce an invalid-credentials error even with the correct password. Login now normalizes the email before checking it,…",
+        "Mixed-case email addresses now sign in successfully with the correct password.",
+        "The sign-in email field disables mobile autocapitalization, with server and browser regression coverage for the fix."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "login-email-normalization",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "login-email-case-normalization",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
       "id": "change-migration-sequencing-guardrails",
       "kind": "change",
       "category": "deployment",

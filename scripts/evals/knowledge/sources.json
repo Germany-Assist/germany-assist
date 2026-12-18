@@ -736,6 +736,12 @@
       "type": "fix",
       "hash": "415c8dc2c7b6e3e3",
       "baseline": false
+    },
+    "login-email-case-normalization": {
+      "date": "2026-12-18",
+      "type": "fix",
+      "hash": "fd308f366b867ff9",
+      "baseline": false
     }
   },
   "adrs": {

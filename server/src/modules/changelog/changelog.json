@@ -2,6 +2,42 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "login-email-case-normalization",
+      "date": "2026-12-18",
+      "type": "fix",
+      "title": "Sign-in now accepts email addresses in any letter case",
+      "summary": "Sign-in previously treated email addresses as case-sensitive, so a capitalized first letter could produce an invalid-credentials error even with the correct password. Login now normalizes the email before checking it, and the sign-in field no longer auto-capitalizes on mobile keyboards.",
+      "highlights": [
+        "Mixed-case email addresses now sign in successfully with the correct password.",
+        "The sign-in email field disables mobile autocapitalization, with server and browser regression coverage for the fix."
+      ],
+      "where": [
+        { "label": "Sign in", "to": "/signin" }
+      ],
+      "actors": ["guest", "client", "service_provider_root", "service_provider_rep", "admin", "super_admin", "affiliate", "employer_root", "employer_rep"],
+      "authors": [
+        { "name": "Germany Assist team", "url": "https://github.com/Germany-Assist" }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Login service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/auth/auth.service.js"
+        },
+        {
+          "label": "Sign-in form",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/auth/components/SigninRightPanel.jsx"
+        },
+        {
+          "label": "Server regression test",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/tests/routes/authHardening.e2e.test.js"
+        },
+        {
+          "label": "Browser regression test",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/e2e/auth.spec.js"
+        }
+      ]
+    },
+    {
       "id": "trust-safety-docs-email-alert-wording",
       "date": "2026-12-18",
       "type": "fix",

@@ -29,6 +29,16 @@ test("sign-in respects the next parameter", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("sign-in email field disables mobile autocapitalization", async ({ page }) => {
+  await installApiMocks(page, { role: "guest" });
+  await page.goto("/signin");
+
+  await expect(page.getByLabel(/email address/i)).toHaveAttribute(
+    "autocapitalize",
+    "none",
+  );
+});
+
 test("client sign-in lands on the personalised discovery home", async ({
   page,
 }) => {
