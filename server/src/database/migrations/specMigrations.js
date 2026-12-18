@@ -112,6 +112,13 @@ export async function applySpecMigrations() {
        ADD COLUMN IF NOT EXISTS recording_url TEXT,
        ADD COLUMN IF NOT EXISTS recording_published_at TIMESTAMPTZ`,
   );
+  // Event recording lifecycle tracking (ADR-ENG-EVENTS-RECORDING-01 D1/D2)
+  await sequelize.query(
+    `ALTER TABLE IF EXISTS provider_events
+       ADD COLUMN IF NOT EXISTS recording_reminder_sent_at TIMESTAMPTZ,
+       ADD COLUMN IF NOT EXISTS recording_reminder_count INTEGER NOT NULL DEFAULT 0,
+       ADD COLUMN IF NOT EXISTS recording_escalated_at TIMESTAMPTZ`,
+  );
 
   // Event comments
   await sequelize.query(

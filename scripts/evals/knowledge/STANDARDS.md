@@ -304,7 +304,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `adr-local-untracked`
 - **Why:** The owner requested separate local ADR folders and explicitly said ADRs should not be on GitHub or tracked in Git.
-- **Evidence:** changelog:adrs-untracked-local-only 2026-12-16, changelog:local-adr-categories-and-routing 2026-12-16, commit:44097a6, commit:6085743, session:ses_d81e1da54ffe2eBdyTAx3V77lv 2026-12-16, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, adr:security/0002-account-deletion-privacy-review.md 2026-12-17, adr:security/0004-stripe-multi-currency-presentment-privacy-review.md 2026-12-18, adr:security/0006-password-setup-privacy-review.md 2026-12-18, adr:security/0005-low-cost-accessible-2fa.md 2026-12-18, adr:design/0015-employer-portal-phase-1.md 2026-12-18, adr:design/0016-admin-experience-overhaul.md 2026-12-19, adr:engineering/0013-trust-safety-suspicious-activity-detection.md 2026-12-18, adr:security/0007-employer-portal-privacy-review.md 2026-12-18, adr:engineering/0015-event-recording-lifecycle.md 2026-12-18
+- **Evidence:** changelog:adrs-untracked-local-only 2026-12-16, changelog:local-adr-categories-and-routing 2026-12-16, commit:44097a6, commit:6085743, session:ses_d81e1da54ffe2eBdyTAx3V77lv 2026-12-16, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, adr:security/0002-account-deletion-privacy-review.md 2026-12-17, adr:security/0004-stripe-multi-currency-presentment-privacy-review.md 2026-12-18, adr:security/0006-password-setup-privacy-review.md 2026-12-18, adr:security/0005-low-cost-accessible-2fa.md 2026-12-18, adr:design/0015-employer-portal-phase-1.md 2026-12-18, adr:design/0016-admin-experience-overhaul.md 2026-12-19, adr:engineering/0013-trust-safety-suspicious-activity-detection.md 2026-12-18, adr:security/0007-employer-portal-privacy-review.md 2026-12-18
 
 #### `dashboard-guides-stay-current` — Admin and provider guides are product surfaces that stay current
 
@@ -823,6 +823,10 @@
 
 ### events
 
+- [dismissed] **change-event-recording-lifecycle-automation** — Automatic reminders and escalations for missing event recordings — Feature addition (automated recording reminders/escalations + provider detection). No new durable engineering standard needed — follows existing patterns for cron jobs, email templates, and event lifecycle management already covered by existing standards.
+  - Events marked as recorded now trigger automatic email reminders to the creator when the recording URL is missing after the event ends, and escalate to admins if the recording stays missing. Recording links also show…
+  - Creators receive a reminder email 24 hours and 72 hours after a recorded event ends if no recording link has been added yet.
+  - If the recording is still missing after 7 days and both reminders, admins receive an escalation email with the event details and days overdue.
 - [captured] **change-event-same-day-schedule-and-500-attendee-limit** — Events stay within one day and registration stops at 500 attendees
   - Event schedules now reject end times that are not after the start time, so sessions cannot cross midnight. Capacity is capped at 500 and registration is blocked once 500 attendees have joined.
   - Start and end times must belong to the same day: end times equal to or earlier than the start time are rejected on create and edit in the form and API.
@@ -1074,11 +1078,6 @@
   - Only freelancer providers can submit; only the organisation root submits (representatives may read the status).
   - legalName and legalAddress are always required; registrationNumber and vatId are required when the requested type is company.
   - At least one supporting document is required (PDF/JPG/PNG, 5 MB cap, magic byte + extension + MIME validated by the standard upload pipeline).
-- [linked] → `adrs-local-and-categorized` **adr-engineering-0015-event-recording-lifecycle** — ADR: ADR — Event Recording Lifecycle: Reminders, Escalations & Storage Strategy
-  - Context: When an event ends and is marked completed (or transitions from active past its end time), the creator (provider or admin) may forget to add the recording URL. The current system only surfaces this passively…
-  - status = "completed" (or status = "active" with eventDate < today — i.e., the event has ended but not been marked completed)
-  - Consequences: Admins stay informed without manually checking filters. Requires: new email template, admin user lookup, escalation job logic, sidebar badge (client + server). Medium complexity.
-  - Do not build file upload. The cost, privacy surface, and engineering effort are not justified for free community events. Providers already record on Zoom/Google Meet; the recording URL is a copy-paste away.
 
 ## Session notes
 
@@ -1211,7 +1210,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 100
-- Local ADRs indexed: 49
+- Changelog entries indexed: 101
+- Local ADRs indexed: 48
 - Lessons: 149
 - Session notes: 126

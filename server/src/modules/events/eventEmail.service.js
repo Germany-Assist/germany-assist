@@ -1,4 +1,6 @@
 import { NODE_ENV } from "../../configs/serverConfig.js";
+import { Op } from "sequelize";
+import db from "../../database/index.js";
 import emailQueue from "../../jobs/queues/email.queue.js";
 import { errorLogger } from "../../utils/loggers.js";
 import {
@@ -11,6 +13,8 @@ import eventCancellationTemplate from "../../services/email/templates/eventCance
 import eventUpdateTemplate from "../../services/email/templates/eventUpdateTemplate.js";
 import eventRecordingTemplate from "../../services/email/templates/eventRecordingTemplate.js";
 import eventReminderTemplate from "../../services/email/templates/eventReminderTemplate.js";
+import eventRecordingReminderTemplate from "../../services/email/templates/eventRecordingReminderTemplate.js";
+import eventRecordingEscalationTemplate from "../../services/email/templates/eventRecordingEscalationTemplate.js";
 import {
   defaultEndTime,
   formatEventDateLabel,
@@ -267,12 +271,122 @@ export async function sendEventReminder(
   return result.queued;
 }
 
+/**
+ * Send a recording reminder to the event creator (ADR-ENG-EVENTS-RECORDING-01 D1).
+ * The creator contact is resolved by the caller (provider name or admin user).
+ */
+export async function sendRecordingReminder(
+  event,
+  contact,
+  { reminderNumber = 1, isFinalReminder = false, eventDate = "", eventPageUrl = "" } = {},
+  options = {},
+) {
+  if (!event || !contact?.email) return false;
+  const allowed = await withinEventEmailBudget(
+    "event-recording-reminder",
+    `${event.id}:${normalizeEmail(contact.email)}`,
+    3,
+    24 * 60 * 60 * 1000,
+  );
+  if (!allowed) return false;
+
+  const dashboardUrl = `${process.env.CLIENT_URL || ""}/dashboard/events`;
+
+  const html = eventRecordingReminderTemplate({
+    creatorName: contact.name,
+    eventTitle: event.title,
+    eventDate,
+    eventPageUrl,
+    dashboardUrl,
+    reminderNumber,
+    isFinalReminder,
+  });
+  const result = await queueEmail(
+    {
+      to: contact.email,
+      subject: isFinalReminder
+        ? `Final reminder: add the recording for ${event.title}`
+        : `Reminder: add the recording for ${event.title}`,
+      html,
+    },
+    options,
+  );
+  return result.queued;
+}
+
+/**
+ * Send a recording escalation email to all admins (ADR-ENG-EVENTS-RECORDING-01 D2).
+ * Looks up admin users via UserRole and queues one email per admin.
+ */
+export async function sendRecordingEscalation(
+  event,
+  { daysOverdue = 0, eventDate = "" } = {},
+  options = {},
+) {
+  if (!event) return false;
+
+  // Look up all admin/super_admin users via UserRole
+  const adminRoles = await db.UserRole.findAll({
+    where: {
+      role: { [Op.in]: ["admin", "super_admin"] },
+      isActive: true,
+    },
+    include: [
+      {
+        model: db.User,
+        attributes: ["id", "email", "firstName"],
+        required: true,
+      },
+    ],
+  });
+
+  const admins = adminRoles
+    .map((r) => r.User)
+    .filter((u) => u?.email);
+
+  if (!admins.length) return false;
+
+  const creatorName = event.ServiceProvider?.name || "Platform team";
+  const adminEventUrl = `${process.env.CLIENT_URL || ""}/dashboard/events`;
+
+  let queued = 0;
+  for (const admin of admins) {
+    const allowed = await withinEventEmailBudget(
+      "event-recording-escalation",
+      `${event.id}:${normalizeEmail(admin.email)}`,
+      2,
+      24 * 60 * 60 * 1000,
+    );
+    if (!allowed) continue;
+
+    const html = eventRecordingEscalationTemplate({
+      eventTitle: event.title,
+      eventDate,
+      creatorName,
+      daysOverdue,
+      adminEventUrl,
+    });
+    const result = await queueEmail(
+      {
+        to: admin.email,
+        subject: `Recording missing: ${event.title} (${daysOverdue}d overdue)`,
+        html,
+      },
+      options,
+    );
+    if (result.queued) queued += 1;
+  }
+  return queued > 0;
+}
+
 const eventEmailService = {
   sendRegistrationConfirmation,
   notifyEventCancelled,
   notifyEventUpdated,
   notifyRecordingPublished,
   sendEventReminder,
+  sendRecordingReminder,
+  sendRecordingEscalation,
 };
 
 export default eventEmailService;

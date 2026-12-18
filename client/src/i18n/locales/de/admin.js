@@ -855,6 +855,11 @@ const messages = {
   "admin.events.recordingMissing":
     "Für diese abgeschlossene Veranstaltung fehlt noch eine Aufzeichnungs-URL.",
   "admin.events.openRecording": "Aufzeichnung öffnen",
+  "admin.events.filters.recordingsPending": "Aufzeichnungen ausstehend",
+  "admin.events.sendRecordingReminder": "Erinnerung senden",
+  "admin.events.recordingReminderSent": "Erinnerung an den Event-Ersteller gesendet.",
+  "admin.events.recordingProviderDetected": "Erkannt: {provider}",
+  "admin.events.copyRecordingLink": "Aufzeichnungslink kopieren",
   "admin.events.viewPublicPage": "Öffentliche Seite ansehen",
   "admin.events.fields.endTime": "Endzeit",
   "admin.events.registrations.title": "Anmeldungen",

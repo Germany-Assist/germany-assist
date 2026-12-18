@@ -328,6 +328,7 @@ export const defineConstrains = () => {
     as: "events",
   });
   ProviderEvent.belongsTo(ServiceProvider, { foreignKey: "serviceProviderId" });
+  ProviderEvent.belongsTo(User, { foreignKey: "createdByUserId", as: "creator" });
   ProviderEvent.hasMany(EventRegistration, {
     foreignKey: "eventId",
     as: "registrations",

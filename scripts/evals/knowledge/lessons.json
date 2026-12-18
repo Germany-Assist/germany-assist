@@ -597,6 +597,28 @@
       ]
     },
     {
+      "id": "change-event-recording-lifecycle-automation",
+      "kind": "change",
+      "category": "events",
+      "statement": "Automatic reminders and escalations for missing event recordings",
+      "details": [
+        "Events marked as recorded now trigger automatic email reminders to the creator when the recording URL is missing after the event ends, and escalate to admins if the recording stays missing. Recording links also show…",
+        "Creators receive a reminder email 24 hours and 72 hours after a recorded event ends if no recording link has been added yet.",
+        "If the recording is still missing after 7 days and both reminders, admins receive an escalation email with the event details and days overdue."
+      ],
+      "status": "dismissed",
+      "gated": true,
+      "standard": null,
+      "reason": "Feature addition (automated recording reminders/escalations + provider detection). No new durable engineering standard needed — follows existing patterns for cron jobs, email templates, and event lifecycle management already covered by existing standards.",
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "event-recording-lifecycle-automation",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
       "id": "change-event-same-day-schedule-and-500-attendee-limit",
       "kind": "change",
       "category": "events",

@@ -118,6 +118,25 @@ ProviderEvent.init(
       type: DataTypes.DATE,
       allowNull: true,
     },
+    // Recording lifecycle tracking (ADR-ENG-EVENTS-RECORDING-01 D1/D2).
+    // reminderSentAt/reminderCount drive the automated creator nudge cadence;
+    // escalatedAt tracks when admins were last notified about a missing recording.
+    recordingReminderSentAt: {
+      type: DataTypes.DATE,
+      allowNull: true,
+      field: "recording_reminder_sent_at",
+    },
+    recordingReminderCount: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      defaultValue: 0,
+      field: "recording_reminder_count",
+    },
+    recordingEscalatedAt: {
+      type: DataTypes.DATE,
+      allowNull: true,
+      field: "recording_escalated_at",
+    },
     status: {
       type: DataTypes.ENUM("active", "completed", "cancelled", "archived"),
       allowNull: false,

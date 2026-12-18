@@ -840,6 +840,11 @@ const messages = {
   "admin.events.recordingMissing":
     "لا يوجد رابط تسجيل لهذه الفعالية المكتملة بعد.",
   "admin.events.openRecording": "افتح التسجيل",
+  "admin.events.filters.recordingsPending": "التسجيلات قيد الانتظار",
+  "admin.events.sendRecordingReminder": "إرسال تذكير",
+  "admin.events.recordingReminderSent": "تم إرسال التذكير إلى منشئ الحدث.",
+  "admin.events.recordingProviderDetected": "تم الكشف: {provider}",
+  "admin.events.copyRecordingLink": "نسخ رابط التسجيل",
   "admin.events.viewPublicPage": "عرض الصفحة العامة",
   "admin.events.fields.endTime": "وقت الانتهاء",
   "admin.events.registrations.title": "التسجيلات",

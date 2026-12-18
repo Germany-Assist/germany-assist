@@ -676,6 +676,12 @@
       "type": "maintenance",
       "hash": "81c6f1a2d82e3ba7",
       "baseline": false
+    },
+    "event-recording-lifecycle-automation": {
+      "date": "2026-12-18",
+      "type": "feature",
+      "hash": "96f14009333a5a32",
+      "baseline": false
     }
   },
   "adrs": {

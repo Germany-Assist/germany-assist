@@ -5,6 +5,7 @@ import analyticsCron from "./analytics.cron.js";
 import orderAcceptanceCron from "./orderAcceptance.cron.js";
 import badgeCron from "./badge.cron.js";
 import eventRemindersCron from "./eventReminders.cron.js";
+import eventRecordingRemindersCron from "./eventRecordingReminders.cron.js";
 import orderDeadlineCron from "./orderDeadline.cron.js";
 import accountDeletionCron from "./accountDeletion.cron.js";
 import retentionCron from "./retention.cron.js";
@@ -18,6 +19,7 @@ export async function shutdownCron() {
   await orderAcceptanceCron.stop();
   await badgeCron.stop();
   await eventRemindersCron.stop();
+  await eventRecordingRemindersCron.stop();
   await orderDeadlineCron.stop();
   await accountDeletionCron.stop();
   await retentionCron.stop();
