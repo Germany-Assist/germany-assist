@@ -526,6 +526,11 @@
           "kind": "adr",
           "ref": "engineering/0001-staging-production-separation.md",
           "date": "2026-12-16"
+        },
+        {
+          "kind": "changelog",
+          "ref": "trust-safety-migration-seed-fix",
+          "date": "2026-12-18"
         }
       ],
       "since": "2026-12-16"

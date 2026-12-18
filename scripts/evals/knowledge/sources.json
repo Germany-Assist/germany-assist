@@ -688,6 +688,12 @@
       "type": "feature",
       "hash": "67f5484bc9690229",
       "baseline": false
+    },
+    "trust-safety-migration-seed-fix": {
+      "date": "2026-12-18",
+      "type": "maintenance",
+      "hash": "5c318a1e49c5e940",
+      "baseline": false
     }
   },
   "adrs": {

@@ -2,6 +2,33 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "trust-safety-migration-seed-fix",
+      "date": "2026-12-18",
+      "type": "maintenance",
+      "title": "Trust & Safety setup now works on fresh database installs",
+      "summary": "The Trust & Safety database migration seeded its default alert rules with timestamps the fresh-install path does not provide, which blocked the CI smoke stack. The seed now writes explicit timestamps; no behaviour change for existing installs.",
+      "highlights": [
+        "Fresh database installations (including the CI smoke stack) apply the Trust & Safety migration cleanly.",
+        "Existing installations are unaffected; the migration remains idempotent on re-run."
+      ],
+      "where": [
+        { "label": "Trust & Safety", "to": "/dashboard/admin/trust-safety" }
+      ],
+      "actors": ["admin", "super_admin"],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Safety migration",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/database/migrations/versions/0024_trust_safety.js"
+        }
+      ]
+    },
+    {
       "id": "trust-safety-suspicious-activity-detection",
       "date": "2026-12-18",
       "type": "feature",

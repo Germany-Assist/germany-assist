@@ -15,7 +15,7 @@
 ## Summary
 
 - Active standards: **49** (44 automated, 5 manual)
-- Captured lessons: **151** (0 awaiting triage)
+- Captured lessons: **152** (0 awaiting triage)
 - Session notes: **126**
 
 ## Active standards
@@ -176,7 +176,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `versioned-migrations`
 - **Why:** Running alter on every production boot risked silent schema changes and data loss; the audit replaced it with reviewed migrations.
-- **Evidence:** changelog:versioned-migrations-security-hardening-and-staging-ops 2026-12-16, commit:e889204, adr:engineering/0001-staging-production-separation.md 2026-12-16
+- **Evidence:** changelog:versioned-migrations-security-hardening-and-staging-ops 2026-12-16, commit:e889204, adr:engineering/0001-staging-production-separation.md 2026-12-16, changelog:trust-safety-migration-seed-fix 2026-12-18
 
 #### `applied-migrations-immutable` — Applied database migrations are immutable and checksum-guarded
 
@@ -498,6 +498,10 @@
   - The architecture decision, current baseline and remaining migration work are captured in a local-only decision record so several agents can work in parallel with clear ownership, human gates, command steps and…
   - The decision record keeps the isolated staging and production topology, non-negotiable secret and production-data guardrails, and what has already shipped.
   - Nine task cards cover S3 credential rotation, production demo-data cleanup, Stripe environment separation, versioned database migrations, staging access protection, host isolation, observability, application hardening…
+- [linked] → `versioned-migrations-only` **change-trust-safety-migration-seed-fix** — Trust & Safety setup now works on fresh database installs
+  - The Trust & Safety database migration seeded its default alert rules with timestamps the fresh-install path does not provide, which blocked the CI smoke stack. The seed now writes explicit timestamps; no behaviour…
+  - Fresh database installations (including the CI smoke stack) apply the Trust & Safety migration cleanly.
+  - Existing installations are unaffected; the migration remains idempotent on re-run.
 - [captured] **change-versioned-migrations-security-hardening-and-staging-ops** — Safer deployments, login protection, admin 2FA and staging safeguards are live
   - The platforms now use tracked database migrations after a pre-deploy backup, rate-limit sensitive login and upload actions, enforce a stricter content security policy, and let admins protect their accounts with an…
   - Database changes now run through versioned, idempotent migrations recorded in schema_migrations after the production backup; application boot no longer alters the schema.
@@ -1219,7 +1223,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 102
+- Changelog entries indexed: 103
 - Local ADRs indexed: 49
-- Lessons: 151
+- Lessons: 152
 - Session notes: 126

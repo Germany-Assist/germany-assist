@@ -2180,6 +2180,28 @@
       ]
     },
     {
+      "id": "change-trust-safety-migration-seed-fix",
+      "kind": "change",
+      "category": "deployment",
+      "statement": "Trust & Safety setup now works on fresh database installs",
+      "details": [
+        "The Trust & Safety database migration seeded its default alert rules with timestamps the fresh-install path does not provide, which blocked the CI smoke stack. The seed now writes explicit timestamps; no behaviour…",
+        "Fresh database installations (including the CI smoke stack) apply the Trust & Safety migration cleanly.",
+        "Existing installations are unaffected; the migration remains idempotent on re-run."
+      ],
+      "status": "linked",
+      "gated": false,
+      "standard": "versioned-migrations-only",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "trust-safety-migration-seed-fix",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
       "id": "change-trust-safety-suspicious-activity-detection",
       "kind": "change",
       "category": "notifications",
