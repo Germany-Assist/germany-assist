@@ -31,6 +31,7 @@ import providerTypeRequestRouter from "../modules/providerTypeRequests/providerT
 import affiliatesRouter from "../modules/affiliates/affiliates.routes.js";
 import {
   adminEmployerInvitesRouter,
+  adminHiringRouter,
   publicEmployerInvitesRouter,
   employerPortalRouter,
   clientEmployerRouter,
@@ -70,6 +71,8 @@ apiRouter
   // Employer portal (ADR 0015): admin invites, public token-gated signup,
   // the employer portal and the candidate-side endpoints.
   .use("/admin/employer-invites", adminEmployerInvitesRouter)
+  // Admin hiring marketplace oversight (ADR 0017).
+  .use("/admin/hiring", adminHiringRouter)
   .use("/employer-invites", publicEmployerInvitesRouter)
   .use("/employer", employerPortalRouter)
   .use("/client", clientEmployerRouter);

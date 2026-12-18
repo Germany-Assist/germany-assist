@@ -58,6 +58,20 @@ EmployerInvite.init(
       type: DataTypes.DATE,
       allowNull: true,
     },
+    // Optional personalised note from the inviting admin, rendered in the
+    // invite email (ADR 0017 D3 invite centre).
+    personalisedMessage: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+    },
+    // When true, accepting this invite verifies the employer profile
+    // (ADR 0016 D1 data model, landed together with ADR 0017 — the admin
+    // invite counts as verification).
+    autoVerify: {
+      type: DataTypes.BOOLEAN,
+      allowNull: false,
+      defaultValue: true,
+    },
   },
   {
     sequelize,

@@ -1385,6 +1385,209 @@ const messages = {
   "admin.docs.employers.s3Title": "إلغاء أو إعادة إرسال",
   "admin.docs.employers.s3Text": "يمكن إلغاء الدعوات قيد الانتظار (يتوقف الرابط عن العمل) أو إعادة إرسالها (يتم إنشاء رابط جديد وإرساله بالبريد). لا يمكن تغيير الدعوات المقبولة أو الملغاة أو المنتهية.",
   "admin.docs.employers.note": "يمكن للمسؤولين والمسؤولين الفائقين فقط إدارة دعوات أصحاب العمل. يصل أصحاب العمل إلى البوابة على /dashboard بعد قبول الدعوة وتأكيد بريدهم الإلكتروني. تظهر ملفات المرشحين لأصحاب العمل فقط عندما يُفعّل العميل حالة الانفتاح على العمل.",
+
+  // Admin hiring marketplace oversight (ADR 0017)
+  "admin.docs.hiring.title": "الإشراف على سوق التوظيف",
+  "admin.docs.hiring.summary":
+    "اطّلع على كل إعلان وظيفي وتفاعل مع المرشحين وحالة تعارف على المنصة، وأشرف على الإعلانات، وعلّق على التعيينات.",
+  "admin.docs.hiring.s1Title": "راقب القمع",
+  "admin.docs.hiring.s1Text":
+    "تعرض نظرة التوظيف على /dashboard/hiring/overview أعداد أصحاب العمل وإعلانات الوظائف والمرشحين المنفتحين على العمل، وقمع التعارف مع معدلات التحويل، والنشاط الأخير. استخدمها كأساس أدلّة لمحادثات التسعير المستقبلية — لا يتم فرض أي دفع.",
+  "admin.docs.hiring.s2Title": "أشرف على إعلانات الوظائف",
+  "admin.docs.hiring.s2Text":
+    "في /dashboard/hiring/job-posts تُدرج إعلانات جميع أصحاب العمل. افتح إعلانًا لإيقافه مؤقتًا أو إغلاقه، أو علّمه للمراجعة بملاحظة داخلية فقط. لا تُحذف الإعلانات من هذه الشاشة أبدًا، ولا يُشعَر صاحب العمل بالتعليم في هذه المرحلة. يعرض زر تقرير القيمة ما يستفيده صاحب العمل من حضوره.",
+  "admin.docs.hiring.s3Title": "راجع المرشحين (مسجَّل)",
+  "admin.docs.hiring.s3Text":
+    "في /dashboard/hiring/candidates تبحث في نفس مجموعة المرشحين المنفتحين على العمل التي يراها أصحاب العمل، وتفتح عرض 360° مع سجل التعارف الكامل. يُسجَّل كل بحث وكل فتح ملف في سجل التدقيق. لا يظهر البريد الإلكتروني والهاتف هنا أبدًا — يبقيان في دليل المستخدمين.",
+  "admin.docs.hiring.s4Title": "حل حالات التعارف والتعيينات",
+  "admin.docs.hiring.s4Text":
+    "في /dashboard/hiring/introductions تُدرج كل حالات التعارف لدى جميع أصحاب العمل مع حالتها. افتح واحدة للاطلاع على السجل الكامل وسياق الرسائل لحل النزاعات. يمكن للمسؤولين الفائقين إضافة ملاحظة مسؤول على تعيين، مثل التحقق هاتفيًا مع صاحب العمل. لا تظهر ملاحظات صاحب العمل الخاصة أبدًا.",
+  "admin.docs.hiring.note":
+    "يقتصر الوصول إلى شاشات سوق التوظيف على المسؤولين والمسؤولين الفائقين؛ وملاحظات التعيينات للمسؤولين الفائقين فقط. لا تزال رؤية المرشحين تتطلب موافقة العميل على الانفتاح على العمل، تمامًا كما هو الحال لأصحاب العمل. يبقى إنشاء الوظائف من جانب أصحاب العمل — يشرف المسؤولون فقط.",
+
+  "admin.hiring.common.allStatuses": "كل الحالات",
+  "admin.hiring.common.actions": "إجراءات",
+
+  "admin.hiring.overview.title": "سوق التوظيف",
+  "admin.hiring.overview.subtitle":
+    "كل إعلان وظيفي ودعوة وتفاعل مع المرشحين والتعارف على المنصة — وأداء السوق.",
+  "admin.hiring.overview.statActiveEmployers": "أصحاب العمل",
+  "admin.hiring.overview.statVerifiedHint": "{count} موثّق",
+  "admin.hiring.overview.statActiveJobPosts": "إعلانات وظيفية نشطة",
+  "admin.hiring.overview.statTotalHint": "{count} الإجمالي",
+  "admin.hiring.overview.statOptedInCandidates": "مرشحون منفتحون على العمل",
+  "admin.hiring.overview.statIntroductions30d": "التعارف (30 يومًا)",
+  "admin.hiring.overview.statHires30d": "التعيينات (30 يومًا)",
+  "admin.hiring.overview.funnelTitle": "قمع التعارف",
+  "admin.hiring.overview.funnelHint":
+    "كل حالات التعارف على المنصة حسب الحالة الحالية. معدلات التحويل هي أساس الأدلة لقرارات التسعير المستقبلية — لا يتم فرض أي دفع.",
+  "admin.hiring.overview.funnelAcceptRate": "{value}٪ وصل إلى القبول",
+  "admin.hiring.overview.funnelConversationRate": "{value}٪ وصل إلى محادثة",
+  "admin.hiring.overview.funnelHireRate": "{value}٪ تم تعيينهم",
+  "admin.hiring.overview.funnelTotal": "{count} حالة تعارف الإجمالي",
+  "admin.hiring.overview.activityTitle": "النشاط الأخير",
+  "admin.hiring.overview.colActivity": "النشاط",
+  "admin.hiring.overview.colDetail": "التفاصيل",
+  "admin.hiring.overview.colDate": "التاريخ",
+  "admin.hiring.overview.activity.invite_accepted": "تم قبول الدعوة",
+  "admin.hiring.overview.activity.job_post_created": "تم إنشاء إعلان وظيفي",
+  "admin.hiring.overview.activity.introduction": "تعارف",
+  "admin.hiring.overview.activity.hired": "تعيين",
+  "admin.hiring.overview.emptyTitle": "لا يوجد نشاط توظيف بعد",
+  "admin.hiring.overview.emptyBody":
+    "ادعُ صاحب عمل لبدء السوق — ستظهر إعلانات الوظائف والمرشحون وحالات التعارف هنا.",
+  "admin.hiring.overview.emptyCta": "افتح مركز الدعوات",
+
+  "admin.hiring.jobPosts.title": "الإشراف على إعلانات الوظائف",
+  "admin.hiring.jobPosts.subtitle":
+    "كل إعلانات الوظائف لدى جميع أصحاب العمل. الإشراف على الحالة فقط — لا تُحذف الإعلانات أبدًا.",
+  "admin.hiring.jobPosts.searchLabel": "بحث",
+  "admin.hiring.jobPosts.searchPlaceholder": "ابحث في العنوان أو الوصف…",
+  "admin.hiring.jobPosts.filterStatus": "الحالة",
+  "admin.hiring.jobPosts.listTitle": "كل إعلانات الوظائف",
+  "admin.hiring.jobPosts.listHint": "{count} إعلان وظيفي",
+  "admin.hiring.jobPosts.emptyTitle": "لم يتم العثور على إعلانات",
+  "admin.hiring.jobPosts.emptyBody":
+    "لا توجد إعلانات تطابق هذه العوامل. ينشئ أصحاب العمل الإعلانات من بوابتهم الخاصة.",
+  "admin.hiring.jobPosts.colEmployer": "صاحب العمل",
+  "admin.hiring.jobPosts.colModeration": "الإشراف",
+  "admin.hiring.jobPosts.flagged": "معلَّم للمراجعة",
+  "admin.hiring.jobPosts.valueReport": "تقرير القيمة",
+  "admin.hiring.jobPosts.detailTitle": "إعلان وظيفي",
+  "admin.hiring.jobPosts.employmentType.full_time": "دوام كامل",
+  "admin.hiring.jobPosts.employmentType.part_time": "دوام جزئي",
+  "admin.hiring.jobPosts.employmentType.contract": "عقد",
+  "admin.hiring.jobPosts.employmentType.internship": "تدريب",
+  "admin.hiring.jobPosts.employmentType.ausbildung": "تكوين مهني",
+  "admin.hiring.jobPosts.location": "الموقع",
+  "admin.hiring.jobPosts.category": "الفئة",
+  "admin.hiring.jobPosts.languageRequirements": "متطلبات اللغة",
+  "admin.hiring.jobPosts.german": "الألمانية",
+  "admin.hiring.jobPosts.english": "الإنجليزية",
+  "admin.hiring.jobPosts.created": "أُنشئ",
+  "admin.hiring.jobPosts.moderationNote": "ملاحظة المسؤول",
+  "admin.hiring.jobPosts.introductionsTitle": "حالات التعارف المرتبطة بهذا الإعلان",
+  "admin.hiring.jobPosts.noIntroductions": "لا توجد حالات تعارف مرتبطة بهذا الإعلان بعد.",
+  "admin.hiring.jobPosts.moderationTitle": "الإشراف",
+  "admin.hiring.jobPosts.pause": "إيقاف مؤقت",
+  "admin.hiring.jobPosts.close": "إغلاق",
+  "admin.hiring.jobPosts.flag": "تعليم للمراجعة",
+  "admin.hiring.jobPosts.unflag": "إزالة التعليم",
+  "admin.hiring.jobPosts.flagNoteLabel": "ملاحظة للتعليم (اختيارية)",
+  "admin.hiring.jobPosts.flagNoteHint":
+    "مرئية للمسؤولين فقط. لا يتم إشعار صاحب العمل في هذه المرحلة.",
+  "admin.hiring.jobPosts.flagNotePlaceholder": "مثال: نطاق الراتب غير واقعي",
+  "admin.hiring.jobPosts.moderationHint":
+    "يغيّر الإشراف حالة الإعلان أو يضيف تعليمًا داخليًا فقط. لا تُحذف إعلانات الوظائف من هذه الشاشة أبدًا.",
+  "admin.hiring.jobPosts.moderated.pause": "تم إيقاف الإعلان مؤقتًا",
+  "admin.hiring.jobPosts.moderated.close": "تم إغلاق الإعلان",
+  "admin.hiring.jobPosts.moderated.flag": "تم تعليم الإعلان للمراجعة",
+  "admin.hiring.jobPosts.moderated.unflag": "تمت إزالة التعليم",
+
+  "admin.hiring.valueReport.title": "تقرير قيمة صاحب العمل",
+  "admin.hiring.valueReport.memberSince": "عضو منذ",
+  "admin.hiring.valueReport.metric.activeJobPosts": "إعلانات نشطة",
+  "admin.hiring.valueReport.metric.candidatesReached": "مرشحون تم الوصول إليهم",
+  "admin.hiring.valueReport.metric.totalIntroductions": "حالات تعارف",
+  "admin.hiring.valueReport.metric.responseRate": "معدل الاستجابة",
+  "admin.hiring.valueReport.metric.conversationsOpened": "محادثات فُتحت",
+  "admin.hiring.valueReport.metric.hires": "تعيينات",
+  "admin.hiring.valueReport.noIntroductionsYet":
+    "لا توجد حالات تعارف بعد — أول حالة تبدأ العد.",
+  "admin.hiring.valueReport.timeToFirst":
+    "وصلت أول حالة تعارف بعد {days} يومًا من الانضمام.",
+  "admin.hiring.valueReport.hint":
+    "محسوبة من نشاط صاحب العمل نفسه. استخدمها في محادثات التجديد — لا تُفرض أي رسوم.",
+
+  "admin.hiring.candidates.title": "الإشراف على المرشحين",
+  "admin.hiring.candidates.subtitle":
+    "ابحث في نفس مجموعة المرشحين المنفتحين على العمل التي يراها أصحاب العمل. لا تظهر بيانات الاتصال هنا أبدًا.",
+  "admin.hiring.candidates.searchLabel": "بحث",
+  "admin.hiring.candidates.minIntroductions": "تم التواصل معهم من أصحاب عمل",
+  "admin.hiring.candidates.minIntroductionsOption": "ما لا يقل عن {count}",
+  "admin.hiring.candidates.germanShort": "DE",
+  "admin.hiring.candidates.englishShort": "EN",
+  "admin.hiring.candidates.view360": "افتح عرض 360°",
+  "admin.hiring.candidates.auditNote":
+    "يتم تسجيل الوصول: كل بحث وكل فتح لملف شخصي يُسجَّل في سجل التدقيق للثقة والأمان.",
+
+  "admin.hiring.candidateDetail.title": "ملف المرشح 360°",
+  "admin.hiring.candidateDetail.backToSearch": "العودة إلى بحث المرشحين",
+  "admin.hiring.candidateDetail.profileTitle": "الملف الشخصي",
+  "admin.hiring.candidateDetail.factBackground": "الخلفية",
+  "admin.hiring.candidateDetail.factObjective": "الهدف",
+  "admin.hiring.candidateDetail.factReadiness": "الجاهزية",
+  "admin.hiring.candidateDetail.factGerman": "الألمانية",
+  "admin.hiring.candidateDetail.factEnglish": "الإنجليزية",
+  "admin.hiring.candidateDetail.factCity": "المدينة",
+  "admin.hiring.candidateDetail.factNationality": "الجنسية",
+  "admin.hiring.candidateDetail.factResidence": "بلد الإقامة",
+  "admin.hiring.candidateDetail.factOptedInSince": "منفتح على العمل منذ",
+  "admin.hiring.candidateDetail.minimisationNote":
+    "هذا هو نفس الملف المختصر الذي يراه أصحاب العمل. يبقى البريد الإلكتروني والهاتف في دليل المستخدمين بضوابط وصول خاصة.",
+  "admin.hiring.candidateDetail.introductionsTitle": "سجل التعارف",
+  "admin.hiring.candidateDetail.introductionsHint":
+    "كل حالة تعارف تخص هذا المرشح — من تواصل معه، وماذا حدث.",
+  "admin.hiring.candidateDetail.noIntroductionsTitle": "لا توجد حالات تعارف بعد",
+  "admin.hiring.candidateDetail.noIntroductionsBody":
+    "لم يتواصل أي صاحب عمل مع هذا المرشح عبر المنصة.",
+  "admin.hiring.candidateDetail.colEmployer": "صاحب العمل",
+  "admin.hiring.candidateDetail.colSource": "المصدر",
+  "admin.hiring.candidateDetail.auditNote":
+    "تم تسجيل فتح هذا الملف في سجل التدقيق.",
+
+  "admin.hiring.introductions.title": "خط أنابيب التعارف",
+  "admin.hiring.introductions.subtitle":
+    "كل حالات التعارف لدى جميع أصحاب العمل — لحل النزاعات والثقة والأمان وتأكيد التعيينات.",
+  "admin.hiring.introductions.filterAria": "تصفية حسب الحالة",
+  "admin.hiring.introductions.listTitle": "كل حالات التعارف",
+  "admin.hiring.introductions.listHint": "{count} حالة تعارف",
+  "admin.hiring.introductions.emptyTitle": "لم يتم العثور على حالات تعارف",
+  "admin.hiring.introductions.emptyBody":
+    "لا توجد حالات تعارف تطابق هذا العامل. تظهر حالات التعارف هنا عندما يتواصل أصحاب العمل مع المرشحين.",
+  "admin.hiring.introductions.colEmployer": "صاحب العمل",
+  "admin.hiring.introductions.colSource": "المصدر",
+  "admin.hiring.introductions.source.contact_request": "طلب تواصل",
+  "admin.hiring.introductions.source.direct_message": "رسالة مباشرة",
+  "admin.hiring.introductions.hasNote": "تحتوي على ملاحظة مسؤول",
+  "admin.hiring.introductions.detailTitle": "حالة تعارف",
+  "admin.hiring.introductions.feeStatus.none": "بدون رسوم",
+  "admin.hiring.introductions.feeStatus.pending": "الرسوم قيد الانتظار",
+  "admin.hiring.introductions.feeStatus.invoiced": "تمت الفوترة",
+  "admin.hiring.introductions.feeStatus.paid": "مدفوعة",
+  "admin.hiring.introductions.feeStatus.waived": "معفاة",
+  "admin.hiring.introductions.messageTitle": "الرسالة الأولى",
+  "admin.hiring.introductions.privacyNote":
+    "لا تظهر ملاحظات صاحب العمل الخاصة هنا أبدًا — يعتمد حل النزاعات على سجل المحادثات وليس الملاحظات الخاصة. لا يتم فرض أي دفع.",
+  "admin.hiring.introductions.noteLabel": "ملاحظة المسؤول (للمسؤول الفائق فقط)",
+  "admin.hiring.introductions.noteHint":
+    "مثال: تم التحقق هاتفيًا مع صاحب العمل. مرئية للمسؤولين فقط — بذرة سير عمل الفوترة المستقبلية.",
+  "admin.hiring.introductions.notePlaceholder": "أضف ملاحظة إشرافية…",
+  "admin.hiring.introductions.saveNote": "حفظ الملاحظة",
+  "admin.hiring.introductions.noteSaved": "تم حفظ الملاحظة",
+
+  // Invite centre extensions (ADR 0017 D3)
+  "admin.employerInvites.funnelAria": "قمع حالات الدعوات",
+  "admin.employerInvites.modeAria": "وضع الدعوة",
+  "admin.employerInvites.modeSingle": "دعوة فردية",
+  "admin.employerInvites.modeBulk": "دعوة جماعية",
+  "admin.employerInvites.bulkEmails": "عناوين البريد الإلكتروني",
+  "admin.employerInvites.bulkEmailsHint": "بريد إلكتروني واحد في كل سطر، حتى 100 في المرة الواحدة.",
+  "admin.employerInvites.bulkEmailsPlaceholder": "first@company.com\nsecond@company.com",
+  "admin.employerInvites.personalisedMessage": "ملاحظة شخصية (اختيارية)",
+  "admin.employerInvites.personalisedMessageHint":
+    "تُدرج في بريد الدعوة فوق رابط التسجيل.",
+  "admin.employerInvites.personalisedMessagePlaceholder":
+    "مثال: قابلناك في ملتقى التوظيف في برلين — أهلًا بك!",
+  "admin.employerInvites.autoVerify": "توثيق صاحب العمل عند الانضمام",
+  "admin.employerInvites.autoVerifyHint":
+    "عند التفعيل، يُعتَمد صاحب العمل موثَّقًا عند قبول الدعوة — تُحتسب دعوة المسؤول كتوثيق.",
+  "admin.employerInvites.createBulk": "إنشاء روابط الدعوات",
+  "admin.employerInvites.bulkDone": "تم إنشاء {count} دعوات",
+  "admin.employerInvites.bulkResultsTitle": "النتائج",
+  "admin.employerInvites.bulkStatus.created": "تم الإنشاء",
+  "admin.employerInvites.bulkStatus.skipped-duplicate": "تم التخطي — موجود مسبقًا",
+  "admin.employerInvites.bulkStatus.failed": "فشل",
 };
 
 export default messages;

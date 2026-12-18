@@ -75,6 +75,19 @@ JobPost.init(
       allowNull: false,
       defaultValue: "draft",
     },
+    // Admin moderation overlay (ADR 0017 D1). Admins moderate status only —
+    // they never delete employer data. `moderatedStatus` flags a post for
+    // review without changing the employer-visible status; `moderationNote`
+    // is the admin note visible to admins/super_admins.
+    moderatedStatus: {
+      type: DataTypes.ENUM("none", "flagged"),
+      allowNull: false,
+      defaultValue: "none",
+    },
+    moderationNote: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+    },
     viewsCount: {
       type: DataTypes.INTEGER,
       allowNull: false,

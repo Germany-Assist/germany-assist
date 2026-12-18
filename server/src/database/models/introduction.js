@@ -61,6 +61,14 @@ Introduction.init(
       type: DataTypes.TEXT,
       allowNull: true,
     },
+    // Super_admin oversight note (ADR 0017 §3.2.6) — e.g. "verified with
+    // employer by phone". Never shown to the employer or candidate; distinct
+    // from employerNotes, which stay private to the employer and are never
+    // returned by admin endpoints (ADR 0017 §7.5).
+    adminNote: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+    },
     // Reserved for future pricing (ADR 0015 §9) — not enforced in Phase 1.
     feeAmount: {
       type: DataTypes.DECIMAL(10, 2),

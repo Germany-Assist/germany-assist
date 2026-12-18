@@ -31,6 +31,10 @@ const buildJoinLink = (token) =>
 const fullName = (user) =>
   [user?.firstName, user?.lastName].filter(Boolean).join(" ").trim() || null;
 
+// Exported for the admin hiring oversight services (ADR 0017), which reuse
+// the exact same minimised candidate DTO employers see (ADR 0017 §7.4).
+export { fullName };
+
 // ---------------------------------------------------------------------------
 // Employer profile resolution
 // ---------------------------------------------------------------------------
@@ -66,6 +70,7 @@ async function sendInviteEmail({ invite, inviter, token, roleLabel }) {
     inviterName: fullName(inviter),
     roleLabel,
     expiresAt: invite.expiresAt,
+    personalisedMessage: invite.personalisedMessage || null,
   });
   await emailQueue.add("sendEmail", {
     to: invite.email,
@@ -94,6 +99,8 @@ const inviteDto = (invite, { signupUrl = null } = {}) => ({
   lastSentAt: invite.lastSentAt,
   createdAt: invite.createdAt,
   invitedBy: invite.invitedBy ? fullName(invite.invitedBy) : null,
+  personalisedMessage: invite.personalisedMessage || null,
+  autoVerify: invite.autoVerify !== false,
   ...(signupUrl ? { signupUrl } : {}),
 });
 
@@ -103,8 +110,16 @@ const inviteDto = (invite, { signupUrl = null } = {}) => ({
  * accept); an employer_root invite onboards an employer_rep linked to the
  * inviter's existing company profile. Only the SHA-256 hash of the raw token is
  * stored; the raw token is returned once.
+ *
+ * `personalisedMessage` (ADR 0017 D3) is an optional note from the inviting
+ * admin rendered in the invite email. `autoVerify` (ADR 0016 D1, landed
+ * together with ADR 0017) defaults to true: accepting an admin invite verifies
+ * the employer profile.
  */
-export async function createInvite({ email, companyName }, inviter) {
+export async function createInvite(
+  { email, companyName, personalisedMessage = null, autoVerify = true },
+  inviter,
+) {
   const normalizedEmail = String(email || "").trim().toLowerCase();
   if (!normalizedEmail) {
     throw new AppError(422, "Email is required", true, "Email is required");
@@ -149,6 +164,10 @@ export async function createInvite({ email, companyName }, inviter) {
     invitedByUserId: inviter.id,
     expiresAt: new Date(Date.now() + INVITE_TTL_DAYS * 24 * 60 * 60 * 1000),
     lastSentAt: new Date(),
+    personalisedMessage: personalisedMessage ? String(personalisedMessage).trim() || null : null,
+    // Team invites (employer_root -> rep) never auto-verify a company; the
+    // flag only matters for admin invites that onboard a new employer_root.
+    autoVerify: isAdminInvite ? autoVerify !== false : false,
   });
 
   const roleLabel = isAdminInvite ? "Employer" : "Team member";
@@ -172,7 +191,83 @@ export async function createInvite({ email, companyName }, inviter) {
   return { ...inviteDto(invite), signupUrl };
 }
 
+/**
+ * Bulk invite creation (ADR 0017 D3 invite centre). Creates one invite per
+ * email and returns a per-row result list so the admin sees exactly what
+ * happened: created (with the one-time signup link), skipped-duplicate
+ * (user already exists or a pending invite is already open) or failed.
+ * Only admin/super_admin inviters reach this path (controller gate).
+ */
+export async function adminBulkCreateInvites(
+  { emails = [], companyName, personalisedMessage = null, autoVerify = true },
+  inviter,
+) {
+  const inviterRole = inviter?.UserRole?.role || inviter?.role;
+  if (!ADMIN_ROLES.includes(inviterRole)) {
+    throw new AppError(403, "Forbidden", true, "Forbidden");
+  }
+  const list = (Array.isArray(emails) ? emails : [])
+    .map((entry) => String(entry || "").trim().toLowerCase())
+    .filter(Boolean);
+  // De-duplicate within the request itself; the first occurrence wins.
+  const uniqueEmails = [...new Set(list)];
+  if (uniqueEmails.length === 0) {
+    throw new AppError(422, "At least one email is required", true, "At least one email is required");
+  }
+  if (uniqueEmails.length > 100) {
+    throw new AppError(422, "Too many emails", true, "Invite at most 100 employers at once");
+  }
+  if (!String(companyName || "").trim()) {
+    throw new AppError(422, "Company name is required", true, "Company name is required");
+  }
+
+  const results = [];
+  for (const email of uniqueEmails) {
+    try {
+      const created = await createInvite(
+        { email, companyName, personalisedMessage, autoVerify },
+        inviter,
+      );
+      results.push({ email, status: "created", inviteId: created.id, signupUrl: created.signupUrl });
+    } catch (error) {
+      if (error instanceof AppError && error.httpCode === 409) {
+        results.push({ email, status: "skipped-duplicate", reason: error.publicMessage || error.message });
+      } else if (error instanceof AppError && error.httpCode === 422) {
+        results.push({ email, status: "failed", reason: error.publicMessage || error.message });
+      } else {
+        throw error;
+      }
+    }
+  }
+
+  await auditLogsRepository.createNewLogRecord({
+    action: "employer.invite_bulk_created",
+    reason: "Bulk employer invites generated",
+    entityType: "EmployerInvite",
+    entityId: null,
+    newValue: {
+      requested: uniqueEmails.length,
+      created: results.filter((r) => r.status === "created").length,
+      skipped: results.filter((r) => r.status === "skipped-duplicate").length,
+      failed: results.filter((r) => r.status === "failed").length,
+    },
+    actorType: AUDIT_LOGS_CONSTANTS.ACTOR_ADMIN,
+    actorId: inviter.id,
+  });
+
+  return { results };
+}
+
+/**
+ * List invites for the admin invite centre. Pending invites past their expiry
+ * are marked "expired" lazily first so the status funnel stays truthful
+ * (ADR 0017 D3 expiry management).
+ */
 export async function adminListInvites() {
+  await db.EmployerInvite.update(
+    { status: "expired" },
+    { where: { status: "pending", expiresAt: { [Op.lt]: new Date() } } },
+  );
   const invites = await db.EmployerInvite.findAll({
     order: [["createdAt", "DESC"]],
     include: [INVITER_INCLUDE],
@@ -316,6 +411,10 @@ export async function acceptInvite({
         },
         { transaction: t, include: [{ model: db.UserRole }] },
       );
+      // ADR 0016 D1 (landed together with ADR 0017): an admin invite counts as
+      // verification when the invite carries autoVerify — the admin has already
+      // vetted the employer by choosing to invite them.
+      const autoVerify = isAdminInvite && invite.autoVerify !== false;
       const profile = await db.EmployerProfile.create(
         {
           userId: user.id,
@@ -324,6 +423,14 @@ export async function acceptInvite({
           website: website || null,
           city: city || null,
           industry: industry || null,
+          ...(autoVerify
+            ? {
+                isVerified: true,
+                verifiedVia: "admin_invite",
+                verifiedByUserId: invite.invitedByUserId,
+                verifiedAt: new Date(),
+              }
+            : {}),
         },
         { transaction: t },
       );
@@ -609,7 +716,9 @@ async function photoUrlFor(user) {
   return pic.url || null;
 }
 
-async function candidateDto(user) {
+// Exported for the admin hiring oversight services (ADR 0017), which reuse
+// the exact same minimised candidate DTO employers see (ADR 0017 §7.4).
+export async function candidateDto(user) {
   const profile = user.UserProfile || {};
   return {
     id: user.id,
@@ -632,7 +741,10 @@ async function candidateDto(user) {
   };
 }
 
-const CANDIDATE_INCLUDE = [
+// Exported for the admin hiring oversight services (ADR 0017 D4): admin
+// candidate search runs over the exact same opted-in pool with the same
+// server-side openToWork enforcement employers see.
+export const CANDIDATE_INCLUDE = [
   {
     model: db.UserRole,
     required: true,
@@ -1074,6 +1186,7 @@ export async function declineOpportunityRequest(userId, introductionId) {
 const employerServices = {
   getEmployerProfileForUser,
   createInvite,
+  adminBulkCreateInvites,
   adminListInvites,
   revokeInvite,
   resendInvite,

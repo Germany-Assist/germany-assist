@@ -15,6 +15,12 @@ const CLIENT_ROLES = ["client"];
 export async function adminCreateInvite(req, res, next) {
   try {
     const actor = await authUtil.checkRoleAndPermission(req.auth, ADMIN_ROLES);
+    // ADR 0017 D3 invite centre: the same endpoint accepts a bulk payload
+    // ({ emails: [...] }) alongside the original single-invite payload.
+    if (Array.isArray(req.body?.emails)) {
+      res.status(201).json(await employerServices.adminBulkCreateInvites(req.body || {}, actor));
+      return;
+    }
     res.status(201).json(await employerServices.createInvite(req.body || {}, actor));
   } catch (error) {
     next(error);

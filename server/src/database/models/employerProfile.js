@@ -59,6 +59,20 @@ EmployerProfile.init(
       allowNull: false,
       defaultValue: false,
     },
+    // Verification audit trail (ADR 0016 D1/§3.3.2, landed together with
+    // ADR 0017): how the employer was verified, by whom and when.
+    verifiedVia: {
+      type: DataTypes.ENUM("admin_invite", "manual_review", "self_service"),
+      allowNull: true,
+    },
+    verifiedByUserId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+    },
+    verifiedAt: {
+      type: DataTypes.DATE,
+      allowNull: true,
+    },
     // Reserved for future pricing (ADR 0015 §9) — not enforced in Phase 1.
     billingStatus: {
       type: DataTypes.ENUM("none", "active", "past_due", "suspended"),

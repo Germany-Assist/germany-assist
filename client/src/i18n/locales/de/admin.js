@@ -1402,6 +1402,209 @@ const messages = {
   "admin.docs.employers.s3Title": "Widerrufen oder erneut senden",
   "admin.docs.employers.s3Text": "Ausstehende Einladungen können widerrufen (der Link funktioniert nicht mehr) oder erneut gesendet werden (ein neuer Link wird erstellt und per E-Mail versendet). Angenommene, widerrufene und abgelaufene Einladungen können nicht geändert werden.",
   "admin.docs.employers.note": "Nur Admins und Super-Admins können Arbeitgeber-Einladungen verwalten. Arbeitgeber erreichen das Portal unter /dashboard, nachdem sie die Einladung angenommen und ihre E-Mail bestätigt haben. Kandidatenprofile sind nur für Arbeitgeber sichtbar, wenn der Kunde seinen Offener-für-Angebote-Status aktiviert hat.",
+
+  // Admin hiring marketplace oversight (ADR 0017)
+  "admin.docs.hiring.title": "Hiring-Marktplatz-Übersicht",
+  "admin.docs.hiring.summary":
+    "Alle Stellenanzeigen, Kandidatenkontakte und Vermittlungen auf der Plattform einsehen, Stellenanzeigen moderieren und Einstellungen kommentieren.",
+  "admin.docs.hiring.s1Title": "Trichter beobachten",
+  "admin.docs.hiring.s1Text":
+    "Die Hiring-Übersicht unter /dashboard/hiring/overview zeigt Arbeitgeber-, Stellenanzeigen- und Kandidatenzahlen, den Kontakt-Trichter mit Konversionsraten und letzte Aktivitäten. Nutze sie als Datengrundlage für künftige Preisgespräche — es wird keine Zahlung eingezogen.",
+  "admin.docs.hiring.s2Title": "Stellenanzeigen moderieren",
+  "admin.docs.hiring.s2Text":
+    "Unter /dashboard/hiring/job-posts sind alle Stellenanzeigen aller Arbeitgeber aufgeführt. Öffne eine Anzeige, um sie zu pausieren oder zu schließen oder um sie mit einer nur intern sichtbaren Notiz zur Prüfung zu markieren. Anzeigen werden über diese Fläche nie gelöscht, und Arbeitgeber werden in dieser Phase nicht über Markierungen benachrichtigt. Der Wertbericht zeigt, was der Arbeitgeber von seiner Präsenz hat.",
+  "admin.docs.hiring.s3Title": "Kandidaten prüfen (protokolliert)",
+  "admin.docs.hiring.s3Text":
+    "Unter /dashboard/hiring/candidates durchsuchst du denselben Pool interessierter Kandidaten wie die Arbeitgeber und öffnest eine 360°-Ansicht mit dem gesamten Kontaktverlauf. Jede Suche und jedes Profil wird im Audit-Log aufgezeichnet. E-Mail und Telefon werden hier nie angezeigt — sie bleiben im Benutzerverzeichnis.",
+  "admin.docs.hiring.s4Title": "Kontakte und Einstellungen klären",
+  "admin.docs.hiring.s4Text":
+    "Unter /dashboard/hiring/introductions sind alle Kontakte über alle Arbeitgeber mit ihrem Status aufgeführt. Öffne einen Kontakt für den vollständigen Datensatz und den Nachrichtenkontext zur Streitklärung. Super-Admins können eine Admin-Notiz zu einer Einstellung hinzufügen, z. B. telefonisch mit dem Arbeitgeber bestätigt. Die privaten Notizen des Arbeitgebers werden nie angezeigt.",
+  "admin.docs.hiring.note":
+    "Nur Admins und Super-Admins haben Zugriff auf die Hiring-Flächen; Einstellungsnotizen sind nur für Super-Admins. Die Kandidatensichtbarkeit erfordert weiterhin das Opt-in des Kunden (Offener-für-Angebote-Status), genau wie bei Arbeitgebern. Stellenanzeigen werden weiterhin nur von Arbeitgebern erstellt — Admins moderieren nur.",
+
+  "admin.hiring.common.allStatuses": "Alle Status",
+  "admin.hiring.common.actions": "Aktionen",
+
+  "admin.hiring.overview.title": "Hiring-Marktplatz",
+  "admin.hiring.overview.subtitle":
+    "Alle Stellenanzeigen, Einladungen, Kandidatenkontakte und Vermittlungen auf der Plattform — und wie sich der Marktplatz entwickelt.",
+  "admin.hiring.overview.statActiveEmployers": "Arbeitgeber",
+  "admin.hiring.overview.statVerifiedHint": "{count} verifiziert",
+  "admin.hiring.overview.statActiveJobPosts": "Aktive Stellenanzeigen",
+  "admin.hiring.overview.statTotalHint": "{count} gesamt",
+  "admin.hiring.overview.statOptedInCandidates": "Interessierte Kandidaten",
+  "admin.hiring.overview.statIntroductions30d": "Kontakte (30 Tage)",
+  "admin.hiring.overview.statHires30d": "Einstellungen (30 Tage)",
+  "admin.hiring.overview.funnelTitle": "Kontakt-Trichter",
+  "admin.hiring.overview.funnelHint":
+    "Alle Kontakte auf der Plattform nach aktuellem Status. Die Konversionsraten sind die Datengrundlage für künftige Preisentscheidungen — es wird keine Zahlung eingezogen.",
+  "admin.hiring.overview.funnelAcceptRate": "{value} % bis zur Annahme",
+  "admin.hiring.overview.funnelConversationRate": "{value} % bis zum Gespräch",
+  "admin.hiring.overview.funnelHireRate": "{value} % eingestellt",
+  "admin.hiring.overview.funnelTotal": "{count} Kontakte gesamt",
+  "admin.hiring.overview.activityTitle": "Letzte Aktivitäten",
+  "admin.hiring.overview.colActivity": "Aktivität",
+  "admin.hiring.overview.colDetail": "Details",
+  "admin.hiring.overview.colDate": "Datum",
+  "admin.hiring.overview.activity.invite_accepted": "Einladung angenommen",
+  "admin.hiring.overview.activity.job_post_created": "Stellenanzeige erstellt",
+  "admin.hiring.overview.activity.introduction": "Kontaktaufnahme",
+  "admin.hiring.overview.activity.hired": "Einstellung",
+  "admin.hiring.overview.emptyTitle": "Noch keine Hiring-Aktivitäten",
+  "admin.hiring.overview.emptyBody":
+    "Laden Sie einen Arbeitgeber ein, um den Marktplatz zu starten — Stellenanzeigen, Kandidaten und Kontakte erscheinen dann hier.",
+  "admin.hiring.overview.emptyCta": "Einladungszentrale öffnen",
+
+  "admin.hiring.jobPosts.title": "Stellenanzeigen-Übersicht",
+  "admin.hiring.jobPosts.subtitle":
+    "Alle Stellenanzeigen aller Arbeitgeber. Moderation nur über den Status — Anzeigen werden nie gelöscht.",
+  "admin.hiring.jobPosts.searchLabel": "Suche",
+  "admin.hiring.jobPosts.searchPlaceholder": "Titel oder Beschreibung suchen…",
+  "admin.hiring.jobPosts.filterStatus": "Status",
+  "admin.hiring.jobPosts.listTitle": "Alle Stellenanzeigen",
+  "admin.hiring.jobPosts.listHint": "{count} Stellenanzeigen",
+  "admin.hiring.jobPosts.emptyTitle": "Keine Stellenanzeigen gefunden",
+  "admin.hiring.jobPosts.emptyBody":
+    "Keine Stellenanzeigen entsprechen diesen Filtern. Arbeitgeber erstellen Anzeigen in ihrem eigenen Portal.",
+  "admin.hiring.jobPosts.colEmployer": "Arbeitgeber",
+  "admin.hiring.jobPosts.colModeration": "Moderation",
+  "admin.hiring.jobPosts.flagged": "Zur Prüfung markiert",
+  "admin.hiring.jobPosts.valueReport": "Wertbericht",
+  "admin.hiring.jobPosts.detailTitle": "Stellenanzeige",
+  "admin.hiring.jobPosts.employmentType.full_time": "Vollzeit",
+  "admin.hiring.jobPosts.employmentType.part_time": "Teilzeit",
+  "admin.hiring.jobPosts.employmentType.contract": "Vertrag",
+  "admin.hiring.jobPosts.employmentType.internship": "Praktikum",
+  "admin.hiring.jobPosts.employmentType.ausbildung": "Ausbildung",
+  "admin.hiring.jobPosts.location": "Ort",
+  "admin.hiring.jobPosts.category": "Kategorie",
+  "admin.hiring.jobPosts.languageRequirements": "Sprachanforderungen",
+  "admin.hiring.jobPosts.german": "Deutsch",
+  "admin.hiring.jobPosts.english": "Englisch",
+  "admin.hiring.jobPosts.created": "Erstellt",
+  "admin.hiring.jobPosts.moderationNote": "Admin-Notiz",
+  "admin.hiring.jobPosts.introductionsTitle": "Kontakte zu dieser Anzeige",
+  "admin.hiring.jobPosts.noIntroductions": "Noch keine Kontakte beziehen sich auf diese Anzeige.",
+  "admin.hiring.jobPosts.moderationTitle": "Moderation",
+  "admin.hiring.jobPosts.pause": "Pausieren",
+  "admin.hiring.jobPosts.close": "Schließen",
+  "admin.hiring.jobPosts.flag": "Zur Prüfung markieren",
+  "admin.hiring.jobPosts.unflag": "Markierung entfernen",
+  "admin.hiring.jobPosts.flagNoteLabel": "Notiz zur Markierung (optional)",
+  "admin.hiring.jobPosts.flagNoteHint":
+    "Nur für Admins sichtbar. Der Arbeitgeber wird in dieser Phase nicht benachrichtigt.",
+  "admin.hiring.jobPosts.flagNotePlaceholder": "z. B. Gehaltsrahmen wirkt unrealistisch",
+  "admin.hiring.jobPosts.moderationHint":
+    "Moderation ändert den Status der Anzeige oder setzt eine nur intern sichtbare Markierung. Anzeigen werden über diese Fläche nie gelöscht.",
+  "admin.hiring.jobPosts.moderated.pause": "Stellenanzeige pausiert",
+  "admin.hiring.jobPosts.moderated.close": "Stellenanzeige geschlossen",
+  "admin.hiring.jobPosts.moderated.flag": "Stellenanzeige zur Prüfung markiert",
+  "admin.hiring.jobPosts.moderated.unflag": "Markierung entfernt",
+
+  "admin.hiring.valueReport.title": "Arbeitgeber-Wertbericht",
+  "admin.hiring.valueReport.memberSince": "Mitglied seit",
+  "admin.hiring.valueReport.metric.activeJobPosts": "Aktive Stellenanzeigen",
+  "admin.hiring.valueReport.metric.candidatesReached": "Erreichte Kandidaten",
+  "admin.hiring.valueReport.metric.totalIntroductions": "Kontakte",
+  "admin.hiring.valueReport.metric.responseRate": "Antwortrate",
+  "admin.hiring.valueReport.metric.conversationsOpened": "Eröffnete Gespräche",
+  "admin.hiring.valueReport.metric.hires": "Einstellungen",
+  "admin.hiring.valueReport.noIntroductionsYet":
+    "Noch keine Kontakte — der erste Kontakt startet die Uhr.",
+  "admin.hiring.valueReport.timeToFirst":
+    "Der erste Kontakt kam {days} Tage nach der Registrierung.",
+  "admin.hiring.valueReport.hint":
+    "Aus der eigenen Aktivität des Arbeitgebers berechnet. Für Verlängerungsgespräche nutzbar — es wird keine Gebühr eingezogen.",
+
+  "admin.hiring.candidates.title": "Kandidaten-Übersicht",
+  "admin.hiring.candidates.subtitle":
+    "Durchsuchen Sie denselben Pool interessierter Kandidaten wie die Arbeitgeber. Kontaktdaten werden hier nie angezeigt.",
+  "admin.hiring.candidates.searchLabel": "Suche",
+  "admin.hiring.candidates.minIntroductions": "Von Arbeitgebern kontaktiert",
+  "admin.hiring.candidates.minIntroductionsOption": "Mindestens {count}",
+  "admin.hiring.candidates.germanShort": "DE",
+  "admin.hiring.candidates.englishShort": "EN",
+  "admin.hiring.candidates.view360": "360°-Ansicht öffnen",
+  "admin.hiring.candidates.auditNote":
+    "Zugriff wird protokolliert: Jede Suche und jedes Profil wird im Audit-Log für Trust & Safety aufgezeichnet.",
+
+  "admin.hiring.candidateDetail.title": "Kandidaten-360°",
+  "admin.hiring.candidateDetail.backToSearch": "Zurück zur Kandidatensuche",
+  "admin.hiring.candidateDetail.profileTitle": "Profil",
+  "admin.hiring.candidateDetail.factBackground": "Hintergrund",
+  "admin.hiring.candidateDetail.factObjective": "Ziel",
+  "admin.hiring.candidateDetail.factReadiness": "Bereitschaft",
+  "admin.hiring.candidateDetail.factGerman": "Deutsch",
+  "admin.hiring.candidateDetail.factEnglish": "Englisch",
+  "admin.hiring.candidateDetail.factCity": "Stadt",
+  "admin.hiring.candidateDetail.factNationality": "Nationalität",
+  "admin.hiring.candidateDetail.factResidence": "Wohnsitzland",
+  "admin.hiring.candidateDetail.factOptedInSince": "Interessiert seit",
+  "admin.hiring.candidateDetail.minimisationNote":
+    "Dies ist dasselbe reduzierte Profil, das Arbeitgeber sehen. E-Mail und Telefon bleiben im Benutzerverzeichnis mit eigenen Zugriffsrechten.",
+  "admin.hiring.candidateDetail.introductionsTitle": "Kontaktverlauf",
+  "admin.hiring.candidateDetail.introductionsHint":
+    "Jeder Kontakt mit diesem Kandidaten — wer hat sich gemeldet, und was ist passiert.",
+  "admin.hiring.candidateDetail.noIntroductionsTitle": "Noch keine Kontakte",
+  "admin.hiring.candidateDetail.noIntroductionsBody":
+    "Kein Arbeitgeber hat diesen Kandidaten über die Plattform kontaktiert.",
+  "admin.hiring.candidateDetail.colEmployer": "Arbeitgeber",
+  "admin.hiring.candidateDetail.colSource": "Quelle",
+  "admin.hiring.candidateDetail.auditNote":
+    "Das Öffnen dieses Profils wurde im Audit-Log aufgezeichnet.",
+
+  "admin.hiring.introductions.title": "Kontakt-Pipeline",
+  "admin.hiring.introductions.subtitle":
+    "Alle Kontakte über alle Arbeitgeber — für Streitfälle, Trust & Safety und Einstellungsbestätigung.",
+  "admin.hiring.introductions.filterAria": "Nach Status filtern",
+  "admin.hiring.introductions.listTitle": "Alle Kontakte",
+  "admin.hiring.introductions.listHint": "{count} Kontakte",
+  "admin.hiring.introductions.emptyTitle": "Keine Kontakte gefunden",
+  "admin.hiring.introductions.emptyBody":
+    "Keine Kontakte entsprechen diesem Filter. Kontakte erscheinen hier, wenn Arbeitgeber Kandidaten anschreiben.",
+  "admin.hiring.introductions.colEmployer": "Arbeitgeber",
+  "admin.hiring.introductions.colSource": "Quelle",
+  "admin.hiring.introductions.source.contact_request": "Kontaktanfrage",
+  "admin.hiring.introductions.source.direct_message": "Direktnachricht",
+  "admin.hiring.introductions.hasNote": "Mit Admin-Notiz",
+  "admin.hiring.introductions.detailTitle": "Kontakt",
+  "admin.hiring.introductions.feeStatus.none": "Keine Gebühr",
+  "admin.hiring.introductions.feeStatus.pending": "Gebühr ausstehend",
+  "admin.hiring.introductions.feeStatus.invoiced": "In Rechnung gestellt",
+  "admin.hiring.introductions.feeStatus.paid": "Bezahlt",
+  "admin.hiring.introductions.feeStatus.waived": "Erlassen",
+  "admin.hiring.introductions.messageTitle": "Erste Nachricht",
+  "admin.hiring.introductions.privacyNote":
+    "Die privaten Notizen des Arbeitgebers werden hier nie angezeigt — bei Streitfällen zählt der Nachrichtenverlauf, nicht private Notizen. Es wird keine Zahlung eingezogen.",
+  "admin.hiring.introductions.noteLabel": "Admin-Notiz (nur Super-Admin)",
+  "admin.hiring.introductions.noteHint":
+    "z. B. telefonisch mit dem Arbeitgeber bestätigt. Nur für Admins sichtbar — der Anfang des künftigen Abrechnungsworkflow.",
+  "admin.hiring.introductions.notePlaceholder": "Aufsichtsnotiz hinzufügen…",
+  "admin.hiring.introductions.saveNote": "Notiz speichern",
+  "admin.hiring.introductions.noteSaved": "Notiz gespeichert",
+
+  // Invite centre extensions (ADR 0017 D3)
+  "admin.employerInvites.funnelAria": "Einladungs-Status-Trichter",
+  "admin.employerInvites.modeAria": "Einladungsmodus",
+  "admin.employerInvites.modeSingle": "Einzeleinladung",
+  "admin.employerInvites.modeBulk": "Masseneinladung",
+  "admin.employerInvites.bulkEmails": "E-Mail-Adressen",
+  "admin.employerInvites.bulkEmailsHint": "Eine E-Mail pro Zeile, bis zu 100 auf einmal.",
+  "admin.employerInvites.bulkEmailsPlaceholder": "erste@firma.de\nzweite@firma.de",
+  "admin.employerInvites.personalisedMessage": "Persönliche Notiz (optional)",
+  "admin.employerInvites.personalisedMessageHint":
+    "Wird in der Einladungs-E-Mail über dem Anmeldelink eingefügt.",
+  "admin.employerInvites.personalisedMessagePlaceholder":
+    "z. B. Wir haben uns auf dem Berliner Hiring-Treff gesehen — willkommen!",
+  "admin.employerInvites.autoVerify": "Arbeitgeber bei Beitritt verifizieren",
+  "admin.employerInvites.autoVerifyHint":
+    "Wenn aktiviert, gilt der Arbeitgeber nach Annahme der Einladung als verifiziert — die Admin-Einladung zählt als Verifizierung.",
+  "admin.employerInvites.createBulk": "Einladungslinks erstellen",
+  "admin.employerInvites.bulkDone": "{count} Einladungen erstellt",
+  "admin.employerInvites.bulkResultsTitle": "Ergebnisse",
+  "admin.employerInvites.bulkStatus.created": "Erstellt",
+  "admin.employerInvites.bulkStatus.skipped-duplicate": "Übersprungen — existiert bereits",
+  "admin.employerInvites.bulkStatus.failed": "Fehlgeschlagen",
 };
 
 export default messages;

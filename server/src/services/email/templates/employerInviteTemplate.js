@@ -18,6 +18,7 @@ const employerInviteTemplate = ({
   inviterName,
   roleLabel,
   expiresAt,
+  personalisedMessage = null,
 }) => {
   const expires = expiresAt
     ? new Date(expiresAt).toISOString().slice(0, 10)
@@ -40,6 +41,11 @@ const employerInviteTemplate = ({
               <p style="margin:0 0 12px;color:#4b5c53;font-size:15px;line-height:1.6;">
                 ${escapeHtml(inviterName || "The Germany Assist team")} invited you to join <strong>${escapeHtml(companyName)}</strong> on Germany Assist as <strong>${escapeHtml(roleLabel)}</strong>.
               </p>
+              ${
+                personalisedMessage
+                  ? `<p style="margin:0 0 12px;color:#4b5c53;font-size:15px;line-height:1.6;border-left:3px solid #b9d1c2;padding-left:12px;">${escapeHtml(personalisedMessage)}</p>`
+                  : ""
+              }
               <p style="margin:0 0 12px;color:#4b5c53;font-size:15px;line-height:1.6;">
                 Employer accounts are invitation-only. Once you accept, you can post jobs, search candidates who have opted in to be visible, and manage introductions — all communication stays on the platform.
               </p>

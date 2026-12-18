@@ -664,6 +664,12 @@
       "type": "fix",
       "hash": "a7175291b3f2c9c6",
       "baseline": false
+    },
+    "admin-hiring-marketplace-oversight": {
+      "date": "2026-12-18",
+      "type": "feature",
+      "hash": "7e2eea4b63330a9f",
+      "baseline": false
     }
   },
   "adrs": {

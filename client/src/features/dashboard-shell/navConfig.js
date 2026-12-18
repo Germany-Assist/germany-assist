@@ -95,6 +95,16 @@ const ADMIN_GROUPS = [
     "Events",
     "Calls",
   ],
+  // Hiring marketplace oversight (ADR 0017): one operational group for the
+  // employer hiring marketplace — overview, job posts, invites, candidates,
+  // introductions.
+  [
+    "Hiring overview",
+    "Hiring job posts",
+    "Employer invites",
+    "Hiring candidates",
+    "Hiring introductions",
+  ],
   ["Finance", "Affiliates"],
   ["Profile", "Changelog", "Documentation", "Report a problem"],
 ];

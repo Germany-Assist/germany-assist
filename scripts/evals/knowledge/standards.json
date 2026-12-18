@@ -1462,6 +1462,11 @@
           "kind": "adr",
           "ref": "design/0018-affiliate-visibility-and-sharing.md",
           "date": "2026-12-18"
+        },
+        {
+          "kind": "changelog",
+          "ref": "admin-hiring-marketplace-oversight",
+          "date": "2026-12-18"
         }
       ],
       "since": "2026-12-17"

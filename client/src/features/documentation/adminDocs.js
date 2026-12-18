@@ -340,6 +340,36 @@ export const adminDocsConfig = {
           link: { to: "/dashboard/employer-invites" },
           noteKey: "admin.docs.employers.note",
         },
+        {
+          id: "hiring",
+          icon: Users,
+          titleKey: "admin.docs.hiring.title",
+          summaryKey: "admin.docs.hiring.summary",
+          steps: [
+            step(
+              "hiring-1",
+              "admin.docs.hiring.s1Title",
+              "admin.docs.hiring.s1Text",
+            ),
+            step(
+              "hiring-2",
+              "admin.docs.hiring.s2Title",
+              "admin.docs.hiring.s2Text",
+            ),
+            step(
+              "hiring-3",
+              "admin.docs.hiring.s3Title",
+              "admin.docs.hiring.s3Text",
+            ),
+            step(
+              "hiring-4",
+              "admin.docs.hiring.s4Title",
+              "admin.docs.hiring.s4Text",
+            ),
+          ],
+          link: { to: "/dashboard/hiring/overview" },
+          noteKey: "admin.docs.hiring.note",
+        },
       ],
     },
     {
