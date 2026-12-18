@@ -19,6 +19,7 @@ import badgeService from "../../services/badge.service.js";
 import { PROVIDER_TYPES } from "../../configs/constants.js";
 import hashIdUtil from "../../utils/hashId.util.js";
 import { resolveProviderTimezone } from "../../utils/providerTimezone.util.js";
+import { stableDisplayImageUrl } from "../../configs/s3Configs.js";
 
 const getFile = (files, field) => files?.[field]?.[0] || null;
 
@@ -643,7 +644,15 @@ export const getAllServiceProvider = async () => {
   const deactivated = await getDeactivatedRootProviderIds(
     providers.map((provider) => provider.id),
   );
-  return providers.filter((provider) => !deactivated.has(Number(provider.id)));
+  return providers
+    .filter((provider) => !deactivated.has(Number(provider.id)))
+    .map((provider) => {
+      const plain = provider.toJSON ? provider.toJSON() : provider;
+      // Rows written by older code hold stripped presigned S3 URLs that the
+      // private bucket answers with 403; resolve them to the stable /media URL.
+      plain.image = stableDisplayImageUrl(plain.image);
+      return plain;
+    });
 };
 
 export const getMyProviderProfile = async (id) => {
@@ -661,6 +670,8 @@ export const getMyProviderProfile = async (id) => {
   });
   const data = profile.toJSON();
   data.timezone = timezone;
+  // Heal rows stored by older code (stripped presigned S3 URLs) at read time.
+  data.image = stableDisplayImageUrl(data.image);
   data.badges = await badgeService.getPublicBadges(profile.id);
   return data;
 };
@@ -715,6 +726,7 @@ export const getServiceProviderById = async (
     );
   }
   const data = profile.toJSON();
+  data.image = stableDisplayImageUrl(data.image);
   data.badges = await badgeService.getPublicBadges(profile.id);
   return data;
 };
@@ -785,7 +797,10 @@ export const updateServiceProvider = async (id, updateData) => {
 /**
  * Save provider profile fields and, when a photo was selected, replace the
  * root account's avatar with it in the same transaction. The stored value is
- * the stable public URL without the expiring signature query.
+ * the stable public /media URL: presigned S3 URLs expire after ~10 minutes
+ * and stripping their signature query left a plain S3 URL that the private
+ * bucket answers with 403, which is what broke provider photos everywhere
+ * the column was rendered.
  */
 export const updateServiceProviderWithImage = async (
   id,
@@ -816,7 +831,9 @@ export const updateServiceProviderWithImage = async (
       if (!uploaded?.url) {
         throw new AppError(500, "Image upload failed", true, "image upload failed");
       }
-      updateData.image = String(uploaded.url).split("?")[0];
+      updateData.image =
+        stableDisplayImageUrl(uploaded.url) ||
+        String(uploaded.url).split("?")[0];
     }
 
     const [count, [profile]] = await db.ServiceProvider.update(updateData, {

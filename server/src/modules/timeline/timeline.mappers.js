@@ -1,5 +1,8 @@
 import hashIdUtil from "../../utils/hashId.util.js";
-import { generateDownloadUrl } from "../../configs/s3Configs.js";
+import {
+  generateDownloadUrl,
+  stableDisplayImageUrl,
+} from "../../configs/s3Configs.js";
 import { mediaUrlForAsset } from "../../utils/mediaUrl.util.js";
 
 async function formatAsset(asset) {
@@ -50,7 +53,7 @@ async function sanitizeTimeline(timeline) {
       provider: {
         id: hashIdUtil.hashIdEncode(timeline.Service.ServiceProvider.id),
         name: timeline.Service.ServiceProvider.name,
-        image: timeline.Service.ServiceProvider.image || null,
+        image: stableDisplayImageUrl(timeline.Service.ServiceProvider.image),
       },
     }),
     posts: await Promise.all(timeline.Posts?.map(formatPost)),

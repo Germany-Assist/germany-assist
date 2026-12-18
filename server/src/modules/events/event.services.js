@@ -211,7 +211,7 @@ export function serializeEvent(
       ? {
           id: hashIdUtil.hashIdEncode(provider.id),
           name: provider.name,
-          image: provider.image,
+          image: s3Utils.stableDisplayImageUrl(provider.image),
           isVerified: provider.isVerified,
           type: provider.type,
         }

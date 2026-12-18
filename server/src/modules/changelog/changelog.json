@@ -2,6 +2,49 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "stable-display-image-urls",
+      "date": "2026-12-18",
+      "type": "fix",
+      "title": "Uploaded photos no longer break after a few minutes",
+      "summary": "Profile pictures, provider photos and service images were served through short-lived signed storage links that expired about 10 minutes after a page loaded, so pictures broke while browsing; provider profile photos could also be saved as plain storage links that the private bucket refuses entirely. All display pictures are now served through the site's own stable /media address, which keeps working for as long as the photo exists, and previously broken provider photos heal automatically.",
+      "highlights": [
+        "Profile pictures, provider photos, service gallery images and event thumbnails now load through a stable same-site address instead of signed links that expired after ~10 minutes.",
+        "Uploading a new profile photo as a provider now saves a working address; provider photos uploaded before this fix start working again without re-uploading.",
+        "Service images in the catalogue, chat avatars, order pages, team invite pages and employer candidate photos use the same stable addresses.",
+        "Private files (chat attachments, verification documents, call recordings) stay behind signed, access-controlled links; those links now stay valid for 24 hours instead of 1 hour so open conversations do not lose their images mid-session."
+      ],
+      "where": [
+        { "label": "Profile", "to": "/dashboard/profile" },
+        { "label": "Services catalogue", "to": "/services" },
+        { "label": "Provider public profile", "to": "/service-provider/:providerId" }
+      ],
+      "actors": ["client", "service_provider_root", "service_provider_rep", "admin", "super_admin", "employer_root", "employer_rep", "guest"],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Stable media URL resolver",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/configs/s3Configs.js"
+        },
+        {
+          "label": "User profile mapper",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/user/user.mapper.js"
+        },
+        {
+          "label": "Provider profile service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/serviceProvider/serviceProvider.services.js"
+        },
+        {
+          "label": "Regression tests",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/tests/utils/stableDisplayImageUrl.test.js"
+        }
+      ]
+    },
+    {
       "id": "affiliate-visibility-and-sharing",
       "date": "2026-12-18",
       "type": "feature",

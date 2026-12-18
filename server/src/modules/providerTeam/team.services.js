@@ -14,6 +14,7 @@ import providerTeamInviteTemplate from "../../services/email/templates/providerT
 import userRepository from "../user/user.repository.js";
 import userMapper from "../user/user.mapper.js";
 import authServices from "../auth/auth.service.js";
+import { stableDisplayImageUrl } from "../../configs/s3Configs.js";
 import {
   getProviderAccess,
   isOrganizationProvider,
@@ -647,7 +648,8 @@ export async function getJoinInvite(rawInviteToken) {
     provider: {
       id: invite.serviceProvider.id,
       name: invite.serviceProvider.name,
-      image: invite.serviceProvider.image,
+      // Resolve legacy stripped-S3-URL column values to the stable /media URL.
+      image: stableDisplayImageUrl(invite.serviceProvider.image),
       type: invite.serviceProvider.type,
       isVerified: Boolean(invite.serviceProvider.isVerified),
     },

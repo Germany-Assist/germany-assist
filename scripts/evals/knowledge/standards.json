@@ -1768,6 +1768,47 @@
         }
       ],
       "since": "2026-12-18"
+    },
+    {
+      "id": "stable-display-image-urls",
+      "title": "Display pictures use stable same-origin /media URLs, never expiring presigned S3 URLs",
+      "category": "security",
+      "severity": "error",
+      "status": "active",
+      "statement": "Profile photos, provider and service gallery images and event thumbnails are served through the stable same-origin <APP_ORIGIN>/media/<bucket>/<key> proxy (PUBLIC_MEDIA_PREFIXES in server/src/configs/s3Configs.js) via the shared stableDisplayImageUrl resolver, never through presigned S3 URLs that expire after SIGN_URL_EXPIRATION (default 600s) and never as signature-stripped or raw-key URLs that the private bucket answers with 403. Every serializer that emits display-picture URLs (user mapper, service mappers, chat publicAssetUrl, employer photoUrlFor, serviceProvider services/controller, order mapper, event serializer, timeline mapper, team invite, app share preview) calls stableDisplayImageUrl, which also heals legacy stripped-URL rows at read time. Private media (chat/dispute attachments, verification documents, recordings, videos, cohort attachments) keeps token-gated or signed endpoints and must never receive a public /media URL; media and attachment tokens live 24h so session-cached URLs do not break mid-session.",
+      "rationale": "On 2026-12-18 production served profile and service pictures as presigned S3 URLs with X-Amz-Expires=600 that clients cache for the whole session, so every picture broke ~10 minutes after the page loaded; the provider profile write path additionally stored the presigned URL with its signature query stripped, which the private bucket answers 403 forever (confirmed live: provider image column held an unsigned amazonaws.com URL while the same object loaded 200 through /media/). Root cause fixed by routing all display pictures through the existing stable /media proxy and adding the stable-display-image-urls eval contract so expiring or stripped image URLs cannot silently return.",
+      "enforcement": {
+        "type": "automated",
+        "check": "stable-display-image-urls"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "stable-display-image-urls",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "test",
+          "ref": "server/tests/utils/stableDisplayImageUrl.test.js",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "test",
+          "ref": "server/tests/utils/mediaTokenTtl.test.js",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/deployment.md",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "adr",
+          "ref": "engineering/0014-stable-display-image-urls.md",
+          "date": "2026-12-18"
+        }
+      ],
+      "since": "2026-12-18"
     }
   ]
 }

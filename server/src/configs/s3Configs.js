@@ -175,6 +175,78 @@ export function publicMediaUrl(key) {
 }
 
 /**
+ * Image prefixes that the same-origin /media proxy (servePublicMedia in
+ * app.js) may serve without authentication. Display pictures — profile
+ * photos, provider and service gallery images, event thumbnails — are stored
+ * under these prefixes and get stable, non-expiring URLs. Everything else
+ * (chat/dispute attachments, verification documents, call recordings, videos)
+ * stays behind token-gated or signed endpoints.
+ */
+export const PUBLIC_MEDIA_PREFIXES = [
+  "images/users/",
+  "images/serviceProviders/",
+  "images/services/",
+  "images/events/",
+];
+
+/**
+ * True when the URL points at first-party object storage (this bucket, a
+ * legacy bucket, or the configured S3 endpoint) rather than an external image
+ * host such as picsum.photos or Google avatars.
+ */
+function isFirstPartyStorageUrl(raw) {
+  if (/amazonaws\.com/i.test(raw)) return true;
+  for (const endpoint of [S3_ENDPOINT, S3_EXTERNAL_ENDPOINT]) {
+    const normalized = String(endpoint || "").replace(/\/+$/, "");
+    if (normalized && raw.startsWith(`${normalized}/`)) return true;
+  }
+  try {
+    const firstSegment = decodeURIComponent(new URL(raw).pathname)
+      .replace(/^\/+/, "")
+      .split("/")[0];
+    return [S3_BUCKET_NAME, ...LEGACY_BUCKET_NAMES]
+      .filter(Boolean)
+      .includes(firstSegment);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Stable, non-expiring URL for a display picture stored in first-party
+ * storage.
+ *
+ * Presigned S3 URLs expire after SIGN_URL_EXPIRATION (default 600s) while
+ * clients keep the URLs they received for the whole session, so handing them
+ * out for pictures that stay on screen produces broken images minutes after
+ * upload. Stripping the signature query (as the provider profile write path
+ * once did) is worse: the private bucket answers 403 forever. Public-prefix
+ * objects are therefore served through the same-origin /media proxy, which
+ * streams from the private bucket and needs no expiring signature.
+ *
+ * Returns:
+ *   - the value unchanged when it is already a /media path or an external
+ *     image URL (seeded photos, Google avatars),
+ *   - the stable `<APP_ORIGIN>/media/<bucket>/<key>` URL for public-prefix
+ *     objects, whether the input is a bare key, a full S3 URL or a stripped
+ *     presigned URL (this also heals rows stored by older code),
+ *   - null for anything else so callers can fall back to signed or
+ *     token-gated URLs for private media.
+ */
+export function stableDisplayImageUrl(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return null;
+  if (raw.startsWith("/media/")) return raw;
+  const isHttp = /^https?:\/\//i.test(raw);
+  if (isHttp && !isFirstPartyStorageUrl(raw)) return raw;
+  const key = objectKeyFromUrl(raw);
+  if (!key || !PUBLIC_MEDIA_PREFIXES.some((prefix) => key.startsWith(prefix))) {
+    return null;
+  }
+  return publicMediaUrl(key);
+}
+
+/**
  * Fetch an object from the internal S3 endpoint so the API can stream it to a
  * signed-in user. Browsers cannot resolve the compose-internal `localstack`
  * host, and presigned URLs expire, so sensitive documents are proxied instead
@@ -304,6 +376,8 @@ export default {
   getObjectFromS3,
   objectKeyFromUrl,
   publicMediaUrl,
+  stableDisplayImageUrl,
+  PUBLIC_MEDIA_PREFIXES,
   listS3Assets,
   deleteFromS3,
   deleteFromS3WithVersions,

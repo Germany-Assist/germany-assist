@@ -8,7 +8,7 @@ import bcryptUtil from "../../utils/bcrypt.util.js";
 import { AppError } from "../../utils/error.class.js";
 import { errorLogger } from "../../utils/loggers.js";
 import { maskContactInfo } from "../../utils/contactMask.util.js";
-import { generateDownloadUrl } from "../../configs/s3Configs.js";
+import { generateDownloadUrl, stableDisplayImageUrl } from "../../configs/s3Configs.js";
 import { FRONTEND_URL } from "../../configs/serverConfig.js";
 import { AUDIT_LOGS_CONSTANTS } from "../../configs/constants.js";
 import auditLogsRepository from "../auditLogs/auditLogs.repository.js";
@@ -596,6 +596,10 @@ async function photoUrlFor(user) {
   const pic = user.profilePicture?.[0];
   if (!pic) return null;
   if (pic.isLocal) {
+    // Candidate photos are display pictures under the public images/users/
+    // prefix: stable /media URL, not a presigned URL that expires in minutes.
+    const stable = stableDisplayImageUrl(pic.url);
+    if (stable) return stable;
     try {
       return await generateDownloadUrl(pic.url);
     } catch {

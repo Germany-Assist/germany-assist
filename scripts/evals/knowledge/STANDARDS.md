@@ -14,8 +14,8 @@
 
 ## Summary
 
-- Active standards: **48** (43 automated, 5 manual)
-- Captured lessons: **144** (0 awaiting triage)
+- Active standards: **49** (44 automated, 5 manual)
+- Captured lessons: **146** (0 awaiting triage)
 - Session notes: **126**
 
 ## Active standards
@@ -150,7 +150,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `privacy-by-design-gate`
 - **Why:** The 2026-12-17 GDPR gap assessment found no privacy review gate in the engineering workflow, so new fields, vendors, tracking and retention kept arriving without ROPA, DPIA, notice, retention or processor/transfer checks. The tracked checklist, contributor instruction and automated contract check add that gate without publishing the local security ADR.
-- **Evidence:** doc:docs/privacy-by-design.md 2026-12-17, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, changelog:privacy-consent-and-recorded-call-controls 2026-12-17, changelog:signup-terms-and-age-evidence 2026-12-17, changelog:affiliate-program-invite-only-referrals 2026-12-18, adr:security/0004-stripe-multi-currency-presentment-privacy-review.md 2026-12-18, adr:security/0006-affiliate-program-privacy-review.md 2026-12-18, changelog:employer-portal-invite-only-hiring 2026-12-18, adr:security/0007-employer-portal-privacy-review.md 2026-12-18, adr:security/0008-provider-type-request-privacy-review.md 2026-12-18, changelog:employer-portal-privacy-access-hardening 2026-12-18, adr:security/0009-seeded-demo-actor-accounts.md, changelog:admin-hiring-marketplace-oversight 2026-12-18, adr:design/0017-admin-hiring-marketplace-completion.md 2026-12-18, adr:design/0018-affiliate-visibility-and-sharing.md 2026-12-18
+- **Evidence:** doc:docs/privacy-by-design.md 2026-12-17, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, changelog:privacy-consent-and-recorded-call-controls 2026-12-17, changelog:signup-terms-and-age-evidence 2026-12-17, changelog:affiliate-program-invite-only-referrals 2026-12-18, adr:security/0004-stripe-multi-currency-presentment-privacy-review.md 2026-12-18, adr:security/0006-affiliate-program-privacy-review.md 2026-12-18, changelog:employer-portal-invite-only-hiring 2026-12-18, adr:security/0007-employer-portal-privacy-review.md 2026-12-18, adr:security/0008-provider-type-request-privacy-review.md 2026-12-18, changelog:employer-portal-privacy-access-hardening 2026-12-18, adr:security/0009-seeded-demo-actor-accounts.md, adr:design/0017-admin-hiring-marketplace-completion.md 2026-12-18, adr:design/0018-affiliate-visibility-and-sharing.md 2026-12-18
 
 #### `provider-type-change-gate` — Freelancer to company/school type changes require a verified request with admin approval
 
@@ -159,6 +159,14 @@
 - **Enforced by:** automated check `provider-type-change-gate`
 - **Why:** ADR-0010 gates freelancer-to-company/school changes because they carry legal and tax implications (company registration, VAT ID, legal name) that must not be self-declared. The eval keeps the 403 gate, the role-gated request endpoints, the approval side effect and the client wiring from silently regressing.
 - **Evidence:** changelog:provider-type-change-verification-gate 2026-12-18, adr:engineering/0010-provider-type-change-gate.md 2026-12-18
+
+#### `stable-display-image-urls` — Display pictures use stable same-origin /media URLs, never expiring presigned S3 URLs
+
+- **Statement:** Profile photos, provider and service gallery images and event thumbnails are served through the stable same-origin <APP_ORIGIN>/media/<bucket>/<key> proxy (PUBLIC_MEDIA_PREFIXES in server/src/configs/s3Configs.js) via the shared stableDisplayImageUrl resolver, never through presigned S3 URLs that expire after SIGN_URL_EXPIRATION (default 600s) and never as signature-stripped or raw-key URLs that the private bucket answers with 403. Every serializer that emits display-picture URLs (user mapper, service mappers, chat publicAssetUrl, employer photoUrlFor, serviceProvider services/controller, order mapper, event serializer, timeline mapper, team invite, app share preview) calls stableDisplayImageUrl, which also heals legacy stripped-URL rows at read time. Private media (chat/dispute attachments, verification documents, recordings, videos, cohort attachments) keeps token-gated or signed endpoints and must never receive a public /media URL; media and attachment tokens live 24h so session-cached URLs do not break mid-session.
+- **Severity:** error
+- **Enforced by:** automated check `stable-display-image-urls`
+- **Why:** On 2026-12-18 production served profile and service pictures as presigned S3 URLs with X-Amz-Expires=600 that clients cache for the whole session, so every picture broke ~10 minutes after the page loaded; the provider profile write path additionally stored the presigned URL with its signature query stripped, which the private bucket answers 403 forever (confirmed live: provider image column held an unsigned amazonaws.com URL while the same object loaded 200 through /media/). Root cause fixed by routing all display pictures through the existing stable /media proxy and adding the stable-display-image-urls eval contract so expiring or stripped image URLs cannot silently return.
+- **Evidence:** changelog:stable-display-image-urls 2026-12-18, test:server/tests/utils/stableDisplayImageUrl.test.js 2026-12-18, test:server/tests/utils/mediaTokenTtl.test.js 2026-12-18, doc:docs/deployment.md 2026-12-18, adr:engineering/0014-stable-display-image-urls.md 2026-12-18
 
 ### data
 
@@ -350,7 +358,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `affiliate-money-path`
 - **Why:** ADR-0014 moves real money (1% of gross order value, monthly payouts). The eval keeps the transaction hooks, idempotency guard, ledger kinds, threshold, cron, PII-free serializer and signup validation from silently regressing; behavioral coverage lives in server/tests/routes/affiliateProgram.e2e.test.js. Added by the ADR-0014 independent review (finding 7).
-- **Evidence:** changelog:affiliate-program-invite-only-referrals 2026-12-18, changelog:affiliate-signup-validation-type-request-erasure 2026-12-18, adr:design/0014-affiliate-program-ux-implementation.md 2026-12-18, changelog:affiliate-visibility-and-sharing 2026-12-18, changelog:admin-hiring-marketplace-oversight 2026-12-18
+- **Evidence:** changelog:affiliate-program-invite-only-referrals 2026-12-18, changelog:affiliate-signup-validation-type-request-erasure 2026-12-18, adr:design/0014-affiliate-program-ux-implementation.md 2026-12-18, changelog:affiliate-visibility-and-sharing 2026-12-18
 
 ### paths
 
@@ -849,6 +857,10 @@
   - Changing a provider account from freelancer to company or school now goes through a verification request with legal details and document uploads instead of a direct profile edit. Admins review the request, and…
   - The provider profile editor locks the account type field for freelancer accounts and offers a request flow that collects legal name, registration number, VAT ID, address, notes and supporting documents (PDF/JPG/PNG).
   - The profile update API rejects direct freelancer-to-company/school changes with a clear error pointing to the request flow; company and school accounts can still switch between those two types directly.
+- [linked] → `stable-display-image-urls` **adr-engineering-0014-stable-display-image-urls** — ADR: Display pictures use stable /media URLs, never expiring presigned S3 URLs
+  - bare keys, full presigned URLs and signature-stripped URLs under a public prefix resolve to the stable <APP_ORIGIN>/media/<bucket>/<key> URL (this heals legacy broken rows at read time — no data migration needed);
+  - anything else returns null so callers keep token-gated/signed URLs.
+  - Private media (chat/dispute attachments, verification documents, recordings, videos, cohort attachments) stays behind token-gated or signed endpoints and must never receive a public /media URL. Media and attachment…
 
 ### payments
 
@@ -901,6 +913,10 @@
 
 ### profile
 
+- [linked] → `stable-display-image-urls` **change-stable-display-image-urls** — Uploaded photos no longer break after a few minutes
+  - Profile pictures, provider photos and service images were served through short-lived signed storage links that expired about 10 minutes after a page loaded, so pictures broke while browsing; provider profile photos…
+  - Profile pictures, provider photos, service gallery images and event thumbnails now load through a stable same-site address instead of signed links that expired after ~10 minutes.
+  - Uploading a new profile photo as a provider now saves a working address; provider photos uploaded before this fix start working again without re-uploading.
 - [linked] → `account-menu-consistent-across-shells` **adr-design-0003-consistent-account-menu** — ADR: 0003 — One account menu across the public header and every dashboard shell
   - Both dashboard top bars mount the shared AccountMenu component at the top-right, exactly as the public header does. No shell owns its own profile button, profile link or dropdown implementation.
 
@@ -1182,7 +1198,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 97
-- Local ADRs indexed: 47
-- Lessons: 144
+- Changelog entries indexed: 98
+- Local ADRs indexed: 48
+- Lessons: 146
 - Session notes: 126

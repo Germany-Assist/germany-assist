@@ -5,6 +5,7 @@ import hashIdUtil from "../../utils/hashId.util.js";
 import authDomain from "../auth/auth.domain.js";
 import badgeService from "../../services/badge.service.js";
 import { syncProviderTimezone } from "../../utils/providerTimezone.util.js";
+import { stableDisplayImageUrl } from "../../configs/s3Configs.js";
 
 export async function signupFreelancer(req, res, next) {
   try {
@@ -66,7 +67,13 @@ export async function getServiceProviderById(req, res, next) {
         return {
           title: i.title,
           rating: i.rating,
-          image: i.assets?.[0]?.url,
+          // Asset rows store bare S3 keys, which are not renderable URLs.
+          // Resolve the first displayable (public-prefix) image to the stable
+          // /media URL instead of leaking the raw key to the browser.
+          image:
+            (i.assets ?? [])
+              .map((asset) => stableDisplayImageUrl(asset?.url))
+              .find(Boolean) || null,
           id: hashIdUtil.hashIdEncode(i.id),
         };
       }),
@@ -147,7 +154,10 @@ export async function updateServiceProvider(req, res, next) {
     if (updateFields.timezone) {
       await syncProviderTimezone(req.auth.relatedId, updateFields.timezone);
     }
-    res.status(200).json(profile);
+    const updatedProfile = profile.toJSON ? profile.toJSON() : profile;
+    // Never send a raw column value that may be a stripped presigned S3 URL.
+    updatedProfile.image = stableDisplayImageUrl(updatedProfile.image);
+    res.status(200).json(updatedProfile);
   } catch (error) {
     next(error);
   }

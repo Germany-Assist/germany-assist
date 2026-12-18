@@ -4,7 +4,7 @@ import { AppError } from "../../utils/error.class.js";
 import { v4 as uuidv4 } from "uuid";
 import { Op } from "sequelize";
 import hashIdUtil from "../../utils/hashId.util.js";
-import { generateDownloadUrl } from "../../configs/s3Configs.js";
+import { generateDownloadUrl, stableDisplayImageUrl } from "../../configs/s3Configs.js";
 import {
   validateAttachments,
   uploadAttachments,
@@ -56,6 +56,11 @@ export async function publicAssetUrl(asset) {
   const plain = asset.toJSON ? asset.toJSON() : asset;
   if (!plain.url) return null;
   if (!plain.isLocal) return plain.url;
+  // Avatars and service thumbnails are display pictures under the public
+  // image prefixes: serve the stable /media URL instead of a presigned S3 URL
+  // that expires ~10 minutes after the thread was fetched.
+  const stable = stableDisplayImageUrl(plain.url);
+  if (stable) return stable;
   try {
     return await generateDownloadUrl(plain.url);
   } catch {

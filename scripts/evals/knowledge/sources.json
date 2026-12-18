@@ -658,6 +658,12 @@
       "type": "feature",
       "hash": "1d316a7851067afb",
       "baseline": false
+    },
+    "stable-display-image-urls": {
+      "date": "2026-12-18",
+      "type": "fix",
+      "hash": "a7175291b3f2c9c6",
+      "baseline": false
     }
   },
   "adrs": {
@@ -988,6 +994,13 @@
       "title": "0018 — Affiliate Visibility & Social Sharing: Referral Analytics, Signup Notifications, OG Images (UX/UI +…",
       "date": "2026-12-18",
       "category": "notifications",
+      "baseline": false
+    },
+    "docs/adr/engineering/0014-stable-display-image-urls.md": {
+      "sha": "7caa24b05517fdca",
+      "title": "Display pictures use stable /media URLs, never expiring presigned S3 URLs",
+      "date": "2026-12-18",
+      "category": "verification",
       "baseline": false
     }
   }

@@ -19,6 +19,8 @@ import {
   generateDownloadUrl,
   getObjectFromS3,
   objectKeyFromUrl,
+  PUBLIC_MEDIA_PREFIXES,
+  stableDisplayImageUrl,
 } from "./configs/s3Configs.js";
 import { sequelize } from "./configs/database.js";
 import redis from "./configs/redis.js";
@@ -123,6 +125,10 @@ const escapeHtml = (value = "") =>
 
 const resolveShareImage = async (asset) => {
   if (!asset?.url) return null;
+  // Public-prefix pictures get the stable /media URL (crawlers cannot use
+  // expiring presigned URLs); private media keeps the signed fallback.
+  const stable = stableDisplayImageUrl(asset.url);
+  if (stable) return stable;
   if (/^(https?:\/\/|\/)/i.test(asset.url)) return asset.url;
   try {
     return await generateDownloadUrl(asset.url);
@@ -271,13 +277,8 @@ app.get("/r/:code", referralSharePreview);
 // Only public image prefixes may be served without authentication. Timeline
 // cohort attachments (images/post/attachments, images/comments/attachments),
 // videos, documents and verification files remain behind /api/media or the
-// authenticated download endpoints.
-export const PUBLIC_MEDIA_PREFIXES = [
-  "images/users/",
-  "images/serviceProviders/",
-  "images/services/",
-  "images/events/",
-];
+// authenticated download endpoints. The prefix list is shared with the
+// serializers that build display-image URLs (s3Configs.PUBLIC_MEDIA_PREFIXES).
 
 const PUBLIC_IMAGE_CONTENT_TYPES = new Set([
   "image/webp",

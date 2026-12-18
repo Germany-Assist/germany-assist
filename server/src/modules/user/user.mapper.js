@@ -1,4 +1,7 @@
-import { generateDownloadUrl } from "../../configs/s3Configs.js";
+import {
+  generateDownloadUrl,
+  stableDisplayImageUrl,
+} from "../../configs/s3Configs.js";
 import hashIdUtil from "../../utils/hashId.util.js";
 const sanitizeUser = async (user) => {
   let favorites = [];
@@ -39,12 +42,20 @@ const sanitizeUser = async (user) => {
   }
 
   if (user.profilePicture && user.profilePicture.length > 0) {
-    if (user.profilePicture[0]?.isLocal) {
-      signedImage = await generateDownloadUrl(user?.profilePicture[0]?.url);
+    const picture = user.profilePicture[0];
+    if (picture?.isLocal) {
+      // Profile photos live under the public images/users/ prefix, so they get
+      // the stable /media URL. Presigned S3 URLs expire after ~10 minutes
+      // while the client keeps this payload for the whole session, which used
+      // to break the avatar everywhere it was rendered. The signed URL remains
+      // only as a fallback for objects outside the public prefixes.
+      signedImage =
+        stableDisplayImageUrl(picture?.url) ||
+        (await generateDownloadUrl(picture?.url));
     } else {
-      signedImage = user?.profilePicture[0]?.url;
+      signedImage = picture?.url;
     }
-    imageKey = user?.profilePicture[0]?.name;
+    imageKey = picture?.name;
   }
   const levelCalc = () => {
     const role = user.UserRole.role;

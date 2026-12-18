@@ -2,8 +2,13 @@ import jwt from "jsonwebtoken";
 import { ACCESS_TOKEN_SECRET } from "../configs/serverConfig.js";
 import { AppError } from "./error.class.js";
 
-const MEDIA_TOKEN_TTL = "1h";
-const ATTACHMENT_TOKEN_TTL = "1h";
+// Clients keep the media URLs they receive for the whole session (open
+// threads, workspaces, cached lists), so a 1h token broke images and
+// attachments mid-session. 24h covers any realistic session while keeping
+// leaked links short-lived; display pictures under the public image prefixes
+// no longer need tokens at all (stable /media URLs, see s3Configs).
+const MEDIA_TOKEN_TTL = "24h";
+const ATTACHMENT_TOKEN_TTL = "24h";
 
 export function createMediaToken(assetId) {
   return jwt.sign({ assetId, kind: "media" }, ACCESS_TOKEN_SECRET, {

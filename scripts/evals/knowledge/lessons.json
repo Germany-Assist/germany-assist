@@ -1982,6 +1982,28 @@
       ]
     },
     {
+      "id": "change-stable-display-image-urls",
+      "kind": "change",
+      "category": "profile",
+      "statement": "Uploaded photos no longer break after a few minutes",
+      "details": [
+        "Profile pictures, provider photos and service images were served through short-lived signed storage links that expired about 10 minutes after a page loaded, so pictures broke while browsing; provider profile photos…",
+        "Profile pictures, provider photos, service gallery images and event thumbnails now load through a stable same-site address instead of signed links that expired after ~10 minutes.",
+        "Uploading a new profile photo as a provider now saves a working address; provider photos uploaded before this fix start working again without re-uploading."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "stable-display-image-urls",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "stable-display-image-urls",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
       "id": "change-staging-domain-separate-stacks-and-s3-ready-deployments",
       "kind": "change",
       "category": "deployment",
@@ -2957,6 +2979,28 @@
         {
           "kind": "local-adr",
           "ref": "engineering/0013-trust-safety-suspicious-activity-detection.md",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
+      "id": "adr-engineering-0014-stable-display-image-urls",
+      "kind": "adr",
+      "category": "verification",
+      "statement": "ADR: Display pictures use stable /media URLs, never expiring presigned S3 URLs",
+      "details": [
+        "bare keys, full presigned URLs and signature-stripped URLs under a public prefix resolve to the stable <APP_ORIGIN>/media/<bucket>/<key> URL (this heals legacy broken rows at read time — no data migration needed);",
+        "anything else returns null so callers keep token-gated/signed URLs.",
+        "Private media (chat/dispute attachments, verification documents, recordings, videos, cohort attachments) stays behind token-gated or signed endpoints and must never receive a public /media URL. Media and attachment…"
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "stable-display-image-urls",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "engineering/0014-stable-display-image-urls.md",
           "date": "2026-12-18"
         }
       ]

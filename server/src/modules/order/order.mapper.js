@@ -1,6 +1,7 @@
 import hashIdUtil from "../../utils/hashId.util.js";
 import { orderAmountCents } from "../../utils/money.util.js";
 import { summarizeSessions } from "../../utils/session.util.js";
+import { stableDisplayImageUrl } from "../../configs/s3Configs.js";
 
 function serializeClient(user) {
   if (!user) return null;
@@ -61,7 +62,7 @@ export function sanitizeOrders(orders) {
                 ? null
                 : hashIdUtil.hashIdEncode(order.ServiceProvider.id),
             name: order.ServiceProvider.name || null,
-            image: order.ServiceProvider.image || null,
+            image: stableDisplayImageUrl(order.ServiceProvider.image),
             isVerified: Boolean(order.ServiceProvider.isVerified),
           }
         : null,
@@ -181,7 +182,7 @@ export function sanitizeOrderDetail(order, { perspective = "client", related = n
       ? {
           id: provider.id,
           name: provider.name,
-          image: provider.image || null,
+          image: stableDisplayImageUrl(provider.image),
         }
       : null,
     dispute: dispute

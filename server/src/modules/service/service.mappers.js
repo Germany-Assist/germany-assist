@@ -1,4 +1,7 @@
-import { generateDownloadUrl } from "../../configs/s3Configs.js";
+import {
+  generateDownloadUrl,
+  stableDisplayImageUrl,
+} from "../../configs/s3Configs.js";
 import hashIdUtil from "../../utils/hashId.util.js";
 import { summarizeSessions } from "../../utils/session.util.js";
 
@@ -40,6 +43,11 @@ const highlightedImage = (assets = []) =>
 
 const resolveImageUrl = async (url) => {
   if (!url) return undefined;
+  // Display pictures under the public image prefixes get the stable /media
+  // URL; presigned S3 URLs expire after ~10 minutes and broke every cached
+  // catalogue image. External seeded URLs pass through unchanged.
+  const stable = stableDisplayImageUrl(url);
+  if (stable) return stable;
   // Assets seeded with external URLs (or public files) are already usable.
   if (/^(https?:\/\/|\/)/i.test(url)) return url;
   return await generateDownloadUrl(url);
