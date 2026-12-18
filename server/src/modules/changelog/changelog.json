@@ -5,6 +5,7 @@
       "id": "affiliate-privacy-erasure-and-welcome-transparency",
       "date": "2026-12-18",
       "type": "fix",
+      "commit": "654fd96",
       "title": "Affiliate program privacy hardening: thorough erasure and a clearer welcome email",
       "summary": "Account deletion now also removes a deleted user's referral attribution while keeping the statutory commission records, and the affiliate welcome email now states the 30-day referral cookie and the 14-day review window next to the payout rules.",
       "highlights": [
