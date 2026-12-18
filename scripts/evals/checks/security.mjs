@@ -546,6 +546,49 @@ export const securityChecks = {
     }
   },
 
+  async "migration-id-filename-binding"(repoRoot) {
+    // ADR-0012: migration ids are immutable identifiers, not ordering
+    // guarantees. The runner records the exported id in schema_migrations and
+    // applies the pending set, so the id must stay bound to its filename;
+    // numeric order across files is never treated as a deploy-order contract.
+    const versionsDir = path.join(
+      repoRoot,
+      "server/src/database/migrations/versions",
+    );
+    const files = fs
+      .readdirSync(versionsDir)
+      .filter((name) => name.endsWith(".js"))
+      .sort();
+    assert.ok(files.length >= 17, "expected at least 17 versioned migrations");
+
+    const seenIds = new Map();
+    for (const file of files) {
+      const source = readText(
+        repoRoot,
+        `server/src/database/migrations/versions/${file}`,
+      );
+      const exported = source.match(
+        /export\s+default\s*\{\s*id\s*:\s*"([^"]+)"/,
+      );
+      assert.ok(
+        exported,
+        `${file} must default-export { id, name, up } with the id as the first property`,
+      );
+      const id = exported[1];
+      const expectedId = file.replace(/\.js$/, "");
+      assert.equal(
+        id,
+        expectedId,
+        `${file} exports id "${id}" but its filename is "${expectedId}". Migration ids are immutable identifiers bound to their filenames: rename file and id together in one change, and never renumber a migration that has been applied anywhere (applied files are checksum-sealed in versions.checksums.json).`,
+      );
+      assert.ok(
+        !seenIds.has(id),
+        `duplicate migration id "${id}" exported by ${seenIds.get(id)} and ${file}`,
+      );
+      seenIds.set(id, file);
+    }
+  },
+
   async "auth-hardening"(repoRoot) {
     const authRoutes = readText(
       repoRoot,

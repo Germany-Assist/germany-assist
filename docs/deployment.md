@@ -297,6 +297,23 @@ after a partial failure is safe. For a fresh empty database,
 (without `alter`) and the later numbered migrations align legacy databases. Do
 not re-enable boot-time `alter` as a substitute for a migration.
 
+Migration ids are immutable identifiers, not ordering guarantees. The runner
+discovers files in filename order but applies only the *pending* set, recorded
+by exported `id` in `schema_migrations`, and parallel work allocates ids
+concurrently — so a lower-numbered migration can legitimately land and apply
+after higher-numbered ones (for example `0018_provider_type_requests` shipped
+after `0019`/`0020` were already applied on staging). Never renumber a
+migration that has been applied on any environment: its sealed file would
+disappear from `versions.checksums.json` and the ledger would desynchronise.
+Renumbering is only acceptable for a migration that has never been applied
+anywhere, and only together with the eval-check and manifest updates in the
+same change. Order-safety comes from the migration itself: every statement must
+be idempotent, and any dependency on another migration's objects must be
+expressed as guarded DDL inside the migration, not assumed from numbering.
+Reviews therefore check idempotency and object-level dependencies, not numeric
+order. The exported `id` must always equal the filename without `.js`;
+`npm run eval:standards` enforces that binding.
+
 ## Database operations
 
 Back up production manually:

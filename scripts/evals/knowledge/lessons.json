@@ -860,6 +860,28 @@
       ]
     },
     {
+      "id": "change-migration-sequencing-guardrails",
+      "kind": "change",
+      "category": "deployment",
+      "statement": "Migration history is now protected against renumbering",
+      "details": [
+        "The deploy tooling now checks that every database migration keeps its permanent id matched to its filename, and the deployment runbook explains that migrations can safely land out of numeric order when they are…",
+        "A new automated standards check fails the build if a migration's exported id and its filename drift apart or two migrations share an id, so any renumbering becomes a deliberate, reviewed change.",
+        "The deployment runbook now documents that only pending migrations are applied (recorded by id, not by numeric order) and that migration reviews verify idempotency and object dependencies instead of assuming numbering…"
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "migration-sequencing-guardrails",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
       "id": "change-modal-viewport-scroll-fix",
       "kind": "change",
       "category": "accessibility",
@@ -2794,7 +2816,7 @@
       ],
       "status": "linked",
       "gated": true,
-      "standard": "applied-migrations-immutable",
+      "standard": "migration-id-filename-binding",
       "reason": null,
       "sources": [
         {

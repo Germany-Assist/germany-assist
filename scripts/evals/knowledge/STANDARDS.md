@@ -14,8 +14,8 @@
 
 ## Summary
 
-- Active standards: **46** (42 automated, 4 manual)
-- Captured lessons: **136** (0 awaiting triage)
+- Active standards: **48** (43 automated, 5 manual)
+- Captured lessons: **137** (0 awaiting triage)
 - Session notes: **126**
 
 ## Active standards
@@ -177,6 +177,22 @@
 - **Enforced by:** automated check `migration-immutability`
 - **Why:** Migration 0015 was edited after staging had applied it, so the runner skipped it and the missing is_anonymized column crashed every public service listing with a 500. Sealing hashes before merge and verifying recorded checksums at migrate time make silent schema drift fail fast instead of breaking user surfaces.
 - **Evidence:** changelog:service-catalogue-schema-repair 2026-12-17, adr:engineering/0009-applied-migrations-immutable.md 2026-12-17, doc:docs/deployment.md 2026-12-17, test:server/tests/migrations/runner.test.js 2026-12-17, adr:engineering/0012-migration-sequencing-out-of-order.md 2026-12-18
+
+#### `migration-id-filename-binding` — Migration ids are immutable identifiers bound to their filenames
+
+- **Statement:** Every versioned migration in server/src/database/migrations/versions default-exports an id that exactly equals its filename without the .js extension, and ids are unique across files. The exported id is the identity recorded in schema_migrations and asserted by eval contracts; the runner applies the pending set by id, so numeric filename order is not a deploy-order guarantee and out-of-order ids (such as 0018_provider_type_requests landing after 0019/0020 were already applied) are acceptable when the migration is idempotent and touches only its own objects.
+- **Severity:** error
+- **Enforced by:** automated check `migration-id-filename-binding`
+- **Why:** ADR-0012: 0018_provider_type_requests was allocated concurrently and merged after 0019_order_presentment_columns and 0020_password_setup_token had already been applied on staging. Renumbering it would have desynchronised the staging migration ledger from the repo and violated the applied-migrations-immutable seal, so the id stays and the id-to-filename binding is now machine-checked: any renumber must rename file and id together in one reviewable change, and an applied migration can never be renumbered because its sealed file would disappear from versions.checksums.json.
+- **Evidence:** adr:engineering/0012-migration-sequencing-out-of-order.md 2026-12-18, adr:engineering/0009-applied-migrations-immutable.md 2026-12-17, doc:docs/deployment.md 2026-12-18, commit:dbe2dd1
+
+#### `migration-sequencing-review` — Migration reviews check idempotency and object dependencies, not numeric order
+
+- **Statement:** Reviewing a new or changed migration means verifying that every statement is idempotent (IF NOT EXISTS, guarded DO blocks) and that any dependency on another migration's objects is expressed inside the migration itself as guarded DDL. Numeric filename order is never treated as a deploy-order guarantee, and renumbering a migration is only acceptable when it has never been applied on any environment, and only together with the eval check and versions.checksums.json updates in the same change.
+- **Severity:** error
+- **Enforced by:** manual review — When reviewing a migration: (1) confirm every DDL statement is idempotent and retry-safe; (2) list the tables, types and indexes it touches and confirm any cross-migration dependency is guarded inside the migration itself, not assumed from numbering; (3) if the id or filename changed, confirm the migration was never applied on staging or production (schema_migrations ledger) and that eval checks plus versions.checksums.json were updated in the same change. Record the result in the delivery summary.
+- **Why:** Parallel sessions allocate migration ids concurrently, so ids can land out of numeric order (0018 shipped after 0019/0020 were already applied on staging, ADR-0012). Order-safety comes from idempotent, self-contained DDL, not from numbering; reviews that assume numbering order miss real dependency bugs and push harmful renumbers of already-applied migrations.
+- **Evidence:** adr:engineering/0012-migration-sequencing-out-of-order.md 2026-12-18, doc:docs/deployment.md 2026-12-18
 
 ### truthfulness
 
@@ -442,6 +458,10 @@
   - Local architecture decision records now have one folder per discipline under docs/adr, and repository instructions tell agents and developers when to read and update each folder without committing ADR files.
   - Created local folders docs/adr/engineering/, docs/adr/design/ and docs/adr/security/ and moved the existing engineering, design/UX and security audit records into them.
   - Moved the local security audit plan out of .security into docs/adr/security/ and updated its internal path and handling instructions.
+- [captured] **change-migration-sequencing-guardrails** — Migration history is now protected against renumbering
+  - The deploy tooling now checks that every database migration keeps its permanent id matched to its filename, and the deployment runbook explains that migrations can safely land out of numeric order when they are…
+  - A new automated standards check fails the build if a migration's exported id and its filename drift apart or two migrations share an id, so any renumbering becomes a deliberate, reviewed change.
+  - The deployment runbook now documents that only pending migrations are applied (recorded by id, not by numeric order) and that migration reviews verify idempotency and object dependencies instead of assuming numbering…
 - [captured] **change-s3-credential-risk-accepted-and-log-audit** — S3 credential rotation closed by owner decision and logs confirmed clean
   - The owner chose to keep the existing S3 credentials instead of rotating them. Repository history, server, Docker, nginx, journal and recent CI logs were audited for credential values and contain none.
   - The staging and production separation S3 credential task (T1) is closed as an owner-accepted risk: the shared S3 IAM key stays in use in GitHub environment secrets and chmod-600 server files.
@@ -485,7 +505,7 @@
 - [linked] → `applied-migrations-immutable` **adr-engineering-0009-applied-migrations-immutable** — ADR: 0009 — Applied migrations are immutable and checksum-guarded
   - Applied migration files are immutable. Schema additions and repairs must ship as a new numbered, idempotent migration. 0017_service_provider_anonymization_flag.js restores service_providers.is_anonymized for…
   - Runtime guard. migrate.js stores a SHA-256 checksum of each migration file in schema_migrations.checksum when it applies it. On every apply run it verifies recorded checksums against the files on disk and aborts before…
-- [linked] → `applied-migrations-immutable` **adr-engineering-0012-migration-sequencing-out-of-order** — ADR: ADR-0012 (Engineering): Migration IDs are immutable once applied; numeric order is not a deploy guarantee
+- [linked] → `migration-id-filename-binding` **adr-engineering-0012-migration-sequencing-out-of-order** — ADR: ADR-0012 (Engineering): Migration IDs are immutable once applied; numeric order is not a deploy guarantee
   - Keep 0018_provider_type_requests at its current ID. Do not renumber.
 
 ### security
@@ -1133,7 +1153,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 94
+- Changelog entries indexed: 95
 - Local ADRs indexed: 42
-- Lessons: 136
+- Lessons: 137
 - Session notes: 126

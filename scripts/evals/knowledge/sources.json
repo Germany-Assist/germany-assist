@@ -640,6 +640,12 @@
       "type": "improvement",
       "hash": "af38114bcfbe87e7",
       "baseline": false
+    },
+    "migration-sequencing-guardrails": {
+      "date": "2026-12-18",
+      "type": "maintenance",
+      "hash": "4e55ee87a109068b",
+      "baseline": false
     }
   },
   "adrs": {

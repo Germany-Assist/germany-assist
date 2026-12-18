@@ -2,6 +2,47 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "migration-sequencing-guardrails",
+      "date": "2026-12-18",
+      "type": "maintenance",
+      "title": "Migration history is now protected against renumbering",
+      "summary": "The deploy tooling now checks that every database migration keeps its permanent id matched to its filename, and the deployment runbook explains that migrations can safely land out of numeric order when they are idempotent — so already-applied migrations are never renumbered.",
+      "highlights": [
+        "A new automated standards check fails the build if a migration's exported id and its filename drift apart or two migrations share an id, so any renumbering becomes a deliberate, reviewed change.",
+        "The deployment runbook now documents that only pending migrations are applied (recorded by id, not by numeric order) and that migration reviews verify idempotency and object dependencies instead of assuming numbering order."
+      ],
+      "where": [
+        {
+          "label": "Changelog",
+          "to": "/dashboard/changelog"
+        }
+      ],
+      "actors": [
+        "admin",
+        "super_admin"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Migration standards checks",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/scripts/evals/checks/security.mjs"
+        },
+        {
+          "label": "Deployment runbook — database migrations",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/docs/deployment.md"
+        },
+        {
+          "label": "Living standards",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/scripts/evals/knowledge/standards.json"
+        }
+      ]
+    },
+    {
       "id": "affiliate-signup-validation-type-request-erasure",
       "date": "2026-12-18",
       "type": "fix",

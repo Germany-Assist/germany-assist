@@ -1668,6 +1668,67 @@
         }
       ],
       "since": "2026-12-18"
+    },
+    {
+      "id": "migration-id-filename-binding",
+      "title": "Migration ids are immutable identifiers bound to their filenames",
+      "category": "data",
+      "severity": "error",
+      "status": "active",
+      "statement": "Every versioned migration in server/src/database/migrations/versions default-exports an id that exactly equals its filename without the .js extension, and ids are unique across files. The exported id is the identity recorded in schema_migrations and asserted by eval contracts; the runner applies the pending set by id, so numeric filename order is not a deploy-order guarantee and out-of-order ids (such as 0018_provider_type_requests landing after 0019/0020 were already applied) are acceptable when the migration is idempotent and touches only its own objects.",
+      "rationale": "ADR-0012: 0018_provider_type_requests was allocated concurrently and merged after 0019_order_presentment_columns and 0020_password_setup_token had already been applied on staging. Renumbering it would have desynchronised the staging migration ledger from the repo and violated the applied-migrations-immutable seal, so the id stays and the id-to-filename binding is now machine-checked: any renumber must rename file and id together in one reviewable change, and an applied migration can never be renumbered because its sealed file would disappear from versions.checksums.json.",
+      "enforcement": {
+        "type": "automated",
+        "check": "migration-id-filename-binding"
+      },
+      "evidence": [
+        {
+          "kind": "adr",
+          "ref": "engineering/0012-migration-sequencing-out-of-order.md",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "adr",
+          "ref": "engineering/0009-applied-migrations-immutable.md",
+          "date": "2026-12-17"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/deployment.md",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "commit",
+          "ref": "dbe2dd1"
+        }
+      ],
+      "since": "2026-12-18"
+    },
+    {
+      "id": "migration-sequencing-review",
+      "title": "Migration reviews check idempotency and object dependencies, not numeric order",
+      "category": "data",
+      "severity": "error",
+      "status": "active",
+      "statement": "Reviewing a new or changed migration means verifying that every statement is idempotent (IF NOT EXISTS, guarded DO blocks) and that any dependency on another migration's objects is expressed inside the migration itself as guarded DDL. Numeric filename order is never treated as a deploy-order guarantee, and renumbering a migration is only acceptable when it has never been applied on any environment, and only together with the eval check and versions.checksums.json updates in the same change.",
+      "rationale": "Parallel sessions allocate migration ids concurrently, so ids can land out of numeric order (0018 shipped after 0019/0020 were already applied on staging, ADR-0012). Order-safety comes from idempotent, self-contained DDL, not from numbering; reviews that assume numbering order miss real dependency bugs and push harmful renumbers of already-applied migrations.",
+      "enforcement": {
+        "type": "manual",
+        "guidance": "When reviewing a migration: (1) confirm every DDL statement is idempotent and retry-safe; (2) list the tables, types and indexes it touches and confirm any cross-migration dependency is guarded inside the migration itself, not assumed from numbering; (3) if the id or filename changed, confirm the migration was never applied on staging or production (schema_migrations ledger) and that eval checks plus versions.checksums.json were updated in the same change. Record the result in the delivery summary."
+      },
+      "evidence": [
+        {
+          "kind": "adr",
+          "ref": "engineering/0012-migration-sequencing-out-of-order.md",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/deployment.md",
+          "date": "2026-12-18"
+        }
+      ],
+      "since": "2026-12-18"
     }
   ]
 }
