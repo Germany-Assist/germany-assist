@@ -198,6 +198,11 @@
           "kind": "adr",
           "ref": "security/0010-trust-safety-privacy-review.md",
           "date": "2026-12-18"
+        },
+        {
+          "kind": "adr",
+          "ref": "security/0011-unverified-account-retention.md",
+          "date": "2026-12-18"
         }
       ],
       "since": "2026-12-16"
@@ -335,6 +340,11 @@
         {
           "kind": "test",
           "ref": "server/tests/utils/retention.test.js",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "adr",
+          "ref": "design/0021-verification-pending-signin-state.md",
           "date": "2026-12-18"
         }
       ],

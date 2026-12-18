@@ -808,4 +808,95 @@ describe("sensitive retention categories", () => {
     });
     assert.equal(models.User.rows.length, 1);
   });
+
+  test("ADR 0016 D4: unverified accounts without exactly one client role are skipped fail-closed", async () => {
+    const models = buildModels({
+      User: [
+        // No UserRole row at all -> skipped (fail-closed).
+        { id: 1, isVerified: false, createdAt: ago(40) },
+        // Two roles (client + provider) -> skipped (fail-closed).
+        { id: 2, isVerified: false, createdAt: ago(40) },
+        // Control: exactly one client role -> deleted.
+        { id: 3, isVerified: false, createdAt: ago(40) },
+      ],
+      UserRole: [
+        { id: 1, userId: 2, role: "client" },
+        { id: 2, userId: 2, role: "service_provider_root" },
+        { id: 3, userId: 3, role: "client" },
+      ],
+    });
+    const result = await runRetentionSweep({
+      now: NOW,
+      models,
+      config: enabledConfig(),
+      categories: ["unverified_accounts"],
+    });
+
+    assert.deepEqual(result.unverified_accounts, {
+      found: 3,
+      deleted: 1,
+      anonymized: 0,
+      skipped: 2,
+      dryRun: false,
+    });
+    // Both guard-violating accounts survive with their role rows; only the
+    // plain single-client-role account is hard-deleted.
+    assert.deepEqual(
+      models.User.rows.map((row) => row.id),
+      [1, 2],
+    );
+    assert.deepEqual(
+      models.UserRole.rows.map((row) => row.userId),
+      [2, 2],
+    );
+  });
+
+  test("ADR 0016 D4: unverified account purge is idempotent — an immediate second run finds nothing", async () => {
+    const models = buildModels({
+      User: [
+        { id: 1, isVerified: false, createdAt: ago(40) },
+        { id: 2, isVerified: false, createdAt: ago(40) },
+      ],
+      UserRole: [
+        { id: 1, userId: 1, role: "client" },
+        { id: 2, userId: 2, role: "client" },
+      ],
+      Token: [{ id: 1, userId: 1 }],
+      Notification: [{ id: 1, userId: 2 }],
+    });
+    const first = await runRetentionSweep({
+      now: NOW,
+      models,
+      config: enabledConfig(),
+      categories: ["unverified_accounts"],
+    });
+    assert.deepEqual(first.unverified_accounts, {
+      found: 2,
+      deleted: 2,
+      anonymized: 0,
+      skipped: 0,
+      dryRun: false,
+    });
+    assert.equal(models.User.rows.length, 0);
+
+    // Privacy-by-design item 7 requires a tested, idempotent purge path:
+    // re-running the sweep right after must find and destroy nothing.
+    const second = await runRetentionSweep({
+      now: NOW,
+      models,
+      config: enabledConfig(),
+      categories: ["unverified_accounts"],
+    });
+    assert.deepEqual(second.unverified_accounts, {
+      found: 0,
+      deleted: 0,
+      anonymized: 0,
+      skipped: 0,
+      dryRun: false,
+    });
+    assert.equal(models.User.rows.length, 0);
+    assert.equal(models.UserRole.rows.length, 0);
+    assert.equal(models.Token.rows.length, 0);
+    assert.equal(models.Notification.rows.length, 0);
+  });
 });

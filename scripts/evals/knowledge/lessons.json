@@ -2444,6 +2444,28 @@
       ]
     },
     {
+      "id": "change-unverified-account-purge-safety-tests",
+      "kind": "change",
+      "category": "quality",
+      "statement": "Extra safety tests for the automatic cleanup of abandoned signups",
+      "details": [
+        "The retention sweep that hard-deletes never-verified client accounts 30 days after creation gained regression tests proving it skips accounts without exactly one client role and that an immediate re-run deletes…",
+        "New tests prove the stale-signup cleanup skips accounts with no role or several roles (fail-closed) and is idempotent when run twice.",
+        "No behaviour change: the cleanup still deletes nothing and only reports pending counts until owner/counsel sign-off is recorded."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "unverified-account-purge-safety-tests",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
       "id": "change-versioned-migrations-security-hardening-and-staging-ops",
       "kind": "change",
       "category": "deployment",
@@ -3015,7 +3037,7 @@
       ],
       "status": "linked",
       "gated": true,
-      "standard": "signup-journey-truthful-and-accessible",
+      "standard": "email-verification-session-gate",
       "reason": null,
       "sources": [
         {
@@ -3654,7 +3676,7 @@
       ],
       "status": "linked",
       "gated": true,
-      "standard": "privacy-by-design-gate",
+      "standard": "adrs-local-and-categorized",
       "reason": null,
       "sources": [
         {

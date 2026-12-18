@@ -15,7 +15,7 @@
 ## Summary
 
 - Active standards: **53** (48 automated, 5 manual)
-- Captured lessons: **168** (0 awaiting triage)
+- Captured lessons: **169** (0 awaiting triage)
 - Session notes: **126**
 
 ## Active standards
@@ -54,7 +54,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `email-verification-gate`
 - **Why:** Users who abandoned password signup could previously sign in with email + password and use the platform because verification was enforced nowhere at session issuance: signup minted a full session, login ignored isVerified, refresh kept working, and JWT-only routes (e.g. chat) were fully open. ADR 0016 closed all four paths defense-in-depth and added a retention policy for the personal data abandoned accounts hold.
-- **Evidence:** adr:engineering/0016-email-verification-signup-gate.md 2026-12-18, adr:security/0011-unverified-account-retention.md 2026-12-18, changelog:email-verification-gates-sessions 2026-12-18, test:server/tests/routes/authHardening.e2e.test.js 2026-12-18, test:server/tests/utils/retention.test.js 2026-12-18
+- **Evidence:** adr:engineering/0016-email-verification-signup-gate.md 2026-12-18, adr:security/0011-unverified-account-retention.md 2026-12-18, changelog:email-verification-gates-sessions 2026-12-18, test:server/tests/routes/authHardening.e2e.test.js 2026-12-18, test:server/tests/utils/retention.test.js 2026-12-18, adr:design/0021-verification-pending-signin-state.md 2026-12-18
 
 #### `eval-knowledge-safe` — Eval knowledge never stores secrets or personal data
 
@@ -320,7 +320,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `adr-local-untracked`
 - **Why:** The owner requested separate local ADR folders and explicitly said ADRs should not be on GitHub or tracked in Git.
-- **Evidence:** changelog:adrs-untracked-local-only 2026-12-16, changelog:local-adr-categories-and-routing 2026-12-16, commit:44097a6, commit:6085743, session:ses_d81e1da54ffe2eBdyTAx3V77lv 2026-12-16, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, adr:security/0002-account-deletion-privacy-review.md 2026-12-17, adr:security/0004-stripe-multi-currency-presentment-privacy-review.md 2026-12-18, adr:security/0006-password-setup-privacy-review.md 2026-12-18, adr:security/0005-low-cost-accessible-2fa.md 2026-12-18, adr:design/0015-employer-portal-phase-1.md 2026-12-18, adr:design/0016-admin-experience-overhaul.md 2026-12-19, adr:engineering/0013-trust-safety-suspicious-activity-detection.md 2026-12-18, adr:security/0007-employer-portal-privacy-review.md 2026-12-18, adr:engineering/0015-event-recording-lifecycle.md 2026-12-18, adr:security/0006-affiliate-program-privacy-review.md 2026-12-18, adr:security/0010-trust-safety-privacy-review.md 2026-12-18
+- **Evidence:** changelog:adrs-untracked-local-only 2026-12-16, changelog:local-adr-categories-and-routing 2026-12-16, commit:44097a6, commit:6085743, session:ses_d81e1da54ffe2eBdyTAx3V77lv 2026-12-16, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, adr:security/0002-account-deletion-privacy-review.md 2026-12-17, adr:security/0004-stripe-multi-currency-presentment-privacy-review.md 2026-12-18, adr:security/0006-password-setup-privacy-review.md 2026-12-18, adr:security/0005-low-cost-accessible-2fa.md 2026-12-18, adr:design/0015-employer-portal-phase-1.md 2026-12-18, adr:design/0016-admin-experience-overhaul.md 2026-12-19, adr:engineering/0013-trust-safety-suspicious-activity-detection.md 2026-12-18, adr:security/0007-employer-portal-privacy-review.md 2026-12-18, adr:engineering/0015-event-recording-lifecycle.md 2026-12-18, adr:security/0006-affiliate-program-privacy-review.md 2026-12-18, adr:security/0010-trust-safety-privacy-review.md 2026-12-18, adr:security/0011-unverified-account-retention.md 2026-12-18
 
 #### `dashboard-guides-stay-current` — Admin and provider guides are product surfaces that stay current
 
@@ -602,7 +602,7 @@
   - /signup keeps one <h1> and the three role cards, and adds a chalk outlined "Continue with Google" action above an "or choose a role" hairline divider. It follows the existing ink/paper/brand tokens, 44px controls and…
   - The role account form shows the same identity as a status card, locks the email field with a hint, replaces the password input with one sentence ("You'll sign in with Google. No password is needed.") and offers "Use…
   - Copy is localised in EN, DE and AR; the unavailable state is an inline role="alert" and never throws when Google Identity Services is blocked.
-- [linked] → `signup-journey-truthful-and-accessible` **adr-design-0021-verification-pending-signin-state** — ADR: Verification-pending sign-in state and post-verify handoff (ADR 0016)
+- [linked] → `email-verification-session-gate` **adr-design-0021-verification-pending-signin-state** — ADR: Verification-pending sign-in state and post-verify handoff (ADR 0016)
   - Design constraints kept. Existing tokens and component classes only (eyebrow, font-display h1 at the auth-page 40px scale, btn-primary, border-paper-line/bg-paper-subtle chip, semantic red/emerald alert and status…
 - [linked] → `reset-password-link-flow` **adr-engineering-0005-password-reset-link-flow** — ADR: Password reset email link and token exchange
   - Password reset emails always link to ${FRONTEND_URL}/forgot-password?token=<32-char hex token>.
@@ -636,7 +636,7 @@
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
 - [linked] → `adrs-local-and-categorized` **adr-security-0010-trust-safety-privacy-review** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
-- [linked] → `privacy-by-design-gate` **adr-security-0011-unverified-account-retention** — Security records stay local and untracked
+- [linked] → `adrs-local-and-categorized` **adr-security-0011-unverified-account-retention** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
 - [captured] **adr-security-security-audit-action-plan** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
@@ -1071,6 +1071,10 @@
   - Clicking the reset button in a password reset email now opens the forgot-password page, verifies the link once and lets the user choose a new password instead of landing on a nonexistent route.
   - Password reset emails now link to /forgot-password with the reset token, and the page exchanges that token once before opening the new-password step.
   - Expired, invalid or already-used reset links explain the problem and leave the normal email and code request step available; pasting the full email link into the code field also works.
+- [captured] **change-unverified-account-purge-safety-tests** — Extra safety tests for the automatic cleanup of abandoned signups
+  - The retention sweep that hard-deletes never-verified client accounts 30 days after creation gained regression tests proving it skips accounts without exactly one client role and that an immediate re-run deletes…
+  - New tests prove the stale-signup cleanup skips accounts with no role or several roles (fail-closed) and is idempotent when run twice.
+  - No behaviour change: the cleanup still deletes nothing and only reports pending counts until owner/counsel sign-off is recorded.
 - [linked] → `dashboard-privacy-entry-no-overlap` **adr-design-0009-dashboard-privacy-settings-sidebar-entry** — ADR: 0009 — Dashboard Privacy settings live in the shared sidebar footer
   - The shared DashboardSidebar footer renders a 44px "Privacy settings" button (localized analytics.consent.settingsEntry) next to Home, Help and Sign out. It calls the existing openPrivacySettings() bus event and closes…
   - ConsentBanner no longer renders the floating trigger on /dashboard routes (sidebarOwnsPrivacySettings). The compact trigger remains only on other footerless routes that do not have the shared dashboard rail (auth,…
@@ -1316,7 +1320,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 113
+- Changelog entries indexed: 114
 - Local ADRs indexed: 55
-- Lessons: 168
+- Lessons: 169
 - Session notes: 126

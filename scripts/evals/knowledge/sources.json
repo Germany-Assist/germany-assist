@@ -754,6 +754,12 @@
       "type": "fix",
       "hash": "549701556313e755",
       "baseline": false
+    },
+    "unverified-account-purge-safety-tests": {
+      "date": "2026-12-18",
+      "type": "maintenance",
+      "hash": "16fb8265623bbf80",
+      "baseline": false
     }
   },
   "adrs": {
@@ -1129,14 +1135,14 @@
       "baseline": false
     },
     "docs/adr/security/0011-unverified-account-retention.md": {
-      "sha": "ae05129dfa7b1e9e",
+      "sha": "a8dc18809176dc1c",
       "title": "Local security record",
       "date": "2026-12-18",
       "category": "security",
       "baseline": false
     },
     "docs/adr/design/0021-verification-pending-signin-state.md": {
-      "sha": "fc1d4a540f13ba27",
+      "sha": "24796577552d05f9",
       "title": "Verification-pending sign-in state and post-verify handoff (ADR 0016)",
       "date": "2026-12-18",
       "category": "security",
