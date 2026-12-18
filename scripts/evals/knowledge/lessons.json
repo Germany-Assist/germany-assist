@@ -69,28 +69,6 @@
       ]
     },
     {
-      "id": "change-admin-hiring-marketplace-oversight",
-      "kind": "change",
-      "category": "product",
-      "statement": "Admins can now oversee the whole hiring marketplace",
-      "details": [
-        "A new Hiring Marketplace section in the admin dashboard gives admins full visibility into every job post, invite, candidate interaction and introduction on the platform — with job-post moderation, an audit-logged…",
-        "New admin pages: hiring overview with the introduction funnel and conversion rates, job post oversight with pause/close/flag moderation (posts are never deleted), candidate search over the same opted-in pool employers…",
-        "Every admin candidate search and profile open is recorded in the audit log, and the UI says so; candidate email and phone are never shown on these surfaces, and employers' private notes are never exposed to admins."
-      ],
-      "status": "linked",
-      "gated": true,
-      "standard": "affiliate-money-path",
-      "reason": null,
-      "sources": [
-        {
-          "kind": "changelog",
-          "ref": "admin-hiring-marketplace-oversight",
-          "date": "2026-12-18"
-        }
-      ]
-    },
-    {
       "id": "change-admin-provider-types-and-contact-details",
       "kind": "change",
       "category": "product",

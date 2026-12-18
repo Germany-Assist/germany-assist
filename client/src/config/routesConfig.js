@@ -174,22 +174,6 @@ const AdminAffiliates = lazy(
 const AdminEmployerInvites = lazy(
   () => import("../features/Dashboard/tabs/admin/AdminEmployerInvites"),
 );
-// Admin hiring marketplace oversight (ADR 0017).
-const AdminHiringOverview = lazy(
-  () => import("../features/Dashboard/tabs/admin/AdminHiringOverview"),
-);
-const AdminHiringJobPosts = lazy(
-  () => import("../features/Dashboard/tabs/admin/AdminHiringJobPosts"),
-);
-const AdminHiringCandidates = lazy(
-  () => import("../features/Dashboard/tabs/admin/AdminHiringCandidates"),
-);
-const AdminHiringCandidateDetail = lazy(
-  () => import("../features/Dashboard/tabs/admin/AdminHiringCandidateDetail"),
-);
-const AdminHiringIntroductions = lazy(
-  () => import("../features/Dashboard/tabs/admin/AdminHiringIntroductions"),
-);
 const AdminNotifications = lazy(
   () => import("../features/Dashboard/tabs/admin/AdminNotifications"),
 );
@@ -544,40 +528,6 @@ export const routesConfig = [
         path: "employer-invites",
         element: AdminEmployerInvites,
         handle: { label: "Employer invites", icon: MailPlus },
-        roles: ["admin", "super_admin"],
-      },
-      // Admin hiring marketplace (ADR 0017): oversight of every job post,
-      // invite, candidate interaction and introduction on the platform.
-      {
-        path: "hiring/overview",
-        element: AdminHiringOverview,
-        handle: { label: "Hiring overview", icon: LayoutDashboard },
-        roles: ["admin", "super_admin"],
-      },
-      {
-        path: "hiring/job-posts",
-        element: AdminHiringJobPosts,
-        handle: { label: "Hiring job posts", icon: Briefcase },
-        roles: ["admin", "super_admin"],
-      },
-      {
-        path: "hiring/candidates",
-        element: AdminHiringCandidates,
-        handle: { label: "Hiring candidates", icon: Users },
-        roles: ["admin", "super_admin"],
-        children: [
-          {
-            path: ":id",
-            element: AdminHiringCandidateDetail,
-            handle: { label: "Hiring candidates" },
-            roles: ["admin", "super_admin"],
-          },
-        ],
-      },
-      {
-        path: "hiring/introductions",
-        element: AdminHiringIntroductions,
-        handle: { label: "Hiring introductions", icon: ListChecks },
         roles: ["admin", "super_admin"],
       },
       {

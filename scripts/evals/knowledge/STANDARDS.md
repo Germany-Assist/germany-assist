@@ -15,7 +15,7 @@
 ## Summary
 
 - Active standards: **48** (43 automated, 5 manual)
-- Captured lessons: **145** (0 awaiting triage)
+- Captured lessons: **144** (0 awaiting triage)
 - Session notes: **126**
 
 ## Active standards
@@ -955,10 +955,6 @@
 
 ### product
 
-- [linked] → `affiliate-money-path` **change-admin-hiring-marketplace-oversight** — Admins can now oversee the whole hiring marketplace
-  - A new Hiring Marketplace section in the admin dashboard gives admins full visibility into every job post, invite, candidate interaction and introduction on the platform — with job-post moderation, an audit-logged…
-  - New admin pages: hiring overview with the introduction funnel and conversion rates, job post oversight with pause/close/flag moderation (posts are never deleted), candidate search over the same opted-in pool employers…
-  - Every admin candidate search and profile open is recorded in the audit log, and the UI says so; candidate email and phone are never shown on these surfaces, and employers' private notes are never exposed to admins.
 - [captured] **change-admin-provider-types-and-contact-details** — Admins see provider types in the user registry and contact details on provider profiles
   - The User Registry now labels service provider accounts as freelancer, company or school providers, and opening a provider profile as an admin or super admin shows the provider's private email address and phone number.
   - Each user row has a Provider type column: provider accounts show Freelancer provider, Company provider or School provider, and the user details dialog repeats the same label.
@@ -1186,7 +1182,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 98
+- Changelog entries indexed: 97
 - Local ADRs indexed: 47
-- Lessons: 145
+- Lessons: 144
 - Session notes: 126
