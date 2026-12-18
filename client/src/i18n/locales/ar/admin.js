@@ -748,6 +748,24 @@ const messages = {
   "admin.docs.withdrawals.note":
     "الاعتماد لا ينقل المال. «تعليم كمدفوع» هو الخطوة التي تسجّل الدفع.",
 
+  "admin.docs.affiliates.title": "إدارة برنامج الشركاء",
+  "admin.docs.affiliates.summary":
+    "الشركاء هم شركاء إحالة بالدعوة فقط. ينشئ المسؤولون الأعلى روابط الدعوة؛ ويراجع المسؤولون الشركاء ويوافقون على دفعات المدفوعات الشهرية.",
+  "admin.docs.affiliates.s1Title": "دعوة الشركاء (المسؤول الأعلى).",
+  "admin.docs.affiliates.s1Text":
+    "افتح الشركاء ← روابط الدعوة وأنشئ رابط تسجيل، اختياريًا مربوطًا ببريد إلكتروني ونسبة عمولة مخصصة. البرنامج غير مُعلن عنه علنًا.",
+  "admin.docs.affiliates.s2Title": "مراجعة الشركاء والإحالات.",
+  "admin.docs.affiliates.s2Text":
+    "يسرد تبويب الشركاء كل شريك مع عدد إحالاته ورصيده المستحق وإجمالي عمولاته. افتح صفًا لعرض العملاء المُحالين وسجل العمولات ودفعات المدفوعات. يرى المسؤولون بيانات العملاء هنا؛ والشركاء لا يرونها أبدًا.",
+  "admin.docs.affiliates.s3Title": "الموافقة على دفعة المدفوعات الشهرية.",
+  "admin.docs.affiliates.s3Text":
+    "تُنشأ الدفعات تلقائيًا في اليوم الأول من كل شهر للأرصدة البالغة 50€ أو أكثر. في دفعات المدفوعات، علّم الدفعة كمدفوعة مع مرجع التحويل البنكي بعد إرسال المال.",
+  "admin.docs.affiliates.s4Title": "معالجة الإخفاقات وتغييرات الحالة.",
+  "admin.docs.affiliates.s4Text":
+    "علّم الدفعة كفاشلة مع ملاحظة فتُرحَّل عمولاتها إلى الشهر التالي. يمكن للمسؤولين الأعلى إيقاف الشركاء أو إعادة تنشيطهم أو إنهاؤهم من عرض التفاصيل؛ والشركاء الموقوفون يتوقفون عن كسب عمولات جديدة.",
+  "admin.docs.affiliates.note":
+    "عمولات الشركاء 1٪ من إجمالي الطلب، وتُدفع من رسوم المنصة — ولا تُخفض حصة مزود الخدمة البالغة 80٪ أبدًا. ودون 50€ يُرحَّل الرصيد تلقائيًا.",
+
   "admin.docs.changelog.title": "اقرأ سجل التغييرات",
   "admin.docs.changelog.summary":
     "تسجّل صفحة سجل التغييرات كل إصدار للمنصة بلغة واضحة، مع روابط للصفحات والأدوار والكود المتأثر.",
@@ -1283,6 +1301,56 @@ const messages = {
     "إلغاء الطلب متاح فقط للطلبات المجدولة والمحظورة ويتطلب ملاحظة (حتى 1000 حرف)؛ الإلغاء يعيد الحساب ويلغي إيقاف الخدمات التي أوقفها الطلب ويرسل بريدًا إلكترونيًا للمستخدم ويُسجّل في سجل التدقيق. حفظ ملاحظة داخلية يخزّن ملاحظة بطابع زمني ومعرّف المشرف يراها المشرفون فقط.",
   "admin.docs.accountDeletions.note":
     "لا يمكن للمشرفين الموافقة على الحذف أو تنفيذه أو تقصير الفترة أو استعادة طلب مكتمل. فترة الـ 14 يومًا ثابتة؛ وتُخفي مهمة العامل التي تعمل كل ساعة هوية الحسابات عند انتهاء الفترة مع بقاء السجلات المالية وسجلات التدقيق مرتبطة بمعرّف المستخدم الداخلي؛ وتبقى الطلبات الملغاة والمحظورة والمكتملة محفوظة. يحتفظ الطلب المحظور بتواريخه الأصلية، وعلى المستخدم حل العوائق وإعادة التقديم لبدء فترة انتظار جديدة مدتها 14 يومًا. لا تلصق كلمات مرور أو أرقام بطاقات أو أسرارًا في الملاحظات.",
+
+  // Provider type change requests review queue
+  "admin.typeRequests.title": "طلبات تغيير نوع حساب مزوّد الخدمة",
+  "admin.typeRequests.subtitle":
+    "راجع طلبات المستقلين للتحول إلى حساب شركة أو مدرسة. تؤدي الموافقة إلى تغيير نوع حساب مزوّد الخدمة وحفظ بياناته القانونية المراجَعة.",
+  "admin.typeRequests.statusFilter": "تصفية حسب الحالة",
+  "admin.typeRequests.all": "الكل",
+  "admin.typeRequests.typeCompany": "شركة",
+  "admin.typeRequests.typeSchool": "مدرسة",
+  "admin.typeRequests.table.provider": "مزوّد الخدمة",
+  "admin.typeRequests.table.requestedType": "النوع المطلوب",
+  "admin.typeRequests.table.legalDetails": "البيانات القانونية",
+  "admin.typeRequests.table.documents": "المستندات",
+  "admin.typeRequests.requestTitle": "الطلب #{id}",
+  "admin.typeRequests.submittedOn": "أُرسل في {date}",
+  "admin.typeRequests.viewProfile": "عرض الملف الشخصي",
+  "admin.typeRequests.currentType": "النوع الحالي: {type}",
+  "admin.typeRequests.legalName": "الاسم القانوني",
+  "admin.typeRequests.registrationNumber": "رقم التسجيل",
+  "admin.typeRequests.vatId": "الرقم الضريبي",
+  "admin.typeRequests.legalAddress": "العنوان",
+  "admin.typeRequests.notes": "ملاحظات",
+  "admin.typeRequests.rejectionReason": "سبب الرفض",
+  "admin.typeRequests.noDocuments": "لا توجد مستندات مرفقة",
+  "admin.typeRequests.downloadDocument": "تنزيل المستند",
+  "admin.typeRequests.confirmRejection": "رفض الطلب",
+  "admin.typeRequests.rejectPrompt":
+    "أضف سببًا اختياريًا يمكن لمزوّد الخدمة قراءته في محرر ملفه الشخصي.",
+  "admin.typeRequests.rejectionPlaceholder": "السبب (اختياري)",
+  "admin.typeRequests.approveSuccess":
+    "تمت الموافقة على الطلب. أصبح لدى {name} نوع الحساب المطلوب والبيانات القانونية المراجَعة.",
+  "admin.typeRequests.rejectSuccess":
+    "تم رفض الطلب. يمكن لمزوّد الخدمة إرسال طلب جديد.",
+  "admin.typeRequests.empty": "لا توجد طلبات تغيير نوع حساب في هذا العرض.",
+
+  // Admin guide: type change requests section
+  "admin.docs.typeRequests.title": "طلبات تغيير نوع الحساب",
+  "admin.docs.typeRequests.summary":
+    "راجع طلبات المستقلين للتحول إلى حساب شركة أو مدرسة.",
+  "admin.docs.typeRequests.s1Title": "افتح قائمة المراجعة",
+  "admin.docs.typeRequests.s1Text":
+    "تجد طلبات نوع الحساب تحت مزوّدي الخدمة في الشريط الجانبي. تظهر الطلبات قيد الانتظار مع مزوّد الخدمة والنوع المطلوب وتاريخ الإرسال.",
+  "admin.docs.typeRequests.s2Title": "تحقق من البيانات",
+  "admin.docs.typeRequests.s2Text":
+    "قارن الاسم القانوني ورقم التسجيل والرقم الضريبي والعنوان بالمستندات المرفقة. نزّل كل مستند للتحقق من مطابقته للبيانات.",
+  "admin.docs.typeRequests.s3Title": "موافقة أو رفض",
+  "admin.docs.typeRequests.s3Text":
+    "تؤدي الموافقة إلى تغيير نوع حساب مزوّد الخدمة فورًا وحفظ البيانات القانونية المراجَعة في الملف الشخصي. عند الرفض يُحفظ سبب اختياري يمكن لمزوّد الخدمة قراءته، ويمكنه بعدها إرسال طلب جديد.",
+  "admin.docs.typeRequests.note":
+    "يمكن لمزوّد الخدمة أن يكون لديه طلب قيد الانتظار واحد فقط. إذا تغيّر نوع الحساب بعد الإرسال، تفشل الموافقة ويجب رفض الطلب. لا يمكن للحسابات المستقلة تغيير النوع من محرر الملف الشخصي — يرفض الخادم التغييرات المباشرة.",
 };
 
 export default messages;

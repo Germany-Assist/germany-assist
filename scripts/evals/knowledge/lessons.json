@@ -157,6 +157,28 @@
       ]
     },
     {
+      "id": "change-affiliate-program-invite-only-referrals",
+      "kind": "change",
+      "category": "product",
+      "statement": "Invite-only affiliate program with referral commissions and monthly payouts",
+      "details": [
+        "Admins can now invite affiliate partners who share a personal referral link and earn 1% of every completed order from clients who sign up through it. Affiliates get a minimal portal with earnings, commissions and…",
+        "Super admins generate invite links under Affiliates → Invite links; affiliate signup is a separate invite-only flow and never appears in the public signup role chooser.",
+        "Referral links (/r/<code>) set a 30-day first-touch cookie; clients who sign up through one are attributed to that affiliate for life, and self-referrals are blocked."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "privacy-by-design-gate",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "affiliate-program-invite-only-referrals",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
       "id": "change-aws-s3-production-storage-and-offsite-backups",
       "kind": "change",
       "category": "deployment",
@@ -1278,6 +1300,28 @@
       ]
     },
     {
+      "id": "change-provider-type-change-verification-gate",
+      "kind": "change",
+      "category": "verification",
+      "statement": "Freelancer accounts now need admin approval to become a company or school",
+      "details": [
+        "Changing a provider account from freelancer to company or school now goes through a verification request with legal details and document uploads instead of a direct profile edit. Admins review the request, and…",
+        "The provider profile editor locks the account type field for freelancer accounts and offers a request flow that collects legal name, registration number, VAT ID, address, notes and supporting documents (PDF/JPG/PNG).",
+        "The profile update API rejects direct freelancer-to-company/school changes with a clear error pointing to the request flow; company and school accounts can still switch between those two types directly."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "provider-type-change-gate",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "provider-type-change-verification-gate",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
       "id": "change-provider-workflow-safeguards",
       "kind": "change",
       "category": "services",
@@ -2220,10 +2264,10 @@
         "Header with existing notification bell One stable page H1 Next step (only when actionable; one primary item, at most two quiet links) Your current services Your events (next confirmed registration, when present)…",
         "Use the constant signed-in client page H1 “Your home” in every state; Next step, Your current services, Your events and Discover are H2s. This intentionally replaces today’s client H1 “Your current services”, so the H1…"
       ],
-      "status": "dismissed",
+      "status": "linked",
       "gated": true,
-      "standard": null,
-      "reason": "ADR status is Proposed with owner review required before implementation; an unattended session cannot obtain owner review and no product code changed.",
+      "standard": "guest-home-experience-guards",
+      "reason": null,
       "sources": [
         {
           "kind": "local-adr",
@@ -2266,10 +2310,10 @@
         "Add a firstLoginAt timestamp to the client profile (server-side, set on first authenticated session). If server change is not feasible for v1, use localStorage: ga:client-welcomed:v1:<userId>.",
         "If onboarding complete but no orders: \"Your path to Germany starts here.\" → CTA: \"Explore your relocation path\" → /paths + secondary \"Browse services\" → /services"
       ],
-      "status": "dismissed",
+      "status": "linked",
       "gated": true,
-      "standard": null,
-      "reason": "ADR status is Proposed with owner review required before implementation; still pending in the ADR queue, no code changed in this delivery.",
+      "standard": "signup-journey-truthful-and-accessible",
+      "reason": null,
       "sources": [
         {
           "kind": "local-adr",
@@ -2289,14 +2333,34 @@
         "Context. No attribution system exists (the old client-invite flow was retired). The owner chose referral-link attribution.",
         "Referral URL: [link]<referralCode> — a new public route (/r/:code) registered in routesConfig.js with no role requirement."
       ],
-      "status": "dismissed",
+      "status": "linked",
       "gated": true,
-      "standard": null,
-      "reason": "ADR status is Proposed with owner review required before implementation; authored by another session, no code changed in this delivery.",
+      "standard": "dashboard-guides-stay-current",
+      "reason": null,
       "sources": [
         {
           "kind": "local-adr",
           "ref": "design/0014-affiliate-program-ux-implementation.md",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
+      "id": "adr-design-0015-employer-portal-phase-1",
+      "kind": "adr",
+      "category": "product",
+      "statement": "ADR: 0015 — Employer Portal Phase 1: Invitation-Only Hiring on Germany Assist (UX/UI + Implementation)",
+      "details": [
+        "Remove all legacy employer code. Build a new employer_root / employer_rep role with an invitation-only signup, a dedicated employer portal at /dashboard, job post management, candidate search over opted-in client…"
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "signup-journey-truthful-and-accessible",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "design/0015-employer-portal-phase-1.md",
           "date": "2026-12-18"
         }
       ]
@@ -2575,10 +2639,10 @@
         "legalName and legalAddress are always required; registrationNumber and vatId are required when the requested type is company.",
         "At least one supporting document is required (PDF/JPG/PNG, 5 MB cap, magic byte + extension + MIME validated by the standard upload pipeline)."
       ],
-      "status": "dismissed",
+      "status": "linked",
       "gated": true,
-      "standard": null,
-      "reason": "ADR watcher records this session as failed; the related provider-type work stays uncommitted in another session's checkout and is not part of this delivery.",
+      "standard": "provider-type-change-gate",
+      "reason": null,
       "sources": [
         {
           "kind": "local-adr",
@@ -2598,10 +2662,10 @@
         "The internal ledger, splitPayout(), and provider balances remain EUR-denominated. No changes to money.util.js logic.",
         "Providers complete Stripe-hosted onboarding (identity, IBAN, tax) on Stripe's UI — replacing the current ProviderSetting.payoutMethod JSONB as the source of truth for bank details."
       ],
-      "status": "linked",
+      "status": "dismissed",
       "gated": true,
-      "standard": "multi-currency-ledger-integrity",
-      "reason": null,
+      "standard": null,
+      "reason": "Engineering ADR for staging payment infrastructure; multi-currency payouts are a follow-up and existing finance e2e suites plus payment-protection-copy-truthful already cover the durable rules. No new automated standard needed.",
       "sources": [
         {
           "kind": "local-adr",
@@ -2620,7 +2684,7 @@
       ],
       "status": "linked",
       "gated": true,
-      "standard": "adrs-local-and-categorized",
+      "standard": "privacy-by-design-gate",
       "reason": null,
       "sources": [
         {
@@ -2680,7 +2744,7 @@
       ],
       "status": "linked",
       "gated": true,
-      "standard": "adrs-local-and-categorized",
+      "standard": "privacy-by-design-gate",
       "reason": null,
       "sources": [
         {
@@ -2700,12 +2764,32 @@
       ],
       "status": "linked",
       "gated": true,
-      "standard": "adrs-local-and-categorized",
+      "standard": "admin-two-factor-required",
       "reason": null,
       "sources": [
         {
           "kind": "local-adr",
           "ref": "security/0005-low-cost-accessible-2fa.md",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
+      "id": "adr-security-0006-affiliate-program-privacy-review",
+      "kind": "adr",
+      "category": "security",
+      "statement": "Security records stay local and untracked",
+      "details": [
+        "Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "privacy-by-design-gate",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "security/0006-affiliate-program-privacy-review.md",
           "date": "2026-12-18"
         }
       ]

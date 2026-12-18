@@ -42,7 +42,7 @@ export default function AdminServiceProvider() {
   const [deleting, setDeleting] = useState(false);
 
   const isChildRoute =
-    /^\/dashboard\/(?:providers|service-providers)\/(?:create|new|verification)\/?$/.test(
+    /^\/dashboard\/(?:providers|service-providers)\/(?:create|new|verification|type-requests)\/?$/.test(
       location.pathname,
     );
 

@@ -37,6 +37,12 @@ export const STRIPE_MODE =
   (String(process.env.STRIPE_SK || "").startsWith("sk_live_") ? "live" : "test");
 export const PLATFORM_FEE_RATE = Number(process.env.PLATFORM_FEE_RATE || 0.2);
 export const ESCROW_HOLD_DAYS = Number(process.env.ESCROW_HOLD_DAYS || 14);
+// Affiliate payouts (ADR 0014 D5): no money is sent until an affiliate's
+// payable balance reaches this EUR threshold; below-threshold balances roll
+// over month to month. Aligned with the provider withdrawal minimum.
+export const AFFILIATE_PAYOUT_MINIMUM_EUR = Number(
+  process.env.AFFILIATE_PAYOUT_MINIMUM_EUR || 50,
+);
 export const ACCEPTANCE_WINDOW_DAYS = Number(
   process.env.ACCEPTANCE_WINDOW_DAYS || 3,
 );

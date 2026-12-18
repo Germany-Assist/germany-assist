@@ -64,6 +64,15 @@ export const NOTIFICATION_EVENTS = {
     EMAIL_VERIFIED: "account.email_verified",
     EMAIL_VERIFICATION_SENT: "account.email_verification_sent",
   },
+  AFFILIATE: {
+    WELCOME: "affiliate.welcome",
+    COMMISSION_EARNED: "affiliate.commission_earned",
+    COMMISSION_CLAWED_BACK: "affiliate.commission_clawed_back",
+    MONTHLY_SUMMARY: "affiliate.monthly_summary",
+    PAYOUT_PAID: "affiliate.payout_paid",
+    PAYOUT_FAILED: "affiliate.payout_failed",
+    PAYOUT_HOLD: "affiliate.payout_hold",
+  },
 };
 
 export const TOKENS_CONSTANTS = {

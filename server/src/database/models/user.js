@@ -130,6 +130,13 @@ User.init(
       type: DataTypes.DATE,
       allowNull: true,
     },
+    // First-touch referral attribution (ADR 0014 D2): set once at client
+    // signup from the ga_ref cookie, never overwritten afterwards. Points to
+    // affiliate_profiles.id.
+    referredByAffiliateId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+    },
     // Signup legal acceptance evidence. Versions record which Terms/Privacy
     // text was accepted; timestamps record when the user attested and agreed.
     // Kept separate from analytics/marketing consent.

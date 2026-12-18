@@ -679,16 +679,22 @@ export const securityChecks = {
   },
 
   async "provider-team-access"(repoRoot) {
-    const clientRoutes = readText(
-      repoRoot,
-      "server/src/modules/clients/client.routes.js",
+    // The legacy client-referral flow was fully removed (ADR 0014, owner
+    // confirmed 2026-12-18): the /api/clients router is unmounted and the
+    // retired 410 responder file is deleted, so old endpoints answer 404.
+    // The e2e suite (providerTeam/coreFlows/portalReview) asserts the 404s.
+    assert.ok(
+      !fs.existsSync(
+        path.join(repoRoot, "server/src/modules/clients/client.routes.js"),
+      ),
+      "retired client.routes.js must stay deleted",
     );
-    assert.match(clientRoutes, /status\(410\)/);
-    assert.match(clientRoutes, /no longer available/i);
-    assert.match(clientRoutes, /Provider team invitations are managed from Team/);
     const routesIndex = readText(repoRoot, "server/src/routes/index.routes.js");
     assert.match(routesIndex, /\.use\("\/team", teamRouter\)/);
-    assert.match(routesIndex, /\.use\("\/clients", clientRouter\)/);
+    assert.ok(
+      !/\.use\("\/clients", clientRouter\)/.test(routesIndex),
+      "the retired /api/clients router must stay unmounted",
+    );
 
     const access = readText(
       repoRoot,

@@ -56,6 +56,10 @@ const messages = {
   "common.phone": "Phone number",
   "common.nationality": "Nationality",
   "common.countryOfResidence": "Country of residence",
+  "common.countryPlaceholder": "Select country",
+  "common.cityPlaceholder": "Select or type a city",
+  "common.cityNoOptions": "No cities found — type a name to add it",
+  "common.cityCreateLabel": "Add “{value}”",
   "common.companyName": "Company name",
   "common.confirmPassword": "Confirm password",
   "common.showPassword": "Show password",
@@ -323,6 +327,12 @@ const messages = {
   "route.verification-centre": "Verification centre",
   "route.verification-requests": "Verification requests",
   "route.withdrawals": "Withdrawals",
+  "route.affiliates": "Affiliates",
+  "route.affiliate-signup": "Affiliate sign up",
+  "route.referral": "Referral",
+  "route.overview": "Overview",
+  "route.commissions": "Commissions",
+  "route.payouts": "Payouts",
   "meta.title": "Germany Assist — Relocation marketplace",
   "meta.brandShort": "Germany Assist",
   "meta.description":
@@ -543,6 +553,24 @@ const messages = {
   "common.notif.event.security.login.title": "New login detected",
   "common.notif.event.security.login.body":
     "A login to your account from a new device or location was detected. If this wasn't you, secure your account immediately.",
+  "common.notif.event.affiliate.welcome.title": "Welcome to the affiliate program",
+  "common.notif.event.affiliate.welcome.body":
+    "Your referral link is ready: {referralUrl}",
+  "common.notif.event.affiliate.commission_earned.title": "Commission earned",
+  "common.notif.event.affiliate.commission_earned.body":
+    "You earned {amount} in commission from a completed order.",
+  "common.notif.event.affiliate.commission_clawed_back.title": "Commission reversed",
+  "common.notif.event.affiliate.commission_clawed_back.body":
+    "A commission of {amount} was reversed because the underlying order was refunded.",
+  "common.notif.event.affiliate.payout_paid.title": "Affiliate payout sent",
+  "common.notif.event.affiliate.payout_paid.body":
+    "Your payout of {amount} for {periodMonth} has been sent.",
+  "common.notif.event.affiliate.payout_failed.title": "Affiliate payout delayed",
+  "common.notif.event.affiliate.payout_failed.body":
+    "Your payout of {amount} for {periodMonth} could not be completed. The amount stays in your balance.",
+  "common.notif.event.affiliate.payout_hold.title": "Payout on hold",
+  "common.notif.event.affiliate.payout_hold.body":
+    "Your payout of {amount} for {periodMonth} is on hold — add your bank details to receive it.",
   "common.checkingAccount": "Checking your account…",
   "common.openActions": "Open actions menu",
   "common.loadingApplication": "Loading application…",
@@ -572,6 +600,7 @@ const messages = {
   "route.team": "Team",
   "route.team-invite": "Team invite",
   "route.invite": "Invite",
+  "route.type-requests": "Type requests",
 };
 
 export default messages;

@@ -17,10 +17,9 @@ import {
   Button,
   Card,
   ErrorState,
-  Field,
-  Input,
   formatDate,
 } from "../Dashboard/clientUi";
+import CitySelect from "../auth/components/CitySelect";
 
 const STEPS = [
   {
@@ -706,26 +705,18 @@ export default function OnboardingPage() {
 
             {isSummary ? (
               <div className="mt-6 grid gap-6">
-                <Field
+                <CitySelect
+                  id="onboarding-city"
+                  name="city"
                   label={t("client.onboarding.cityLabel", "City")}
                   hint={t(
                     "client.onboarding.cityHint",
                     "Optional. For example Berlin or Munich.",
                   )}
-                >
-                  <Input
-                    type="text"
-                    name="city"
-                    value={answers.city}
-                    maxLength={120}
-                    autoComplete="address-level2"
-                    placeholder={t(
-                      "client.onboarding.cityPlaceholder",
-                      "Berlin",
-                    )}
-                    onChange={(event) => setAnswer("city", event.target.value)}
-                  />
-                </Field>
+                  value={answers.city}
+                  onChange={(city) => setAnswer("city", city)}
+                  placeholder={t("common.cityPlaceholder")}
+                />
 
                 <dl className="divide-y divide-ink-100 overflow-hidden rounded-2xl border border-paper-line">
                   {STEPS.slice(0, LAST_STEP).map((stepMeta, index) => (

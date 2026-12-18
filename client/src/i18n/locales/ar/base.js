@@ -56,6 +56,10 @@ const messages = {
   "common.phone": "رقم الهاتف",
   "common.nationality": "الجنسية",
   "common.countryOfResidence": "بلد الإقامة",
+  "common.countryPlaceholder": "اختر البلد",
+  "common.cityPlaceholder": "اختر مدينة أو اكتب اسمها",
+  "common.cityNoOptions": "لم يتم العثور على مدن — اكتب الاسم لإضافته",
+  "common.cityCreateLabel": "أضف {value}",
   "common.companyName": "اسم الشركة",
   "common.confirmPassword": "تأكيد كلمة المرور",
   "common.showPassword": "إظهار كلمة المرور",
@@ -316,6 +320,12 @@ const messages = {
   "route.verification-centre": "مركز التحقق",
   "route.verification-requests": "طلبات التحقق",
   "route.withdrawals": "عمليات السحب",
+  "route.affiliates": "الشركاء",
+  "route.affiliate-signup": "تسجيل شريك",
+  "route.referral": "إحالة",
+  "route.overview": "نظرة عامة",
+  "route.commissions": "العمولات",
+  "route.payouts": "المدفوعات",
   "meta.title": "Germany Assist — سوق الانتقال إلى ألمانيا",
   "meta.brandShort": "Germany Assist",
   "meta.description":
@@ -530,6 +540,23 @@ const messages = {
   "common.notif.event.security.login.title": "تم اكتشاف تسجيل دخول جديد",
   "common.notif.event.security.login.body":
     "تم اكتشاف تسجيل دخول إلى حسابك من جهاز أو موقع جديد. إذا لم تكن أنت، فأمّن حسابك فورًا.",
+  "common.notif.event.affiliate.welcome.title": "مرحبًا بك في برنامج الشركاء",
+  "common.notif.event.affiliate.welcome.body": "رابط الإحالة الخاص بك جاهز: {referralUrl}",
+  "common.notif.event.affiliate.commission_earned.title": "تم كسب عمولة",
+  "common.notif.event.affiliate.commission_earned.body":
+    "كسبت {amount} عمولة من طلب مكتمل.",
+  "common.notif.event.affiliate.commission_clawed_back.title": "تم عكس عمولة",
+  "common.notif.event.affiliate.commission_clawed_back.body":
+    "تم عكس عمولة قدرها {amount} لأن الطلب الأساسي استُرد مبلغه.",
+  "common.notif.event.affiliate.payout_paid.title": "تم إرسال دفعة الشريك",
+  "common.notif.event.affiliate.payout_paid.body":
+    "تم إرسال دفعتك البالغة {amount} عن {periodMonth}.",
+  "common.notif.event.affiliate.payout_failed.title": "تأخرت دفعة الشريك",
+  "common.notif.event.affiliate.payout_failed.body":
+    "تعذر إكمال دفعتك البالغة {amount} عن {periodMonth}. يبقى المبلغ في رصيدك.",
+  "common.notif.event.affiliate.payout_hold.title": "الدفعة معلّقة",
+  "common.notif.event.affiliate.payout_hold.body":
+    "دفعتك البالغة {amount} عن {periodMonth} معلّقة — أضف بياناتك البنكية لاستلامها.",
   "common.checkingAccount": "جارٍ التحقق من حسابك…",
   "common.openActions": "فتح قائمة الإجراءات",
   "common.loadingApplication": "جارٍ تحميل التطبيق…",
@@ -559,6 +586,7 @@ const messages = {
   "route.team": "الفريق",
   "route.team-invite": "دعوة فريق",
   "route.invite": "دعوة",
+  "route.type-requests": "طلبات نوع الحساب",
 };
 
 export default messages;

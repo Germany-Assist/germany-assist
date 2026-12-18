@@ -637,11 +637,7 @@ const messages = {
   "public.provider.performanceBadge": "أداء",
   "public.events.savedNoEmail": "تم حفظ تسجيلك للبريد {email}، لكن تعذر إرسال بريد التأكيد. تواصل مع الدعم إذا كنت بحاجة إلى رابط الانضمام.",
   "public.provider.loadErrorTitle": "الملف غير متاح",
-  // Provider team join and retired client invite page
-  "public.join.retiredTitle": "روابط دعوة العملاء لم تعد نشطة",
-  "public.join.retiredBody": "تدير فرق مزوّدي الخدمة الآن وصول الموظفين من صفحة الفريق. إذا كنت تبحث عن خدمات، سجّل الدخول إلى حسابك أو تصفح كتالوج الخدمات.",
-  "public.join.browseServices": "تصفح الخدمات",
-  "public.join.signIn": "تسجيل الدخول",
+  // Provider team join
   "public.teamJoin.checking": "جارٍ التحقق من دعوتك…",
   "public.teamJoin.unavailableEyebrow": "دعوة موظف",
   "public.teamJoin.unavailableTitle": "هذه الدعوة غير متاحة",

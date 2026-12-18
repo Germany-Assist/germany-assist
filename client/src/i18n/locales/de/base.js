@@ -56,6 +56,10 @@ const messages = {
   "common.phone": "Telefonnummer",
   "common.nationality": "Staatsangehörigkeit",
   "common.countryOfResidence": "Wohnsitzland",
+  "common.countryPlaceholder": "Land auswählen",
+  "common.cityPlaceholder": "Stadt auswählen oder eingeben",
+  "common.cityNoOptions": "Keine Städte gefunden — Name eingeben zum Hinzufügen",
+  "common.cityCreateLabel": "„{value}“ hinzufügen",
   "common.companyName": "Firmenname",
   "common.confirmPassword": "Passwort bestätigen",
   "common.showPassword": "Passwort anzeigen",
@@ -330,6 +334,12 @@ const messages = {
   "route.verification-centre": "Verifizierungszentrum",
   "route.verification-requests": "Verifizierungsanfragen",
   "route.withdrawals": "Auszahlungen",
+  "route.affiliates": "Partner",
+  "route.affiliate-signup": "Partner-Registrierung",
+  "route.referral": "Empfehlung",
+  "route.overview": "Übersicht",
+  "route.commissions": "Provisionen",
+  "route.payouts": "Auszahlungen",
   "meta.title": "Germany Assist — Marktplatz für deinen Umzug",
   "meta.brandShort": "Germany Assist",
   "meta.description":
@@ -560,6 +570,24 @@ const messages = {
   "common.notif.event.security.login.title": "Neue Anmeldung erkannt",
   "common.notif.event.security.login.body":
     "Eine Anmeldung in deinem Konto von einem neuen Gerät oder Ort wurde erkannt. Wenn du das nicht warst, sichere dein Konto sofort.",
+  "common.notif.event.affiliate.welcome.title": "Willkommen im Partnerprogramm",
+  "common.notif.event.affiliate.welcome.body":
+    "Dein Empfehlungslink ist bereit: {referralUrl}",
+  "common.notif.event.affiliate.commission_earned.title": "Provision verdient",
+  "common.notif.event.affiliate.commission_earned.body":
+    "Du hast {amount} Provision für eine abgeschlossene Bestellung verdient.",
+  "common.notif.event.affiliate.commission_clawed_back.title": "Provision storniert",
+  "common.notif.event.affiliate.commission_clawed_back.body":
+    "Eine Provision über {amount} wurde zurückgebucht, weil die Bestellung erstattet wurde.",
+  "common.notif.event.affiliate.payout_paid.title": "Partner-Auszahlung gesendet",
+  "common.notif.event.affiliate.payout_paid.body":
+    "Deine Auszahlung über {amount} für {periodMonth} wurde gesendet.",
+  "common.notif.event.affiliate.payout_failed.title": "Partner-Auszahlung verzögert",
+  "common.notif.event.affiliate.payout_failed.body":
+    "Deine Auszahlung über {amount} für {periodMonth} konnte nicht abgeschlossen werden. Der Betrag bleibt in deinem Guthaben.",
+  "common.notif.event.affiliate.payout_hold.title": "Auszahlung zurückgehalten",
+  "common.notif.event.affiliate.payout_hold.body":
+    "Deine Auszahlung über {amount} für {periodMonth} wird zurückgehalten — hinterlege deine Bankdaten, um sie zu erhalten.",
   "common.checkingAccount": "Konto wird geprüft…",
   "common.openActions": "Aktionsmenü öffnen",
   "common.loadingApplication": "Anwendung wird geladen…",
@@ -589,6 +617,7 @@ const messages = {
   "route.team": "Team",
   "route.team-invite": "Teameinladung",
   "route.invite": "Einladung",
+  "route.type-requests": "Kontotyp-Anfragen",
 };
 
 export default messages;

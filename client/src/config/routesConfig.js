@@ -109,8 +109,11 @@ const ForgotPasswordPage = lazy(
   () => import("../features/auth/pages/ForgotPasswordPage"),
 );
 const NotFoundPage = lazy(() => import("../pages/NotFoundPage"));
-const JoinPage = lazy(() => import("../pages/JoinPage"));
 const TeamJoinPage = lazy(() => import("../pages/TeamJoinPage"));
+const ReferralLandingPage = lazy(() => import("../pages/ReferralLandingPage"));
+const AffiliateSignupPage = lazy(
+  () => import("../features/auth/pages/AffiliateSignupPage"),
+);
 const TeamRedirect = () =>
   createElement(Navigate, { to: "/dashboard/team", replace: true });
 const ProviderProfilePage = lazy(
@@ -160,6 +163,12 @@ const AdminDisputes = lazy(
 );
 const AdminVerificationRequests = lazy(
   () => import("../features/Dashboard/tabs/admin/AdminVerificationRequests"),
+);
+const AdminTypeRequests = lazy(
+  () => import("../features/Dashboard/tabs/admin/AdminTypeRequests"),
+);
+const AdminAffiliates = lazy(
+  () => import("../features/Dashboard/tabs/admin/AdminAffiliates"),
 );
 const AdminNotifications = lazy(
   () => import("../features/Dashboard/tabs/admin/AdminNotifications"),
@@ -224,6 +233,20 @@ const ClientOrderDetail = lazy(
   () => import("../features/Dashboard/tabs/client/ClientOrderDetail"),
 );
 
+// Affiliate portal (ADR 0014 D4) — minimal Operate-mode dashboard.
+const AffiliateOverview = lazy(
+  () => import("../features/affiliatePortal/pages/AffiliateOverview"),
+);
+const AffiliateCommissions = lazy(
+  () => import("../features/affiliatePortal/pages/AffiliateCommissions"),
+);
+const AffiliatePayouts = lazy(
+  () => import("../features/affiliatePortal/pages/AffiliatePayouts"),
+);
+const AffiliateGuide = lazy(
+  () => import("../features/affiliatePortal/pages/AffiliateGuide"),
+);
+
 export const routesConfig = [
   {
     path: "/",
@@ -286,9 +309,18 @@ export const routesConfig = [
     handle: { label: "Team Invite" },
   },
   {
-    path: "/join/:code",
-    element: JoinPage,
-    handle: { label: "Invite" },
+    // Referral landing (ADR 0014 D2): sets the first-touch ga_ref cookie,
+    // then redirects to client signup.
+    path: "/r/:code",
+    element: ReferralLandingPage,
+    handle: { label: "Referral" },
+  },
+  {
+    // Invite-only affiliate signup (ADR 0014 D7). Not linked from the public
+    // site; only admin-generated invite URLs reach this page.
+    path: "/affiliate-signup/:code",
+    element: AffiliateSignupPage,
+    handle: { label: "Affiliate Signup" },
   },
   {
     path: "/services",
@@ -444,6 +476,12 @@ export const routesConfig = [
         roles: ["admin", "super_admin"],
       },
       {
+        path: "affiliates",
+        element: AdminAffiliates,
+        handle: { label: "Affiliates", icon: Users },
+        roles: ["admin", "super_admin"],
+      },
+      {
         path: "disputes",
         element: AdminDisputes,
         handle: { label: "Disputes", icon: AlertCircle },
@@ -464,6 +502,11 @@ export const routesConfig = [
             path: "verification",
             element: AdminVerificationRequests,
             handle: { label: "Verification Requests" },
+          },
+          {
+            path: "type-requests",
+            element: AdminTypeRequests,
+            handle: { label: "Type requests" },
           },
         ],
       },
@@ -734,5 +777,40 @@ export const routesConfig = [
         handle: { label: "Report a problem", icon: Flag },
       },
     ]
+  },
+  // Affiliate portal (ADR 0014 D4). Shares the /dashboard URL with the other
+  // shells; role-based route filtering keeps the trees separate. Minimal
+  // Operate-mode surface: Overview, Commissions, Payouts, Guide.
+  {
+    path: "/dashboard",
+    element: UpdatedDashboardLayout,
+    handle: { label: "Dashboard", icon: LayoutDashboard },
+    roles: ["affiliate"],
+    children: [
+      {
+        path: "",
+        element: AffiliateOverview,
+        handle: { label: "Overview", icon: LayoutDashboard },
+        roles: ["affiliate"],
+      },
+      {
+        path: "commissions",
+        element: AffiliateCommissions,
+        handle: { label: "Commissions", icon: Wallet },
+        roles: ["affiliate"],
+      },
+      {
+        path: "payouts",
+        element: AffiliatePayouts,
+        handle: { label: "Payouts", icon: Wallet },
+        roles: ["affiliate"],
+      },
+      {
+        path: "guide",
+        element: AffiliateGuide,
+        handle: { label: "Guide", icon: BookOpen },
+        roles: ["affiliate"],
+      },
+    ],
   },
 ];

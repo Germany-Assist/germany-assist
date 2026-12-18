@@ -744,19 +744,20 @@ describe("E2E: provider team invitations", () => {
     assert.equal(allowed.body.type, "freelancer");
   });
 
-  it("retires client referral endpoints and direct rep creation", async () => {
+  it("removes client referral endpoints and direct rep creation", async () => {
     const provider = await createProvider();
+    // The retired /api/clients router was unmounted (ADR 0014): 404, not 410.
     const link = await request(app)
       .get("/api/clients/provider/link")
       .set("Authorization", `Bearer ${provider.token}`);
-    assert.equal(link.status, 410);
+    assert.equal(link.status, 404);
     const join = await request(app).get("/api/clients/join/devlink01");
-    assert.equal(join.status, 410);
+    assert.equal(join.status, 404);
     const accept = await request(app)
       .post("/api/clients/accept")
       .set("Authorization", `Bearer ${provider.token}`)
       .send({ code: "devlink01" });
-    assert.equal(accept.status, 410);
+    assert.equal(accept.status, 404);
     const oldRep = await request(app)
       .post("/api/user/rep")
       .set("Authorization", `Bearer ${provider.token}`)

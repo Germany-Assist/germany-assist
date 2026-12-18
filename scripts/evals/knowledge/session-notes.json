@@ -1538,7 +1538,7 @@
       "date": "2026-12-17",
       "updatedDate": "2026-12-17",
       "topic": "Act on ADR 0009-applied-migrations-immutable",
-      "fingerprint": "5cb212f217ad7c5dea6d",
+      "fingerprint": "c22fce647935b23f025f",
       "categories": [
         "deployment"
       ],
@@ -1548,7 +1548,7 @@
         "If you cannot complete it, mark it failed with a short reason:",
         "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
       ],
-      "outcome": "A concurrent session already committed and pushed ADR 0009's implementation and the unread-counts work to main, and staging deploys for both are green.",
+      "outcome": "ADR 0009 is implemented, verified, shipped to staging, and marked **acted**.",
       "userMessages": 1
     },
     {
@@ -2024,6 +2024,59 @@
       "requirements": [],
       "outcome": "The provider dashboard UX review is complete.",
       "userMessages": 0
+    },
+    {
+      "id": "ses_d797ae3fcffe4u8IFuDPhXrZxZ",
+      "date": "2026-12-18",
+      "updatedDate": "2026-12-18",
+      "topic": "Act on ADR 0010-provider-type-change-gate",
+      "fingerprint": "013b843e837c813dcb73",
+      "categories": [
+        "deployment",
+        "product"
+      ],
+      "requirements": [
+        "Reconcile their work, run the required checks, and",
+        "complete the repository workflow required by AGENTS.md.",
+        "If you cannot complete it, mark it failed with a short reason:",
+        "Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions."
+      ],
+      "outcome": null,
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d79854f0bffeyMelTZ1UNUNUjg",
+      "date": "2026-12-18",
+      "updatedDate": "2026-12-18",
+      "topic": "Profile dropdowns and account type change process",
+      "fingerprint": "11e33ade5f0bd17dd8ef",
+      "categories": [
+        "profile",
+        "design",
+        "verification"
+      ],
+      "requirements": [
+        "In the profile edit page restrict changing account types from service provider to company so it requires a separate process.",
+        "Make an ADR for this process (need to add extra documents for review and notes. will need admin approval)"
+      ],
+      "outcome": "I'll start by loading the required skills and exploring the relevant code before delegating the two tasks.",
+      "userMessages": 1
+    },
+    {
+      "id": "ses_d7987818affeUnbl0z8sVA3D0B",
+      "date": "2026-12-18",
+      "updatedDate": "2026-12-18",
+      "topic": "7-day escrow review and 24-hour provider window",
+      "fingerprint": "3305785a3cd333596b84",
+      "categories": [
+        "quality",
+        "truthfulness"
+      ],
+      "requirements": [
+        "Make it across the platform and make sure E2E tests pass"
+      ],
+      "outcome": null,
+      "userMessages": 1
     }
   ]
 }

@@ -45,7 +45,7 @@ and super admins only.
    (`/dashboard/orders/:orderId`). The UI renders concrete routes as links.
 5. **Name the actors.** `actors` lists the roles whose experience changed:
    `admin`, `super_admin`, `client`, `service_provider`,
-   `service_provider_root`, `service_provider_rep`, `guest`.
+   `service_provider_root`, `service_provider_rep`, `guest`, `affiliate`.
 6. **Credit the humans and the code.** `authors` are GitHub profiles with a
    name and URL. `sourceLinks` point at the changed files on `main`
    (`https://github.com/Germany-Assist/germany-assist/blob/main/<path>`) and

@@ -672,11 +672,7 @@ const messages = {
   "public.provider.performanceBadge": "Leistung",
   "public.events.savedNoEmail": "Deine Anmeldung für {email} wurde gespeichert, aber die Bestätigungs-E-Mail konnte nicht gesendet werden. Kontaktiere den Support, wenn du den Teilnahmelink brauchst.",
   "public.provider.loadErrorTitle": "Profil nicht verfügbar",
-  // Provider team join and retired client invite page
-  "public.join.retiredTitle": "Kunden-Einladungslinks sind nicht mehr aktiv",
-  "public.join.retiredBody": "Anbieterteams verwalten Mitarbeiterzugriff jetzt über die Team-Seite. Wenn du Leistungen suchst, melde dich an oder durchsuche den Leistungskatalog.",
-  "public.join.browseServices": "Leistungen ansehen",
-  "public.join.signIn": "Anmelden",
+  // Provider team join
   "public.teamJoin.checking": "Deine Einladung wird geprüft…",
   "public.teamJoin.unavailableEyebrow": "Mitarbeitereinladung",
   "public.teamJoin.unavailableTitle": "Diese Einladung ist nicht verfügbar",

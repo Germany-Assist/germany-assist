@@ -996,6 +996,16 @@ describe("producer/template source contract", () => {
     "service/service.requestedReview.js": ["service.reviewRequested"],
     "service/service.resumed.js": ["service.resumed"],
     "verification/verification.statusUpdated.js": ["verification.updated"],
+    // Affiliate program (ADR 0014). helpers.js is a shared module, not an
+    // event handler, so it carries no template key of its own.
+    "affiliate/helpers.js": [],
+    "affiliate/affiliate.welcome.js": ["affiliate.welcome"],
+    "affiliate/affiliate.commission_earned.js": ["affiliate.commission_earned"],
+    "affiliate/affiliate.commission_clawed_back.js": ["affiliate.commission_clawed_back"],
+    "affiliate/affiliate.payout_paid.js": ["affiliate.payout_paid"],
+    "affiliate/affiliate.payout_failed.js": ["affiliate.payout_failed"],
+    "affiliate/affiliate.payout_hold.js": ["affiliate.payout_hold"],
+    "affiliate/affiliate.monthly_summary.js": ["affiliate.monthly_summary"],
   };
 
   const listHandlerFiles = (dir, base = dir) =>

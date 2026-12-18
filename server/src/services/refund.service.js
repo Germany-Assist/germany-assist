@@ -1,6 +1,7 @@
 import { Op } from "sequelize";
 import db from "../database/index.js";
 import ledgerService from "./ledger.service.js";
+import affiliateCommissionService from "./affiliateCommission.service.js";
 import stripeUtils from "../utils/stripe.util.js";
 import { AppError } from "../utils/error.class.js";
 import { errorLogger, infoLogger } from "../utils/loggers.js";
@@ -273,6 +274,14 @@ export async function refundOrderToClient({
         : creditCents > 0
           ? "credit"
           : "none";
+
+  // Affiliate commission clawback (ADR 0014 D3): a refunded order reverses
+  // its commission in the same transaction as the refund. No-op when the
+  // order never generated a commission.
+  await affiliateCommissionService.clawbackAffiliateCommission(
+    { orderId: order.id, reason: reason || "Order refunded", transaction },
+  );
+
   return {
     method,
     amountEuros: toEuros(targetCents),

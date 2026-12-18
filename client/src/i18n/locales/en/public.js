@@ -660,11 +660,7 @@ const messages = {
   "public.provider.performanceBadge": "Performance",
   "public.events.savedNoEmail": "Your registration is saved for {email}, but we could not send the confirmation email. Contact support if you need the join link.",
   "public.provider.loadErrorTitle": "Profile unavailable",
-  // Provider team join and retired client invite page
-  "public.join.retiredTitle": "Client invite links are no longer active",
-  "public.join.retiredBody": "Provider teams now manage staff access from the Team page. If you were looking for services, sign in to your account or browse the service catalogue.",
-  "public.join.browseServices": "Browse services",
-  "public.join.signIn": "Sign in",
+  // Provider team join
   "public.teamJoin.checking": "Checking your invitation…",
   "public.teamJoin.unavailableEyebrow": "Staff invitation",
   "public.teamJoin.unavailableTitle": "This invitation is not available",

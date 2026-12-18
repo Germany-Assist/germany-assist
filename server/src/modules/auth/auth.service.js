@@ -19,8 +19,9 @@ import { v4 as uuid } from "uuid";
 import { roleTemplates } from "../../database/templates.js";
 import passwordResetTemplate from "../../services/email/templates/passwordResetTemplate.js";
 import emailQueue from "../../jobs/queues/email.queue.js";
+import notificationQueue from "../../jobs/queues/notification.queue.js";
 import db from "../../database/index.js";
-import { TOKENS_CONSTANTS } from "../../configs/constants.js";
+import { NOTIFICATION_EVENTS, TOKENS_CONSTANTS } from "../../configs/constants.js";
 import providerSettingServices from "../providerSettings/providerSetting.services.js";
 import adminTwoFactorService from "./adminTwoFactor.service.js";
 import { getProviderAccess } from "../providerTeam/team.access.js";
@@ -466,6 +467,14 @@ export async function verifyAccountConfirm(token, email) {
       return verifiedUser;
     });
     await clearTokenAttempts(normalizedToken);
+    // Affiliate welcome email (ADR 0014 D8): sent once the affiliate verifies
+    // their email. Google signups are verified at creation and get it from
+    // registerAffiliate instead.
+    if (user?.UserRole?.role === "affiliate") {
+      await notificationQueue
+        .add(NOTIFICATION_EVENTS.AFFILIATE.WELCOME, { userId: user.id })
+        .catch((err) => errorLogger("Failed to queue affiliate welcome:", err));
+    }
     return user;
   } catch (error) {
     await recordTokenFailure(normalizedToken).catch(() => {});

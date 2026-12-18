@@ -2130,6 +2130,83 @@ const messages = {
     "A reviewer needs an update on your verification. Check the verification centre before creating a service.",
   "provider.onboarding.blocked.openVerification": "Open verification centre",
   "provider.onboarding.blocked.backToServices": "Back to services",
+
+  // Provider type change requests (freelancer → company/school)
+  "provider.typeRequest.button": "Request company account",
+  "provider.typeRequest.viewRequest": "View request status",
+  "provider.typeRequest.lockedHint":
+    "Locked while you are a freelancer. Company and school accounts require a verified request.",
+  "provider.typeRequest.editNoticeTitle":
+    "Company or school account requires verification",
+  "provider.typeRequest.editNoticeBody":
+    "Changing from a freelancer account to a company or school account has legal and tax implications. Submit a request with your legal details and supporting documents — an admin reviews it before the change takes effect.",
+  "provider.typeRequest.editNoticePending":
+    "Your request submitted on {date} is waiting for admin review. You will see the decision here.",
+  "provider.typeRequest.gateError":
+    "Freelancer accounts cannot change the account type directly. Use the account type request so an admin can review your documents.",
+  "provider.typeRequest.title": "Request company or school account",
+  "provider.typeRequest.subtitle":
+    "Tell us about the registered entity and attach supporting documents. An admin reviews the request before your account type changes.",
+  "provider.typeRequest.loadingStatus": "Checking your request status…",
+  "provider.typeRequest.loadError":
+    "We could not load your request status. You can still submit a new request.",
+  "provider.typeRequest.statusPendingTitle": "Request pending review",
+  "provider.typeRequest.statusPendingBody":
+    "Submitted on {date}. An admin will review your documents and legal details.",
+  "provider.typeRequest.statusApprovedTitle": "Request approved",
+  "provider.typeRequest.statusApprovedBody":
+    "Your account type has been changed. Refresh the page if your profile still shows the old type.",
+  "provider.typeRequest.statusRejectedTitle": "Request rejected",
+  "provider.typeRequest.rejectionReasonLabel": "Reason from the reviewer",
+  "provider.typeRequest.resubmitHint":
+    "You can submit a new request with updated details below.",
+  "provider.typeRequest.successTitle": "Request submitted",
+  "provider.typeRequest.successBody":
+    "An admin will review your documents and legal details. You can follow the status here in your profile editor.",
+  "provider.typeRequest.submitError":
+    "Could not submit the request. Check your entries and try again.",
+  "provider.typeRequest.typeLabel": "Account type you are requesting",
+  "provider.typeRequest.registrationNumberHint":
+    "Handelsregisternummer — required for a company account.",
+  "provider.typeRequest.vatIdHint":
+    "Required for a company account, for example DE123456789.",
+  "provider.typeRequest.legalNameRequired":
+    "Enter the registered legal name.",
+  "provider.typeRequest.legalAddressRequired":
+    "Enter the registered address.",
+  "provider.typeRequest.registrationNumberRequired":
+    "The registration number is required for a company account.",
+  "provider.typeRequest.vatIdRequired":
+    "The VAT ID is required for a company account.",
+  "provider.typeRequest.notesLabel": "Notes for the reviewer (optional)",
+  "provider.typeRequest.notesHint":
+    "Anything that helps the review, for example a document you will send later. Do not include passwords or payment data.",
+  "provider.typeRequest.documentsLabel": "Supporting documents",
+  "provider.typeRequest.documentsHint":
+    "PDF, JPG or PNG, up to 5 MB each, at most 5 files. Attach at least one document, for example the registration certificate.",
+  "provider.typeRequest.addDocuments": "Add documents",
+  "provider.typeRequest.removeDocument": "Remove {name}",
+  "provider.typeRequest.documentsRequired":
+    "Attach at least one supporting document.",
+  "provider.typeRequest.fileTooLarge": "Each file must be 5 MB or smaller.",
+  "provider.typeRequest.submit": "Submit request",
+  "provider.typeRequest.submitting": "Submitting…",
+
+  // Provider guide: account type change section
+  "provider.docs.typeRequest.title": "Changing your account type",
+  "provider.docs.typeRequest.summary":
+    "How freelancer accounts request a company or school account.",
+  "provider.docs.typeRequest.s1Title": "Open the profile editor",
+  "provider.docs.typeRequest.s1Text":
+    "In your profile, open the editor. The provider type field is locked while your account is a freelancer account.",
+  "provider.docs.typeRequest.s2Title": "Submit the request",
+  "provider.docs.typeRequest.s2Text":
+    "Choose Request company account, fill in the legal name, registration number, VAT ID and address, attach at least one supporting document and send the request.",
+  "provider.docs.typeRequest.s3Title": "Wait for the review",
+  "provider.docs.typeRequest.s3Text":
+    "An admin reviews the documents. You can follow the status in the same dialog; if the request is rejected you will see the reason and can submit again. Approving changes your account type automatically.",
+  "provider.docs.typeRequest.note":
+    "Company and school accounts can switch between those two types directly in the profile editor. Switching back to a freelancer account requires removing all team members and pending invitations first.",
 };
 
 export default messages;

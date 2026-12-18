@@ -34,7 +34,6 @@ import Subcategory from "./models/subcategory.js";
 import VerificationRequest from "./models/verificationRequest.js";
 import ProviderEvent from "./models/providerEvent.js";
 import EventRegistration from "./models/eventRegistration.js";
-import ClientInvite from "./models/clientInvite.js";
 import ProviderTeamInvite from "./models/providerTeamInvite.js";
 import Withdrawal from "./models/withdrawal.js";
 import ProviderSetting from "./models/providerSetting.js";
@@ -57,6 +56,11 @@ import Badge from "./models/badge.js";
 import ProviderBadge from "./models/providerBadge.js";
 import SupportReport from "./models/supportReport.model.js";
 import AccountDeletionRequest from "./models/accountDeletionRequest.js";
+import ProviderTypeRequest from "./models/providerTypeRequest.js";
+import AffiliateProfile from "./models/affiliateProfile.js";
+import AffiliateCommission from "./models/affiliateCommission.js";
+import AffiliatePayoutBatch from "./models/affiliatePayoutBatch.js";
+import AffiliateInvite from "./models/affiliateInvite.js";
 export const defineConstrains = () => {
   if (sequelize.associationsDefined) return;
   sequelize.associationsDefined = true;
@@ -334,15 +338,6 @@ export const defineConstrains = () => {
     foreignKey: "userId",
     as: "eventRegistrations",
   });
-  ServiceProvider.hasMany(ClientInvite, {
-    foreignKey: "serviceProviderId",
-    as: "clientInvites",
-  });
-  ClientInvite.belongsTo(ServiceProvider, { foreignKey: "serviceProviderId" });
-  ClientInvite.belongsTo(User, {
-    foreignKey: "invitedUserId",
-    as: "invitedUser",
-  });
   ServiceProvider.hasMany(ProviderTeamInvite, {
     foreignKey: "serviceProviderId",
     as: "teamInvites",
@@ -358,6 +353,51 @@ export const defineConstrains = () => {
   ProviderTeamInvite.belongsTo(User, {
     foreignKey: "acceptedByUserId",
     as: "acceptedBy",
+  });
+  // Affiliate program (ADR 0014)
+  AffiliateProfile.belongsTo(User, { foreignKey: "userId", as: "user" });
+  User.hasOne(AffiliateProfile, { foreignKey: "userId", as: "affiliateProfile" });
+  AffiliateCommission.belongsTo(AffiliateProfile, {
+    foreignKey: "affiliateProfileId",
+    as: "affiliateProfile",
+  });
+  AffiliateProfile.hasMany(AffiliateCommission, {
+    foreignKey: "affiliateProfileId",
+    as: "commissions",
+  });
+  AffiliateCommission.belongsTo(Order, { foreignKey: "orderId", as: "order" });
+  AffiliateCommission.belongsTo(User, {
+    foreignKey: "clientUserId",
+    as: "clientUser",
+  });
+  AffiliateCommission.belongsTo(AffiliatePayoutBatch, {
+    foreignKey: "payoutBatchId",
+    as: "payoutBatch",
+  });
+  AffiliatePayoutBatch.belongsTo(AffiliateProfile, {
+    foreignKey: "affiliateProfileId",
+    as: "affiliateProfile",
+  });
+  AffiliateProfile.hasMany(AffiliatePayoutBatch, {
+    foreignKey: "affiliateProfileId",
+    as: "payoutBatches",
+  });
+  AffiliatePayoutBatch.hasMany(AffiliateCommission, {
+    foreignKey: "payoutBatchId",
+    as: "commissions",
+  });
+  AffiliateInvite.belongsTo(AffiliateProfile, {
+    foreignKey: "affiliateProfileId",
+    as: "affiliateProfile",
+  });
+  AffiliateInvite.belongsTo(User, {
+    foreignKey: "createdByAdminId",
+    as: "createdByAdmin",
+  });
+  User.belongsTo(AffiliateProfile, {
+    foreignKey: "referredByAffiliateId",
+    as: "referredByAffiliate",
+    constraints: false,
   });
   ServiceProvider.hasMany(Withdrawal, {
     foreignKey: "serviceProviderId",
@@ -476,6 +516,19 @@ export const defineConstrains = () => {
   AccountDeletionRequest.belongsTo(User, { foreignKey: "userId" });
   User.hasMany(AccountDeletionRequest, { foreignKey: "userId" });
 
+  // provider type change requests
+  ProviderTypeRequest.belongsTo(ServiceProvider, {
+    foreignKey: "providerId",
+  });
+  ServiceProvider.hasMany(ProviderTypeRequest, {
+    foreignKey: "providerId",
+  });
+  ProviderTypeRequest.belongsTo(User, {
+    foreignKey: "reviewedBy",
+    as: "reviewer",
+    constraints: false,
+  });
+
   // event comments
   Comment.belongsTo(ProviderEvent, {
     foreignKey: "eventId",
@@ -538,7 +591,6 @@ const db = {
   VerificationRequest,
   ProviderEvent,
   EventRegistration,
-  ClientInvite,
   ProviderTeamInvite,
   Withdrawal,
   ProviderSetting,
@@ -560,6 +612,11 @@ const db = {
   ProviderBadge,
   SupportReport,
   AccountDeletionRequest,
+  ProviderTypeRequest,
+  AffiliateProfile,
+  AffiliateCommission,
+  AffiliatePayoutBatch,
+  AffiliateInvite,
 };
 
 export default db;

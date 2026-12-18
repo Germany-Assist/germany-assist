@@ -290,6 +290,31 @@ export const adminDocsConfig = {
           link: { to: "/dashboard/service-providers/verification" },
           noteKey: "admin.docs.verification.note",
         },
+        {
+          id: "typeRequests",
+          icon: Building2,
+          titleKey: "admin.docs.typeRequests.title",
+          summaryKey: "admin.docs.typeRequests.summary",
+          steps: [
+            step(
+              "typeRequests-1",
+              "admin.docs.typeRequests.s1Title",
+              "admin.docs.typeRequests.s1Text",
+            ),
+            step(
+              "typeRequests-2",
+              "admin.docs.typeRequests.s2Title",
+              "admin.docs.typeRequests.s2Text",
+            ),
+            step(
+              "typeRequests-3",
+              "admin.docs.typeRequests.s3Title",
+              "admin.docs.typeRequests.s3Text",
+            ),
+          ],
+          link: { to: "/dashboard/service-providers/type-requests" },
+          noteKey: "admin.docs.typeRequests.note",
+        },
       ],
     },
     {
@@ -475,6 +500,36 @@ export const adminDocsConfig = {
           ],
           link: { to: "/dashboard/withdrawals" },
           noteKey: "admin.docs.withdrawals.note",
+        },
+        {
+          id: "affiliates",
+          icon: Users,
+          titleKey: "admin.docs.affiliates.title",
+          summaryKey: "admin.docs.affiliates.summary",
+          steps: [
+            step(
+              "affiliates-1",
+              "admin.docs.affiliates.s1Title",
+              "admin.docs.affiliates.s1Text",
+            ),
+            step(
+              "affiliates-2",
+              "admin.docs.affiliates.s2Title",
+              "admin.docs.affiliates.s2Text",
+            ),
+            step(
+              "affiliates-3",
+              "admin.docs.affiliates.s3Title",
+              "admin.docs.affiliates.s3Text",
+            ),
+            step(
+              "affiliates-4",
+              "admin.docs.affiliates.s4Title",
+              "admin.docs.affiliates.s4Text",
+            ),
+          ],
+          link: { to: "/dashboard/affiliates" },
+          noteKey: "admin.docs.affiliates.note",
         },
       ],
     },

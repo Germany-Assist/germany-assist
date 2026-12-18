@@ -687,15 +687,12 @@ test("public team join handles unavailable, conflict, member and legacy links", 
     page.getByText(/provider\.rep@example\.com already has access/i),
   ).toBeVisible();
 
+  // The retired client-invite route /join/:code was removed with the
+  // affiliate program (ADR 0014 Phase 1 cleanup): legacy links now render
+  // the honest not-found page instead of the old "no longer active" page.
   await page.goto("/join/oldcode");
   await expect(
-    page.getByRole("heading", {
-      level: 1,
-      name: /client invite links are no longer active/i,
-    }),
-  ).toBeVisible();
-  await expect(
-    page.getByText(/provider teams now manage staff access/i),
+    page.getByRole("heading", { level: 1, name: /page not found/i }),
   ).toBeVisible();
   expect(
     await page.evaluate(() => window.localStorage.getItem("ga_referral_code")),

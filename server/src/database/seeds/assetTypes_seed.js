@@ -172,6 +172,15 @@ const assetTypes = [
     mediaType: "image",
     ownerType: "verificationRequest",
   },
+  {
+    key: "providerTypeRequestDocument",
+    limit: "*",
+    basekey: "documents/provider-type-requests",
+    size: 5242880,
+    thumb: false,
+    mediaType: "document",
+    ownerType: "user",
+  },
 ];
 const seedAssetTypes = async () => {
   await AssetTypes.bulkCreate(assetTypes);

@@ -607,6 +607,11 @@
           "kind": "adr",
           "ref": "security/SECURITY_AUDIT_ACTION_PLAN.md",
           "date": "2026-12-16"
+        },
+        {
+          "kind": "adr",
+          "ref": "security/0005-low-cost-accessible-2fa.md",
+          "date": "2026-12-18"
         }
       ],
       "since": "2026-12-16"
@@ -617,8 +622,8 @@
       "category": "security",
       "severity": "error",
       "status": "active",
-      "statement": "Only active provider roots of company/school providers can invite team members, invitations expire after 7 days, staff access is operations or operations_finance, withdrawal requests/cancellations are root-only, and legacy client-referral endpoints return 410.",
-      "rationale": "The owner replaced client invitations with scoped team access; the changelog and sessions record the permission boundaries.",
+      "statement": "Only active provider roots of company/school providers can invite team members, invitations expire after 7 days, staff access is operations or operations_finance, withdrawal requests/cancellations are root-only, and the legacy client-referral endpoints are fully removed (router unmounted, 410 responder deleted; old URLs answer 404).",
+      "rationale": "The owner replaced client invitations with scoped team access; the changelog and sessions record the permission boundaries. The retired client-invite flow was fully removed with the affiliate program change (ADR 0014, owner confirmed 2026-12-18).",
       "enforcement": {
         "type": "automated",
         "check": "provider-team-access"
@@ -712,6 +717,11 @@
           "kind": "adr",
           "ref": "design/design-adr-guest-homepage.md",
           "date": "2026-12-16"
+        },
+        {
+          "kind": "adr",
+          "ref": "design/0011-customer-homepage-experience.md",
+          "date": "2026-12-18"
         }
       ],
       "since": "2026-12-16"
@@ -998,6 +1008,11 @@
           "kind": "session",
           "ref": "ses_d86920960ffeAFHMEo9XFuaS8C",
           "date": "2026-12-15"
+        },
+        {
+          "kind": "adr",
+          "ref": "design/0014-affiliate-program-ux-implementation.md",
+          "date": "2026-12-18"
         }
       ],
       "since": "2026-12-16"
@@ -1229,6 +1244,16 @@
           "kind": "adr",
           "ref": "security/0003-google-signup-ticket-privacy.md",
           "date": "2026-12-17"
+        },
+        {
+          "kind": "adr",
+          "ref": "design/0013-first-login-onboarding-empty-states.md",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "adr",
+          "ref": "design/0015-employer-portal-phase-1.md",
+          "date": "2026-12-18"
         }
       ],
       "since": "2026-12-16"
@@ -1363,6 +1388,21 @@
           "kind": "changelog",
           "ref": "signup-terms-and-age-evidence",
           "date": "2026-12-17"
+        },
+        {
+          "kind": "changelog",
+          "ref": "affiliate-program-invite-only-referrals",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "adr",
+          "ref": "security/0004-stripe-multi-currency-presentment-privacy-review.md",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "adr",
+          "ref": "security/0006-affiliate-program-privacy-review.md",
+          "date": "2026-12-18"
         }
       ],
       "since": "2026-12-17"
@@ -1537,6 +1577,32 @@
         {
           "kind": "test",
           "ref": "server/tests/migrations/orderPresentmentMigration.test.js",
+          "date": "2026-12-18"
+        }
+      ],
+      "since": "2026-12-18"
+    },
+    {
+      "id": "provider-type-change-gate",
+      "title": "Freelancer to company/school type changes require a verified request with admin approval",
+      "category": "security",
+      "severity": "error",
+      "status": "active",
+      "statement": "Changing a provider account type from freelancer to company or school never happens through the plain profile update: the server refuses it with 403 TYPE_CHANGE_REQUIRES_REVIEW and the provider must submit a type request (legal name, registration number and VAT ID for companies, legal address, notes, at least one supporting document) that an admin or super admin approves or rejects; approval applies the requested type and the reviewed legal details to service_providers inside one transaction, one pending request per provider is enforced in the service and by a partial unique index, the client locks the type select for freelancer accounts, and the admin review queue stays routed at /dashboard/service-providers/type-requests.",
+      "rationale": "ADR-0010 gates freelancer-to-company/school changes because they carry legal and tax implications (company registration, VAT ID, legal name) that must not be self-declared. The eval keeps the 403 gate, the role-gated request endpoints, the approval side effect and the client wiring from silently regressing.",
+      "enforcement": {
+        "type": "automated",
+        "check": "provider-type-change-gate"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "provider-type-change-verification-gate",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "adr",
+          "ref": "engineering/0010-provider-type-change-gate.md",
           "date": "2026-12-18"
         }
       ],

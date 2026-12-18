@@ -2,6 +2,7 @@ import {
   AlertCircle,
   Bell,
   Briefcase,
+  Building2,
   Calendar,
   Flag,
   Layers,
@@ -549,6 +550,31 @@ export const providerDocsConfig = {
           ],
           link: { to: "/dashboard/profile" },
           noteKey: "provider.docs.profile.note",
+        },
+        {
+          id: "typeRequest",
+          icon: Building2,
+          titleKey: "provider.docs.typeRequest.title",
+          summaryKey: "provider.docs.typeRequest.summary",
+          steps: [
+            step(
+              "typeRequest-1",
+              "provider.docs.typeRequest.s1Title",
+              "provider.docs.typeRequest.s1Text",
+            ),
+            step(
+              "typeRequest-2",
+              "provider.docs.typeRequest.s2Title",
+              "provider.docs.typeRequest.s2Text",
+            ),
+            step(
+              "typeRequest-3",
+              "provider.docs.typeRequest.s3Title",
+              "provider.docs.typeRequest.s3Text",
+            ),
+          ],
+          link: { to: "/dashboard/profile" },
+          noteKey: "provider.docs.typeRequest.note",
         },
         {
           id: "settings",

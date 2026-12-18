@@ -252,6 +252,18 @@ export const multerVerificationClientUpload = createUploader({
   },
 });
 
+// Provider type change requests: up to 5 supporting documents (PDF/JPG/PNG).
+export const multerProviderTypeRequestUpload = createUploader({
+  maxFiles: 5,
+  maxFileSize: 5 * MB,
+  totalBytesLimit: 25 * MB,
+  messages: {
+    fileSize: "Each document must be 5 MB or smaller",
+    count: "You can upload at most 5 documents",
+    total: "The upload is too large",
+  },
+});
+
 export const multerUserSignupUpload = createUploader({
   maxFiles: 2,
   maxFileSize: 5 * MB,

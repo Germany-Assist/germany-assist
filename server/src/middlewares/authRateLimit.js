@@ -435,6 +435,24 @@ export const signupRateLimit = createRateLimitMiddleware({
   ],
 });
 
+// Public affiliate referral/invite validation (ADR 0014). Codes are
+// high-entropy, but the endpoints still get an IP-scoped limit so they cannot
+// be abused for enumeration or scraping.
+export const affiliatePublicRateLimit = createRateLimitMiddleware({
+  action: "affiliate_public",
+  message: "Too many requests. Please try again later.",
+  enabled: authEnabled,
+  rules: [
+    rule(
+      "ip",
+      "AUTH_RL_AFFILIATE_PUBLIC_LIMIT",
+      60,
+      "AUTH_RL_AFFILIATE_PUBLIC_WINDOW_SECONDS",
+      900,
+    ),
+  ],
+});
+
 const authRateLimit = {
   loginRateLimit,
   twoFactorRateLimit,
@@ -452,6 +470,7 @@ const authRateLimit = {
   passwordSetupCodeRateLimit,
   passwordSetupSubmitRateLimit,
   signupRateLimit,
+  affiliatePublicRateLimit,
 };
 
 export default authRateLimit;

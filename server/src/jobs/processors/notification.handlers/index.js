@@ -23,6 +23,15 @@ import handleDisputeUpdated from "./dispute/dispute.updated.js";
 // Verification
 import handleVerificationStatusUpdated from "./verification/verification.statusUpdated.js";
 
+// Affiliate
+import handleAffiliateWelcome from "./affiliate/affiliate.welcome.js";
+import handleAffiliateCommissionEarned from "./affiliate/affiliate.commission_earned.js";
+import handleAffiliateCommissionClawedBack from "./affiliate/affiliate.commission_clawed_back.js";
+import handleAffiliatePayoutPaid from "./affiliate/affiliate.payout_paid.js";
+import handleAffiliatePayoutFailed from "./affiliate/affiliate.payout_failed.js";
+import handleAffiliatePayoutHold from "./affiliate/affiliate.payout_hold.js";
+import handleAffiliateMonthlySummary from "./affiliate/affiliate.monthly_summary.js";
+
 export const handlers = {
   // Service
   // draft creation or direct request to publish will be realized from the service in the handler
@@ -54,4 +63,14 @@ export const handlers = {
   // Verification
   [NOTIFICATION_EVENTS.VERIFICATION.STATUS_UPDATED]:
     handleVerificationStatusUpdated,
+
+  // Affiliate
+  [NOTIFICATION_EVENTS.AFFILIATE.WELCOME]: handleAffiliateWelcome,
+  [NOTIFICATION_EVENTS.AFFILIATE.COMMISSION_EARNED]: handleAffiliateCommissionEarned,
+  [NOTIFICATION_EVENTS.AFFILIATE.COMMISSION_CLAWED_BACK]:
+    handleAffiliateCommissionClawedBack,
+  [NOTIFICATION_EVENTS.AFFILIATE.PAYOUT_PAID]: handleAffiliatePayoutPaid,
+  [NOTIFICATION_EVENTS.AFFILIATE.PAYOUT_FAILED]: handleAffiliatePayoutFailed,
+  [NOTIFICATION_EVENTS.AFFILIATE.PAYOUT_HOLD]: handleAffiliatePayoutHold,
+  [NOTIFICATION_EVENTS.AFFILIATE.MONTHLY_SUMMARY]: handleAffiliateMonthlySummary,
 };

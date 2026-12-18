@@ -2029,12 +2029,6 @@ describe("Account deletion worker and reminders", () => {
       invitedByUserId: client.user.id,
       expiresAt: new Date(Date.now() + 86400000),
     });
-    await db.ClientInvite.create({
-      serviceProviderId: provider.id,
-      code: crypto.randomBytes(8).toString("hex"),
-      email: client.user.email,
-      invitedUserId: client.user.id,
-    });
 
     const anonId = crypto.randomUUID();
     const sessionId = crypto.randomUUID();
@@ -2327,10 +2321,6 @@ describe("Account deletion worker and reminders", () => {
     assert.equal(support.internalNote, null);
     assert.equal(
       await db.ProviderTeamInvite.count({ where: { invitedByUserId: client.user.id } }),
-      0,
-    );
-    assert.equal(
-      await db.ClientInvite.count({ where: { invitedUserId: client.user.id } }),
       0,
     );
     assert.equal(

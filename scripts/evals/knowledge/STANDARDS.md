@@ -14,9 +14,9 @@
 
 ## Summary
 
-- Active standards: **44** (40 automated, 4 manual)
-- Captured lessons: **124** (0 awaiting triage)
-- Session notes: **123**
+- Active standards: **45** (41 automated, 4 manual)
+- Captured lessons: **128** (0 awaiting triage)
+- Session notes: **126**
 
 ## Active standards
 
@@ -118,14 +118,14 @@
 - **Severity:** error
 - **Enforced by:** automated check `admin-two-factor`
 - **Why:** Admin 2FA protects privileged console access; the implementation and regression tests were added in the security hardening rollout.
-- **Evidence:** changelog:versioned-migrations-security-hardening-and-staging-ops 2026-12-16, commit:aac2ebc, adr:security/SECURITY_AUDIT_ACTION_PLAN.md 2026-12-16
+- **Evidence:** changelog:versioned-migrations-security-hardening-and-staging-ops 2026-12-16, commit:aac2ebc, adr:security/SECURITY_AUDIT_ACTION_PLAN.md 2026-12-16, adr:security/0005-low-cost-accessible-2fa.md 2026-12-18
 
 #### `provider-team-access-boundaries` — Provider team access is organization-scoped and finance/withdrawals stay owner-only
 
-- **Statement:** Only active provider roots of company/school providers can invite team members, invitations expire after 7 days, staff access is operations or operations_finance, withdrawal requests/cancellations are root-only, and legacy client-referral endpoints return 410.
+- **Statement:** Only active provider roots of company/school providers can invite team members, invitations expire after 7 days, staff access is operations or operations_finance, withdrawal requests/cancellations are root-only, and the legacy client-referral endpoints are fully removed (router unmounted, 410 responder deleted; old URLs answer 404).
 - **Severity:** error
 - **Enforced by:** automated check `provider-team-access`
-- **Why:** The owner replaced client invitations with scoped team access; the changelog and sessions record the permission boundaries.
+- **Why:** The owner replaced client invitations with scoped team access; the changelog and sessions record the permission boundaries. The retired client-invite flow was fully removed with the affiliate program change (ADR 0014, owner confirmed 2026-12-18).
 - **Evidence:** changelog:provider-team-invitations-and-finance-access 2026-12-16, changelog:client-invite-links-truthful 2026-12-16, session:ses_d856128cdffeNtGyi2HB3WnLke 2026-12-16
 
 #### `reset-password-link-flow` — Password reset links open /forgot-password and complete through verified token exchange
@@ -150,7 +150,15 @@
 - **Severity:** error
 - **Enforced by:** automated check `privacy-by-design-gate`
 - **Why:** The 2026-12-17 GDPR gap assessment found no privacy review gate in the engineering workflow, so new fields, vendors, tracking and retention kept arriving without ROPA, DPIA, notice, retention or processor/transfer checks. The tracked checklist, contributor instruction and automated contract check add that gate without publishing the local security ADR.
-- **Evidence:** doc:docs/privacy-by-design.md 2026-12-17, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, changelog:privacy-consent-and-recorded-call-controls 2026-12-17, changelog:signup-terms-and-age-evidence 2026-12-17
+- **Evidence:** doc:docs/privacy-by-design.md 2026-12-17, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, changelog:privacy-consent-and-recorded-call-controls 2026-12-17, changelog:signup-terms-and-age-evidence 2026-12-17, changelog:affiliate-program-invite-only-referrals 2026-12-18, adr:security/0004-stripe-multi-currency-presentment-privacy-review.md 2026-12-18, adr:security/0006-affiliate-program-privacy-review.md 2026-12-18
+
+#### `provider-type-change-gate` — Freelancer to company/school type changes require a verified request with admin approval
+
+- **Statement:** Changing a provider account type from freelancer to company or school never happens through the plain profile update: the server refuses it with 403 TYPE_CHANGE_REQUIRES_REVIEW and the provider must submit a type request (legal name, registration number and VAT ID for companies, legal address, notes, at least one supporting document) that an admin or super admin approves or rejects; approval applies the requested type and the reviewed legal details to service_providers inside one transaction, one pending request per provider is enforced in the service and by a partial unique index, the client locks the type select for freelancer accounts, and the admin review queue stays routed at /dashboard/service-providers/type-requests.
+- **Severity:** error
+- **Enforced by:** automated check `provider-type-change-gate`
+- **Why:** ADR-0010 gates freelancer-to-company/school changes because they carry legal and tax implications (company registration, VAT ID, legal name) that must not be self-declared. The eval keeps the 403 gate, the role-gated request endpoints, the approval side effect and the client wiring from silently regressing.
+- **Evidence:** changelog:provider-type-change-verification-gate 2026-12-18, adr:engineering/0010-provider-type-change-gate.md 2026-12-18
 
 ### data
 
@@ -212,7 +220,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `guest-home-guards`
 - **Why:** The guest homepage hardening added six focused specs covering truthfulness, 320px layout, themes and translations.
-- **Evidence:** changelog:guest-homepage-hardening 2026-12-16, commit:faf24e1, adr:design/design-adr-guest-homepage.md 2026-12-16
+- **Evidence:** changelog:guest-homepage-hardening 2026-12-16, commit:faf24e1, adr:design/design-adr-guest-homepage.md 2026-12-16, adr:design/0011-customer-homepage-experience.md 2026-12-18
 
 #### `provider-portal-accessibility-guards` — Provider portal meets the type and accessibility floor with browser audits
 
@@ -280,7 +288,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `documentation-surfaces`
 - **Why:** The owner asked for every new feature to be documented in the proper guide and reported in the delivery summary.
-- **Evidence:** changelog:provider-portal-ux-hardening 2026-12-16, changelog:admin-console-end-to-end-fixes 2026-12-15, session:ses_d86920960ffeAFHMEo9XFuaS8C 2026-12-15
+- **Evidence:** changelog:provider-portal-ux-hardening 2026-12-16, changelog:admin-console-end-to-end-fixes 2026-12-15, session:ses_d86920960ffeAFHMEo9XFuaS8C 2026-12-15, adr:design/0014-affiliate-program-ux-implementation.md 2026-12-18
 
 #### `delivery-reports-docs-and-verification` — Delivery summaries report verification, guides and ADRs
 
@@ -390,7 +398,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `signup-journey-contract`
 - **Why:** The signup journey review found a four-screen interview and interstitial, documents collected before email verification, a forced re-login, escrow and ranking claims, wrong role copy, an RTL drawer leak, low-contrast/undersized text and Arabic names rejected by the API; later the Google button only pre-filled the form while unknown Google sign-ins returned 404 and unverified accounts reached a broken session. The Google signup privacy hardening also added token audience and verified-email checks, duplicate-binding rejection, password clearing and session revocation on linking, no signup profile-image fetch, sessionStorage-only 15-minute tickets rejected as session tokens, on-demand Google script loading, mandatory Terms/Privacy and 18+ confirmation on Google role signup, and googleId clearing on anonymisation. The source contract check plus client/e2e/signup.spec.js and signup-verification.spec.js keep the collapsed role-first flow, explicit Google role selection, truthful copy, draft security, RTL/accessibility, validation parity and these privacy safeguards from regressing.
-- **Evidence:** changelog:signup-journey-role-first-verification-truthful 2026-12-16, changelog:google-signup-role-chooser-verified-account 2026-12-17, changelog:google-signup-ticket-privacy-safeguards 2026-12-17, adr:design/0002-signup-journey-ux-review.md 2026-12-16, adr:design/0008-google-signup-role-chooser.md 2026-12-17, adr:engineering/0008-google-signup-role-selection.md 2026-12-17, adr:security/0003-google-signup-ticket-privacy.md 2026-12-17
+- **Evidence:** changelog:signup-journey-role-first-verification-truthful 2026-12-16, changelog:google-signup-role-chooser-verified-account 2026-12-17, changelog:google-signup-ticket-privacy-safeguards 2026-12-17, adr:design/0002-signup-journey-ux-review.md 2026-12-16, adr:design/0008-google-signup-role-chooser.md 2026-12-17, adr:engineering/0008-google-signup-role-selection.md 2026-12-17, adr:security/0003-google-signup-ticket-privacy.md 2026-12-17, adr:design/0013-first-login-onboarding-empty-states.md 2026-12-18, adr:design/0015-employer-portal-phase-1.md 2026-12-18
 
 ### privacy
 
@@ -507,15 +515,17 @@
 - [linked] → `signup-journey-truthful-and-accessible` **adr-engineering-0008-google-signup-role-selection** — ADR: Engineering ADR — Google sign-up requires an explicit role
   - For an unknown email it returns no session, cookie or user row: only a 15-minute signed google_signup ticket plus the public Google profile.
   - The three signup endpoints accept a Google ticket instead of a password, create the explicitly chosen role, set googleId, isVerified: true and password: null, skip the verification email and return a real session.…
-- [linked] → `adrs-local-and-categorized` **adr-security-0001-gdpr-compliance-gap-assessment** — Security records stay local and untracked
+- [linked] → `privacy-by-design-gate` **adr-security-0001-gdpr-compliance-gap-assessment** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
 - [linked] → `adrs-local-and-categorized` **adr-security-0002-account-deletion-privacy-review** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
 - [linked] → `signup-journey-truthful-and-accessible` **adr-security-0003-google-signup-ticket-privacy** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
-- [linked] → `adrs-local-and-categorized` **adr-security-0004-stripe-multi-currency-presentment-privacy-review** — Security records stay local and untracked
+- [linked] → `privacy-by-design-gate` **adr-security-0004-stripe-multi-currency-presentment-privacy-review** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
-- [linked] → `adrs-local-and-categorized` **adr-security-0005-low-cost-accessible-2fa** — Security records stay local and untracked
+- [linked] → `admin-two-factor-required` **adr-security-0005-low-cost-accessible-2fa** — Security records stay local and untracked
+  - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
+- [linked] → `privacy-by-design-gate` **adr-security-0006-affiliate-program-privacy-review** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
 - [captured] **adr-security-security-audit-action-plan** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
@@ -775,6 +785,10 @@
   - The provider portal design critique has been captured in a local-only decision record with a prioritized findings register and parallel work-package plan so the fixes can be implemented consistently.
   - Documents the payment-protection wording rules, order-amount parity fix, typography and touch-target floors, responsive data patterns, shell cleanup, drawer accessibility and inline-error decisions.
   - Lists all 20 reviewed findings with file anchors and acceptance criteria, and splits the work into a foundation wave, parallel page work packages and a documentation/QA integration gate.
+- [linked] → `provider-type-change-gate` **change-provider-type-change-verification-gate** — Freelancer accounts now need admin approval to become a company or school
+  - Changing a provider account from freelancer to company or school now goes through a verification request with legal details and document uploads instead of a direct profile edit. Admins review the request, and…
+  - The provider profile editor locks the account type field for freelancer accounts and offers a request flow that collects legal name, registration number, VAT ID, address, notes and supporting documents (PDF/JPG/PNG).
+  - The profile update API rejects direct freelancer-to-company/school changes with a clear error pointing to the request flow; company and school accounts can still switch between those two types directly.
 
 ### payments
 
@@ -798,7 +812,7 @@
   - The checkout API can create a Stripe charge in the client's currency while the platform ledger, fee split and provider balances stay in euro. Each order records the exact amount and currency the client paid; provider…
   - Checkout accepts an optional currency (EUR, USD, GBP, PLN, CHF) when creating a payment and defaults to EUR, so existing checkout behavior is unchanged.
   - Every order now stores the presentment amount and currency the client actually paid next to the EUR ledger amount, so currency conversion can be reconciled later.
-- [linked] → `multi-currency-ledger-integrity` **adr-engineering-0011-stripe-multi-currency-payouts-staging** — ADR: Stripe staging test environment for multi-currency payouts to European bank accounts
+- [dismissed] **adr-engineering-0011-stripe-multi-currency-payouts-staging** — ADR: Stripe staging test environment for multi-currency payouts to European bank accounts — Engineering ADR for staging payment infrastructure; multi-currency payouts are a follow-up and existing finance e2e suites plus payment-protection-copy-truthful already cover the durable rules. No new automated standard needed.
   - Phase 1 — Multi-currency acceptance (no Connect required):
   - Stripe automatically converts to EUR at settlement (platform settles in EUR). The ~1% FX fee is absorbed into the platform fee or passed to the client — product decision required (see §5).
   - The internal ledger, splitPayout(), and provider balances remain EUR-denominated. No changes to money.util.js logic.
@@ -876,6 +890,10 @@
   - The User Registry now labels service provider accounts as freelancer, company or school providers, and opening a provider profile as an admin or super admin shows the provider's private email address and phone number.
   - Each user row has a Provider type column: provider accounts show Freelancer provider, Company provider or School provider, and the user details dialog repeats the same label.
   - Opening a provider profile while signed in as an admin or super admin shows a Provider contact details panel with the private email address, phone number and provider type.
+- [linked] → `privacy-by-design-gate` **change-affiliate-program-invite-only-referrals** — Invite-only affiliate program with referral commissions and monthly payouts
+  - Admins can now invite affiliate partners who share a personal referral link and earn 1% of every completed order from clients who sign up through it. Affiliates get a minimal portal with earnings, commissions and…
+  - Super admins generate invite links under Affiliates → Invite links; affiliate signup is a separate invite-only flow and never appears in the public signup role chooser.
+  - Referral links (/r/<code>) set a 30-day first-touch cookie; clients who sign up through one are attributed to that affiliate for life, and self-referrals are blocked.
 - [linked] → `account-menu-consistent-across-shells` **change-consistent-account-menu-across-dashboards** — The same account menu now opens from the profile icon on every dashboard
   - Clicking the profile avatar in a client, admin or service-provider dashboard now opens the same Profile, Dashboard, Home and Sign out menu as the main site header, including for team representatives.
   - The client/admin dashboard top bar and the service-provider dashboard top bar now render the shared account menu instead of jumping straight to the profile page.
@@ -913,7 +931,7 @@
   - provider-team-access-boundaries — reps keep access to their provider feed and notification settings, but role scope and shared team state must be stated honestly; do not expose owner-only payout/security controls here.
   - provider-portal-accessibility-guards, multilingual-theme-accessibility-review, light-mode-surface-and-type-contract — type floor (meta ≥12px, badges ≥11px), 44px targets (height and icon/compact width), one <h1>,…
   - dashboard-guides-stay-current — update the provider guide Notifications section and add an admin guide Notifications section in the same change; describe only behaviour the code enforces.
-- [dismissed] **adr-design-0011-customer-homepage-experience** — ADR: 0011 — Customer homepage: role-aware next steps and earlier discovery — ADR status is Proposed with owner review required before implementation; an unattended session cannot obtain owner review and no product code changed.
+- [linked] → `guest-home-experience-guards` **adr-design-0011-customer-homepage-experience** — ADR: 0011 — Customer homepage: role-aware next steps and earlier discovery
   - Do not put every requested block at the top. Engagement should come from helping each visitor complete the next relevant task, not from maximizing the number of personal panels above the fold.
   - If accepted, this ADR amends the current client-home rule that excludes all dashboard-style panels: it permits one compact, state-dependent next-step region, not the old SignedInHome layout. It also replaces the guest…
   - Header with existing notification bell One stable page H1 Next step (only when actionable; one primary item, at most two quiet links) Your current services Your events (next confirmed registration, when present)…
@@ -923,16 +941,18 @@
   - Returns { url: eventLink } or redirects. Never include eventLink in public responses.
   - Context: Events are hosted by "Germany Assist" or a provider name string. There is no host profile card, no follow mechanism, no way for clients to discover "more events from this host." Luma and Eventbrite both centre…
   - Platform host: Germany Assist events show the platform brand card (logo, "Germany Assist team", link to about page) — no follow button (platform is followed by default for all users).
-- [dismissed] **adr-design-0013-first-login-onboarding-empty-states** — ADR: 0013 — First-Login Experience: Onboarding, Empty States & Feature Discovery (Client + Provider) — ADR status is Proposed with owner review required before implementation; still pending in the ADR queue, no code changed in this delivery.
+- [linked] → `signup-journey-truthful-and-accessible` **adr-design-0013-first-login-onboarding-empty-states** — ADR: 0013 — First-Login Experience: Onboarding, Empty States & Feature Discovery (Client + Provider)
   - Unify first-login around a single principle: every surface must answer "what do I do next?" within 5 seconds of landing.
   - Context. Clients land on /dashboard after sign-in with zero context. A new client sees empty panels, zero counts, and no guidance. There is no mechanism to detect "this is their first login" or to show a one-time…
   - Add a firstLoginAt timestamp to the client profile (server-side, set on first authenticated session). If server change is not feasible for v1, use localStorage: ga:client-welcomed:v1:<userId>.
   - If onboarding complete but no orders: "Your path to Germany starts here." → CTA: "Explore your relocation path" → /paths + secondary "Browse services" → /services
-- [dismissed] **adr-design-0014-affiliate-program-ux-implementation** — ADR: 0014 — Affiliate Program: Invite-Only Referral Commissions (UX/UI + Implementation) — ADR status is Proposed with owner review required before implementation; authored by another session, no code changed in this delivery.
+- [linked] → `dashboard-guides-stay-current` **adr-design-0014-affiliate-program-ux-implementation** — ADR: 0014 — Affiliate Program: Invite-Only Referral Commissions (UX/UI + Implementation)
   - Add a new affiliate role to the platform with the smallest possible surface: an invite-only signup, a referral link, a read-mostly dashboard, IBAN payout settings, and a monthly admin-approved payout batch.
   - VALID_ACCOUNT_ROLES change affects every authenticated endpoint — must be tested against all existing role guards.
   - Context. No attribution system exists (the old client-invite flow was retired). The owner chose referral-link attribution.
   - Referral URL: [link]<referralCode> — a new public route (/r/:code) registered in routesConfig.js with no role requirement.
+- [linked] → `signup-journey-truthful-and-accessible` **adr-design-0015-employer-portal-phase-1** — ADR: 0015 — Employer Portal Phase 1: Invitation-Only Hiring on Germany Assist (UX/UI + Implementation)
+  - Remove all legacy employer code. Build a new employer_root / employer_rep role with an invitation-only signup, a dedicated employer portal at /dashboard, job post management, candidate search over opted-in client…
 - [dismissed] **adr-design-design-adr-service-profile** — ADR: Public Service Profile UX/UI Review (Guest · Client · Provider) — Cross-reference note only: ADR-DESIGN-LIGHT-01 amends shared tokens/type; service profile findings and guards are unchanged.
   - payment-protection-copy-truthful and product-claims-match-backend — no escrow/Treuhand/الضمان custody claims; no invented counts/reviews/actions the role cannot perform; public copy says payment is protected until…
   - platform-changelog-required, evals-run-before-deploy, eval-knowledge-evolves — changelog entry + eval evolution/triage before push.
@@ -942,7 +962,7 @@
   - Self-service deletion is available to client and service_provider_rep accounts, and to service_provider_root accounts only after the organisation has no remaining team members, no active published services and no open…
   - admin and super_admin accounts cannot use the self-service flow. They are privileged console accounts; removing them stays a manual super_admin/ops procedure with audit logging so nobody can lock the console out.
   - Deletion requests are scoped to the authenticated account only. There is no endpoint to request deletion on behalf of another user.
-- [dismissed] **adr-engineering-0010-provider-type-change-gate** — ADR: Provider type changes away from freelancer require a verified request with admin approval — ADR watcher records this session as failed; the related provider-type work stays uncommitted in another session's checkout and is not part of this delivery.
+- [linked] → `provider-type-change-gate` **adr-engineering-0010-provider-type-change-gate** — ADR: Provider type changes away from freelancer require a verified request with admin approval
   - PUT /api/serviceProvider refuses any type change from freelancer to company or school with 403 TYPE_CHANGE_REQUIRES_REVIEW and a public message directing the provider to the request flow. The check lives in…
   - Only freelancer providers can submit; only the organisation root submits (representatives may read the status).
   - legalName and legalAddress are always required; registrationNumber and vatId are required when the requested type is company.
@@ -950,6 +970,9 @@
 
 ## Session notes
 
+- **2026-12-18** · Act on ADR 0010-provider-type-change-gate · _deployment, product_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
+- **2026-12-18** · Profile dropdowns and account type change process · _profile, design, verification_ — In the profile edit page restrict changing account types from service provider to company so it requires a separate process.; Make an ADR for this process (need to add extra documents for review and notes. will need admin approval)
+- **2026-12-18** · 7-day escrow review and 24-hour provider window · _quality, truthfulness_ — Make it across the platform and make sure E2E tests pass
 - **2026-12-17** · Update production version · _deployment, quality_ — Update prod with the latest version we have
 - **2026-12-17** · Act on ADR 0009-applied-migrations-immutable · _deployment_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
 - **2026-12-17** · Act on ADR 0010-dashboard-sidebar-unread-counts · _deployment, notifications_ — Reconcile their work, run the required checks, and; complete the repository workflow required by AGENTS.md.; If you cannot complete it, mark it failed with a short reason:; Do not edit .opencode/state/adr-watch.json by hand and do not create other top-level sessions.
@@ -1076,7 +1099,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 87
-- Local ADRs indexed: 37
-- Lessons: 124
-- Session notes: 123
+- Changelog entries indexed: 89
+- Local ADRs indexed: 39
+- Lessons: 128
+- Session notes: 126

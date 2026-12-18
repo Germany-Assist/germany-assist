@@ -12,6 +12,7 @@ import { errorLogger, infoLogger } from "../utils/loggers.js";
 import { orderAmountCents, splitPayout } from "../utils/money.util.js";
 import ledgerService from "./ledger.service.js";
 import refundService from "./refund.service.js";
+import affiliateCommissionService from "./affiliateCommission.service.js";
 
 export { orderAmountCents, splitPayout };
 
@@ -154,6 +155,14 @@ export async function releaseOrderToPayout({
         );
       }
     }
+
+    // Affiliate commission (ADR 0014 D3): 1% of the gross order amount from
+    // the platform's fee share, in the same transaction as the release. A
+    // no-op for orders whose client was not referred by an active affiliate.
+    await affiliateCommissionService.createAffiliateCommission(
+      { order, grossCents: baseCents, transaction },
+      { notify },
+    );
 
     await auditLogsRepository.createNewLogRecord(
       {

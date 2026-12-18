@@ -3,7 +3,11 @@ import { Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import { useProfile } from "../../contexts/ProfileContext";
 import DashboardSidebar from "../dashboard-shell/DashboardSidebar";
-import { getProviderNavGroups } from "../dashboard-shell/navConfig";
+import {
+  affiliateNavGroups,
+  getProviderNavGroups,
+  isAffiliateRole,
+} from "../dashboard-shell/navConfig";
 import { providerFlags } from "../../utils/providerAccess";
 import UpdatedDashboardTopbar from "./UpdatedDashboardTopbar";
 import { useMediaQuery } from "./ui";
@@ -16,11 +20,18 @@ import AccountDeletionBanner from "../profile/AccountDeletionBanner";
 export default function UpdatedDashboardLayout() {
   const t = useT();
   const { language, setLanguage } = useLanguage();
-  const { logOut } = useAuth();
+  const { logOut, user } = useAuth();
   const { profile } = useProfile();
+  // The shell is shared by the provider portal and the affiliate portal
+  // (ADR 0014 D4): affiliates get their own four-item nav, providers the
+  // curated provider groups.
+  const isAffiliate = isAffiliateRole(user?.role || profile?.role);
   const navGroups = useMemo(
-    () => getProviderNavGroups(providerFlags(profile)),
-    [profile],
+    () =>
+      isAffiliate
+        ? affiliateNavGroups
+        : getProviderNavGroups(providerFlags(profile)),
+    [isAffiliate, profile],
   );
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const isDesktop = useMediaQuery("(min-width: 1024px)");
@@ -34,6 +45,9 @@ export default function UpdatedDashboardLayout() {
   }, [language]);
 
   useEffect(() => {
+    // Affiliates have no provider settings row; skip the provider language
+    // hydration for them (ADR 0014 D4).
+    if (isAffiliate) return undefined;
     let cancelled = false;
     getProviderSettings()
       .then((settings) => {
@@ -51,7 +65,7 @@ export default function UpdatedDashboardLayout() {
     return () => {
       cancelled = true;
     };
-  }, [setLanguage]);
+  }, [setLanguage, isAffiliate]);
 
   const toggleSidebar = () => setSidebarOpen((value) => !value);
   const closeSidebar = () => setSidebarOpen(false);
@@ -105,12 +119,16 @@ export default function UpdatedDashboardLayout() {
       <DashboardSidebar
         groups={navGroups}
         id="ga-portal-sidebar"
-        navLabel={t("provider.portal.navAria")}
+        navLabel={
+          isAffiliate
+            ? t("affiliate.portal.navAria")
+            : t("provider.portal.navAria")
+        }
         sectionsLabel={t("client.sidebar.sections")}
         mobileOpen={sidebarOpen}
         onClose={closeSidebar}
         onLogOut={() => logOut(true)}
-        profileTo="/dashboard/profile"
+        profileTo={isAffiliate ? "/dashboard" : "/dashboard/profile"}
         helpTo="/dashboard/guide"
         returnFocusRef={menuButtonRef}
         mobileA11y

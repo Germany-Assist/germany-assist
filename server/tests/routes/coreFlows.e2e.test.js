@@ -1855,10 +1855,12 @@ describe("E2E: provider team invitations", () => {
     assert.equal(revokeRes.status, 200);
     assert.equal(revokeRes.body.data.status, "revoked");
 
+    // The retired client-referral endpoints were removed entirely (ADR 0014):
+    // the router is unmounted, so they now answer 404 instead of the old 410.
     const retiredRes = await request(app)
       .get("/api/clients/provider/link")
       .set("Authorization", `Bearer ${provider.token}`);
-    assert.equal(retiredRes.status, 410);
+    assert.equal(retiredRes.status, 404);
   });
 });
 

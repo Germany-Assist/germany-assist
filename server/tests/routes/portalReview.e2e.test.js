@@ -768,18 +768,20 @@ describe("Portal review: client workflows", () => {
     assert.equal(repeat.body.registration, undefined);
   });
 
-  it("returns gone for the retired client invite endpoints", async () => {
+  it("answers 404 for the removed client invite endpoints", async () => {
     const provider = await createProvider();
+    // The retired /api/clients router was unmounted (ADR 0014), so the old
+    // invite endpoints no longer exist at all.
     const invites = await request(app)
       .post("/api/clients/provider/invites")
       .set("Authorization", `Bearer ${provider.token}`)
       .send({ emails: ["invited-ok@portal-review.test"] });
-    assert.equal(invites.status, 410);
+    assert.equal(invites.status, 404);
     const accept = await request(app)
       .post("/api/clients/accept")
       .set("Authorization", `Bearer ${provider.token}`)
       .send({ code: "anything" });
-    assert.equal(accept.status, 410);
+    assert.equal(accept.status, 404);
   });
 });
 

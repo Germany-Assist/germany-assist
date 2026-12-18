@@ -2122,6 +2122,81 @@ const messages = {
     "يحتاج المراجع إلى تحديث في التحقق الخاص بك. راجع مركز التحقق قبل إنشاء خدمة.",
   "provider.onboarding.blocked.openVerification": "فتح مركز التحقق",
   "provider.onboarding.blocked.backToServices": "العودة إلى الخدمات",
+
+  // Provider type change requests (freelancer → company/school)
+  "provider.typeRequest.button": "طلب حساب شركة",
+  "provider.typeRequest.viewRequest": "عرض حالة الطلب",
+  "provider.typeRequest.lockedHint":
+    "مقفول طالما كان حسابك كمستقل. حسابات الشركات والمدارس تتطلب طلبًا موثقًا.",
+  "provider.typeRequest.editNoticeTitle":
+    "حساب شركة أو مدرسة يتطلب التحقق",
+  "provider.typeRequest.editNoticeBody":
+    "التغيير من حساب مستقل إلى حساب شركة أو مدرسة له آثار قانونية وضريبية. أرسل طلبًا ببياناتك القانونية والمستندات الداعمة — يراجعه مسؤول قبل سريان التغيير.",
+  "provider.typeRequest.editNoticePending":
+    "طلبك المرسَل في {date} بانتظار مراجعة المسؤول. سيظهر القرار هنا.",
+  "provider.typeRequest.gateError":
+    "لا يمكن للحسابات المستقلة تغيير نوع الحساب مباشرة. استخدم طلب تغيير نوع الحساب لكي يراجع المسؤول مستنداتك.",
+  "provider.typeRequest.title": "طلب حساب شركة أو مدرسة",
+  "provider.typeRequest.subtitle":
+    "أخبرنا عن الكيان المسجل وأرفق المستندات الداعمة. يراجع المسؤول الطلب قبل تغيير نوع حسابك.",
+  "provider.typeRequest.loadingStatus": "جارٍ التحقق من حالة طلبك…",
+  "provider.typeRequest.loadError":
+    "تعذر تحميل حالة طلبك. يمكنك مع ذلك إرسال طلب جديد.",
+  "provider.typeRequest.statusPendingTitle": "الطلب قيد المراجعة",
+  "provider.typeRequest.statusPendingBody":
+    "أُرسل في {date}. سيراجع المسؤول مستنداتك وبياناتك القانونية.",
+  "provider.typeRequest.statusApprovedTitle": "تمت الموافقة على الطلب",
+  "provider.typeRequest.statusApprovedBody":
+    "تم تغيير نوع حسابك. حدّث الصفحة إذا كان ملفك الشخصي ما زال يعرض النوع القديم.",
+  "provider.typeRequest.statusRejectedTitle": "تم رفض الطلب",
+  "provider.typeRequest.rejectionReasonLabel": "سبب المراجع",
+  "provider.typeRequest.resubmitHint":
+    "يمكنك إرسال طلب جديد ببيانات محدثة أدناه.",
+  "provider.typeRequest.successTitle": "تم إرسال الطلب",
+  "provider.typeRequest.successBody":
+    "سيراجع المسؤول مستنداتك وبياناتك القانونية. يمكنك متابعة الحالة من هنا في محرر الملف الشخصي.",
+  "provider.typeRequest.submitError":
+    "تعذر إرسال الطلب. تحقق من بياناتك وحاول مرة أخرى.",
+  "provider.typeRequest.typeLabel": "نوع الحساب المطلوب",
+  "provider.typeRequest.registrationNumberHint":
+    "رقم السجل التجاري (Handelsregisternummer) — مطلوب لحساب الشركة.",
+  "provider.typeRequest.vatIdHint":
+    "مطلوب لحساب الشركة، مثال DE123456789.",
+  "provider.typeRequest.legalNameRequired": "أدخل الاسم القانوني المسجل.",
+  "provider.typeRequest.legalAddressRequired": "أدخل العنوان المسجل.",
+  "provider.typeRequest.registrationNumberRequired":
+    "رقم التسجيل مطلوب لحساب الشركة.",
+  "provider.typeRequest.vatIdRequired": "الرقم الضريبي مطلوب لحساب الشركة.",
+  "provider.typeRequest.notesLabel": "ملاحظات للمراجع (اختياري)",
+  "provider.typeRequest.notesHint":
+    "أي ما يساعد في المراجعة، مثل مستند سترسله لاحقًا. لا تُدرج كلمات مرور أو بيانات دفع.",
+  "provider.typeRequest.documentsLabel": "المستندات الداعمة",
+  "provider.typeRequest.documentsHint":
+    "PDF أو JPG أو PNG، بحد أقصى 5 م.ب لكل ملف و5 ملفات كحد أقصى. أرفق مستندًا واحدًا على الأقل، مثل شهادة التسجيل.",
+  "provider.typeRequest.addDocuments": "إضافة مستندات",
+  "provider.typeRequest.removeDocument": "إزالة {name}",
+  "provider.typeRequest.documentsRequired":
+    "أرفق مستندًا داعمًا واحدًا على الأقل.",
+  "provider.typeRequest.fileTooLarge":
+    "يجب ألا يتجاوز حجم كل ملف 5 م.ب.",
+  "provider.typeRequest.submit": "إرسال الطلب",
+  "provider.typeRequest.submitting": "جارٍ الإرسال…",
+
+  // Provider guide: account type change section
+  "provider.docs.typeRequest.title": "تغيير نوع حسابك",
+  "provider.docs.typeRequest.summary":
+    "كيف تطلب الحسابات المستقلة حساب شركة أو مدرسة.",
+  "provider.docs.typeRequest.s1Title": "افتح محرر الملف الشخصي",
+  "provider.docs.typeRequest.s1Text":
+    "افتح المحرر من ملفك الشخصي. حقل نوع مزوّد الخدمة مقفول طالما كان حسابك حسابًا مستقلًا.",
+  "provider.docs.typeRequest.s2Title": "أرسل الطلب",
+  "provider.docs.typeRequest.s2Text":
+    "اختر طلب حساب شركة، واملأ الاسم القانوني ورقم التسجيل والرقم الضريبي والعنوان، وأرفق مستندًا داعمًا واحدًا على الأقل ثم أرسل الطلب.",
+  "provider.docs.typeRequest.s3Title": "انتظر المراجعة",
+  "provider.docs.typeRequest.s3Text":
+    "يراجع المسؤول المستندات. يمكنك متابعة الحالة في النافذة نفسها؛ وإذا رُفض الطلب فسترى السبب ويمكنك الإرسال مجددًا. تؤدي الموافقة إلى تغيير نوع حسابك تلقائيًا.",
+  "provider.docs.typeRequest.note":
+    "يمكن لحسابات الشركات والمدارس التبديل بين هذين النوعين مباشرة من محرر الملف الشخصي. يتطلب العودة إلى حساب مستقل إزالة جميع أعضاء الفريق والدعوات المعلقة أولًا.",
 };
 
 export default messages;

@@ -42,6 +42,8 @@ LedgerEntry.init(
         "platform_fee",
         "withdrawal",
         "adjustment",
+        "affiliate_commission",
+        "affiliate_payout",
       ),
       allowNull: false,
     },

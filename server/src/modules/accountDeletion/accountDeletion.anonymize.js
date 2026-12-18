@@ -216,7 +216,6 @@ export async function anonymizeAccount(
     pathProgress: 0,
     notifications: 0,
     providerTeamInvites: 0,
-    clientInvites: 0,
     supportReports: 0,
     analyticsEvents: 0,
     analyticsSessions: 0,
@@ -721,23 +720,20 @@ export async function anonymizeAccount(
     );
     counts.supportReports = Number(supportUpdated) || 0;
 
-    // Invites: delete team/client invitations tied to the user or their org.
+    // Invites: delete team invitations tied to the user or their org. The
+    // retired client_invites table was dropped with the affiliate program
+    // change (ADR 0014); affiliate invites and profiles are handled below.
     const teamInviteConditions = [
       { invitedByUserId: userId },
       { acceptedByUserId: userId },
     ];
-    const clientInviteConditions = [{ invitedUserId: userId }];
     if (originalEmail) {
       teamInviteConditions.push({
-        email: { [Op.iLike]: escapeLike(originalEmail) },
-      });
-      clientInviteConditions.push({
         email: { [Op.iLike]: escapeLike(originalEmail) },
       });
     }
     if (isProviderRoot) {
       teamInviteConditions.push({ serviceProviderId: providerId });
-      clientInviteConditions.push({ serviceProviderId: providerId });
     }
     counts.providerTeamInvites =
       Number(
@@ -747,14 +743,33 @@ export async function anonymizeAccount(
           transaction: t,
         }),
       ) || 0;
-    counts.clientInvites =
-      Number(
-        await db.ClientInvite.destroy({
-          where: { [Op.or]: clientInviteConditions },
-          force: true,
+
+    // Affiliate data: bank details (payoutMethod) are PII, so the profile is
+    // neutralized and terminated instead of deleted — commission rows are
+    // financial records and keep their audit trail. Pending invites addressed
+    // to the removed email are revoked.
+    const affiliateProfile = await db.AffiliateProfile.findOne({
+      where: { userId },
+      transaction: t,
+    });
+    if (affiliateProfile) {
+      await affiliateProfile.update(
+        { payoutMethod: null, status: "terminated" },
+        { transaction: t },
+      );
+    }
+    if (originalEmail) {
+      await db.AffiliateInvite.update(
+        { status: "revoked" },
+        {
+          where: {
+            email: { [Op.iLike]: escapeLike(originalEmail) },
+            status: "pending",
+          },
           transaction: t,
-        }),
-      ) || 0;
+        },
+      );
+    }
 
     // Notifications for the user (and shared provider inbox when closing org).
     const notificationConditions = [{ userId }];

@@ -2171,6 +2171,84 @@ const messages = {
   "provider.onboarding.blocked.openVerification":
     "Verifizierungszentrum öffnen",
   "provider.onboarding.blocked.backToServices": "Zurück zu den Leistungen",
+
+  // Provider type change requests (freelancer → company/school)
+  "provider.typeRequest.button": "Firmenkonto anfragen",
+  "provider.typeRequest.viewRequest": "Status der Anfrage ansehen",
+  "provider.typeRequest.lockedHint":
+    "Gesperrt, solange du freiberuflich tätig bist. Firmen- und Schulkonten erfordern eine geprüfte Anfrage.",
+  "provider.typeRequest.editNoticeTitle":
+    "Firmen- oder Schulkonto erfordert eine Verifizierung",
+  "provider.typeRequest.editNoticeBody":
+    "Der Wechsel von einem freiberuflichen Konto zu einem Firmen- oder Schulkonto hat rechtliche und steuerliche Auswirkungen. Sende eine Anfrage mit deinen rechtlichen Angaben und Nachweisen – ein Admin prüft sie, bevor die Änderung wirksam wird.",
+  "provider.typeRequest.editNoticePending":
+    "Deine Anfrage vom {date} wartet auf die Prüfung durch das Admin-Team. Die Entscheidung siehst du hier.",
+  "provider.typeRequest.gateError":
+    "Freiberufliche Konten können den Kontotyp nicht direkt ändern. Nutze die Kontotyp-Anfrage, damit ein Admin deine Unterlagen prüfen kann.",
+  "provider.typeRequest.title": "Firmen- oder Schulkonto anfragen",
+  "provider.typeRequest.subtitle":
+    "Teile uns die Angaben zur eingetragenen Organisation mit und lade Nachweise hoch. Ein Admin prüft die Anfrage, bevor sich dein Kontotyp ändert.",
+  "provider.typeRequest.loadingStatus": "Status deiner Anfrage wird geladen…",
+  "provider.typeRequest.loadError":
+    "Der Status deiner Anfrage konnte nicht geladen werden. Du kannst trotzdem eine neue Anfrage senden.",
+  "provider.typeRequest.statusPendingTitle": "Anfrage in Prüfung",
+  "provider.typeRequest.statusPendingBody":
+    "Eingereicht am {date}. Ein Admin prüft deine Unterlagen und rechtlichen Angaben.",
+  "provider.typeRequest.statusApprovedTitle": "Anfrage genehmigt",
+  "provider.typeRequest.statusApprovedBody":
+    "Dein Kontotyp wurde geändert. Lade die Seite neu, falls dein Profil noch den alten Typ anzeigt.",
+  "provider.typeRequest.statusRejectedTitle": "Anfrage abgelehnt",
+  "provider.typeRequest.rejectionReasonLabel": "Begründung des Prüfers",
+  "provider.typeRequest.resubmitHint":
+    "Du kannst unten eine neue Anfrage mit aktualisierten Angaben senden.",
+  "provider.typeRequest.successTitle": "Anfrage gesendet",
+  "provider.typeRequest.successBody":
+    "Ein Admin prüft deine Unterlagen und rechtlichen Angaben. Den Status siehst du hier im Profil-Editor.",
+  "provider.typeRequest.submitError":
+    "Die Anfrage konnte nicht gesendet werden. Prüfe deine Angaben und versuche es erneut.",
+  "provider.typeRequest.typeLabel": "Angestrebter Kontotyp",
+  "provider.typeRequest.registrationNumberHint":
+    "Handelsregisternummer – für ein Firmenkonto erforderlich.",
+  "provider.typeRequest.vatIdHint":
+    "Für ein Firmenkonto erforderlich, zum Beispiel DE123456789.",
+  "provider.typeRequest.legalNameRequired":
+    "Gib den eingetragenen rechtlichen Namen ein.",
+  "provider.typeRequest.legalAddressRequired":
+    "Gib die eingetragene Adresse ein.",
+  "provider.typeRequest.registrationNumberRequired":
+    "Die Registernummer ist für ein Firmenkonto erforderlich.",
+  "provider.typeRequest.vatIdRequired":
+    "Die USt-IdNr. ist für ein Firmenkonto erforderlich.",
+  "provider.typeRequest.notesLabel": "Notizen für den Prüfer (optional)",
+  "provider.typeRequest.notesHint":
+    "Alles, was bei der Prüfung hilft, zum Beispiel ein Dokument, das du nachreichst. Keine Passwörter oder Zahlungsdaten angeben.",
+  "provider.typeRequest.documentsLabel": "Nachweise",
+  "provider.typeRequest.documentsHint":
+    "PDF, JPG oder PNG, bis 5 MB pro Datei, höchstens 5 Dateien. Füge mindestens ein Dokument bei, zum Beispiel den Handelsregisterauszug.",
+  "provider.typeRequest.addDocuments": "Dokumente hinzufügen",
+  "provider.typeRequest.removeDocument": "{name} entfernen",
+  "provider.typeRequest.documentsRequired":
+    "Füge mindestens einen Nachweis bei.",
+  "provider.typeRequest.fileTooLarge":
+    "Jede Datei darf höchstens 5 MB groß sein.",
+  "provider.typeRequest.submit": "Anfrage senden",
+  "provider.typeRequest.submitting": "Wird gesendet…",
+
+  // Provider guide: account type change section
+  "provider.docs.typeRequest.title": "Kontotyp ändern",
+  "provider.docs.typeRequest.summary":
+    "Wie freiberufliche Konten ein Firmen- oder Schulkonto anfragen.",
+  "provider.docs.typeRequest.s1Title": "Profil-Editor öffnen",
+  "provider.docs.typeRequest.s1Text":
+    "Öffne in deinem Profil den Editor. Das Feld für den Anbietertyp ist gesperrt, solange dein Konto ein freiberufliches Konto ist.",
+  "provider.docs.typeRequest.s2Title": "Anfrage senden",
+  "provider.docs.typeRequest.s2Text":
+    "Wähle Firmenkonto anfragen, fülle rechtlichen Namen, Registernummer, USt-IdNr. und Adresse aus, füge mindestens einen Nachweis bei und sende die Anfrage.",
+  "provider.docs.typeRequest.s3Title": "Auf die Prüfung warten",
+  "provider.docs.typeRequest.s3Text":
+    "Ein Admin prüft die Unterlagen. Den Status siehst du im selben Dialog; bei einer Ablehnung siehst du die Begründung und kannst erneut senden. Durch die Genehmigung ändert sich dein Kontotyp automatisch.",
+  "provider.docs.typeRequest.note":
+    "Firmen- und Schulkonten können zwischen diesen beiden Typen direkt im Profil-Editor wechseln. Für den Rückwechsel zu einem freiberuflichen Konto müssen zuerst alle Teammitglieder und offenen Einladungen entfernt werden.",
 };
 
 export default messages;

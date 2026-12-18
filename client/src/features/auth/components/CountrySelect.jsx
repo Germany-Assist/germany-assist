@@ -11,6 +11,13 @@ const CountrySelect = ({
   required,
   id,
   name,
+  // When true, emit/match the country NAME instead of the ISO code. Used by
+  // surfaces (e.g. the provider profile) whose `country` column stores the
+  // country name. Defaults to false, preserving the signup code behaviour.
+  emitLabel = false,
+  // Portal the dropdown menu (e.g. document.body) so it is not clipped inside
+  // scrollable modals. Optional; defaults to inline rendering.
+  menuPortalTarget,
 }) => {
   const generatedId = useId();
   const inputId = id || `${generatedId}-country`;
@@ -38,8 +45,18 @@ const CountrySelect = ({
     }));
   }, [options]);
 
-  // 4. Find the current selection based on the CODE in your state
-  const currentSelection = customOptions.find((o) => o.value === value) || null;
+  // 4. Find the current selection. By default this matches the ISO CODE in
+  // state; with emitLabel it matches the country NAME. When emitLabel is set
+  // and the stored value is a legacy/free-text name not in the list, reflect
+  // it as-is so it still displays as selected.
+  const currentSelection =
+    customOptions.find((o) =>
+      emitLabel ? o.plainLabel === value : o.value === value,
+    ) || (emitLabel && value ? { value, label: value, plainLabel: value } : null);
+
+  const portalProps = menuPortalTarget
+    ? { menuPortalTarget, menuPosition: "fixed" }
+    : {};
 
   return (
     <div className="w-full">
@@ -55,12 +72,16 @@ const CountrySelect = ({
         options={customOptions}
         isClearable={true}
         value={currentSelection}
-        // Pass the CODE (DE) back to the form state
-        onChange={(opt) => onChange(opt ? opt.value : null)}
+        // Pass the CODE (DE) back to the form state — or the country NAME when
+        // emitLabel is set.
+        onChange={(opt) =>
+          onChange(opt ? (emitLabel ? opt.plainLabel : opt.value) : null)
+        }
         placeholder={placeholder}
         aria-invalid={error ? "true" : "false"}
         aria-describedby={error ? errorId : undefined}
         classNamePrefix="react-select"
+        {...portalProps}
         styles={{
           control: (base, state) => ({
             ...base,
@@ -90,6 +111,7 @@ const CountrySelect = ({
             borderRadius: "0.75rem",
             overflow: "hidden",
           }),
+          menuPortal: (base) => ({ ...base, zIndex: 9999 }),
           menuList: (base) => ({ ...base, backgroundColor: "transparent" }),
           option: (base, state) => ({
             ...base,

@@ -1,6 +1,7 @@
 import {
   AlertCircle,
   Bell,
+  BookOpen,
   Briefcase,
   Calendar,
   Flag,
@@ -94,7 +95,7 @@ const ADMIN_GROUPS = [
     "Events",
     "Calls",
   ],
-  ["Finance"],
+  ["Finance", "Affiliates"],
   ["Profile", "Changelog", "Documentation", "Report a problem"],
 ];
 
@@ -109,6 +110,23 @@ const PROVIDER_ROLES = ["service_provider_root", "service_provider_rep"];
 
 export function isProviderRole(role) {
   return PROVIDER_ROLES.includes(role);
+}
+
+/**
+ * Affiliate portal navigation (ADR 0014 D4): exactly four items — Overview,
+ * Commissions, Payouts, Guide. No chat, events, verification or team rows.
+ */
+export const affiliateNavGroups = [
+  [
+    { to: "/dashboard", end: true, icon: LayoutDashboard, labelKey: "affiliate.nav.overview" },
+    { to: "/dashboard/commissions", icon: Wallet, labelKey: "affiliate.nav.commissions" },
+    { to: "/dashboard/payouts", icon: Wallet, labelKey: "affiliate.nav.payouts" },
+    { to: "/dashboard/guide", icon: BookOpen, labelKey: "affiliate.nav.guide" },
+  ],
+];
+
+export function isAffiliateRole(role) {
+  return role === "affiliate";
 }
 
 export function getProviderNavGroups(flags = {}) {
@@ -196,6 +214,7 @@ export function buildRouteNavGroups(routes = [], role) {
 }
 
 export function getNavGroups({ role, routes = [] }) {
+  if (isAffiliateRole(role)) return affiliateNavGroups;
   return isProviderRole(role)
     ? providerNavGroups
     : buildRouteNavGroups(routes, role);

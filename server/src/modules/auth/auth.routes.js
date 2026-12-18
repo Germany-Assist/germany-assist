@@ -22,11 +22,13 @@ import {
   passwordSetupSubmitRateLimit,
   refreshTokenRateLimit,
   resendVerificationRateLimit,
+  signupRateLimit,
   twoFactorRateLimit,
   verifyAccountLinkRateLimit,
   verifyAccountRateLimit,
   verifyResetCodeRateLimit,
 } from "../../middlewares/authRateLimit.js";
+import { affiliateSignup } from "../affiliates/affiliates.controller.js";
 
 const authRouter = express.Router();
 
@@ -46,6 +48,14 @@ authRouter.post(
   "/check-email",
   checkEmailRateLimit,
   authController.checkEmailExists,
+);
+
+// Invite-only affiliate signup (ADR 0014 D7). Separate flow from the public
+// client/provider/company signup; the invite code is validated server-side.
+authRouter.post(
+  "/affiliate-signup",
+  signupRateLimit,
+  affiliateSignup,
 );
 
 authRouter.post(

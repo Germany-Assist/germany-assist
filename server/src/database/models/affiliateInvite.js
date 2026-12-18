@@ -2,21 +2,20 @@ import { DataTypes, Model } from "sequelize";
 import { sequelize } from "../../configs/database.js";
 
 /**
- * A provider's personal signup link / email invitation.
- * `email` is null for the reusable personal link, set for targeted invites.
+ * An invite-only affiliate signup invitation (ADR 0014 D6/D7). Super admins
+ * generate invite links; a pending invite is exchanged at
+ * /affiliate-signup/<code> for a User + UserRole (affiliate) +
+ * AffiliateProfile. `commissionRate` overrides the default 1% when set.
+ * Affiliates never appear in the public signup role chooser.
  */
-class ClientInvite extends Model {}
+class AffiliateInvite extends Model {}
 
-ClientInvite.init(
+AffiliateInvite.init(
   {
     id: {
       type: DataTypes.INTEGER,
       primaryKey: true,
       autoIncrement: true,
-    },
-    serviceProviderId: {
-      type: DataTypes.INTEGER,
-      allowNull: false,
     },
     code: {
       type: DataTypes.STRING(32),
@@ -28,8 +27,8 @@ ClientInvite.init(
       allowNull: true,
       validate: { isEmail: { msg: "Invalid email" } },
     },
-    invitedUserId: {
-      type: DataTypes.INTEGER,
+    commissionRate: {
+      type: DataTypes.DECIMAL(5, 4),
       allowNull: true,
     },
     status: {
@@ -37,21 +36,28 @@ ClientInvite.init(
       allowNull: false,
       defaultValue: "pending",
     },
+    createdByAdminId: {
+      type: DataTypes.INTEGER,
+      allowNull: true,
+    },
     acceptedAt: {
       type: DataTypes.DATE,
+      allowNull: true,
+    },
+    affiliateProfileId: {
+      type: DataTypes.INTEGER,
       allowNull: true,
     },
   },
   {
     sequelize,
-    tableName: "client_invites",
-    paranoid: true,
+    tableName: "affiliate_invites",
+    underscored: true,
     indexes: [
-      { fields: ["service_provider_id"] },
       { fields: ["code"], unique: true },
-      { fields: ["email"] },
+      { fields: ["status"] },
     ],
   },
 );
 
-export default ClientInvite;
+export default AffiliateInvite;

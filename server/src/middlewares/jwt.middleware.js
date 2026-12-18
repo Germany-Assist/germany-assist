@@ -18,6 +18,7 @@ const VALID_ACCOUNT_ROLES = new Set([
   "client",
   "admin",
   "super_admin",
+  "affiliate",
 ]);
 
 function assertAccountRole(user) {

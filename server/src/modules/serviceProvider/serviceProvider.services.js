@@ -720,7 +720,6 @@ export const getServiceProviderById = async (
 };
 
 export const assertCanChangeProviderType = async (id, nextType) => {
-  if (nextType !== PROVIDER_TYPES.freelancer) return;
   const provider = await db.ServiceProvider.findByPk(id, {
     attributes: ["id", "type"],
   });
@@ -732,7 +731,21 @@ export const assertCanChangeProviderType = async (id, nextType) => {
       "Service Provider not found",
     );
   }
-  if (provider.type === PROVIDER_TYPES.freelancer) return;
+  if (provider.type === nextType) return;
+  // Freelancer → company/school carries legal and tax implications (company
+  // registration, VAT ID, legal name), so it never happens through the plain
+  // profile update: the provider must submit a type change request with
+  // supporting documents and wait for admin approval. Approval applies the
+  // new type through the providerTypeRequests module.
+  if (provider.type === PROVIDER_TYPES.freelancer) {
+    throw new AppError(
+      403,
+      "TYPE_CHANGE_REQUIRES_REVIEW",
+      true,
+      "Changing a freelancer account to a company or school account requires a separate verification request with supporting documents and admin approval. Start it from the profile editor via the account type request.",
+    );
+  }
+  if (nextType !== PROVIDER_TYPES.freelancer) return;
   const [activeReps, pendingInvites] = await Promise.all([
     db.UserRole.count({
       where: {

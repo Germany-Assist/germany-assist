@@ -175,6 +175,175 @@ export const superAdminProfile = {
   favorites: [],
 };
 
+export const affiliateProfile = {
+  id: 11,
+  firstName: "Fiona",
+  lastName: "Affiliate",
+  email: "affiliate@example.com",
+  role: "affiliate",
+  relatedId: 11,
+  relatedType: "Affiliate",
+  dob: null,
+  createdAt: "2026-11-01T09:00:00.000Z",
+  identityVerified: false,
+  image: null,
+  isVerified: true,
+  unReadNotifications: 0,
+  favorites: [],
+};
+
+// Affiliate portal fixtures (ADR 0014). Amounts are cents.
+export const affiliateOverview = {
+  profile: {
+    referralCode: "refmock1234",
+    commissionRate: 0.01,
+    status: "active",
+    cookieDays: 30,
+  },
+  referralUrl: "http://localhost:4173/r/refmock1234",
+  stats: {
+    pendingReviewCents: 500,
+    payableCents: 1200,
+    paidCents: 3400,
+    referralCount: 3,
+    payoutMinimumCents: 5000,
+    pendingBalanceCents: 1200,
+  },
+  recentCommissions: [
+    {
+      id: 1,
+      date: now,
+      serviceTitle: "Relocation package",
+      orderGrossCents: 10000,
+      amountCents: 100,
+      currency: "eur",
+      status: "pending",
+      paidAt: null,
+    },
+  ],
+};
+
+export const affiliateCommissionRows = [
+  {
+    id: 1,
+    date: now,
+    serviceTitle: "Relocation package",
+    orderGrossCents: 10000,
+    amountCents: 100,
+    currency: "eur",
+    status: "pending",
+    paidAt: null,
+  },
+  {
+    id: 2,
+    date: now,
+    serviceTitle: "Visa consultation",
+    orderGrossCents: 20000,
+    amountCents: 200,
+    currency: "eur",
+    status: "paid",
+    paidAt: now,
+  },
+];
+
+export const affiliatePayouts = {
+  payoutMethod: null,
+  payoutMinimumCents: 5000,
+  pendingBalanceCents: 1200,
+  batches: [
+    {
+      id: 1,
+      periodMonth: "2026-11",
+      amountCents: 3400,
+      currency: "eur",
+      status: "paid",
+      reference: "SEPA-2026-11-001",
+      paidAt: now,
+      createdAt: now,
+    },
+  ],
+};
+
+export const adminAffiliateRows = [
+  {
+    id: 11,
+    name: "Fiona Affiliate",
+    email: "affiliate@example.com",
+    referralCode: "refmock1234",
+    commissionRate: 0.01,
+    status: "active",
+    createdAt: now,
+    referralCount: 3,
+    lifetimeCommissionCents: 4600,
+    payableBalanceCents: 1200,
+    paidCents: 3400,
+  },
+];
+
+export const adminAffiliateDetail = {
+  ...adminAffiliateRows[0],
+  cookieDays: 30,
+  payoutMethod: null,
+  referrals: [
+    {
+      id: 2,
+      email: "client@example.com",
+      name: "Carla Client",
+      signedUpAt: now,
+      orderCount: 2,
+      commissionCents: 300,
+    },
+  ],
+  commissions: affiliateCommissionRows.map((row) => ({
+    ...row,
+    clientEmail: "client@example.com",
+    clientName: "Carla Client",
+  })),
+  batches: affiliatePayouts.batches,
+};
+
+export const adminAffiliateBatches = [
+  {
+    id: 1,
+    periodMonth: "2026-11",
+    amountCents: 3400,
+    currency: "eur",
+    status: "paid",
+    reference: "SEPA-2026-11-001",
+    paidAt: now,
+    createdAt: now,
+    adminNote: null,
+    affiliateName: "Fiona Affiliate",
+    affiliateEmail: "affiliate@example.com",
+  },
+  {
+    id: 2,
+    periodMonth: "2026-12",
+    amountCents: 6000,
+    currency: "eur",
+    status: "pending",
+    reference: null,
+    paidAt: null,
+    createdAt: now,
+    adminNote: null,
+    affiliateName: "Fiona Affiliate",
+    affiliateEmail: "affiliate@example.com",
+  },
+];
+
+export const adminAffiliateInvites = [
+  {
+    id: 1,
+    code: "invitemock1",
+    email: "invited@example.com",
+    commissionRate: null,
+    status: "pending",
+    createdAt: now,
+    acceptedAt: null,
+    affiliateEmail: null,
+  },
+];
+
 export const serviceList = [
   {
     id: "srv_1",
@@ -1891,7 +2060,9 @@ const profileForRole = (role) =>
           ? superAdminProfile
           : role === "admin"
             ? adminProfile
-            : clientProfile;
+            : role === "affiliate"
+              ? affiliateProfile
+              : clientProfile;
 
 const TEAM_ROLE_ALIASES = {
   provider: "provider",
@@ -6220,6 +6391,117 @@ export async function installApiMocks(page, options = {}) {
     }
     if (path.startsWith("/review/serviceUser/")) return json(route, null);
     if (path.startsWith("/review/service/")) return routeList(route, []);
+
+    // Affiliate program (ADR 0014)
+    if (path.startsWith("/affiliates/referral/")) {
+      const code = decodeURIComponent(path.split("/").pop() || "");
+      const valid = code === "refmock1234" || code === affiliateOverview.profile.referralCode;
+      return json(route, { valid: Boolean(valid) });
+    }
+    if (path.startsWith("/affiliates/invite/")) {
+      const code = decodeURIComponent(path.split("/").pop() || "");
+      if (code === "invitemock1" || code === "valid-invite") {
+        return json(route, { valid: true, email: "invited@example.com", commissionRate: null });
+      }
+      return json(route, { valid: false });
+    }
+    if (path === "/auth/affiliate-signup" && method === "POST") {
+      const body = request.postDataJSON() || {};
+      if (Array.isArray(options.affiliateSignupLog)) {
+        options.affiliateSignupLog.push(body);
+      }
+      if (!body.inviteCode || body.inviteCode === "does-not-exist") {
+        return json(route, { message: "This affiliate invite is not valid or has already been used." }, 410);
+      }
+      return json(
+        route,
+        {
+          user: { ...affiliateProfile, email: body.email || affiliateProfile.email },
+          accessToken: sessionToken,
+        },
+        201,
+      );
+    }
+    if (path === "/affiliates/portal/overview" && method === "GET") {
+      return json(route, affiliateOverview);
+    }
+    if (path === "/affiliates/portal/commissions" && method === "GET") {
+      return json(route, {
+        data: affiliateCommissionRows,
+        meta: { page: 1, totalPages: 1, total: affiliateCommissionRows.length },
+      });
+    }
+    if (path === "/affiliates/portal/payouts" && method === "GET") {
+      return json(route, affiliatePayouts);
+    }
+    if (path === "/affiliates/portal/payout-method" && method === "PUT") {
+      const body = request.postDataJSON() || {};
+      if (!/^DE/i.test(String(body.iban || ""))) {
+        return json(route, { message: "Enter a valid IBAN." }, 422);
+      }
+      return json(route, {
+        payoutMethod: {
+          bank: body.bank || "",
+          holder: body.holder || "",
+          iban: "DE••••3000",
+          hasIban: true,
+        },
+      });
+    }
+    if (path === "/affiliates/admin/affiliates" && method === "GET") {
+      return json(route, {
+        data: adminAffiliateRows,
+        meta: { page: 1, totalPages: 1, total: adminAffiliateRows.length },
+      });
+    }
+    if (/^\/affiliates\/admin\/affiliates\/\d+$/.test(path) && method === "GET") {
+      return json(route, adminAffiliateDetail);
+    }
+    if (/^\/affiliates\/admin\/affiliates\/\d+\/status$/.test(path) && method === "POST") {
+      const body = request.postDataJSON() || {};
+      return json(route, { id: adminAffiliateDetail.id, status: body.status });
+    }
+    if (path === "/affiliates/admin/payout-batches" && method === "GET") {
+      return json(route, {
+        data: adminAffiliateBatches,
+        meta: { page: 1, totalPages: 1, total: adminAffiliateBatches.length },
+      });
+    }
+    if (/^\/affiliates\/admin\/payout-batches\/\d+\/mark-paid$/.test(path) && method === "POST") {
+      const body = request.postDataJSON() || {};
+      if (!body.reference) {
+        return json(route, { message: "Bank transfer reference is required" }, 422);
+      }
+      return json(route, { id: 2, status: "paid", reference: body.reference, paidAt: now });
+    }
+    if (/^\/affiliates\/admin\/payout-batches\/\d+\/mark-failed$/.test(path) && method === "POST") {
+      const body = request.postDataJSON() || {};
+      if (!body.adminNote) {
+        return json(route, { message: "A note is required when marking a payout as failed" }, 422);
+      }
+      return json(route, { id: 2, status: "failed" });
+    }
+    if (path === "/affiliates/admin/invites" && method === "GET") {
+      return json(route, { data: adminAffiliateInvites });
+    }
+    if (path === "/affiliates/admin/invites" && method === "POST") {
+      const body = request.postDataJSON() || {};
+      return json(
+        route,
+        {
+          id: 2,
+          code: "newinvite123",
+          email: body.email || null,
+          commissionRate: body.commissionRate ?? null,
+          status: "pending",
+          signupUrl: "http://localhost:4173/affiliate-signup/newinvite123",
+        },
+        201,
+      );
+    }
+    if (/^\/affiliates\/admin\/invites\/\d+\/revoke$/.test(path) && method === "POST") {
+      return json(route, { id: 1, status: "revoked" });
+    }
 
     // Safe defaults for anything else
     if (method === "GET") {

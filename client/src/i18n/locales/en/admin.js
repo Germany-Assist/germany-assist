@@ -739,6 +739,24 @@ const messages = {
   "admin.docs.withdrawals.note":
     "Approving does not move money. Mark paid is the step that records the payout.",
 
+  "admin.docs.affiliates.title": "Run the affiliate program",
+  "admin.docs.affiliates.summary":
+    "Affiliates are invite-only referral partners. Super admins generate invite links; admins review affiliates and approve the monthly payout batches.",
+  "admin.docs.affiliates.s1Title": "Invite affiliates (super admin).",
+  "admin.docs.affiliates.s1Text":
+    "Open Affiliates → Invite links and generate a signup link, optionally bound to an email and a custom commission rate. The program is not publicly advertised.",
+  "admin.docs.affiliates.s2Title": "Review affiliates and referrals.",
+  "admin.docs.affiliates.s2Text":
+    "The Affiliates tab lists every partner with their referral count, payable balance and lifetime commissions. Open a row to see referred clients, commission history and payout batches. Admins see client PII here; affiliates never do.",
+  "admin.docs.affiliates.s3Title": "Approve the monthly payout batch.",
+  "admin.docs.affiliates.s3Text":
+    "Batches are generated automatically on the 1st of each month for balances at or above €50. In Payout batches, mark a batch paid with the bank transfer reference after you send the money.",
+  "admin.docs.affiliates.s4Title": "Handle failures and status changes.",
+  "admin.docs.affiliates.s4Text":
+    "Mark a batch failed with a note and its commissions roll into the next month. Super admins can suspend, reactivate or terminate an affiliate from the detail view; suspended affiliates stop earning new commissions.",
+  "admin.docs.affiliates.note":
+    "Affiliate commissions are 1% of the order total, paid from the platform fee — the provider's 80% share is never reduced. Below €50 the balance rolls over automatically.",
+
   "admin.docs.changelog.title": "Read the release ledger",
   "admin.docs.changelog.summary":
     "The Changelog page records every platform release in plain language, with links to affected pages, roles and code.",
@@ -1259,6 +1277,56 @@ const messages = {
     "Cancel request is available only for Scheduled and Blocked requests and requires a note (up to 1000 characters); cancelling restores the account, unpauses services paused by the request, emails the user and is audit logged. Add internal note saves a timestamped note with the admin ID that only admins can see.",
   "admin.docs.accountDeletions.note":
     "Admins cannot approve, execute or shorten a deletion and cannot restore a completed request. The 14-day window is fixed; the hourly worker anonymizes accounts when it ends while financial and audit records stay attached to the internal user id; cancelled, blocked and completed requests stay on record. A blocked request keeps its original dates, and the user must resolve the blockers and resubmit to start a fresh 14-day window. Never paste passwords, card numbers or secrets into notes.",
+
+  // Provider type change requests review queue
+  "admin.typeRequests.title": "Provider type requests",
+  "admin.typeRequests.subtitle":
+    "Review freelancer requests to become a company or school account. Approving changes the provider's account type and saves the reviewed legal details.",
+  "admin.typeRequests.statusFilter": "Filter by status",
+  "admin.typeRequests.all": "All",
+  "admin.typeRequests.typeCompany": "Company",
+  "admin.typeRequests.typeSchool": "School",
+  "admin.typeRequests.table.provider": "Provider",
+  "admin.typeRequests.table.requestedType": "Requested type",
+  "admin.typeRequests.table.legalDetails": "Legal details",
+  "admin.typeRequests.table.documents": "Documents",
+  "admin.typeRequests.requestTitle": "Request #{id}",
+  "admin.typeRequests.submittedOn": "Submitted {date}",
+  "admin.typeRequests.viewProfile": "View profile",
+  "admin.typeRequests.currentType": "Current type: {type}",
+  "admin.typeRequests.legalName": "Legal name",
+  "admin.typeRequests.registrationNumber": "Registration no.",
+  "admin.typeRequests.vatId": "VAT ID",
+  "admin.typeRequests.legalAddress": "Address",
+  "admin.typeRequests.notes": "Notes",
+  "admin.typeRequests.rejectionReason": "Rejection reason",
+  "admin.typeRequests.noDocuments": "No documents attached",
+  "admin.typeRequests.downloadDocument": "Download document",
+  "admin.typeRequests.confirmRejection": "Reject request",
+  "admin.typeRequests.rejectPrompt":
+    "Optionally add a reason the provider can read in their profile editor.",
+  "admin.typeRequests.rejectionPlaceholder": "Reason (optional)",
+  "admin.typeRequests.approveSuccess":
+    "Request approved. {name} now has the requested account type and the reviewed legal details.",
+  "admin.typeRequests.rejectSuccess":
+    "Request rejected. The provider can submit a new request.",
+  "admin.typeRequests.empty": "No type change requests in this view.",
+
+  // Admin guide: type change requests section
+  "admin.docs.typeRequests.title": "Type change requests",
+  "admin.docs.typeRequests.summary":
+    "Review freelancer requests to become a company or school account.",
+  "admin.docs.typeRequests.s1Title": "Open the queue",
+  "admin.docs.typeRequests.s1Text":
+    "Find Type requests under Service Providers in the sidebar. Pending requests appear with the provider, the requested type and the submission date.",
+  "admin.docs.typeRequests.s2Title": "Check the details",
+  "admin.docs.typeRequests.s2Text":
+    "Compare the legal name, registration number, VAT ID and address with the attached documents. Download each document to verify it matches the entries.",
+  "admin.docs.typeRequests.s3Title": "Approve or reject",
+  "admin.docs.typeRequests.s3Text":
+    "Approving changes the provider's account type immediately and saves the reviewed legal details on the profile. Rejecting stores an optional reason the provider can read; they can then submit a new request.",
+  "admin.docs.typeRequests.note":
+    "A provider can have only one pending request. If the account type changed after submission, approving fails and the request must be rejected. Freelancer accounts cannot change type through the profile editor — the server rejects direct changes.",
 };
 
 export default messages;

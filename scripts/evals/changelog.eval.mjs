@@ -29,6 +29,7 @@ const ALLOWED_ACTORS = new Set([
   "service_provider_root",
   "service_provider_rep",
   "guest",
+  "affiliate",
 ]);
 
 const problems = [];

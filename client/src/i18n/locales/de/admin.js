@@ -761,6 +761,24 @@ const messages = {
   "admin.docs.withdrawals.note":
     "Freigeben bewegt kein Geld. Erst Als bezahlt markieren hält die Auszahlung fest.",
 
+  "admin.docs.affiliates.title": "Das Partnerprogramm verwalten",
+  "admin.docs.affiliates.summary":
+    "Partner sind Empfehlungspartner nur auf Einladung. Super-Admins erstellen Einladungslinks; Admins prüfen Partner und genehmigen die monatlichen Auszahlungschargen.",
+  "admin.docs.affiliates.s1Title": "Partner einladen (Super-Admin).",
+  "admin.docs.affiliates.s1Text":
+    "Öffne Partner → Einladungslinks und erstelle einen Anmeldelink, optional an eine E-Mail gebunden und mit eigenem Provisionssatz. Das Programm wird nicht öffentlich beworben.",
+  "admin.docs.affiliates.s2Title": "Partner und Empfehlungen prüfen.",
+  "admin.docs.affiliates.s2Text":
+    "Der Tab Partner listet jeden Partner mit Empfehlungszahl, auszahlbarem Guthaben und Gesamtprovisionen. Öffne eine Zeile für geworbene Kunden, Provisionsverlauf und Auszahlungschargen. Admins sehen hier Kunden-PII; Partner niemals.",
+  "admin.docs.affiliates.s3Title": "Monatliche Auszahlungscharge genehmigen.",
+  "admin.docs.affiliates.s3Text":
+    "Chargen werden automatisch am 1. jedes Monats für Guthaben ab 50 € erstellt. Markiere eine Charge in Auszahlungschargen nach dem Geldversand mit der Überweisungsreferenz als bezahlt.",
+  "admin.docs.affiliates.s4Title": "Fehlschläge und Statusänderungen behandeln.",
+  "admin.docs.affiliates.s4Text":
+    "Markiere eine Charge mit Notiz als fehlgeschlagen und ihre Provisionen rollen in den nächsten Monat. Super-Admins können Partner in der Detailansicht pausieren, reaktivieren oder beenden; pausierte Partner verdienen keine neuen Provisionen.",
+  "admin.docs.affiliates.note":
+    "Partnerprovisionen betragen 1 % des Bestellwerts und werden aus der Plattformgebühr gezahlt — der 80-%-Anteil des Anbieters wird nie reduziert. Unter 50 € wird das Guthaben automatisch übertragen.",
+
   "admin.docs.changelog.title": "Änderungsprotokoll lesen",
   "admin.docs.changelog.summary":
     "Die Seite Änderungsprotokoll hält jede Plattformversion in verständlicher Sprache fest, mit Links zu betroffenen Seiten, Rollen und Code.",
@@ -1300,6 +1318,56 @@ const messages = {
     "Antrag stornieren ist nur für geplante und blockierte Anträge verfügbar und erfordert eine Notiz (bis 1000 Zeichen); das Stornieren stellt das Konto wieder her, hebt durch den Antrag pausierte Leistungen auf, informiert die Person per E-Mail und wird im Audit-Protokoll erfasst. Interne Notiz hinzufügen speichert eine mit Zeitstempel und Admin-ID versehene Notiz, die nur Admins sehen.",
   "admin.docs.accountDeletions.note":
     "Admins können eine Löschung nicht genehmigen, ausführen oder verkürzen und einen abgeschlossenen Antrag nicht rückgängig machen. Die 14-tägige Frist ist fest; der stündliche Worker anonymisiert Konten nach Ablauf der Frist, während Finanz- und Auditdaten mit der internen Nutzer-ID verknüpft bleiben; stornierte, blockierte und abgeschlossene Anträge bleiben dokumentiert. Ein blockierter Antrag behält seine ursprünglichen Daten, und die Person muss die Blockaden klären und neu beantragen, damit eine neue 14-tägige Frist beginnt. Füge niemals Passwörter, Kartennummern oder Geheimnisse in Notizen ein.",
+
+  // Provider type change requests review queue
+  "admin.typeRequests.title": "Anfragen zur Kontotyp-Änderung",
+  "admin.typeRequests.subtitle":
+    "Prüfe Anfragen von Freiberuflern, die ein Firmen- oder Schulkonto werden möchten. Durch das Genehmigen ändern sich der Kontotyp des Dienstleisters und seine geprüften rechtlichen Angaben.",
+  "admin.typeRequests.statusFilter": "Nach Status filtern",
+  "admin.typeRequests.all": "Alle",
+  "admin.typeRequests.typeCompany": "Firma",
+  "admin.typeRequests.typeSchool": "Schule",
+  "admin.typeRequests.table.provider": "Dienstleister",
+  "admin.typeRequests.table.requestedType": "Angefragter Typ",
+  "admin.typeRequests.table.legalDetails": "Rechtliche Angaben",
+  "admin.typeRequests.table.documents": "Dokumente",
+  "admin.typeRequests.requestTitle": "Anfrage #{id}",
+  "admin.typeRequests.submittedOn": "Eingereicht am {date}",
+  "admin.typeRequests.viewProfile": "Profil ansehen",
+  "admin.typeRequests.currentType": "Aktueller Typ: {type}",
+  "admin.typeRequests.legalName": "Rechtlicher Name",
+  "admin.typeRequests.registrationNumber": "Registernummer",
+  "admin.typeRequests.vatId": "USt-IdNr.",
+  "admin.typeRequests.legalAddress": "Adresse",
+  "admin.typeRequests.notes": "Notizen",
+  "admin.typeRequests.rejectionReason": "Ablehnungsgrund",
+  "admin.typeRequests.noDocuments": "Keine Dokumente angehängt",
+  "admin.typeRequests.downloadDocument": "Dokument herunterladen",
+  "admin.typeRequests.confirmRejection": "Anfrage ablehnen",
+  "admin.typeRequests.rejectPrompt":
+    "Optional eine Begründung hinzufügen, die der Dienstleister im Profil-Editor lesen kann.",
+  "admin.typeRequests.rejectionPlaceholder": "Begründung (optional)",
+  "admin.typeRequests.approveSuccess":
+    "Anfrage genehmigt. {name} hat jetzt den angefragten Kontotyp und die geprüften rechtlichen Angaben.",
+  "admin.typeRequests.rejectSuccess":
+    "Anfrage abgelehnt. Der Dienstleister kann eine neue Anfrage senden.",
+  "admin.typeRequests.empty": "Keine Kontotyp-Anfragen in dieser Ansicht.",
+
+  // Admin guide: type change requests section
+  "admin.docs.typeRequests.title": "Anfragen zur Kontotyp-Änderung",
+  "admin.docs.typeRequests.summary":
+    "Prüfe Anfragen von Freiberuflern, die ein Firmen- oder Schulkonto werden möchten.",
+  "admin.docs.typeRequests.s1Title": "Warteschlange öffnen",
+  "admin.docs.typeRequests.s1Text":
+    "Du findest Kontotyp-Anfragen unter Dienstleister in der Seitenleiste. Offene Anfragen erscheinen mit Dienstleister, angefragtem Typ und Eingangsdatum.",
+  "admin.docs.typeRequests.s2Title": "Angaben prüfen",
+  "admin.docs.typeRequests.s2Text":
+    "Vergleiche rechtlichen Namen, Registernummer, USt-IdNr. und Adresse mit den angehängten Dokumenten. Lade jedes Dokument herunter, um es mit den Angaben abzugleichen.",
+  "admin.docs.typeRequests.s3Title": "Genehmigen oder ablehnen",
+  "admin.docs.typeRequests.s3Text":
+    "Durch das Genehmigen ändert sich der Kontotyp des Dienstleisters sofort und die geprüften rechtlichen Angaben werden im Profil gespeichert. Beim Ablehnen wird optional eine Begründung gespeichert, die der Dienstleister lesen kann; er kann dann eine neue Anfrage senden.",
+  "admin.docs.typeRequests.note":
+    "Ein Dienstleister kann nur eine offene Anfrage haben. Hat sich der Kontotyp nach dem Einreichen geändert, schlägt das Genehmigen fehl und die Anfrage muss abgelehnt werden. Freiberufliche Konten können den Typ nicht im Profil-Editor ändern – der Server lehnt direkte Änderungen ab.",
 };
 
 export default messages;

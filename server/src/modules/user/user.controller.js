@@ -4,7 +4,11 @@ import userServices from "./user.services.js";
 import authUtil from "../../utils/authorize.util.js";
 export async function createClientController(req, res, next) {
   try {
-    const result = await userServices.registerClient(req.body, req.files);
+    const result = await userServices.registerClient(req.body, req.files, {
+      // First-touch referral attribution (ADR 0014 D2): the ga_ref cookie is
+      // read once at signup; existing users are never re-attributed.
+      referralCookie: req.cookies?.ga_ref ?? null,
+    });
     res
       .cookie("refreshToken", result.refreshToken, authDomain.cookieOptions)
       .status(201)

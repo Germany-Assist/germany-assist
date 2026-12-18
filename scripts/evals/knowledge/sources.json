@@ -598,6 +598,18 @@
       "type": "feature",
       "hash": "421791e7863d1f95",
       "baseline": false
+    },
+    "provider-type-change-verification-gate": {
+      "date": "2026-12-18",
+      "type": "feature",
+      "hash": "8dafae12986b86ca",
+      "baseline": false
+    },
+    "affiliate-program-invite-only-referrals": {
+      "date": "2026-12-18",
+      "type": "feature",
+      "hash": "52d5936775aa8ad0",
+      "baseline": false
     }
   },
   "adrs": {
@@ -826,7 +838,7 @@
       "baseline": false
     },
     "docs/adr/design/0012-events-flow-comprehensive-review.md": {
-      "sha": "be20f7e71d30884e",
+      "sha": "d67d127da7778b78",
       "title": "Events flow comprehensive review (Public · Client · Provider · Admin)",
       "date": "2026-12-18",
       "category": "product",
@@ -840,7 +852,7 @@
       "baseline": false
     },
     "docs/adr/design/0014-affiliate-program-ux-implementation.md": {
-      "sha": "d092e425ecb389fa",
+      "sha": "b70f9333946f7df3",
       "title": "0014 — Affiliate Program: Invite-Only Referral Commissions (UX/UI + Implementation)",
       "date": "2026-12-18",
       "category": "product",
@@ -855,6 +867,20 @@
     },
     "docs/adr/security/0005-low-cost-accessible-2fa.md": {
       "sha": "08d0d20591458fa0",
+      "title": "Local security record",
+      "date": "2026-12-18",
+      "category": "security",
+      "baseline": false
+    },
+    "docs/adr/design/0015-employer-portal-phase-1.md": {
+      "sha": "173e9950aa37f7a8",
+      "title": "0015 — Employer Portal Phase 1: Invitation-Only Hiring on Germany Assist (UX/UI + Implementation)",
+      "date": "2026-12-18",
+      "category": "product",
+      "baseline": false
+    },
+    "docs/adr/security/0006-affiliate-program-privacy-review.md": {
+      "sha": "0dca8773bf2673e8",
       "title": "Local security record",
       "date": "2026-12-18",
       "category": "security",

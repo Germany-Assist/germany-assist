@@ -14,7 +14,6 @@ import disputeRouter from "../modules/disputes/dispute.routes.js";
 import verificationRequestRouter from "../modules/verificationRequests/verificationRequest.routes.js";
 import notificationRouter from "../modules/notification/notification.routes.js";
 import eventRouter from "../modules/events/event.routes.js";
-import clientRouter from "../modules/clients/client.routes.js";
 import teamRouter from "../modules/providerTeam/team.routes.js";
 import payoutRouter from "../modules/payouts/payout.routes.js";
 import settingsRouter from "../modules/providerSettings/providerSetting.routes.js";
@@ -28,6 +27,8 @@ import {
   userAccountDeletionRouter,
   adminAccountDeletionRouter,
 } from "../modules/accountDeletion/accountDeletion.routes.js";
+import providerTypeRequestRouter from "../modules/providerTypeRequests/providerTypeRequest.routes.js";
+import affiliatesRouter from "../modules/affiliates/affiliates.routes.js";
 
 const apiRouter = Router();
 apiRouter
@@ -47,7 +48,6 @@ apiRouter
   .use("/verification-requests", verificationRequestRouter)
   .use("/notification", notificationRouter)
   .use("/events", eventRouter)
-  .use("/clients", clientRouter)
   .use("/team", teamRouter)
   .use("/payouts", payoutRouter)
   .use("/settings", settingsRouter)
@@ -58,6 +58,8 @@ apiRouter
   .use("/docs", docsRouter)
   .use("/changelog", changelogRouter)
   .use("/user/account-deletion", userAccountDeletionRouter)
-  .use("/admin/account-deletions", adminAccountDeletionRouter);
+  .use("/admin/account-deletions", adminAccountDeletionRouter)
+  .use("/provider-type-requests", providerTypeRequestRouter)
+  .use("/affiliates", affiliatesRouter);
 
 export default apiRouter;

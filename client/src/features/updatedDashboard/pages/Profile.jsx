@@ -49,6 +49,7 @@ import {
   initialsOf,
 } from "../../profile/profileUi";
 import ProviderEditModal from "../../profile/ProviderEditModal";
+import CompanyUpgradeRequestModal from "../../profile/CompanyUpgradeRequestModal";
 import AccountDeletionSection from "../../profile/AccountDeletionSection";
 import { useSnack } from "../ui";
 import useProviderOnboarding from "../useProviderOnboarding";
@@ -138,6 +139,7 @@ export default function Profile() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [editOpen, setEditOpen] = useState(false);
+  const [typeRequestOpen, setTypeRequestOpen] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const loadRequestRef = useRef(0);
   const canManageProfile = profile?.role === "service_provider_root";
@@ -306,6 +308,20 @@ export default function Profile() {
     }
     await load();
     showSnack(t("provider.profile.updated"));
+  };
+
+  // Freelancer → company/school changes go through the verified request
+  // flow. The two dialogs never stack: the editor closes while the request
+  // dialog is open and reopens when it closes.
+  const openTypeRequest = () => {
+    closeEdit();
+    setTypeRequestOpen(true);
+  };
+
+  const closeTypeRequest = async () => {
+    setTypeRequestOpen(false);
+    setEditOpen(true);
+    await load();
   };
 
   const publicPath =
@@ -977,6 +993,14 @@ export default function Profile() {
         provider={provider}
         onClose={closeEdit}
         onSaved={handleSaved}
+        onRequestTypeChange={openTypeRequest}
+      />
+
+      <CompanyUpgradeRequestModal
+        open={typeRequestOpen}
+        provider={provider}
+        onClose={closeTypeRequest}
+        onSubmitted={load}
       />
     </div>
   );

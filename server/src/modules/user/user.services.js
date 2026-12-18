@@ -10,6 +10,7 @@ import { errorLogger } from "../../utils/loggers.js";
 import AssetRepository from "../assets/assets.repository.js";
 import authServices from "../auth/auth.service.js";
 import { normalizeSignupLegalAcceptance } from "../auth/signupLegal.js";
+import affiliatesServices from "../affiliates/affiliates.services.js";
 import permissionServices from "../permission/permission.services.js";
 import verificationRequestRepository from "../verificationRequests/verificationRequest.repository.js";
 import userDomain from "./user.domain.js";
@@ -44,7 +45,7 @@ const processCategoryFiles = (body, files) => {
   return categoryFilesMap;
 };
 
-export const registerClient = async (body, files) => {
+export const registerClient = async (body, files, { referralCookie = null } = {}) => {
   const googleIdentity = authServices.resolveGoogleSignupIdentity(body);
   const legalAcceptance = normalizeSignupLegalAcceptance(body);
   const t = await sequelize.transaction();
@@ -63,6 +64,12 @@ export const registerClient = async (body, files) => {
     const password = googleIdentity
       ? null
       : await bcryptUtil.hashPasswordAsync(body.password);
+    // Referral attribution (ADR 0014 D2): resolve the first-touch ga_ref
+    // cookie to an active affiliate. Invalid/absent cookies and
+    // self-referrals resolve to null — signup stays backward-compatible.
+    const referredByAffiliateId = referralCookie
+      ? await affiliatesServices.resolveReferralAttribution(referralCookie, email)
+      : null;
     const userData = {
       firstName,
       lastName,
@@ -71,6 +78,7 @@ export const registerClient = async (body, files) => {
       googleId: googleIdentity ? googleIdentity.googleId : null,
       dob,
       isVerified: Boolean(googleIdentity),
+      referredByAffiliateId,
       ...legalAcceptance,
       UserRole: {
         role: "client",

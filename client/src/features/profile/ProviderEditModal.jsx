@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { AlertCircle, X } from "lucide-react";
+import { AlertCircle, Lock, X } from "lucide-react";
 import ModalPortal from "../../components/ui/ModalPortal";
 import { useDialogA11y } from "../../components/ui/useDialogA11y";
 import { updateProviderProfile } from "../../api/providerPortalApi";
+import { getMyProviderTypeRequest } from "../../api/providerTypeRequestsApi";
 import { useT } from "../../i18n";
 import {
   Button,
@@ -12,9 +13,12 @@ import {
   Select,
   Textarea,
   errorText,
+  formatDate,
 } from "../Dashboard/clientUi";
 import { ProfilePhotoButton, initialsOf } from "./profileUi";
 import TimezoneSelect from "../events/TimezoneSelect";
+import CountrySelect from "../auth/components/CountrySelect";
+import CitySelect from "../auth/components/CitySelect";
 
 const EMPTY_VALUES = {
   name: "",
@@ -61,6 +65,7 @@ export default function ProviderEditModal({
   saving: savingFromParent,
   onClose,
   onSaved,
+  onRequestTypeChange,
 }) {
   const t = useT();
   const dialogRef = useRef(null);
@@ -74,7 +79,34 @@ export default function ProviderEditModal({
   const [serverError, setServerError] = useState("");
   const [saving, setSaving] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const [discardAction, setDiscardAction] = useState(null);
+  const [myTypeRequest, setMyTypeRequest] = useState(null);
   const busy = saving || Boolean(savingFromParent);
+
+  // Freelancer → company/school changes are gated behind the verified type
+  // request flow, so the type select is locked for freelancer accounts and
+  // the current request status is shown instead.
+  const isFreelancer = provider?.type === "freelancer";
+  const pendingTypeRequest =
+    myTypeRequest?.status === "pending" ? myTypeRequest : null;
+
+  useEffect(() => {
+    if (!open || !isFreelancer) {
+      setMyTypeRequest(null);
+      return undefined;
+    }
+    let cancelled = false;
+    getMyProviderTypeRequest()
+      .then((response) => {
+        if (!cancelled) setMyTypeRequest(response?.data || null);
+      })
+      .catch(() => {
+        if (!cancelled) setMyTypeRequest(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, isFreelancer]);
 
   useEffect(() => {
     if (!open) return;
@@ -107,13 +139,38 @@ export default function ProviderEditModal({
     if (busy) return;
     if (confirmDiscard) {
       setConfirmDiscard(false);
+      setDiscardAction(null);
       return;
     }
     if (dirty) {
+      setDiscardAction("close");
       setConfirmDiscard(true);
       return;
     }
     onClose?.();
+  };
+
+  // The type request flow is a navigation action too: unsaved edits must not
+  // be lost silently, so it goes through the same discard confirmation.
+  const requestTypeChange = () => {
+    if (busy) return;
+    if (dirty) {
+      setDiscardAction("typeRequest");
+      setConfirmDiscard(true);
+      return;
+    }
+    onRequestTypeChange?.();
+  };
+
+  const confirmDiscardAndContinue = () => {
+    const action = discardAction;
+    setConfirmDiscard(false);
+    setDiscardAction(null);
+    if (action === "typeRequest") {
+      onRequestTypeChange?.();
+    } else {
+      onClose?.();
+    }
   };
 
   useDialogA11y(open, requestClose, dialogRef);
@@ -198,7 +255,17 @@ export default function ProviderEditModal({
       setPhotoPreview("");
       onSaved?.(updated);
     } catch (err) {
-      setServerError(errorText(err, t("provider.profile.updateError", "Could not update your profile. Try again."), t));
+      // Server backstop: a freelancer account cannot switch type directly,
+      // even if the locked select was bypassed. Point to the request flow.
+      if (
+        err?.response?.status === 403 &&
+        isFreelancer &&
+        form.type !== provider?.type
+      ) {
+        setServerError(t("provider.typeRequest.gateError"));
+      } else {
+        setServerError(errorText(err, t("provider.profile.updateError", "Could not update your profile. Try again."), t));
+      }
     } finally {
       setSaving(false);
     }
@@ -343,11 +410,22 @@ export default function ProviderEditModal({
                 </Field>
 
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <Field label={t("provider.profile.providerType")}>
+                  <Field
+                    label={t("provider.profile.providerType")}
+                    hint={
+                      isFreelancer
+                        ? t("provider.typeRequest.lockedHint")
+                        : undefined
+                    }
+                  >
                     <Select
                       id="provider-edit-type"
                       value={form.type}
                       onChange={updateField("type")}
+                      disabled={isFreelancer}
+                      aria-describedby={
+                        isFreelancer ? "provider-edit-type-notice" : undefined
+                      }
                     >
                       <option value="freelancer">
                         {t("provider.profile.freelancer", "Freelancer")}
@@ -360,25 +438,68 @@ export default function ProviderEditModal({
                       </option>
                     </Select>
                   </Field>
-                  <Field label={t("provider.profile.city", "City")}>
-                    <Input
-                      id="provider-edit-city"
-                      value={form.city}
-                      onChange={updateField("city")}
-                      maxLength={120}
-                      autoComplete="address-level2"
-                    />
-                  </Field>
-                  <Field label={t("provider.profile.country", "Country")}>
-                    <Input
-                      id="provider-edit-country"
-                      value={form.country}
-                      onChange={updateField("country")}
-                      maxLength={80}
-                      autoComplete="country-name"
-                    />
-                  </Field>
+                  <CitySelect
+                    id="provider-edit-city"
+                    name="city"
+                    label={t("provider.profile.city", "City")}
+                    value={form.city}
+                    country={form.country}
+                    onChange={(city) =>
+                      setForm((current) => ({ ...current, city }))
+                    }
+                    placeholder={t("common.cityPlaceholder")}
+                    menuPortalTarget={
+                      typeof document !== "undefined" ? document.body : undefined
+                    }
+                  />
+                  <CountrySelect
+                    id="provider-edit-country"
+                    name="country"
+                    label={t("provider.profile.country", "Country")}
+                    value={form.country}
+                    onChange={(country) =>
+                      setForm((current) => ({
+                        ...current,
+                        country: country || "",
+                      }))
+                    }
+                    placeholder={t("common.countryPlaceholder")}
+                    emitLabel
+                    menuPortalTarget={
+                      typeof document !== "undefined" ? document.body : undefined
+                    }
+                  />
                 </div>
+
+                {isFreelancer && (
+                  <div id="provider-edit-type-notice">
+                    <InlineNotice tone="warning">
+                      <div className="space-y-2">
+                        <p className="flex items-center gap-2 font-semibold">
+                          <Lock size={14} aria-hidden="true" />
+                          {t("provider.typeRequest.editNoticeTitle")}
+                        </p>
+                        <p className="leading-5">
+                          {pendingTypeRequest
+                            ? t("provider.typeRequest.editNoticePending", {
+                                date: formatDate(pendingTypeRequest.createdAt),
+                              })
+                            : t("provider.typeRequest.editNoticeBody")}
+                        </p>
+                        <div>
+                          <Button
+                            variant="secondary"
+                            onClick={requestTypeChange}
+                          >
+                            {pendingTypeRequest
+                              ? t("provider.typeRequest.viewRequest")
+                              : t("provider.typeRequest.button")}
+                          </Button>
+                        </div>
+                      </div>
+                    </InlineNotice>
+                  </div>
+                )}
               </section>
 
               <section
@@ -519,11 +640,14 @@ export default function ProviderEditModal({
               <div className="flex flex-wrap gap-2">
                 <Button
                   variant="secondary"
-                  onClick={() => setConfirmDiscard(false)}
+                  onClick={() => {
+                    setConfirmDiscard(false);
+                    setDiscardAction(null);
+                  }}
                 >
                   {t("provider.profile.keepEditing", "Keep editing")}
                 </Button>
-                <Button variant="danger" onClick={onClose}>
+                <Button variant="danger" onClick={confirmDiscardAndContinue}>
                   {t("provider.profile.discardConfirm", "Discard changes")}
                 </Button>
               </div>

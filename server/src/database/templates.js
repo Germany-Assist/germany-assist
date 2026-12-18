@@ -201,4 +201,12 @@ export const roleTemplates = {
     // Coupons
     { action: "apply", resource: "coupon" },
   ],
+
+  // 🔹 Affiliate (invite-only referral partners, ADR 0014). The portal is
+  // role-gated, not permission-gated; the template only covers self-service
+  // asset access so initPermissions has a valid minimal grant.
+  affiliate: [
+    { action: "read", resource: "asset" },
+    { action: "update", resource: "asset" },
+  ],
 };

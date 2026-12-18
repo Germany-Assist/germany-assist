@@ -2,6 +2,117 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "affiliate-program-invite-only-referrals",
+      "date": "2026-12-18",
+      "type": "feature",
+      "title": "Invite-only affiliate program with referral commissions and monthly payouts",
+      "summary": "Admins can now invite affiliate partners who share a personal referral link and earn 1% of every completed order from clients who sign up through it. Affiliates get a minimal portal with earnings, commissions and payout settings; admins approve monthly payout batches once balances reach €50.",
+      "highlights": [
+        "Super admins generate invite links under Affiliates → Invite links; affiliate signup is a separate invite-only flow and never appears in the public signup role chooser.",
+        "Referral links (/r/<code>) set a 30-day first-touch cookie; clients who sign up through one are attributed to that affiliate for life, and self-referrals are blocked.",
+        "Affiliates earn 1% of the total order amount on every completed order of their referred clients, paid from the platform fee — the provider's 80% share is never reduced. Refunds claw the commission back.",
+        "The affiliate portal (/dashboard for the affiliate role) shows the referral link, pending/payable/paid earnings, a filterable commission history without client PII, and SEPA payout settings with a €50 threshold progress indicator; below-threshold balances roll over monthly.",
+        "Admins review affiliates, referrals and commissions under /dashboard/affiliates and mark the automatic monthly payout batches as paid (with bank reference) or failed; super admins can suspend, reactivate or terminate affiliates.",
+        "Transactional emails and in-app notifications cover welcome, commission earned, monthly summary, payout confirmation and payout hold.",
+        "The retired legacy client-invite flow (/join/:code, ClientInvite model, 410 responder) was removed; the active provider team invite flow (/join/team/:token) is unchanged."
+      ],
+      "where": [
+        {
+          "label": "Affiliates admin",
+          "to": "/dashboard/affiliates"
+        },
+        {
+          "label": "Affiliate portal",
+          "to": "/dashboard"
+        }
+      ],
+      "actors": [
+        "admin",
+        "super_admin",
+        "affiliate"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Affiliates module",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/affiliates/affiliates.routes.js"
+        },
+        {
+          "label": "Commission engine",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/services/affiliateCommission.service.js"
+        },
+        {
+          "label": "Affiliate portal overview",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/affiliatePortal/pages/AffiliateOverview.jsx"
+        },
+        {
+          "label": "Admin affiliates page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/admin/AdminAffiliates.jsx"
+        },
+        {
+          "label": "Migration",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/database/migrations/versions/0021_affiliate_program.js"
+        }
+      ]
+    },
+    {
+      "id": "provider-type-change-verification-gate",
+      "date": "2026-12-18",
+      "type": "feature",
+      "title": "Freelancer accounts now need admin approval to become a company or school",
+      "summary": "Changing a provider account from freelancer to company or school now goes through a verification request with legal details and document uploads instead of a direct profile edit. Admins review the request, and approving applies the new account type.",
+      "highlights": [
+        "The provider profile editor locks the account type field for freelancer accounts and offers a request flow that collects legal name, registration number, VAT ID, address, notes and supporting documents (PDF/JPG/PNG).",
+        "The profile update API rejects direct freelancer-to-company/school changes with a clear error pointing to the request flow; company and school accounts can still switch between those two types directly.",
+        "Admins get a new Type requests queue under Service Providers with all submitted details, document downloads and approve/reject actions; approving updates the provider's account type and legal details, rejecting stores an optional reason the provider can read.",
+        "Providers can follow their request status (pending, approved, rejected with reason) in the profile editor, and the admin and provider guides document the process in EN/DE/AR."
+      ],
+      "where": [
+        {
+          "label": "Profile",
+          "to": "/dashboard/profile"
+        },
+        {
+          "label": "Type requests",
+          "to": "/dashboard/service-providers/type-requests"
+        }
+      ],
+      "actors": [
+        "service_provider_root",
+        "admin",
+        "super_admin"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Type request module",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/providerTypeRequests/providerTypeRequest.routes.js"
+        },
+        {
+          "label": "Request dialog",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/profile/CompanyUpgradeRequestModal.jsx"
+        },
+        {
+          "label": "Admin review queue",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/admin/AdminTypeRequests.jsx"
+        },
+        {
+          "label": "Migration",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/database/migrations/versions/0018_provider_type_requests.js"
+        }
+      ]
+    },
+    {
       "id": "events-join-session-in-product",
       "date": "2026-12-18",
       "type": "feature",
