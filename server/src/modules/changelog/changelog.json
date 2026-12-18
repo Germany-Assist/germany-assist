@@ -5,6 +5,7 @@
       "id": "error-page-home-link-full-reload",
       "date": "2026-12-18",
       "type": "fix",
+      "commit": "8d94c15",
       "title": "The error page's home link now really takes you home",
       "summary": "On the app-wide error page, the home link and the logo used client-side navigation, which changed the address but left the error page on screen because the error boundary stays mounted. Both links now trigger a full page load, so visitors actually get back to a working home page.",
       "highlights": [
