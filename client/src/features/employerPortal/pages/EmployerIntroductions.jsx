@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { MessageSquare, UserCheck, XCircle } from "lucide-react";
 import { useT } from "../../../i18n";
 import {
@@ -35,6 +36,7 @@ const TABS = ["all", "sent", "accepted", "in_conversation", "hired", "declined",
 
 export default function EmployerIntroductions() {
   const t = useT();
+  const navigate = useNavigate();
   const { snack, showSnack } = useSnack();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -70,6 +72,23 @@ export default function EmployerIntroductions() {
     } catch (err) {
       showSnack(errorText(err, t), "error");
     }
+  };
+
+  // ADR 0015 review M3: an accepted contact request must move to
+  // "in_conversation" (which opens the chat thread server-side) before it can
+  // be marked hired. Without this the pipeline was unreachable from the UI.
+  const openConversation = async (row) => {
+    if (row.status === "accepted") {
+      try {
+        await updateEmployerIntroduction(row.id, { status: "in_conversation" });
+        showSnack(t("employer.status.in_conversation"));
+        load();
+      } catch (err) {
+        showSnack(errorText(err, t), "error");
+        return; // do not navigate away if the transition failed
+      }
+    }
+    navigate("/dashboard/messages");
   };
 
   const saveNotes = async (row) => {
@@ -138,7 +157,11 @@ export default function EmployerIntroductions() {
                       </span>
                     )}
                     {["accepted", "in_conversation", "hired"].includes(row.status) && (
-                      <Button to="/dashboard/messages" variant="secondary" icon={MessageSquare}>
+                      <Button
+                        variant={row.status === "accepted" ? "primary" : "secondary"}
+                        icon={MessageSquare}
+                        onClick={() => openConversation(row)}
+                      >
                         {t("employer.introductions.openConversation")}
                       </Button>
                     )}

@@ -990,7 +990,9 @@ export async function setOpenToWork(userId, openToWork) {
   }
   await profile.update({
     openToWork,
-    openToWorkSince: openToWork ? profile.openToWorkSince || new Date() : null,
+    // ADR 0015 review L5: never destroy the opt-in timestamp on opt-out — it is
+    // analytics data (ADR §4.1). Only set it when opting in.
+    ...(openToWork ? { openToWorkSince: profile.openToWorkSince || new Date() } : {}),
   });
   return { openToWork: profile.openToWork, openToWorkSince: profile.openToWorkSince };
 }

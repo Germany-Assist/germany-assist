@@ -86,7 +86,9 @@ export default function EmployerJoinPage() {
       return;
     }
     if (!form.consent) {
-      setFormError(t("employer.join.consent"));
+      // ADR 0015 review L3: use a dedicated validation message, not the
+      // checkbox label, so the error reads as an error.
+      setFormError(t("employer.join.consentRequired"));
       return;
     }
     setSubmitting(true);

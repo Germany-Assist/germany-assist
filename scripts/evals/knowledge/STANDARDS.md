@@ -15,7 +15,7 @@
 ## Summary
 
 - Active standards: **45** (41 automated, 4 manual)
-- Captured lessons: **130** (0 awaiting triage)
+- Captured lessons: **131** (0 awaiting triage)
 - Session notes: **126**
 
 ## Active standards
@@ -150,7 +150,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `privacy-by-design-gate`
 - **Why:** The 2026-12-17 GDPR gap assessment found no privacy review gate in the engineering workflow, so new fields, vendors, tracking and retention kept arriving without ROPA, DPIA, notice, retention or processor/transfer checks. The tracked checklist, contributor instruction and automated contract check add that gate without publishing the local security ADR.
-- **Evidence:** doc:docs/privacy-by-design.md 2026-12-17, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, changelog:privacy-consent-and-recorded-call-controls 2026-12-17, changelog:signup-terms-and-age-evidence 2026-12-17, changelog:affiliate-program-invite-only-referrals 2026-12-18, adr:security/0004-stripe-multi-currency-presentment-privacy-review.md 2026-12-18, adr:security/0006-affiliate-program-privacy-review.md 2026-12-18, changelog:employer-portal-invite-only-hiring 2026-12-18, adr:security/0007-employer-portal-privacy-review.md 2026-12-18
+- **Evidence:** doc:docs/privacy-by-design.md 2026-12-17, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, changelog:privacy-consent-and-recorded-call-controls 2026-12-17, changelog:signup-terms-and-age-evidence 2026-12-17, changelog:affiliate-program-invite-only-referrals 2026-12-18, adr:security/0004-stripe-multi-currency-presentment-privacy-review.md 2026-12-18, adr:security/0006-affiliate-program-privacy-review.md 2026-12-18, changelog:employer-portal-invite-only-hiring 2026-12-18, adr:security/0007-employer-portal-privacy-review.md 2026-12-18, changelog:employer-portal-privacy-access-hardening 2026-12-18
 
 #### `provider-type-change-gate` — Freelancer to company/school type changes require a verified request with admin approval
 
@@ -908,6 +908,10 @@
   - The shared dashboard sidebar shows how many notifications and messages are unread next to their tabs, updates live, and clears them as you read.
   - Client, admin, super admin and provider dashboards show an unread count badge on the Notifications tab in the sidebar, driven by live notification updates; admins only see the Notifications tab they can open.
   - Client and provider dashboards also show a Messages badge counting unread messages across conversations; it updates live and clears when a thread is opened and marked seen.
+- [linked] → `privacy-by-design-gate` **change-employer-portal-privacy-access-hardening** — Employer portal privacy and access hardening
+  - Follow-up to the invite-only employer portal: employer–candidate chat threads no longer expose either party's email or phone number, revoked team members lose access immediately on every route including chat, and…
+  - Employer–candidate chat threads never serialize contact data: participants and message senders omit email and phone for any thread involving an employer role, in both directions and on the realtime push, while…
+  - Revoked employer team members are blocked immediately on every authenticated route (including chat), not only when their token expires; the revoke confirmation copy now says access to the employer portal is removed.
 - [captured] **change-event-cover-image-upload** — Event covers are uploaded directly instead of pasting an image URL
   - Admins and providers can now upload a JPG, PNG or WebP event cover from the event form. The image is resized and stored in the platform media bucket, then replaces the old thumbnail URL field.
   - The event creation and edit forms now offer Upload image, Replace image and Remove image controls with an inline preview instead of a Thumbnail URL input.
@@ -1105,7 +1109,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 90
+- Changelog entries indexed: 91
 - Local ADRs indexed: 40
-- Lessons: 130
+- Lessons: 131
 - Session notes: 126

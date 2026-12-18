@@ -616,6 +616,12 @@
       "type": "feature",
       "hash": "9d708d77acea6ae8",
       "baseline": false
+    },
+    "employer-portal-privacy-access-hardening": {
+      "date": "2026-12-18",
+      "type": "fix",
+      "hash": "92115054f434d817",
+      "baseline": false
     }
   },
   "adrs": {

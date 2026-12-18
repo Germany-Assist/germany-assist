@@ -1413,6 +1413,11 @@
           "kind": "adr",
           "ref": "security/0007-employer-portal-privacy-review.md",
           "date": "2026-12-18"
+        },
+        {
+          "kind": "changelog",
+          "ref": "employer-portal-privacy-access-hardening",
+          "date": "2026-12-18"
         }
       ],
       "since": "2026-12-17"

@@ -31,6 +31,7 @@ const messages = {
   "employer.join.email": "E-Mail-Adresse",
   "employer.join.password": "Passwort",
   "employer.join.consent": "Ich akzeptiere die Nutzungsbedingungen und die Datenschutzerklärung.",
+  "employer.join.consentRequired": "Bitte akzeptieren Sie die Nutzungsbedingungen und die Datenschutzerklärung, um fortzufahren.",
   "employer.join.companyName": "Unternehmensname",
   "employer.join.about": "Über das Unternehmen",
   "employer.join.website": "Webseite",
@@ -198,7 +199,7 @@ const messages = {
   "employer.team.colStatus": "Status",
   "employer.team.revoke": "Zugriff entziehen",
   "employer.team.revokeConfirm":
-    "Diesem Teammitglied den Zugriff entziehen? Es kann sich dann nicht mehr anmelden.",
+    "Diesem Teammitglied den Zugriff entziehen? Es verliert sofort den Zugriff auf dieses Arbeitgeber-Portal.",
   "employer.team.emptyTitle": "Noch keine Teammitglieder",
   "employer.team.emptyBody": "Laden Sie ein Teammitglied ein, um die Arbeit zu teilen.",
   "employer.team.role.employer_root": "Inhaber",

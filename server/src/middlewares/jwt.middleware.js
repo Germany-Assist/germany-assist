@@ -10,6 +10,8 @@ import { AppError } from "../utils/error.class.js";
 import db from "../database/index.js";
 
 const PROVIDER_ROLES = ["service_provider_root", "service_provider_rep"];
+const EMPLOYER_ROLES = ["employer_root", "employer_rep"];
+const MEMBERSHIP_ROLES = [...PROVIDER_ROLES, ...EMPLOYER_ROLES];
 const VALID_ACCOUNT_ROLES = new Set([
   "service_provider_root",
   "service_provider_rep",
@@ -84,16 +86,17 @@ const rejectTwoFactorChallenge = (req, res, next) => {
 };
 
 /**
- * A removed provider team member keeps a valid JWT until it expires. Check
- * membership state from the database on every authenticated request so
- * revocation takes effect immediately on every route, not only the ones that
- * call checkRoleAndPermission individually.
+ * A removed team member — provider OR employer (ADR 0015 review M1) — keeps a
+ * valid JWT until it expires. Check membership state from the database on
+ * every authenticated request so revocation takes effect immediately on every
+ * route (including chat, which only uses authenticateJwt), not only the ones
+ * that call checkRoleAndPermission individually.
  */
-const requireActiveProviderMembership = async (req, res, next) => {
-  if (!req.auth || !PROVIDER_ROLES.includes(req.auth.role)) return next();
+const requireActiveMembership = async (req, res, next) => {
+  if (!req.auth || !MEMBERSHIP_ROLES.includes(req.auth.role)) return next();
   try {
     const role = await db.UserRole.findOne({
-      where: { userId: req.auth.id },
+      where: { userId: req.auth.id, role: req.auth.role },
       attributes: ["id", "isActive", "role"],
     });
     if (!role || role.isActive === false) {
@@ -193,7 +196,7 @@ const authenticateJwt = [
     getToken: getBearerToken,
   }),
   rejectTwoFactorChallenge,
-  requireActiveProviderMembership,
+  requireActiveMembership,
   enforceDeactivationGuard,
 ];
 
@@ -207,7 +210,7 @@ const optionalAuthenticateJwt = [
     getToken: getBearerToken,
   }),
   rejectTwoFactorChallenge,
-  requireActiveProviderMembership,
+  requireActiveMembership,
   enforceDeactivationGuard,
 ];
 

@@ -306,6 +306,29 @@ describe("E2E: service-linked pre-sale enquiries", () => {
     assert.equal(otherAttempt.status, 403);
   });
 
+  it("client<->provider threads still serialize contact data (the ADR 0015 strip is conditional on employer participation)", async () => {
+    const provider = await createProvider({ email: "control-provider@e2e.test" });
+    const client = await createClient({ email: "control-client@e2e.test" });
+
+    const started = await request(app)
+      .post("/api/chat/conversations")
+      .set("Authorization", `Bearer ${client.token}`)
+      .send({ userId: provider.user.id });
+    assert.equal(started.status, 201);
+    const conversationId = started.body.id;
+    assert.ok(conversationId, "general client->provider thread opened");
+
+    const got = await request(app)
+      .get(`/api/chat/conversations/${conversationId}`)
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(got.status, 200);
+    // Control: with no employer participant the payload is unchanged — the
+    // candidate-facing contact strip must not leak into client<->provider chat.
+    assert.equal(got.body.participants.length, 1);
+    assert.equal(got.body.participants[0].name, "Pia Provider");
+    assert.equal(got.body.participants[0].email, "control-provider@e2e.test");
+  });
+
   it("surfaces an existing order to both sides and redirects to the order thread", async () => {
     const provider = await createProvider({ email: "order-surface@e2e.test" });
     const client = await createClient({ email: "order-surface-client@e2e.test" });

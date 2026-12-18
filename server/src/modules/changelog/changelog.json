@@ -2,6 +2,67 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "employer-portal-privacy-access-hardening",
+      "date": "2026-12-18",
+      "type": "fix",
+      "title": "Employer portal privacy and access hardening",
+      "summary": "Follow-up to the invite-only employer portal: employer–candidate chat threads no longer expose either party's email or phone number, revoked team members lose access immediately on every route including chat, and contact-request threads are visible to the whole hiring team without creating duplicates.",
+      "highlights": [
+        "Employer–candidate chat threads never serialize contact data: participants and message senders omit email and phone for any thread involving an employer role, in both directions and on the realtime push, while client–provider chat is unchanged.",
+        "Revoked employer team members are blocked immediately on every authenticated route (including chat), not only when their token expires; the revoke confirmation copy now says access to the employer portal is removed.",
+        "Contact-request threads are scoped to the employer's active team, so the rep who sent a request can see the conversation opened when the candidate accepts, and moving it forward reuses the same thread instead of creating a duplicate.",
+        "The introductions UI can now move an accepted contact request to in-conversation (opening the chat) and on to hired, so the full pipeline is reachable from the portal.",
+        "Opting out of open-to-work no longer erases the opt-in timestamp, and cross-employer tenant isolation on job posts, introductions and team lists is covered by end-to-end tests."
+      ],
+      "where": [
+        {
+          "label": "Introductions",
+          "to": "/dashboard/introductions"
+        },
+        {
+          "label": "Candidate search",
+          "to": "/dashboard/candidates"
+        },
+        {
+          "label": "Messages",
+          "to": "/dashboard/messages"
+        }
+      ],
+      "actors": [
+        "employer_root",
+        "employer_rep",
+        "client"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Chat service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/chat/chat.services.js"
+        },
+        {
+          "label": "JWT middleware",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/middlewares/jwt.middleware.js"
+        },
+        {
+          "label": "Employer service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/employer/employer.services.js"
+        },
+        {
+          "label": "Introductions page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/employerPortal/pages/EmployerIntroductions.jsx"
+        },
+        {
+          "label": "Employer portal e2e tests",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/tests/routes/employerPortal.e2e.test.js"
+        }
+      ]
+    },
+    {
       "id": "employer-portal-invite-only-hiring",
       "date": "2026-12-18",
       "type": "feature",

@@ -421,6 +421,28 @@
       ]
     },
     {
+      "id": "change-employer-portal-privacy-access-hardening",
+      "kind": "change",
+      "category": "product",
+      "statement": "Employer portal privacy and access hardening",
+      "details": [
+        "Follow-up to the invite-only employer portal: employer–candidate chat threads no longer expose either party's email or phone number, revoked team members lose access immediately on every route including chat, and…",
+        "Employer–candidate chat threads never serialize contact data: participants and message senders omit email and phone for any thread involving an employer role, in both directions and on the realtime push, while…",
+        "Revoked employer team members are blocked immediately on every authenticated route (including chat), not only when their token expires; the revoke confirmation copy now says access to the employer portal is removed."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "privacy-by-design-gate",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "employer-portal-privacy-access-hardening",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
       "id": "change-escrow-cancellation-notifications-and-reminders",
       "kind": "change",
       "category": "orders",

@@ -115,6 +115,52 @@ async function fetchUserSummary(userId) {
   return rows[0] || null;
 }
 
+/*
+ * ADR 0015 §1/§3.3.5 (binding): a thread that involves an employer must never
+ * serialize contact data for any party. Employers must not see a candidate's
+ * email/phone and candidates must not see an employer's — in the participants
+ * list, on every message sender, and on the realtime push. Client<->provider
+ * threads are unaffected because they have no employer participant, so their
+ * payloads stay byte-identical.
+ */
+const CONTACT_PROFILE_FIELDS = ["email", "phone"];
+
+function stripContactFields(profile) {
+  if (!profile || typeof profile !== "object") return profile;
+  const stripped = { ...profile };
+  CONTACT_PROFILE_FIELDS.forEach((field) => {
+    delete stripped[field];
+  });
+  return stripped;
+}
+
+async function fetchEmployerParticipantIds(userIds = []) {
+  const ids = [
+    ...new Set(
+      userIds.map(Number).filter((id) => Number.isInteger(id) && id > 0),
+    ),
+  ];
+  if (ids.length === 0) return new Set();
+  const rows = await db.UserRole.findAll({
+    where: { userId: { [Op.in]: ids }, role: { [Op.in]: EMPLOYER_ROLES } },
+    attributes: ["userId"],
+  });
+  return new Set(rows.map((row) => Number(row.userId)));
+}
+
+function chatInvolvesEmployer(chat, employerIds) {
+  return Object.keys(chat?.participants || {}).some((id) =>
+    employerIds.has(Number(id)),
+  );
+}
+
+function stripThreadContactFields(profiles, employerThread) {
+  if (!employerThread) return profiles;
+  return Array.isArray(profiles)
+    ? profiles.map(stripContactFields)
+    : stripContactFields(profiles);
+}
+
 /* ---------------------------------------------------------------------------
  * Order context
  *
@@ -338,13 +384,23 @@ export async function listConversations(userId) {
     fetchServiceOrderContexts(chats.map((chat) => chat.serviceId)),
   ]);
   const selfSummary = await fetchUserSummary(userId);
+  // Batch-detect employer participation once so contact fields can be stripped
+  // from every serialized profile in employer threads (ADR 0015 §1/§3.3.5).
+  const employerIds = await fetchEmployerParticipantIds(
+    chats.flatMap((chat) => Object.keys(chat.participants || {})),
+  );
   const result = [];
   for (const chat of chats) {
     const plain = chat.toJSON();
     plain._currentUserId = userId;
-    const others = await participantsWithProfiles(plain, userId);
+    const employerThread = chatInvolvesEmployer(plain, employerIds);
+    const others = stripThreadContactFields(
+      await participantsWithProfiles(plain, userId),
+      employerThread,
+    );
+    const self = stripThreadContactFields(selfSummary, employerThread);
     const senderById = new Map(
-      [...others, ...(selfSummary ? [selfSummary] : [])].map((profile) => [
+      [...others, ...(self ? [self] : [])].map((profile) => [
         String(profile.id),
         profile,
       ]),
@@ -398,8 +454,18 @@ export async function getConversation(conversationId, userId) {
     }
   }
   const plain = chat.toJSON();
-  const others = await participantsWithProfiles(plain, userId);
-  const selfSummary = await fetchUserSummary(userId);
+  const employerIds = await fetchEmployerParticipantIds(
+    Object.keys(plain.participants || {}),
+  );
+  const employerThread = chatInvolvesEmployer(plain, employerIds);
+  const others = stripThreadContactFields(
+    await participantsWithProfiles(plain, userId),
+    employerThread,
+  );
+  const selfSummary = stripThreadContactFields(
+    await fetchUserSummary(userId),
+    employerThread,
+  );
   const senderById = new Map(
     [...others, ...(selfSummary ? [selfSummary] : [])].map((profile) => [
       String(profile.id),
@@ -445,6 +511,31 @@ async function resolveProviderUserIds(serviceProviderId) {
     where: {
       relatedId: serviceProviderId,
       role: { [Op.in]: PROVIDER_ROLES },
+      isActive: true,
+    },
+    attributes: ["userId", "role"],
+    order: [["role", "ASC"]],
+  });
+  return [
+    ...new Set(
+      rows
+        .map((row) => Number(row.userId))
+        .filter((id) => Number.isInteger(id) && id > 0),
+    ),
+  ];
+}
+
+// Mirror of resolveProviderUserIds for employer teams (ADR 0015 review M2):
+// every active member of the employer's team participates in the company's
+// candidate threads, so a thread opened on candidate-accept is visible to the
+// rep who sent the request and reopening it never spawns a duplicate thread.
+async function resolveEmployerUserIds(employerProfileId) {
+  if (!employerProfileId) return [];
+  const rows = await db.UserRole.findAll({
+    where: {
+      relatedId: employerProfileId,
+      relatedType: "EmployerProfile",
+      role: { [Op.in]: EMPLOYER_ROLES },
       isActive: true,
     },
     attributes: ["userId", "role"],
@@ -546,7 +637,7 @@ export async function startEmployerCandidateConversation(employerUserId, candida
       role: { [Op.in]: EMPLOYER_ROLES },
       isActive: true,
     },
-    attributes: ["role"],
+    attributes: ["role", "relatedId"],
   });
   if (!employerRole) {
     throw new AppError(403, "Forbidden", true, "Forbidden");
@@ -573,7 +664,16 @@ export async function startEmployerCandidateConversation(employerUserId, candida
       "Candidate is not available for contact",
     );
   }
-  const expectedParticipants = participantMap([employerUserId, candidateUserId]);
+  // ADR 0015 review M2: scope the thread to the employer's whole active team
+  // (mirroring resolveProviderUserIds) so a thread opened on candidate-accept
+  // is visible to the rep who sent the request and reopening it never spawns a
+  // duplicate root<->candidate thread.
+  const teamUserIds = await resolveEmployerUserIds(employerRole.relatedId);
+  const expectedParticipants = participantMap([
+    ...teamUserIds,
+    employerUserId,
+    candidateUserId,
+  ]);
   let chat = await db.Chat.findOne({
     where: {
       context: "general",
@@ -1020,8 +1120,20 @@ export async function sendMessage(conversationId, userId, body, files = []) {
     throw error;
   }
 
+  // ADR 0015 §1/§3.3.5: the serialized message is returned to the sender AND
+  // broadcast to every participant over realtime, so in employer threads the
+  // sender's contact fields must be stripped before it leaves the server.
   const sender = await fetchUserSummary(userId);
-  const messageWithSender = sender ? { ...message, sender } : message;
+  const employerIds = await fetchEmployerParticipantIds(
+    Object.keys(chat.participants || {}),
+  );
+  const safeSender = stripThreadContactFields(
+    sender,
+    chatInvolvesEmployer(chat, employerIds),
+  );
+  const messageWithSender = safeSender
+    ? { ...message, sender: safeSender }
+    : message;
   const serialized = await serializeMessage(messageWithSender);
 
   await notifyProvidersAboutClientMessage({
