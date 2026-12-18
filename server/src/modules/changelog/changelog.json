@@ -2,6 +2,112 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "affiliate-signup-validation-type-request-erasure",
+      "date": "2026-12-18",
+      "type": "fix",
+      "title": "Affiliate signup validates input server-side and deleted providers' type requests are erased",
+      "summary": "Direct API calls to affiliate signup now get a clear 422 for weak passwords, malformed emails or invite codes instead of weak accounts or server errors; a concurrent double-submit of a provider type request now returns a stable 409 code; deleting a provider account also erases the legal details stored on its type change requests; and database retries no longer mask constraint violations as generic server errors.",
+      "highlights": [
+        "POST /api/auth/affiliate-signup validates the password policy, email format, name pattern and invite code shape before hashing — invalid input answers 422 and creates no account.",
+        "A missing password on the password signup path answers 422 instead of a 500.",
+        "Two concurrent provider type-request submits produce exactly one pending request; the loser sees the stable 409 TYPE_REQUEST_PENDING code.",
+        "Account deletion now neutralises legal name, registry number, VAT ID, address, notes and document metadata on the provider's type change requests.",
+        "Database query retries are limited to transient connection and deadlock errors, so constraint violations surface as their real 4xx response instead of a generic 500."
+      ],
+      "where": [
+        {
+          "label": "Affiliate signup",
+          "to": "/affiliate-signup/:code"
+        }
+      ],
+      "actors": [
+        "affiliate",
+        "service_provider_root"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Auth validators",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/auth/auth.validators.js"
+        },
+        {
+          "label": "Affiliates service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/affiliates/affiliates.services.js"
+        },
+        {
+          "label": "Type request service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/providerTypeRequests/providerTypeRequest.services.js"
+        },
+        {
+          "label": "Account deletion anonymisation",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/accountDeletion/accountDeletion.anonymize.js"
+        },
+        {
+          "label": "Database config",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/configs/database.js"
+        }
+      ]
+    },
+    {
+      "id": "city-select-location-pickers",
+      "date": "2026-12-18",
+      "type": "improvement",
+      "title": "City and country pickers speed up location entry on onboarding and provider profiles",
+      "summary": "Onboarding and the provider profile editor now offer an autocomplete city picker with curated suggestions (free text still allowed) and an improved country dropdown that can emit the country name and portal its menu so it is not clipped inside scrollable modals.",
+      "highlights": [
+        "The new CitySelect autocomplete suggests curated cities filtered by the selected country, while still allowing any city as free text.",
+        "CountrySelect can emit the country name instead of the ISO code and portal its dropdown menu so it stays usable inside scrollable modals.",
+        "Onboarding and the provider profile editor use the new pickers for their city and country fields."
+      ],
+      "where": [
+        {
+          "label": "Onboarding",
+          "to": "/onboarding"
+        },
+        {
+          "label": "Profile",
+          "to": "/dashboard/profile"
+        }
+      ],
+      "actors": [
+        "client",
+        "service_provider_root"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "City select component",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/auth/components/CitySelect.jsx"
+        },
+        {
+          "label": "City data",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/auth/components/cityData.js"
+        },
+        {
+          "label": "Country select component",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/auth/components/CountrySelect.jsx"
+        },
+        {
+          "label": "Onboarding page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/onboarding/OnboardingPage.jsx"
+        },
+        {
+          "label": "Provider edit modal",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/profile/ProviderEditModal.jsx"
+        }
+      ]
+    },
+    {
       "id": "affiliate-privacy-erasure-and-welcome-transparency",
       "date": "2026-12-18",
       "type": "fix",

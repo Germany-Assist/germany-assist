@@ -94,6 +94,16 @@ ProviderTypeRequest.init(
     indexes: [
       { fields: ["provider_id"] },
       { fields: ["status"] },
+      {
+        // One pending request per provider, enforced at the database level
+        // too. Mirrors migration 0018's partial unique index so sync-built
+        // dev/test databases carry the same guard (review fix: the model
+        // previously declared no unique index at all).
+        unique: true,
+        name: "provider_type_requests_one_pending",
+        fields: ["provider_id"],
+        where: { status: "pending" },
+      },
     ],
   },
 );

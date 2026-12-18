@@ -200,6 +200,7 @@ export async function anonymizeAccount(
     twoFactorSettings: 0,
     providerSettings: 0,
     providerRows: 0,
+    providerTypeRequests: 0,
     assets: 0,
     assetLinks: 0,
     verificationRequests: 0,
@@ -918,6 +919,27 @@ export async function anonymizeAccount(
         },
       );
       counts.providerRows = Number(providerUpdated) || 0;
+      // Type change requests carry the same legal identifiers and document
+      // metadata; neutralise them with the organisation profile (review fix:
+      // the providerTypeRequests surface had no erasure coverage, so a deleted
+      // provider's registry number, VAT ID, address and notes survived).
+      const [typeRequestsUpdated] = await db.ProviderTypeRequest.update(
+        {
+          legalName: "Deleted provider",
+          legalAddress: "Deleted",
+          registrationNumber: null,
+          vatId: null,
+          notes: null,
+          rejectionReason: null,
+          documents: [],
+        },
+        {
+          where: { providerId },
+          transaction: t,
+          validate: false,
+        },
+      );
+      counts.providerTypeRequests = Number(typeRequestsUpdated) || 0;
       const [providerSettingUpdated] = await db.ProviderSetting.update(
         {
           twoFactorEnabled: false,

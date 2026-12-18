@@ -1,11 +1,24 @@
 import db from "../../database/index.js";
-import { AppError } from "../../utils/error.class.js";
+import { UniqueConstraintError } from "sequelize";
+import { AppError, codedAppError } from "../../utils/error.class.js";
 import AssetService from "../../services/assts.services.js";
 import { getObjectFromS3 } from "../../configs/s3Configs.js";
 import { PROVIDER_TYPES } from "../../configs/constants.js";
 
 const REQUESTABLE_TYPES = ["company", "school"];
 const REVIEW_STATUSES = ["pending", "approved", "rejected"];
+
+// Stable coded error for "a pending request already exists". Used by both the
+// check-then-act path and the unique-index race loser so clients always see
+// the same 409 + code (review fix: the race loser previously surfaced as a
+// raw 422 UniqueConstraintError).
+const typeRequestPendingError = () =>
+  codedAppError(
+    409,
+    "TYPE_REQUEST_PENDING",
+    "Type request already pending",
+    "A type change request is already pending review. You will see the decision here once an admin has reviewed it.",
+  );
 
 /**
  * Freelancer → company/school changes go through this request flow instead of
@@ -50,12 +63,7 @@ export async function submitRequest({ auth, body, files }, t) {
     transaction: t,
   });
   if (pending) {
-    throw new AppError(
-      409,
-      "TYPE_REQUEST_PENDING",
-      true,
-      "A type change request is already pending review. You will see the decision here once an admin has reviewed it.",
-    );
+    throw typeRequestPendingError();
   }
 
   const registrationNumber = String(body.registrationNumber || "").trim();
@@ -89,20 +97,31 @@ export async function submitRequest({ auth, body, files }, t) {
     );
   }
 
-  const request = await db.ProviderTypeRequest.create(
-    {
-      providerId: provider.id,
-      requestedType,
-      status: "pending",
-      legalName: String(body.legalName || "").trim(),
-      registrationNumber: registrationNumber || null,
-      vatId: vatId || null,
-      legalAddress: String(body.legalAddress || "").trim(),
-      notes: String(body.notes || "").trim() || null,
-      documents: [],
-    },
-    { transaction: t },
-  );
+  let request;
+  try {
+    request = await db.ProviderTypeRequest.create(
+      {
+        providerId: provider.id,
+        requestedType,
+        status: "pending",
+        legalName: String(body.legalName || "").trim(),
+        registrationNumber: registrationNumber || null,
+        vatId: vatId || null,
+        legalAddress: String(body.legalAddress || "").trim(),
+        notes: String(body.notes || "").trim() || null,
+        documents: [],
+      },
+      { transaction: t },
+    );
+  } catch (error) {
+    // A concurrent double-submit loses the race on the partial unique index
+    // (one pending request per provider). Map it to the same coded 409 the
+    // check-then-act path returns instead of a raw 422 UniqueConstraintError.
+    if (error instanceof UniqueConstraintError) {
+      throw typeRequestPendingError();
+    }
+    throw error;
+  }
 
   const uploaded = await AssetService.uploadAsset({
     files: uploadedFiles,

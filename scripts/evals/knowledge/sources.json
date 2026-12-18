@@ -628,6 +628,18 @@
       "type": "fix",
       "hash": "c65e66e9fbb6f689",
       "baseline": false
+    },
+    "affiliate-signup-validation-type-request-erasure": {
+      "date": "2026-12-18",
+      "type": "fix",
+      "hash": "324f63a7bc397a77",
+      "baseline": false
+    },
+    "city-select-location-pickers": {
+      "date": "2026-12-18",
+      "type": "improvement",
+      "hash": "af38114bcfbe87e7",
+      "baseline": false
     }
   },
   "adrs": {
@@ -779,7 +791,7 @@
       "baseline": false
     },
     "docs/adr/security/0001-gdpr-compliance-gap-assessment.md": {
-      "sha": "816e1322d7716d3a",
+      "sha": "7041968c23e4bd71",
       "title": "Local security record",
       "date": "2026-12-17",
       "category": "security",
@@ -870,7 +882,7 @@
       "baseline": false
     },
     "docs/adr/design/0014-affiliate-program-ux-implementation.md": {
-      "sha": "1768eb24b2ffb6d7",
+      "sha": "548916c3cc1b9453",
       "title": "0014 — Affiliate Program: Invite-Only Referral Commissions (UX/UI + Implementation)",
       "date": "2026-12-18",
       "category": "product",
@@ -906,6 +918,20 @@
     },
     "docs/adr/security/0007-employer-portal-privacy-review.md": {
       "sha": "598a51eb45e3fb1e",
+      "title": "Local security record",
+      "date": "2026-12-18",
+      "category": "security",
+      "baseline": false
+    },
+    "docs/adr/engineering/0012-migration-sequencing-out-of-order.md": {
+      "sha": "ec1f405c318b63f2",
+      "title": "ADR-0012 (Engineering): Migration IDs are immutable once applied; numeric order is not a deploy guarantee",
+      "date": "2026-12-18",
+      "category": "deployment",
+      "baseline": false
+    },
+    "docs/adr/security/0008-provider-type-request-privacy-review.md": {
+      "sha": "66fd630964a2f8a4",
       "title": "Local security record",
       "date": "2026-12-18",
       "category": "security",

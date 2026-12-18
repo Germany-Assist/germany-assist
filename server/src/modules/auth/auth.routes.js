@@ -1,6 +1,7 @@
 import express from "express";
 import authController from "./auth.controller.js";
 import {
+  affiliateSignupValidators,
   loginValidators,
   passwordResetConfirmValidators,
   passwordResetValidators,
@@ -52,9 +53,13 @@ authRouter.post(
 
 // Invite-only affiliate signup (ADR 0014 D7). Separate flow from the public
 // client/provider/company signup; the invite code is validated server-side.
+// Input validation runs before the service hashes the password (review fix:
+// the route previously mounted with only the rate limit).
 authRouter.post(
   "/affiliate-signup",
   signupRateLimit,
+  affiliateSignupValidators,
+  validateExpress,
   affiliateSignup,
 );
 

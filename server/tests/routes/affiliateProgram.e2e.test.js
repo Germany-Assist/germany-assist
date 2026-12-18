@@ -278,6 +278,115 @@ describe("E2E: affiliate program (ADR 0014)", () => {
     assert.equal(badInvite.status, 410);
   });
 
+  it("rejects invalid affiliate signup input with 422 before hashing", async () => {
+    // The signup rate limit is 10/hour per IP by default; raise it for this
+    // test so the many invalid attempts below are not answered with 429.
+    const previousLimit = process.env.AUTH_RL_SIGNUP_LIMIT;
+    process.env.AUTH_RL_SIGNUP_LIMIT = "1000";
+    try {
+    const superAdmin = await createAdmin({
+      email: "super-validation@affiliate-e2e.test",
+      role: "super_admin",
+    });
+    const created = await request(app)
+      .post("/api/affiliates/admin/invites")
+      .set("Authorization", `Bearer ${superAdmin.token}`)
+      .send({});
+    assert.equal(created.status, 201);
+    const inviteCode = created.body.code;
+
+    const signup = (body) =>
+      request(app).post("/api/auth/affiliate-signup").send(body);
+    const valid = {
+      firstName: "Val",
+      lastName: "Idated",
+      email: "validation@e2e.test",
+      password: PASSWORD,
+      inviteCode,
+    };
+
+    // Weak passwords are refused with 422 (policy runs before hashing).
+    for (const weak of [
+      "short",
+      "alllowercase1!",
+      "ALLUPPERCASE1!",
+      "NoNumberHere!",
+      "NoSpecial123",
+    ]) {
+      const res = await signup({ ...valid, password: weak });
+      assert.equal(res.status, 422, `weak password ${weak} must be 422`);
+    }
+
+    // A missing password on the password path is a 422, never a 500 from
+    // handing undefined to bcrypt.
+    const noPassword = await signup({
+      firstName: "Val",
+      lastName: "Idated",
+      email: "validation@e2e.test",
+      inviteCode,
+    });
+    assert.equal(noPassword.status, 422);
+
+    // Email format, name pattern and invite code shape are enforced.
+    const badEmail = await signup({ ...valid, email: "not-an-email" });
+    assert.equal(badEmail.status, 422);
+    const badLastName = await signup({ ...valid, lastName: "Doe123" });
+    assert.equal(badLastName.status, 422);
+    const badFirstName = await signup({ ...valid, firstName: "" });
+    assert.equal(badFirstName.status, 422);
+    const noInvite = await signup({ ...valid, inviteCode: "" });
+    assert.equal(noInvite.status, 422);
+    const malformedInvite = await signup({ ...valid, inviteCode: "!!!" });
+    assert.equal(malformedInvite.status, 422);
+
+    // No user was created by any of the rejected attempts.
+    const leaked = await db.User.findOne({
+      where: { email: "validation@e2e.test" },
+    });
+    assert.equal(leaked, null);
+
+    // The Google ticket path needs no password and still succeeds.
+    const googleInvite = await request(app)
+      .post("/api/affiliates/admin/invites")
+      .set("Authorization", `Bearer ${superAdmin.token}`)
+      .send({ email: "google-affiliate@e2e.test" });
+    assert.equal(googleInvite.status, 201);
+    const ticket = jwtUtils.generateGoogleSignupTicket({
+      sub: "google-sub-affiliate-validation",
+      email: "google-affiliate@e2e.test",
+      firstName: "Gina",
+      lastName: "Google",
+      picture: null,
+    });
+    const googleSignup = await signup({
+      firstName: "Gina",
+      lastName: "Google",
+      email: "google-affiliate@e2e.test",
+      googleSignupTicket: ticket,
+      inviteCode: googleInvite.body.code,
+    });
+    assert.equal(googleSignup.status, 201);
+    assert.equal(googleSignup.body.user.role, "affiliate");
+
+    // ...but a present-and-invalid name is still pattern-checked on the
+    // Google path (the service prefers the client-sent name).
+    const badGoogleName = await signup({
+      firstName: "Gina123",
+      lastName: "Google",
+      email: "google-affiliate@e2e.test",
+      googleSignupTicket: ticket,
+      inviteCode: googleInvite.body.code,
+    });
+    assert.equal(badGoogleName.status, 422);
+    } finally {
+      if (previousLimit === undefined) {
+        delete process.env.AUTH_RL_SIGNUP_LIMIT;
+      } else {
+        process.env.AUTH_RL_SIGNUP_LIMIT = previousLimit;
+      }
+    }
+  });
+
   it("attributes client signup through the ga_ref cookie and skips self-referrals", async () => {
     const affiliate = await createAffiliate({ email: "owner@e2e.test" });
 

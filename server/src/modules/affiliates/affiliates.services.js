@@ -258,6 +258,11 @@ export async function registerAffiliate({
 
   const t = await sequelize.transaction();
   try {
+    // Defense in depth behind affiliateSignupValidators: never hand an
+    // absent password to bcrypt (previously a 500 instead of a 422).
+    if (!googleIdentity && !String(password ?? "").trim()) {
+      throw new AppError(422, "Password is required", true, "Password is required");
+    }
     const hashedPassword = googleIdentity
       ? null
       : await bcryptUtil.hashPasswordAsync(password);

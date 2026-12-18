@@ -1254,6 +1254,11 @@
           "kind": "adr",
           "ref": "design/0015-employer-portal-phase-1.md",
           "date": "2026-12-18"
+        },
+        {
+          "kind": "changelog",
+          "ref": "city-select-location-pickers",
+          "date": "2026-12-18"
         }
       ],
       "since": "2026-12-16"
@@ -1415,6 +1420,11 @@
           "date": "2026-12-18"
         },
         {
+          "kind": "adr",
+          "ref": "security/0008-provider-type-request-privacy-review.md",
+          "date": "2026-12-18"
+        },
+        {
           "kind": "changelog",
           "ref": "employer-portal-privacy-access-hardening",
           "date": "2026-12-18"
@@ -1552,6 +1562,11 @@
           "kind": "test",
           "ref": "server/tests/migrations/runner.test.js",
           "date": "2026-12-17"
+        },
+        {
+          "kind": "adr",
+          "ref": "engineering/0012-migration-sequencing-out-of-order.md",
+          "date": "2026-12-18"
         }
       ],
       "since": "2026-12-17"
@@ -1618,6 +1633,37 @@
         {
           "kind": "adr",
           "ref": "engineering/0010-provider-type-change-gate.md",
+          "date": "2026-12-18"
+        }
+      ],
+      "since": "2026-12-18"
+    },
+    {
+      "id": "affiliate-money-path",
+      "title": "Affiliate commissions stay transactional, idempotent and PII-free",
+      "category": "payments",
+      "severity": "error",
+      "status": "active",
+      "statement": "Affiliate commissions are created only inside the escrow release transaction with an idempotent per-order guard (unique order_id), only for active affiliates, with gross and rate snapshots and an affiliate_commission ledger entry; refunds claw them back inside the refund transaction; the ledger kind enums, the EUR 50 payout threshold and the monthly payout cron stay wired; the portal serializer exposes service title and amounts only (never client PII) and masks IBANs; affiliate signup validates password policy, email, names and invite code before hashing.",
+      "rationale": "ADR-0014 moves real money (1% of gross order value, monthly payouts). The eval keeps the transaction hooks, idempotency guard, ledger kinds, threshold, cron, PII-free serializer and signup validation from silently regressing; behavioral coverage lives in server/tests/routes/affiliateProgram.e2e.test.js. Added by the ADR-0014 independent review (finding 7).",
+      "enforcement": {
+        "type": "automated",
+        "check": "affiliate-money-path"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "affiliate-program-invite-only-referrals",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "changelog",
+          "ref": "affiliate-signup-validation-type-request-erasure",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "adr",
+          "ref": "design/0014-affiliate-program-ux-implementation.md",
           "date": "2026-12-18"
         }
       ],

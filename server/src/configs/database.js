@@ -39,5 +39,19 @@ export const sequelize = new Sequelize({
   },
   retry: {
     max: 3,
+    // Explicit allowlist: only transient errors may be retried. The previous
+    // bare `{ max: 3 }` dropped sequelize's default `match`, and
+    // retry-as-promised retries EVERY error when the match list is empty —
+    // so unique violations inside a transaction were retried against the
+    // already-aborted transaction and surfaced as 500 "current transaction
+    // is aborted" instead of the real constraint error (review fix).
+    // Matches run against err.toString() ("<ErrorName>: <message>").
+    match: [
+      /SequelizeConnection(Error|RefusedError|TimedOutError|AcquireTimeoutError)/,
+      /SequelizeHostNotFoundError/,
+      /SequelizeInvalidConnectionError/,
+      /deadlock detected/i,
+      /could not serialize access/i,
+    ],
   },
 });

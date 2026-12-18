@@ -14,8 +14,8 @@
 
 ## Summary
 
-- Active standards: **45** (41 automated, 4 manual)
-- Captured lessons: **132** (0 awaiting triage)
+- Active standards: **46** (42 automated, 4 manual)
+- Captured lessons: **136** (0 awaiting triage)
 - Session notes: **126**
 
 ## Active standards
@@ -150,7 +150,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `privacy-by-design-gate`
 - **Why:** The 2026-12-17 GDPR gap assessment found no privacy review gate in the engineering workflow, so new fields, vendors, tracking and retention kept arriving without ROPA, DPIA, notice, retention or processor/transfer checks. The tracked checklist, contributor instruction and automated contract check add that gate without publishing the local security ADR.
-- **Evidence:** doc:docs/privacy-by-design.md 2026-12-17, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, changelog:privacy-consent-and-recorded-call-controls 2026-12-17, changelog:signup-terms-and-age-evidence 2026-12-17, changelog:affiliate-program-invite-only-referrals 2026-12-18, adr:security/0004-stripe-multi-currency-presentment-privacy-review.md 2026-12-18, adr:security/0006-affiliate-program-privacy-review.md 2026-12-18, changelog:employer-portal-invite-only-hiring 2026-12-18, adr:security/0007-employer-portal-privacy-review.md 2026-12-18, changelog:employer-portal-privacy-access-hardening 2026-12-18
+- **Evidence:** doc:docs/privacy-by-design.md 2026-12-17, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, changelog:privacy-consent-and-recorded-call-controls 2026-12-17, changelog:signup-terms-and-age-evidence 2026-12-17, changelog:affiliate-program-invite-only-referrals 2026-12-18, adr:security/0004-stripe-multi-currency-presentment-privacy-review.md 2026-12-18, adr:security/0006-affiliate-program-privacy-review.md 2026-12-18, changelog:employer-portal-invite-only-hiring 2026-12-18, adr:security/0007-employer-portal-privacy-review.md 2026-12-18, adr:security/0008-provider-type-request-privacy-review.md 2026-12-18, changelog:employer-portal-privacy-access-hardening 2026-12-18
 
 #### `provider-type-change-gate` — Freelancer to company/school type changes require a verified request with admin approval
 
@@ -176,7 +176,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `migration-immutability`
 - **Why:** Migration 0015 was edited after staging had applied it, so the runner skipped it and the missing is_anonymized column crashed every public service listing with a 500. Sealing hashes before merge and verifying recorded checksums at migrate time make silent schema drift fail fast instead of breaking user surfaces.
-- **Evidence:** changelog:service-catalogue-schema-repair 2026-12-17, adr:engineering/0009-applied-migrations-immutable.md 2026-12-17, doc:docs/deployment.md 2026-12-17, test:server/tests/migrations/runner.test.js 2026-12-17
+- **Evidence:** changelog:service-catalogue-schema-repair 2026-12-17, adr:engineering/0009-applied-migrations-immutable.md 2026-12-17, doc:docs/deployment.md 2026-12-17, test:server/tests/migrations/runner.test.js 2026-12-17, adr:engineering/0012-migration-sequencing-out-of-order.md 2026-12-18
 
 ### truthfulness
 
@@ -328,6 +328,14 @@
 - **Why:** Multi-currency acceptance was added for the staging test environment. Without a guard, a future refactor could book presentment cents as EUR (corrupting client balances and provider payouts), silently drop the record of what the client actually paid, or let copy claim automated Connect payouts that do not exist. The eval keeps the EUR-ledger invariant, the presentment columns, the fail-closed refund paths and the webhook event wiring from regressing.
 - **Evidence:** changelog:staging-multi-currency-checkout-presentment 2026-12-18, adr:engineering/0011-stripe-multi-currency-payouts-staging.md 2026-12-18, test:server/tests/routes/orderPresentment.e2e.test.js 2026-12-18, test:server/tests/utils/stripeCurrency.test.js 2026-12-18, test:server/tests/migrations/orderPresentmentMigration.test.js 2026-12-18
 
+#### `affiliate-money-path` — Affiliate commissions stay transactional, idempotent and PII-free
+
+- **Statement:** Affiliate commissions are created only inside the escrow release transaction with an idempotent per-order guard (unique order_id), only for active affiliates, with gross and rate snapshots and an affiliate_commission ledger entry; refunds claw them back inside the refund transaction; the ledger kind enums, the EUR 50 payout threshold and the monthly payout cron stay wired; the portal serializer exposes service title and amounts only (never client PII) and masks IBANs; affiliate signup validates password policy, email, names and invite code before hashing.
+- **Severity:** error
+- **Enforced by:** automated check `affiliate-money-path`
+- **Why:** ADR-0014 moves real money (1% of gross order value, monthly payouts). The eval keeps the transaction hooks, idempotency guard, ledger kinds, threshold, cron, PII-free serializer and signup validation from silently regressing; behavioral coverage lives in server/tests/routes/affiliateProgram.e2e.test.js. Added by the ADR-0014 independent review (finding 7).
+- **Evidence:** changelog:affiliate-program-invite-only-referrals 2026-12-18, changelog:affiliate-signup-validation-type-request-erasure 2026-12-18, adr:design/0014-affiliate-program-ux-implementation.md 2026-12-18
+
 ### paths
 
 #### `relocation-plans-honest-copy` — Relocation plans stay a planning aid with no guarantee claims
@@ -398,7 +406,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `signup-journey-contract`
 - **Why:** The signup journey review found a four-screen interview and interstitial, documents collected before email verification, a forced re-login, escrow and ranking claims, wrong role copy, an RTL drawer leak, low-contrast/undersized text and Arabic names rejected by the API; later the Google button only pre-filled the form while unknown Google sign-ins returned 404 and unverified accounts reached a broken session. The Google signup privacy hardening also added token audience and verified-email checks, duplicate-binding rejection, password clearing and session revocation on linking, no signup profile-image fetch, sessionStorage-only 15-minute tickets rejected as session tokens, on-demand Google script loading, mandatory Terms/Privacy and 18+ confirmation on Google role signup, and googleId clearing on anonymisation. The source contract check plus client/e2e/signup.spec.js and signup-verification.spec.js keep the collapsed role-first flow, explicit Google role selection, truthful copy, draft security, RTL/accessibility, validation parity and these privacy safeguards from regressing.
-- **Evidence:** changelog:signup-journey-role-first-verification-truthful 2026-12-16, changelog:google-signup-role-chooser-verified-account 2026-12-17, changelog:google-signup-ticket-privacy-safeguards 2026-12-17, adr:design/0002-signup-journey-ux-review.md 2026-12-16, adr:design/0008-google-signup-role-chooser.md 2026-12-17, adr:engineering/0008-google-signup-role-selection.md 2026-12-17, adr:security/0003-google-signup-ticket-privacy.md 2026-12-17, adr:design/0013-first-login-onboarding-empty-states.md 2026-12-18, adr:design/0015-employer-portal-phase-1.md 2026-12-18
+- **Evidence:** changelog:signup-journey-role-first-verification-truthful 2026-12-16, changelog:google-signup-role-chooser-verified-account 2026-12-17, changelog:google-signup-ticket-privacy-safeguards 2026-12-17, adr:design/0002-signup-journey-ux-review.md 2026-12-16, adr:design/0008-google-signup-role-chooser.md 2026-12-17, adr:engineering/0008-google-signup-role-selection.md 2026-12-17, adr:security/0003-google-signup-ticket-privacy.md 2026-12-17, adr:design/0013-first-login-onboarding-empty-states.md 2026-12-18, adr:design/0015-employer-portal-phase-1.md 2026-12-18, changelog:city-select-location-pickers 2026-12-18
 
 ### privacy
 
@@ -477,9 +485,15 @@
 - [linked] → `applied-migrations-immutable` **adr-engineering-0009-applied-migrations-immutable** — ADR: 0009 — Applied migrations are immutable and checksum-guarded
   - Applied migration files are immutable. Schema additions and repairs must ship as a new numbered, idempotent migration. 0017_service_provider_anonymization_flag.js restores service_providers.is_anonymized for…
   - Runtime guard. migrate.js stores a SHA-256 checksum of each migration file in schema_migrations.checksum when it applies it. On every apply run it verifies recorded checksums against the files on disk and aborts before…
+- [linked] → `applied-migrations-immutable` **adr-engineering-0012-migration-sequencing-out-of-order** — ADR: ADR-0012 (Engineering): Migration IDs are immutable once applied; numeric order is not a deploy guarantee
+  - Keep 0018_provider_type_requests at its current ID. Do not renumber.
 
 ### security
 
+- [linked] → `affiliate-money-path` **change-affiliate-signup-validation-type-request-erasure** — Affiliate signup validates input server-side and deleted providers' type requests are erased
+  - Direct API calls to affiliate signup now get a clear 422 for weak passwords, malformed emails or invite codes instead of weak accounts or server errors; a concurrent double-submit of a provider type request now returns…
+  - POST /api/auth/affiliate-signup validates the password policy, email format, name pattern and invite code shape before hashing — invalid input answers 422 and creates no account.
+  - A missing password on the password signup path answers 422 instead of a 500.
 - [linked] → `privacy-by-design-gate` **change-employer-portal-invite-only-hiring** — Invite-only employer portal for posting jobs and finding candidates
   - Admins can now invite employers, who get a dedicated portal to post jobs, search clients who opted in as open to work, and manage every introduction in one place. Clients control their visibility with an open-to-work…
   - Employer accounts are invitation-only: admins generate invite links under Employer invites and employers sign up through a separate /join/employer/:token flow that never appears in the public signup role chooser.
@@ -533,6 +547,8 @@
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
 - [linked] → `privacy-by-design-gate` **adr-security-0007-employer-portal-privacy-review** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
+- [linked] → `privacy-by-design-gate` **adr-security-0008-provider-type-request-privacy-review** — Security records stay local and untracked
+  - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
 - [captured] **adr-security-security-audit-action-plan** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
 
@@ -554,6 +570,10 @@
 
 ### accessibility
 
+- [linked] → `signup-journey-truthful-and-accessible` **change-city-select-location-pickers** — City and country pickers speed up location entry on onboarding and provider profiles
+  - Onboarding and the provider profile editor now offer an autocomplete city picker with curated suggestions (free text still allowed) and an improved country dropdown that can emit the country name and portal its menu so…
+  - The new CitySelect autocomplete suggests curated cities filtered by the selected country, while still allowing any city as free text.
+  - CountrySelect can emit the country name instead of the ISO code and portal its dropdown menu so it stays usable inside scrollable modals.
 - [linked] → `dashboard-privacy-entry-no-overlap` **change-dashboard-privacy-settings-no-overlap** — Privacy settings no longer cover dashboard sidebar controls
   - The Privacy settings entry now lives in the shared dashboard sidebar footer for every signed-in role and opens the analytics consent dialog, instead of floating over the sidebar footer controls.
   - The floating Privacy settings button is removed from /dashboard for client, admin, super_admin, service_provider_root and service_provider_rep; the sidebar button opens the same consent dialog on desktop and in the…
@@ -1113,7 +1133,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 92
-- Local ADRs indexed: 40
-- Lessons: 132
+- Changelog entries indexed: 94
+- Local ADRs indexed: 42
+- Lessons: 136
 - Session notes: 126

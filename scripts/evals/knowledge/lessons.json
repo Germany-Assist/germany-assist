@@ -201,6 +201,28 @@
       ]
     },
     {
+      "id": "change-affiliate-signup-validation-type-request-erasure",
+      "kind": "change",
+      "category": "security",
+      "statement": "Affiliate signup validates input server-side and deleted providers' type requests are erased",
+      "details": [
+        "Direct API calls to affiliate signup now get a clear 422 for weak passwords, malformed emails or invite codes instead of weak accounts or server errors; a concurrent double-submit of a provider type request now returns…",
+        "POST /api/auth/affiliate-signup validates the password policy, email format, name pattern and invite code shape before hashing — invalid input answers 422 and creates no account.",
+        "A missing password on the password signup path answers 422 instead of a 500."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "affiliate-money-path",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "affiliate-signup-validation-type-request-erasure",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
       "id": "change-aws-s3-production-storage-and-offsite-backups",
       "kind": "change",
       "category": "deployment",
@@ -241,6 +263,28 @@
           "kind": "changelog",
           "ref": "category-led-discovery",
           "date": "2026-12-10"
+        }
+      ]
+    },
+    {
+      "id": "change-city-select-location-pickers",
+      "kind": "change",
+      "category": "accessibility",
+      "statement": "City and country pickers speed up location entry on onboarding and provider profiles",
+      "details": [
+        "Onboarding and the provider profile editor now offer an autocomplete city picker with curated suggestions (free text still allowed) and an improved country dropdown that can emit the country name and portal its menu so…",
+        "The new CitySelect autocomplete suggests curated cities filtered by the selected country, while still allowing any city as free text.",
+        "CountrySelect can emit the country name instead of the ISO code and portal its dropdown menu so it stays usable inside scrollable modals."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "signup-journey-truthful-and-accessible",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "city-select-location-pickers",
+          "date": "2026-12-18"
         }
       ]
     },
@@ -2741,6 +2785,26 @@
       ]
     },
     {
+      "id": "adr-engineering-0012-migration-sequencing-out-of-order",
+      "kind": "adr",
+      "category": "deployment",
+      "statement": "ADR: ADR-0012 (Engineering): Migration IDs are immutable once applied; numeric order is not a deploy guarantee",
+      "details": [
+        "Keep 0018_provider_type_requests at its current ID. Do not renumber."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "applied-migrations-immutable",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "engineering/0012-migration-sequencing-out-of-order.md",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
       "id": "adr-security-0001-gdpr-compliance-gap-assessment",
       "kind": "adr",
       "category": "security",
@@ -2876,6 +2940,26 @@
         {
           "kind": "local-adr",
           "ref": "security/0007-employer-portal-privacy-review.md",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
+      "id": "adr-security-0008-provider-type-request-privacy-review",
+      "kind": "adr",
+      "category": "security",
+      "statement": "Security records stay local and untracked",
+      "details": [
+        "Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "privacy-by-design-gate",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "security/0008-provider-type-request-privacy-review.md",
           "date": "2026-12-18"
         }
       ]
