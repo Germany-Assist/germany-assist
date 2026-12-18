@@ -5,6 +5,7 @@
       "id": "event-recording-lifecycle-ui-and-notifications",
       "date": "2026-12-18",
       "type": "feature",
+      "commit": "b3b23f6",
       "title": "Recording lifecycle is now manageable in the dashboard and mirrors into notifications",
       "summary": "Completes the event recording lifecycle: providers publish a recording URL inline from the event card or the detail sheet, admins get a recordings-pending filter with a manual send-reminder action and a sidebar count badge, and the reminder, escalation and recording-published moments now also appear as in-app notifications. Public event pages set a calm recording-coming-soon expectation and label the recording host.",
       "highlights": [
