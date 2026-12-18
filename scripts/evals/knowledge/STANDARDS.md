@@ -15,7 +15,7 @@
 ## Summary
 
 - Active standards: **49** (44 automated, 5 manual)
-- Captured lessons: **158** (0 awaiting triage)
+- Captured lessons: **159** (0 awaiting triage)
 - Session notes: **126**
 
 ## Active standards
@@ -166,7 +166,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `stable-display-image-urls`
 - **Why:** On 2026-12-18 production served profile and service pictures as presigned S3 URLs with X-Amz-Expires=600 that clients cache for the whole session, so every picture broke ~10 minutes after the page loaded; the provider profile write path additionally stored the presigned URL with its signature query stripped, which the private bucket answers 403 forever (confirmed live: provider image column held an unsigned amazonaws.com URL while the same object loaded 200 through /media/). Root cause fixed by routing all display pictures through the existing stable /media proxy and adding the stable-display-image-urls eval contract so expiring or stripped image URLs cannot silently return.
-- **Evidence:** changelog:stable-display-image-urls 2026-12-18, test:server/tests/utils/stableDisplayImageUrl.test.js 2026-12-18, test:server/tests/utils/mediaTokenTtl.test.js 2026-12-18, doc:docs/deployment.md 2026-12-18, adr:engineering/0014-stable-display-image-urls.md 2026-12-18
+- **Evidence:** changelog:stable-display-image-urls 2026-12-18, test:server/tests/utils/stableDisplayImageUrl.test.js 2026-12-18, test:server/tests/utils/mediaTokenTtl.test.js 2026-12-18, doc:docs/deployment.md 2026-12-18, adr:engineering/0014-stable-display-image-urls.md 2026-12-18, changelog:provider-photo-upload-never-stores-broken-links 2026-12-18
 
 ### data
 
@@ -944,6 +944,10 @@
 
 ### profile
 
+- [linked] → `stable-display-image-urls` **change-provider-photo-upload-never-stores-broken-links** — Provider photo uploads can no longer save a broken image link
+  - Follow-up to the stable photo links release. The provider profile write path kept a fallback that saved a signed storage link with its signature removed — an address the private bucket refuses forever — whenever the…
+  - Provider profile photo uploads always store the stable /media address; the fallback that could save a permanently broken link is removed.
+  - The stable-display-image-urls eval contract now fails the build if signature-query stripping reappears anywhere in the provider profile module.
 - [linked] → `stable-display-image-urls` **change-stable-display-image-urls** — Uploaded photos no longer break after a few minutes
   - Profile pictures, provider photos and service images were served through short-lived signed storage links that expired about 10 minutes after a page loaded, so pictures broke while browsing; provider profile photos…
   - Profile pictures, provider photos, service gallery images and event thumbnails now load through a stable same-site address instead of signed links that expired after ~10 minutes.
@@ -1245,7 +1249,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 105
+- Changelog entries indexed: 106
 - Local ADRs indexed: 53
-- Lessons: 158
+- Lessons: 159
 - Session notes: 126

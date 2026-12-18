@@ -1861,6 +1861,11 @@
           "kind": "adr",
           "ref": "engineering/0014-stable-display-image-urls.md",
           "date": "2026-12-18"
+        },
+        {
+          "kind": "changelog",
+          "ref": "provider-photo-upload-never-stores-broken-links",
+          "date": "2026-12-18"
         }
       ],
       "since": "2026-12-18"

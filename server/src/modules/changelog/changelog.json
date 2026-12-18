@@ -2,6 +2,38 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "provider-photo-upload-never-stores-broken-links",
+      "date": "2026-12-18",
+      "type": "fix",
+      "title": "Provider photo uploads can no longer save a broken image link",
+      "summary": "Follow-up to the stable photo links release. The provider profile write path kept a fallback that saved a signed storage link with its signature removed — an address the private bucket refuses forever — whenever the stable address could not be computed. That fallback is removed, and the automated eval contract now rejects any signature-stripped stored URL so new uploads always keep a working photo.",
+      "highlights": [
+        "Provider profile photo uploads always store the stable /media address; the fallback that could save a permanently broken link is removed.",
+        "The stable-display-image-urls eval contract now fails the build if signature-query stripping reappears anywhere in the provider profile module."
+      ],
+      "where": [
+        { "label": "Profile", "to": "/dashboard/profile" },
+        { "label": "Provider public profile", "to": "/service-provider/:providerId" }
+      ],
+      "actors": [
+        "service_provider_root",
+        "service_provider_rep"
+      ],
+      "authors": [
+        { "name": "Germany Assist team", "url": "https://github.com/Germany-Assist" }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Provider profile service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/serviceProvider/serviceProvider.services.js"
+        },
+        {
+          "label": "Media eval contract",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/scripts/evals/checks/media.mjs"
+        }
+      ]
+    },
+    {
       "id": "affiliate-referrals-conversion-and-privacy-hardening",
       "date": "2026-12-18",
       "type": "fix",

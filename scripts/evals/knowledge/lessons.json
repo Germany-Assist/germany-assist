@@ -1388,6 +1388,28 @@
       ]
     },
     {
+      "id": "change-provider-photo-upload-never-stores-broken-links",
+      "kind": "change",
+      "category": "profile",
+      "statement": "Provider photo uploads can no longer save a broken image link",
+      "details": [
+        "Follow-up to the stable photo links release. The provider profile write path kept a fallback that saved a signed storage link with its signature removed — an address the private bucket refuses forever — whenever the…",
+        "Provider profile photo uploads always store the stable /media address; the fallback that could save a permanently broken link is removed.",
+        "The stable-display-image-urls eval contract now fails the build if signature-query stripping reappears anywhere in the provider profile module."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "stable-display-image-urls",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "provider-photo-upload-never-stores-broken-links",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
       "id": "change-provider-portal-design-adr",
       "kind": "change",
       "category": "verification",

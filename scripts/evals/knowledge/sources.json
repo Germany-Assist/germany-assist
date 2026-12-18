@@ -706,6 +706,12 @@
       "type": "fix",
       "hash": "14147ebf75f7322b",
       "baseline": false
+    },
+    "provider-photo-upload-never-stores-broken-links": {
+      "date": "2026-12-18",
+      "type": "fix",
+      "hash": "e6a8bc7f61054af0",
+      "baseline": false
     }
   },
   "adrs": {

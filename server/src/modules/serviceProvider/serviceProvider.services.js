@@ -831,9 +831,12 @@ export const updateServiceProviderWithImage = async (
       if (!uploaded?.url) {
         throw new AppError(500, "Image upload failed", true, "image upload failed");
       }
-      updateData.image =
-        stableDisplayImageUrl(uploaded.url) ||
-        String(uploaded.url).split("?")[0];
+      // uploaded.url is the bare asset key (images/users/profile/<uuid>.webp),
+      // which always resolves to the stable /media URL. Never fall back to a
+      // signature-stripped presigned URL: the private bucket answers 403 for
+      // it forever. An unexpected shape is stored untouched and healed (or
+      // passed through) by the read-time resolver.
+      updateData.image = stableDisplayImageUrl(uploaded.url) || uploaded.url;
     }
 
     const [count, [profile]] = await db.ServiceProvider.update(updateData, {

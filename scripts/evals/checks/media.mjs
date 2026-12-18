@@ -126,16 +126,29 @@ export const mediaChecks = {
       repoRoot,
       "server/src/modules/serviceProvider/serviceProvider.services.js",
     );
-    assert.ok(
-      !/updateData\.image\s*=\s*String\(uploaded\.url\)\.split/.test(
-        providerServices
-      ),
-      "serviceProvider.services.js must not store signature-stripped URLs",
-    );
     const providerController = readText(
       repoRoot,
       "server/src/modules/serviceProvider/serviceProvider.controller.js",
     );
+    // The provider photo write path must store the resolver output...
+    assert.ok(
+      /updateData\.image\s*=\s*stableDisplayImageUrl\(uploaded\.url\)/.test(
+        providerServices,
+      ),
+      "serviceProvider.services.js must store stableDisplayImageUrl(uploaded.url) on photo upload",
+    );
+    // ...and no signature-query stripping may survive in either provider
+    // module: a stripped presigned URL is answered 403 by the private bucket
+    // forever, which is the exact production bug this contract guards.
+    for (const [file, source] of [
+      ["server/src/modules/serviceProvider/serviceProvider.services.js", providerServices],
+      ["server/src/modules/serviceProvider/serviceProvider.controller.js", providerController],
+    ]) {
+      assert.ok(
+        !source.includes('split("?")') && !source.includes("split('?')"),
+        `${file} must not strip the signature query from a stored URL`,
+      );
+    }
     assert.ok(
       !providerController.includes("image: i.assets?.[0]?.url"),
       "serviceProvider.controller.js must not ship raw asset keys as image URLs",
