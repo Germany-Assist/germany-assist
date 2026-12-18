@@ -82,6 +82,7 @@
       "id": "stable-display-image-urls",
       "date": "2026-12-18",
       "type": "fix",
+      "commit": "5b51d66",
       "title": "Uploaded photos no longer break after a few minutes",
       "summary": "Profile pictures, provider photos and service images were served through short-lived signed storage links that expired about 10 minutes after a page loaded, so pictures broke while browsing; provider profile photos could also be saved as plain storage links that the private bucket refuses entirely. All display pictures are now served through the site's own stable /media address, which keeps working for as long as the photo exists, and previously broken provider photos heal automatically.",
       "highlights": [
