@@ -152,6 +152,35 @@ session.
 Do not ship a dashboard, API, copy or workflow change without the matching
 changelog entry, even when the user does not mention the changelog.
 
+## Worktree isolation for parallel agent work
+
+Multiple agents may work on this repository simultaneously. To prevent one
+agent's uncommitted working-tree changes from leaking into another agent's
+commits, **always work in an isolated git worktree** when the task involves
+more than trivial edits:
+
+1. **Create a worktree before starting work** using the `vibe:worktree` skill
+   or manually:
+   ```bash
+   git worktree add ../germany-assist-<task-slug> main
+   cd ../germany-assist-<task-slug>
+   ```
+2. **Do all work inside the worktree** — edits, builds, tests, commits.
+3. **Push from the worktree** — `git push origin main` from the worktree
+   directory pushes only that worktree's commits.
+4. **Clean up when done**:
+   ```bash
+   git worktree remove ../germany-assist-<task-slug>
+   ```
+5. **Never stage files from the main working tree** that you did not edit
+   yourself in your worktree. If `git status` in the main tree shows
+   modifications from another agent, leave them alone — they are not yours
+   to commit, fix, or report on unless the user explicitly asks.
+
+This prevents the class of bug where `git add <file>` picks up another
+session's uncommitted edits to the same file, contaminating the commit with
+references to files that do not exist on `main` yet.
+
 ## Delivery policy — ship to staging; promote production only when asked
 
 Every code change in this repository is finished only when it is verified,
@@ -185,9 +214,10 @@ After making changes:
 2. **Commit all related changes**
    - Use a Conventional Commit message.
    - Never commit secrets, `.env` files, logs, or `server/public` build output.
-   - Do not leave unrelated working-tree changes behind: if another session or
-     agent produced changes, review them and include them in the delivery or
-     explicitly report them as blocked.
+   - Work in an isolated worktree (see "Worktree isolation" above). Never
+     stage or commit files you did not edit yourself. Changes from other
+     agents in the main working tree are not yours — leave them untouched
+     and do not report on them unless the user explicitly asks.
 
 3. **Push to `main` (staging)**
    ```bash
