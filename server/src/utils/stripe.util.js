@@ -4,6 +4,10 @@ import {
   STRIPE_SK,
   STRIPE_WEBHOOK_SECRET,
 } from "../configs/serverConfig.js";
+import {
+  DEFAULT_PRESENTMENT_CURRENCY,
+  SUPPORTED_PRESENTMENT_CURRENCIES,
+} from "../configs/constants.js";
 import Stripe from "stripe";
 import { errorLogger, infoLogger } from "./loggers.js";
 
@@ -54,10 +58,34 @@ function stringifyMetadata(metadata = {}) {
   );
 }
 
-export async function createPaymentIntent({ amount, metadata, idempotencyKey }) {
+/**
+ * Normalise a requested presentment currency to a supported lowercase ISO
+ * code. Returns null for anything outside SUPPORTED_PRESENTMENT_CURRENCIES so
+ * callers can reject it before any Stripe call is made.
+ */
+export function normalizePresentmentCurrency(value) {
+  if (value === undefined || value === null || value === "") {
+    return DEFAULT_PRESENTMENT_CURRENCY;
+  }
+  const code = String(value).trim().toLowerCase();
+  return SUPPORTED_PRESENTMENT_CURRENCIES.includes(code) ? code : null;
+}
+
+export async function createPaymentIntent({
+  amount,
+  currency = DEFAULT_PRESENTMENT_CURRENCY,
+  metadata,
+  idempotencyKey,
+}) {
+  const presentmentCurrency = normalizePresentmentCurrency(currency);
+  if (!presentmentCurrency) {
+    throw new Error(
+      `Unsupported presentment currency: ${currency}. Supported: ${SUPPORTED_PRESENTMENT_CURRENCIES.join(", ")}`,
+    );
+  }
   const params = {
     amount: Math.round(Number(amount) * 100),
-    currency: "eur",
+    currency: presentmentCurrency,
     metadata: stringifyMetadata(metadata),
     automatic_payment_methods: { enabled: true, allow_redirects: "never" },
   };
@@ -101,6 +129,7 @@ const stripeUtils = {
   createPaymentIntent,
   createRefund,
   verifyStripeWebhook,
+  normalizePresentmentCurrency,
   publishableKey: STRIPE_PUBLISHABLE_KEY,
 };
 export default stripeUtils;

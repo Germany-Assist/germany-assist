@@ -71,6 +71,14 @@ async function refundUnavailablePayment(pi, { reasonKey, metadataReason }) {
 
 function validateCreditReservation(reservation, { ids, pi, metadata, creditApplied }) {
   if (!reservation) return { ok: false, reason: "missing_reservation" };
+  // Platform credit is EUR-denominated; a non-EUR presentment cannot be
+  // reconciled against a EUR credit hold, so that combination fails closed.
+  // Zero-credit reservations are fine: the same numeric amount is charged in
+  // the presentment currency, so the amount checks below still apply.
+  const presentmentCurrency = String(pi.currency || "eur").toLowerCase();
+  if (presentmentCurrency !== "eur" && creditApplied > 0) {
+    return { ok: false, reason: "currency_mismatch" };
+  }
   if (Number(reservation.userId) !== Number(ids.userId)) {
     return { ok: false, reason: "reservation_user_mismatch" };
   }
@@ -191,10 +199,29 @@ export async function stripeProcessor(job) {
         }
         case STRIPE_EVENTS.PAYMENT_SUCCESS: {
           const pi = event.data.object || {};
+          // Currency the client was actually charged in (Stripe returns the
+          // lowercase ISO code). The ledger stays EUR-denominated regardless.
+          const presentmentCurrency = String(pi.currency || "eur").toLowerCase();
           if (!metadata) {
             throw new Error(`Missing metadata for Stripe event: ${event.id}`);
           }
           const ids = parseCheckoutMetadata(metadata, event.id);
+          // A non-EUR presentment can only be booked when the server-built
+          // checkout metadata carries the EUR order price; otherwise the EUR
+          // ledger amount cannot be derived, so fail closed and refund.
+          if (
+            presentmentCurrency !== "eur" &&
+            metadata.orderAmountEuros === undefined
+          ) {
+            errorLogger(
+              `PaymentIntent ${pi.id} was charged in ${presentmentCurrency} without a EUR order amount; refunding`,
+            );
+            await refundUnavailablePayment(pi, {
+              reasonKey: "presentment-currency",
+              metadataReason: "presentment_currency_unverified",
+            });
+            break;
+          }
           const existingOrder =
             await orderRepository.findOrderByPaymentIntentId(pi.id, t);
           if (existingOrder) {
@@ -328,6 +355,19 @@ export async function stripeProcessor(job) {
           const reservationOrderEuros = reservation
             ? Number(reservation.metadata?.checkout?.orderAmountEuros)
             : null;
+          // EUR cash amount booked to the ledger. EUR charges book the Stripe
+          // amount directly; a non-EUR presentment books the EUR order price
+          // minus the EUR credit, because pi.amount is denominated in the
+          // presentment currency. The presentment columns keep what the client
+          // actually paid for later FX reconciliation.
+          let cashCentsEur = pi.amount;
+          if (presentmentCurrency !== "eur") {
+            cashCentsEur = Math.max(
+              Math.round(Number(metadata.orderAmountEuros) * 100) -
+                Math.round(creditApplied * 100),
+              0,
+            );
+          }
           const orderData = {
             amount:
               reservation &&
@@ -346,6 +386,11 @@ export async function stripeProcessor(job) {
             serviceProviderId: ids.serviceProviderId,
             stripePaymentIntentId: pi.id,
             currency: "eur",
+            presentmentAmount:
+              pi.amount === undefined || pi.amount === null
+                ? null
+                : Math.round(Number(pi.amount)),
+            presentmentCurrency,
           };
           const order = await orderRepository.createOrder(orderData, t);
           if (reservation) {
@@ -358,7 +403,7 @@ export async function stripeProcessor(job) {
           await ledgerService.recordCheckout(
             {
               order,
-              cashCents: pi.amount,
+              cashCents: cashCentsEur,
               creditAppliedEuros: creditApplied,
               reservation,
             },
@@ -383,6 +428,17 @@ export async function stripeProcessor(job) {
         case STRIPE_EVENTS.PAYMENT_CANCELED: {
           debugLogger(`Payment Canceled: ${event.id}`);
           await releaseReservationFromEvent(metadata, t, "payment_canceled");
+          break;
+        }
+        case STRIPE_EVENTS.TRANSFER_CREATED:
+        case STRIPE_EVENTS.TRANSFER_REVERSED:
+        case STRIPE_EVENTS.PAYOUT_PAID:
+        case STRIPE_EVENTS.PAYOUT_FAILED:
+        case STRIPE_EVENTS.ACCOUNT_UPDATED: {
+          // Wired for the staging test environment so Connect/payout events
+          // are recorded and acknowledged. Transfer/payout side effects on
+          // withdrawals arrive with the automated-payouts phase.
+          infoLogger(`Recorded stripe event ${event.id} (${event.type})`);
           break;
         }
         default:

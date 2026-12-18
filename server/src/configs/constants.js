@@ -5,7 +5,31 @@ export const STRIPE_EVENTS = {
   PAYMENT_CREATED: "payment_intent.created",
   PAYMENT_FAILED: "payment_intent.payment_failed",
   PAYMENT_CANCELED: "payment_intent.canceled",
+  // Connect / payout events wired for the staging test environment. The
+  // processor records and acknowledges them today; transfer/payout side
+  // effects arrive with the automated-payouts phase.
+  TRANSFER_CREATED: "transfer.created",
+  TRANSFER_REVERSED: "transfer.reversed",
+  PAYOUT_PAID: "payout.paid",
+  PAYOUT_FAILED: "payout.failed",
+  ACCOUNT_UPDATED: "account.updated",
 };
+
+/**
+ * Presentment currencies the platform can charge through Stripe in the
+ * staging test environment. The ledger, fee split and provider balances stay
+ * EUR-denominated; Stripe converts to EUR at settlement. Keep this list in
+ * sync with the Stripe dashboard payment-method settings.
+ */
+export const SUPPORTED_PRESENTMENT_CURRENCIES = Object.freeze([
+  "eur",
+  "usd",
+  "gbp",
+  "pln",
+  "chf",
+]);
+
+export const DEFAULT_PRESENTMENT_CURRENCY = "eur";
 
 export const NOTIFICATION_EVENTS = {
   SERVICE: {

@@ -2,6 +2,62 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "staging-multi-currency-checkout-presentment",
+      "date": "2026-12-18",
+      "type": "feature",
+      "title": "Staging can now test card payments in USD, GBP, PLN and CHF",
+      "summary": "The checkout API can create a Stripe charge in the client's currency while the platform ledger, fee split and provider balances stay in euro. Each order records the exact amount and currency the client paid; provider payouts remain manual and no real money moves in test mode.",
+      "highlights": [
+        "Checkout accepts an optional currency (EUR, USD, GBP, PLN, CHF) when creating a payment and defaults to EUR, so existing checkout behavior is unchanged.",
+        "Every order now stores the presentment amount and currency the client actually paid next to the EUR ledger amount, so currency conversion can be reconciled later.",
+        "Platform credit is euro-denominated, so combining credit with a non-EUR checkout is rejected with a clear error before any charge is created.",
+        "The staging webhook now records Stripe transfer, payout and account events; automated provider payouts are not implemented yet and withdrawals stay manual admin approvals."
+      ],
+      "where": [
+        {
+          "label": "Service page",
+          "to": "/service/:serviceId"
+        },
+        {
+          "label": "Orders",
+          "to": "/dashboard/orders"
+        }
+      ],
+      "actors": [
+        "client",
+        "admin",
+        "super_admin"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Checkout currency support",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/order/order.services.js"
+        },
+        {
+          "label": "Payment intent currency parameter",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/utils/stripe.util.js"
+        },
+        {
+          "label": "Webhook presentment storage",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/jobs/processors/stripe.processor.js"
+        },
+        {
+          "label": "Presentment columns migration",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/database/migrations/versions/0019_order_presentment_columns.js"
+        },
+        {
+          "label": "Deployment runbook payments section",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/docs/deployment.md"
+        }
+      ]
+    },
+    {
       "id": "events-registration-test-locator",
       "date": "2026-12-17",
       "type": "maintenance",

@@ -14,8 +14,8 @@
 
 ## Summary
 
-- Active standards: **42** (38 automated, 4 manual)
-- Captured lessons: **112** (0 awaiting triage)
+- Active standards: **43** (39 automated, 4 manual)
+- Captured lessons: **115** (0 awaiting triage)
 - Session notes: **123**
 
 ## Active standards
@@ -264,7 +264,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `adr-local-untracked`
 - **Why:** The owner requested separate local ADR folders and explicitly said ADRs should not be on GitHub or tracked in Git.
-- **Evidence:** changelog:adrs-untracked-local-only 2026-12-16, changelog:local-adr-categories-and-routing 2026-12-16, commit:44097a6, commit:6085743, session:ses_d81e1da54ffe2eBdyTAx3V77lv 2026-12-16, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, adr:security/0002-account-deletion-privacy-review.md 2026-12-17
+- **Evidence:** changelog:adrs-untracked-local-only 2026-12-16, changelog:local-adr-categories-and-routing 2026-12-16, commit:44097a6, commit:6085743, session:ses_d81e1da54ffe2eBdyTAx3V77lv 2026-12-16, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, adr:security/0002-account-deletion-privacy-review.md 2026-12-17, adr:security/0004-stripe-multi-currency-presentment-privacy-review.md 2026-12-18
 
 #### `dashboard-guides-stay-current` — Admin and provider guides are product surfaces that stay current
 
@@ -301,6 +301,16 @@
 - **Enforced by:** automated check `event-limits`
 - **Why:** The owner asked for a 500-attendee cap and same-day schedule after the events hardening; the latest user instruction overrides the older 1,000-seat sentence in PRODUCT.md.
 - **Evidence:** changelog:event-same-day-schedule-and-500-attendee-limit 2026-12-15, changelog:events-unified-hub-and-lifecycle 2026-12-15, session:ses_d845d9288ffeYhVyFBDwhZU8CB 2026-12-15
+
+### payments
+
+#### `multi-currency-ledger-integrity` — Multi-currency charges keep the EUR ledger authoritative and store the presentment amount
+
+- **Statement:** Checkout accepts only allowlisted presentment currencies (EUR/USD/GBP/PLN/CHF, default EUR) and the PaymentIntent carries that currency, while the internal ledger, fee split and provider balances stay EUR-denominated; every webhook-created order stores presentment_amount (integer cents) and presentment_currency; a non-EUR charge without a EUR order amount is refunded instead of booked; platform credit cannot be combined with a non-EUR checkout (rejected with 422 at checkout and currency_mismatch fail-closed in the webhook); Connect/payout webhook events (transfer.created, transfer.reversed, payout.paid, payout.failed, account.updated) are recorded and acknowledged without side effects until automated payouts exist, and copy must not claim them.
+- **Severity:** error
+- **Enforced by:** automated check `multi-currency-ledger-integrity`
+- **Why:** Multi-currency acceptance was added for the staging test environment. Without a guard, a future refactor could book presentment cents as EUR (corrupting client balances and provider payouts), silently drop the record of what the client actually paid, or let copy claim automated Connect payouts that do not exist. The eval keeps the EUR-ledger invariant, the presentment columns, the fail-closed refund paths and the webhook event wiring from regressing.
+- **Evidence:** changelog:staging-multi-currency-checkout-presentment 2026-12-18, adr:engineering/0011-stripe-multi-currency-payouts-staging.md 2026-12-18, test:server/tests/routes/orderPresentment.e2e.test.js 2026-12-18, test:server/tests/utils/stripeCurrency.test.js 2026-12-18, test:server/tests/migrations/orderPresentmentMigration.test.js 2026-12-18
 
 ### paths
 
@@ -494,6 +504,8 @@
 - [linked] → `adrs-local-and-categorized` **adr-security-0002-account-deletion-privacy-review** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
 - [linked] → `signup-journey-truthful-and-accessible` **adr-security-0003-google-signup-ticket-privacy** — Security records stay local and untracked
+  - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
+- [linked] → `adrs-local-and-categorized` **adr-security-0004-stripe-multi-currency-presentment-privacy-review** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
 - [captured] **adr-security-security-audit-action-plan** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
@@ -757,6 +769,15 @@
   - Provider owners of company and school accounts can invite staff by email to help run services, timelines, messages and orders, with optional view-only finance access. The old client referral Clients page is replaced by…
   - Team replaces Clients at /dashboard/team, with member and invitation tabs, email invitations, resend/regenerate, revoke, remove member and finance-access toggles.
   - Company and school owners can invite staff; freelancer accounts are solo. Public join links at /join/team/:token let invitees set a password and verify their email.
+- [linked] → `multi-currency-ledger-integrity` **change-staging-multi-currency-checkout-presentment** — Staging can now test card payments in USD, GBP, PLN and CHF
+  - The checkout API can create a Stripe charge in the client's currency while the platform ledger, fee split and provider balances stay in euro. Each order records the exact amount and currency the client paid; provider…
+  - Checkout accepts an optional currency (EUR, USD, GBP, PLN, CHF) when creating a payment and defaults to EUR, so existing checkout behavior is unchanged.
+  - Every order now stores the presentment amount and currency the client actually paid next to the EUR ledger amount, so currency conversion can be reconciled later.
+- [linked] → `multi-currency-ledger-integrity` **adr-engineering-0011-stripe-multi-currency-payouts-staging** — ADR: Stripe staging test environment for multi-currency payouts to European bank accounts
+  - Phase 1 — Multi-currency acceptance (no Connect required):
+  - Stripe automatically converts to EUR at settlement (platform settles in EUR). The ~1% FX fee is absorbed into the platform fee or passed to the client — product decision required (see §5).
+  - The internal ledger, splitPayout(), and provider balances remain EUR-denominated. No changes to money.util.js logic.
+  - Providers complete Stripe-hosted onboarding (identity, IBAN, tax) on Stripe's UI — replacing the current ProviderSetting.payoutMethod JSONB as the source of truth for bank details.
 
 ### notifications
 
@@ -1005,7 +1026,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 83
-- Local ADRs indexed: 29
-- Lessons: 112
+- Changelog entries indexed: 84
+- Local ADRs indexed: 31
+- Lessons: 115
 - Session notes: 123

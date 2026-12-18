@@ -98,6 +98,36 @@ rebuilding, and checks `/ready` locally. The workflow then checks `/ready` and
   environment; the deploy environment must forward the variable to the app
   container for it to reach the server process.
 
+## Payments (Stripe)
+
+- Stripe runs in test mode on both environments today (`STRIPE_MODE=test`).
+  Staging must use its own `sk_test_`/`pk_test_` pair and its own webhook
+  endpoint at `https://staging.germany-assist.com/payments/webhook`, never
+  shared with production (owner dashboard gate `HUMAN-STRIPE`).
+- `scripts/ops/deploy-stack.sh` and `server/src/utils/stripe.util.js` both
+  reject a secret key whose mode prefix does not match `STRIPE_MODE`.
+- The staging webhook endpoint subscribes to the payment intent events plus
+  `transfer.created`, `transfer.reversed`, `payout.paid`, `payout.failed` and
+  `account.updated` (see `STRIPE_EVENTS` in `server/src/configs/constants.js`).
+  Connect/payout events are recorded and acknowledged only; transfer/payout
+  side effects on withdrawals are not implemented yet, so provider withdrawals
+  remain manual admin approvals paid outside Stripe.
+- `GET /api/order/pay` accepts an optional `currency` query parameter
+  (`eur`, `usd`, `gbp`, `pln`, `chf`; default `eur`). The PaymentIntent is
+  created in that presentment currency and Stripe converts to EUR at
+  settlement; the internal ledger, fee split and provider balances stay
+  EUR-denominated. Each order stores what the client actually paid in
+  `presentment_amount` (integer cents) and `presentment_currency` (migration
+  `0019_order_presentment_columns`).
+- Platform credit is EUR-denominated, so a checkout that applies credit must
+  stay in EUR: non-EUR checkouts with credit are rejected with 422, and the
+  webhook refunds a non-EUR charge that carries no EUR order amount instead of
+  booking it.
+- `STRIPE_CONNECT_ENABLED=true` is read from the environment and forwarded by
+  the deploy script, but no Connect onboarding or automated payouts are
+  implemented yet. For later Connect testing, Stripe's published German test
+  IBAN is `DE89 3704 0044 0532 0130 00`.
+
 ## Application security
 
 - **Auth rate limiting:** `server/src/middlewares/authRateLimit.js` uses

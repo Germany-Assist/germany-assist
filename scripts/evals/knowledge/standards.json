@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-17",
+  "updatedAt": "2026-12-18",
   "standards": [
     {
       "id": "deploy-staging-first",
@@ -148,6 +148,11 @@
           "kind": "adr",
           "ref": "security/0002-account-deletion-privacy-review.md",
           "date": "2026-12-17"
+        },
+        {
+          "kind": "adr",
+          "ref": "security/0004-stripe-multi-currency-presentment-privacy-review.md",
+          "date": "2026-12-18"
         }
       ],
       "since": "2026-12-16"
@@ -1429,6 +1434,47 @@
         }
       ],
       "since": "2026-12-17"
+    },
+    {
+      "id": "multi-currency-ledger-integrity",
+      "title": "Multi-currency charges keep the EUR ledger authoritative and store the presentment amount",
+      "category": "payments",
+      "severity": "error",
+      "status": "active",
+      "statement": "Checkout accepts only allowlisted presentment currencies (EUR/USD/GBP/PLN/CHF, default EUR) and the PaymentIntent carries that currency, while the internal ledger, fee split and provider balances stay EUR-denominated; every webhook-created order stores presentment_amount (integer cents) and presentment_currency; a non-EUR charge without a EUR order amount is refunded instead of booked; platform credit cannot be combined with a non-EUR checkout (rejected with 422 at checkout and currency_mismatch fail-closed in the webhook); Connect/payout webhook events (transfer.created, transfer.reversed, payout.paid, payout.failed, account.updated) are recorded and acknowledged without side effects until automated payouts exist, and copy must not claim them.",
+      "rationale": "Multi-currency acceptance was added for the staging test environment. Without a guard, a future refactor could book presentment cents as EUR (corrupting client balances and provider payouts), silently drop the record of what the client actually paid, or let copy claim automated Connect payouts that do not exist. The eval keeps the EUR-ledger invariant, the presentment columns, the fail-closed refund paths and the webhook event wiring from regressing.",
+      "enforcement": {
+        "type": "automated",
+        "check": "multi-currency-ledger-integrity"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "staging-multi-currency-checkout-presentment",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "adr",
+          "ref": "engineering/0011-stripe-multi-currency-payouts-staging.md",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "test",
+          "ref": "server/tests/routes/orderPresentment.e2e.test.js",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "test",
+          "ref": "server/tests/utils/stripeCurrency.test.js",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "test",
+          "ref": "server/tests/migrations/orderPresentmentMigration.test.js",
+          "date": "2026-12-18"
+        }
+      ],
+      "since": "2026-12-18"
     }
   ]
 }

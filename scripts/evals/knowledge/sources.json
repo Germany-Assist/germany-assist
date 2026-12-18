@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-17",
+  "updatedAt": "2026-12-18",
   "baseline": {
     "initializedAt": "2026-12-16",
     "changelogIds": [
@@ -574,6 +574,12 @@
       "type": "maintenance",
       "hash": "b580e36a2fe2752b",
       "baseline": false
+    },
+    "staging-multi-currency-checkout-presentment": {
+      "date": "2026-12-18",
+      "type": "feature",
+      "hash": "09eda267017d74e4",
+      "baseline": false
     }
   },
   "adrs": {
@@ -778,6 +784,20 @@
       "title": "0009 — Applied migrations are immutable and checksum-guarded",
       "date": "2026-12-17",
       "category": "deployment",
+      "baseline": false
+    },
+    "docs/adr/engineering/0011-stripe-multi-currency-payouts-staging.md": {
+      "sha": "520116560b2b04dd",
+      "title": "Stripe staging test environment for multi-currency payouts to European bank accounts",
+      "date": "2026-12-18",
+      "category": "payments",
+      "baseline": false
+    },
+    "docs/adr/security/0004-stripe-multi-currency-presentment-privacy-review.md": {
+      "sha": "41a9a3a239869f05",
+      "title": "Local security record",
+      "date": "2026-12-18",
+      "category": "security",
       "baseline": false
     }
   }

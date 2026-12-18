@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-17",
+  "updatedAt": "2026-12-18",
   "lessons": [
     {
       "id": "change-account-deletion-grace-period",
@@ -1762,6 +1762,28 @@
       ]
     },
     {
+      "id": "change-staging-multi-currency-checkout-presentment",
+      "kind": "change",
+      "category": "payments",
+      "statement": "Staging can now test card payments in USD, GBP, PLN and CHF",
+      "details": [
+        "The checkout API can create a Stripe charge in the client's currency while the platform ledger, fee split and provider balances stay in euro. Each order records the exact amount and currency the client paid; provider…",
+        "Checkout accepts an optional currency (EUR, USD, GBP, PLN, CHF) when creating a payment and defaults to EUR, so existing checkout behavior is unchanged.",
+        "Every order now stores the presentment amount and currency the client actually paid next to the EUR ledger amount, so currency conversion can be reconciled later."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "multi-currency-ledger-integrity",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "staging-multi-currency-checkout-presentment",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
       "id": "change-staging-production-separation-adr-and-agent-plan",
       "kind": "change",
       "category": "deployment",
@@ -2385,6 +2407,29 @@
       ]
     },
     {
+      "id": "adr-engineering-0011-stripe-multi-currency-payouts-staging",
+      "kind": "adr",
+      "category": "payments",
+      "statement": "ADR: Stripe staging test environment for multi-currency payouts to European bank accounts",
+      "details": [
+        "Phase 1 — Multi-currency acceptance (no Connect required):",
+        "Stripe automatically converts to EUR at settlement (platform settles in EUR). The ~1% FX fee is absorbed into the platform fee or passed to the client — product decision required (see §5).",
+        "The internal ledger, splitPayout(), and provider balances remain EUR-denominated. No changes to money.util.js logic.",
+        "Providers complete Stripe-hosted onboarding (identity, IBAN, tax) on Stripe's UI — replacing the current ProviderSetting.payoutMethod JSONB as the source of truth for bank details."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "multi-currency-ledger-integrity",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "engineering/0011-stripe-multi-currency-payouts-staging.md",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
       "id": "adr-security-0001-gdpr-compliance-gap-assessment",
       "kind": "adr",
       "category": "security",
@@ -2441,6 +2486,26 @@
           "kind": "local-adr",
           "ref": "security/0003-google-signup-ticket-privacy.md",
           "date": "2026-12-17"
+        }
+      ]
+    },
+    {
+      "id": "adr-security-0004-stripe-multi-currency-presentment-privacy-review",
+      "kind": "adr",
+      "category": "security",
+      "statement": "Security records stay local and untracked",
+      "details": [
+        "Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "adrs-local-and-categorized",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "security/0004-stripe-multi-currency-presentment-privacy-review.md",
+          "date": "2026-12-18"
         }
       ]
     },

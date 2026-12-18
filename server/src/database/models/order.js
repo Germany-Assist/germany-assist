@@ -32,6 +32,12 @@ Order.init(
     stripePaymentIntentId: { type: DataTypes.STRING, unique: true },
     currency: { type: DataTypes.STRING, defaultValue: "eur" },
     amount: { type: DataTypes.FLOAT, allowNull: false },
+    // What the client actually paid at the card, when the presentment
+    // currency differs from the EUR ledger currency: integer cents in the
+    // presentment currency plus its ISO code. Null for orders that never
+    // went through a card charge (free / fully credited).
+    presentmentAmount: { type: DataTypes.INTEGER, allowNull: true },
+    presentmentCurrency: { type: DataTypes.STRING(8), allowNull: true },
     // Provider acceptance window (3 days from purchase).
     acceptanceDeadline: { type: DataTypes.DATE, allowNull: true },
     acceptedAt: { type: DataTypes.DATE, allowNull: true },

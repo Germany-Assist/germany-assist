@@ -252,13 +252,22 @@ function deterministicIntentId(prefix, userId, idempotencyKey) {
   return `${prefix}_${digest}`;
 }
 
-function checkoutSnapshot({ service, serviceId, optionId, type, fullPrice, option }) {
+function checkoutSnapshot({
+  service,
+  serviceId,
+  optionId,
+  type,
+  fullPrice,
+  option,
+  presentmentCurrency = "eur",
+}) {
   return {
     serviceId,
     optionId,
     relatedType: type,
     serviceProviderId: service.serviceProviderId,
     orderAmountEuros: fullPrice,
+    presentmentCurrency,
     deliveryDays:
       type === "oneTime" ? Number(option.deliveryTime) || 0 : undefined,
     timelineEndDate:
@@ -268,14 +277,18 @@ function checkoutSnapshot({ service, serviceId, optionId, type, fullPrice, optio
   };
 }
 
-function snapshotMatchesCheckout(snapshot, { service, serviceId, optionId, type, fullPrice }) {
+function snapshotMatchesCheckout(
+  snapshot,
+  { service, serviceId, optionId, type, fullPrice, presentmentCurrency = "eur" },
+) {
   if (!snapshot) return false;
   return (
     Number(snapshot.serviceId) === Number(serviceId) &&
     Number(snapshot.optionId) === Number(optionId) &&
     snapshot.relatedType === type &&
     Number(snapshot.serviceProviderId) === Number(service.serviceProviderId) &&
-    Math.abs(Number(snapshot.orderAmountEuros) - fullPrice) <= 0.005
+    Math.abs(Number(snapshot.orderAmountEuros) - fullPrice) <= 0.005 &&
+    (snapshot.presentmentCurrency || "eur") === presentmentCurrency
   );
 }
 
@@ -287,6 +300,7 @@ function buildCheckoutMetadata(userId, snapshot, creditApplied, reservationRef) 
     relatedType: snapshot.relatedType,
     relatedId: snapshot.optionId,
     orderAmountEuros: snapshot.orderAmountEuros,
+    presentmentCurrency: snapshot.presentmentCurrency || "eur",
     creditAppliedEuros: creditApplied,
     creditReservationRef: reservationRef || undefined,
     deliveryDays: snapshot.deliveryDays,
@@ -451,6 +465,20 @@ export async function payOrder(req) {
       ? rawIdempotencyKey.trim().slice(0, 255)
       : null;
   const userId = req.auth.id;
+  // Optional presentment currency for the card charge (defaults to EUR). The
+  // ledger, fee split and provider balances stay EUR-denominated; Stripe
+  // converts to EUR at settlement.
+  const presentmentCurrency = stripeUtils.normalizePresentmentCurrency(
+    req.query.currency,
+  );
+  if (!presentmentCurrency) {
+    throw new AppError(
+      422,
+      `Unsupported checkout currency: ${req.query.currency}`,
+      true,
+      "This currency is not supported at checkout",
+    );
+  }
   const { service, option } = await assertCanEnroll({
     serviceId,
     optionId,
@@ -465,6 +493,7 @@ export async function payOrder(req) {
     type,
     fullPrice,
     option,
+    presentmentCurrency,
   });
   let cardCheckout = null;
   const t = await sequelize.transaction();
@@ -491,6 +520,7 @@ export async function payOrder(req) {
           optionId,
           type,
           fullPrice,
+          presentmentCurrency,
         })
       ) {
         throw new AppError(
@@ -543,6 +573,7 @@ export async function payOrder(req) {
           reservation: existingReservation,
           creditApplied: reservedCredit,
           amountDue: due,
+          presentmentCurrency,
           metadata: buildCheckoutMetadata(
             userId,
             storedSnapshot,
@@ -645,6 +676,7 @@ export async function payOrder(req) {
       reservation,
       creditApplied,
       amountDue,
+      presentmentCurrency,
       metadata: buildCheckoutMetadata(
         userId,
         snapshot,
@@ -668,8 +700,20 @@ export async function payOrder(req) {
 
 async function submitCardCheckout(checkout, idempotencyKey, userId) {
   try {
+    // Platform credit is EUR-denominated and cannot be reconciled against a
+    // non-EUR card charge, so the combination is rejected before any Stripe
+    // call instead of being auto-refunded by the webhook later.
+    if (checkout.presentmentCurrency !== "eur" && checkout.creditApplied > 0) {
+      throw new AppError(
+        422,
+        `Checkout currency ${checkout.presentmentCurrency} cannot be combined with platform credit`,
+        true,
+        "Platform credit can only be used with EUR checkout",
+      );
+    }
     const pi = await stripeUtils.createPaymentIntent({
       amount: checkout.amountDue,
+      currency: checkout.presentmentCurrency,
       metadata: checkout.metadata,
       idempotencyKey,
     });
