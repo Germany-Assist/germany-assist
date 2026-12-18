@@ -744,6 +744,14 @@ Rules for new pages:
   for navigation — the service card currently does and should be fixed when
   touched (wrap the card in a `Link`, keep the favorite button outside the
   link or stop propagation).
+- **Text separation inside flex containers:** when two text runs must stay
+  apart inside a `flex`/`inline-flex` container (question + action links,
+  label + value rows), separate them with a `gap-*` or logical margin utility
+  on the container — never with a trailing `{" "}` inside a child element.
+  Flex items are blockified and their trailing whitespace collapses, so the
+  runs touch and read as an overlap (auth-header incident 2026-12-18). Enforced
+  by the `flex-item-text-spacing` eval standard and
+  `client/e2e/auth-header-layout.spec.js`.
 - **Modals:** render dialogs through `components/ui/ModalPortal.jsx` (portal to
   `document.body`) so `position: fixed` always anchors to the viewport, with a
   labelled title, focus trap, Escape to close, and focus returned to the

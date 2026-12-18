@@ -2,6 +2,43 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "auth-header-text-spacing-fix",
+      "date": "2026-12-18",
+      "type": "fix",
+      "title": "Sign-in and sign-up headers no longer crowd the account link text",
+      "summary": "On the sign-up and sign-in pages the header link text (for example \"Already have an account? Sign in\") could render with the question and the action touching each other, reading as an overlap, in English, German and Arabic from 640px width up. The separation now comes from layout spacing, so the two text runs always keep a real gap.",
+      "highlights": [
+        "The \"Already have an account? Sign in\" link on /signup and the \"New here? Create account\" link on /signin keep a visible space between the question and the action in EN, DE and AR at every width.",
+        "The fix applies to every sign-up step page (/signup/client, /signup/freelancer, /signup/company) because they share the same header.",
+        "A new browser test matrix (5 auth routes x 6 widths x 3 languages) and a static eval rule now block this crowding from returning."
+      ],
+      "where": [
+        { "label": "Sign up", "to": "/signup" },
+        { "label": "Sign in", "to": "/signin" }
+      ],
+      "actors": ["guest", "client", "service_provider", "service_provider_root", "service_provider_rep", "affiliate", "employer_root", "employer_rep"],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Signup header",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/auth/components/SignupHeader.jsx"
+        },
+        {
+          "label": "Signin header",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/auth/components/SigninHeader.jsx"
+        },
+        {
+          "label": "Auth header layout browser tests",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/e2e/auth-header-layout.spec.js"
+        }
+      ]
+    },
+    {
       "id": "provider-photo-upload-never-stores-broken-links",
       "date": "2026-12-18",
       "type": "fix",

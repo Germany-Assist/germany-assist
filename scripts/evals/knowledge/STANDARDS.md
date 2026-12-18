@@ -14,7 +14,7 @@
 
 ## Summary
 
-- Active standards: **49** (44 automated, 5 manual)
+- Active standards: **50** (45 automated, 5 manual)
 - Captured lessons: **159** (0 awaiting triage)
 - Session notes: **126**
 
@@ -396,6 +396,14 @@
 - **Why:** The dashboard shell previously suppressed unread badges and depended on the topbar bell alone, leaving sidebar tabs silent for clients and providers. This contract keeps the shared sidebar counts wired to live data, accessible, documented and regression-tested across roles.
 - **Evidence:** changelog:dashboard-sidebar-unread-counts 2026-12-17, adr:design/0010-dashboard-sidebar-unread-counts.md 2026-12-17, test:client/e2e/dashboard-unread-counts.spec.js 2026-12-17
 
+#### `flex-item-text-spacing` — Text runs inside flex containers are separated with flex gap, never trailing whitespace inside a flex item
+
+- **Statement:** Whenever two text runs must stay visually separated inside a flex or inline-flex container (for example the auth header account links "Already have an account? Sign in" and "New here? Create account"), the separation comes from a flex gap-* or logical margin utility on the container, never from a trailing whitespace expression ({" "}) inside a child element: flex items are blockified and their trailing whitespace collapses, so sibling text runs touch and read as an overlap. SignupHeader and SigninHeader carry gap-1.5 on the action link; client/e2e/auth-header-layout.spec.js asserts a >= 3px rendered gap, no header control overlap and no horizontal scroll on /signup, /signin and the signup step routes at 320/390/640/768/1024/1280 in EN/DE/AR; the flex-item-text-spacing eval check statically rejects any whitespace-only JSX expression ending a flex item in client/src.
+- **Severity:** error
+- **Enforced by:** automated check `flex-item-text-spacing`
+- **Why:** On 2026-12-18 the signup and signin header account links rendered the question text and the bold action text touching (gap measured at exactly 0px) in EN, DE and AR at every width >= 640px, because the separating space was a trailing {" "} inside a span that the inline-flex link blockified as a flex item. A route x width x language audit found no other rendered occurrence, but the pattern was one edit away from recurring anywhere, so the fix ships with a rendered browser matrix plus a static source guard.
+- **Evidence:** changelog:auth-header-text-spacing-fix 2026-12-18, adr:design/0020-auth-header-text-spacing.md 2026-12-18, test:client/e2e/auth-header-layout.spec.js 2026-12-18
+
 ### quality
 
 #### `verify-pipeline-before-deploy` — CI verifies security, translations, lint, evals and a staging smoke test before deploy
@@ -573,11 +581,6 @@
 - [linked] → `signup-journey-truthful-and-accessible` **adr-engineering-0008-google-signup-role-selection** — ADR: Engineering ADR — Google sign-up requires an explicit role
   - For an unknown email it returns no session, cookie or user row: only a 15-minute signed google_signup ticket plus the public Google profile.
   - The three signup endpoints accept a Google ticket instead of a password, create the explicitly chosen role, set googleId, isVerified: true and password: null, skip the verification email and return a real session.…
-- [dismissed] **adr-engineering-0016-email-verification-signup-gate** — ADR: Engineering ADR — Email verification must gate signup sessions and login — Owning session's ADR is still Proposed (mid-flight auth hardening: email-verification gating for login/refresh/middleware). Provisional dismissal only to unblock the shared knowledge gate for an unrelated affiliate push — the owning session links it to its standard (or raises one) on its own eval:evolve when the ADR lands.
-  - loginUser: after the credential check, reject !user.isVerified with a coded 403 (e.g. EMAIL_NOT_VERIFIED) so the client can offer a resend-verification action. Revealing verification status is safe here: the caller…
-  - refreshUserToken (and loginWith2fa for completeness): reject unverified users, killing the signup-minted refresh token.
-  - Add a central requireVerifiedUser guard to the authenticateJwt middleware chain so no route can accidentally stay open; keep an explicit allowlist only for endpoints an unverified user legitimately needs (profile read…
-  - Data hygiene. Add a cleanup policy for stale unverified accounts (e.g. hard-delete accounts unverified for 30+ days, since they hold a password hash and personal data for an email never proven to belong to the…
 - [linked] → `privacy-by-design-gate` **adr-security-0001-gdpr-compliance-gap-assessment** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
 - [linked] → `adrs-local-and-categorized` **adr-security-0002-account-deletion-privacy-review** — Security records stay local and untracked
@@ -685,6 +688,10 @@
 
 ### i18n
 
+- [linked] → `flex-item-text-spacing` **change-auth-header-text-spacing-fix** — Sign-in and sign-up headers no longer crowd the account link text
+  - On the sign-up and sign-in pages the header link text (for example "Already have an account? Sign in") could render with the question and the action touching each other, reading as an overlap, in English, German and…
+  - The "Already have an account? Sign in" link on /signup and the "New here? Create account" link on /signin keep a visible space between the question and the action in EN, DE and AR at every width.
+  - The fix applies to every sign-up step page (/signup/client, /signup/freelancer, /signup/company) because they share the same header.
 - [linked] → `password-setup-reauth` **change-google-account-password-setup** — Accounts without a password can now set their first one
   - Client and provider accounts that signed up without a password can verify their email and set a first password from their existing password settings. Incorrect current passwords now show a specific inline error instead…
   - Client and provider password settings recognize accounts without a password and offer first-time setup with a 6-digit email code instead of asking for a current password.
@@ -1249,7 +1256,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 106
-- Local ADRs indexed: 53
+- Changelog entries indexed: 107
+- Local ADRs indexed: 52
 - Lessons: 159
 - Session notes: 126

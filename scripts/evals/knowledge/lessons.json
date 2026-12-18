@@ -289,6 +289,28 @@
       ]
     },
     {
+      "id": "change-auth-header-text-spacing-fix",
+      "kind": "change",
+      "category": "i18n",
+      "statement": "Sign-in and sign-up headers no longer crowd the account link text",
+      "details": [
+        "On the sign-up and sign-in pages the header link text (for example \"Already have an account? Sign in\") could render with the question and the action touching each other, reading as an overlap, in English, German and…",
+        "The \"Already have an account? Sign in\" link on /signup and the \"New here? Create account\" link on /signin keep a visible space between the question and the action in EN, DE and AR at every width.",
+        "The fix applies to every sign-up step page (/signup/client, /signup/freelancer, /signup/company) because they share the same header."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "flex-item-text-spacing",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "auth-header-text-spacing-fix",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
       "id": "change-aws-s3-production-storage-and-offsite-backups",
       "kind": "change",
       "category": "deployment",
@@ -3243,29 +3265,6 @@
         {
           "kind": "local-adr",
           "ref": "engineering/0015-event-recording-lifecycle.md",
-          "date": "2026-12-18"
-        }
-      ]
-    },
-    {
-      "id": "adr-engineering-0016-email-verification-signup-gate",
-      "kind": "adr",
-      "category": "security",
-      "statement": "ADR: Engineering ADR — Email verification must gate signup sessions and login",
-      "details": [
-        "loginUser: after the credential check, reject !user.isVerified with a coded 403 (e.g. EMAIL_NOT_VERIFIED) so the client can offer a resend-verification action. Revealing verification status is safe here: the caller…",
-        "refreshUserToken (and loginWith2fa for completeness): reject unverified users, killing the signup-minted refresh token.",
-        "Add a central requireVerifiedUser guard to the authenticateJwt middleware chain so no route can accidentally stay open; keep an explicit allowlist only for endpoints an unverified user legitimately needs (profile read…",
-        "Data hygiene. Add a cleanup policy for stale unverified accounts (e.g. hard-delete accounts unverified for 30+ days, since they hold a password hash and personal data for an email never proven to belong to the…"
-      ],
-      "status": "dismissed",
-      "gated": true,
-      "standard": null,
-      "reason": "Owning session's ADR is still Proposed (mid-flight auth hardening: email-verification gating for login/refresh/middleware). Provisional dismissal only to unblock the shared knowledge gate for an unrelated affiliate push — the owning session links it to its standard (or raises one) on its own eval:evolve when the ADR lands.",
-      "sources": [
-        {
-          "kind": "local-adr",
-          "ref": "engineering/0016-email-verification-signup-gate.md",
           "date": "2026-12-18"
         }
       ]

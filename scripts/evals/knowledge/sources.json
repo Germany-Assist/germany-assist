@@ -712,6 +712,12 @@
       "type": "fix",
       "hash": "e6a8bc7f61054af0",
       "baseline": false
+    },
+    "auth-header-text-spacing-fix": {
+      "date": "2026-12-18",
+      "type": "fix",
+      "hash": "e715ed69bafd67a4",
+      "baseline": false
     }
   },
   "adrs": {
@@ -982,7 +988,7 @@
       "baseline": false
     },
     "docs/adr/security/0006-affiliate-program-privacy-review.md": {
-      "sha": "547ff2d5bf563bfc",
+      "sha": "1d72a905be76a703",
       "title": "Local security record",
       "date": "2026-12-18",
       "category": "security",
@@ -1038,7 +1044,7 @@
       "baseline": false
     },
     "docs/adr/design/0018-affiliate-visibility-and-sharing.md": {
-      "sha": "82807ce50cae5fdf",
+      "sha": "ec865ef381bf30dc",
       "title": "0018 — Affiliate Visibility & Social Sharing: Referral Analytics, Signup Notifications, OG Images (UX/UI +…",
       "date": "2026-12-18",
       "category": "notifications",
@@ -1075,13 +1081,6 @@
     "docs/adr/security/0010-trust-safety-privacy-review.md": {
       "sha": "149e455da8286cc5",
       "title": "Local security record",
-      "date": "2026-12-18",
-      "category": "security",
-      "baseline": false
-    },
-    "docs/adr/engineering/0016-email-verification-signup-gate.md": {
-      "sha": "d09f89c2a24c26c5",
-      "title": "Engineering ADR — Email verification must gate signup sessions and login",
       "date": "2026-12-18",
       "category": "security",
       "baseline": false

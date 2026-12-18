@@ -1610,6 +1610,37 @@
       "since": "2026-12-17"
     },
     {
+      "id": "flex-item-text-spacing",
+      "title": "Text runs inside flex containers are separated with flex gap, never trailing whitespace inside a flex item",
+      "category": "design",
+      "severity": "error",
+      "status": "active",
+      "statement": "Whenever two text runs must stay visually separated inside a flex or inline-flex container (for example the auth header account links \"Already have an account? Sign in\" and \"New here? Create account\"), the separation comes from a flex gap-* or logical margin utility on the container, never from a trailing whitespace expression ({\" \"}) inside a child element: flex items are blockified and their trailing whitespace collapses, so sibling text runs touch and read as an overlap. SignupHeader and SigninHeader carry gap-1.5 on the action link; client/e2e/auth-header-layout.spec.js asserts a >= 3px rendered gap, no header control overlap and no horizontal scroll on /signup, /signin and the signup step routes at 320/390/640/768/1024/1280 in EN/DE/AR; the flex-item-text-spacing eval check statically rejects any whitespace-only JSX expression ending a flex item in client/src.",
+      "rationale": "On 2026-12-18 the signup and signin header account links rendered the question text and the bold action text touching (gap measured at exactly 0px) in EN, DE and AR at every width >= 640px, because the separating space was a trailing {\" \"} inside a span that the inline-flex link blockified as a flex item. A route x width x language audit found no other rendered occurrence, but the pattern was one edit away from recurring anywhere, so the fix ships with a rendered browser matrix plus a static source guard.",
+      "enforcement": {
+        "type": "automated",
+        "check": "flex-item-text-spacing"
+      },
+      "evidence": [
+        {
+          "kind": "changelog",
+          "ref": "auth-header-text-spacing-fix",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "adr",
+          "ref": "design/0020-auth-header-text-spacing.md",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "test",
+          "ref": "client/e2e/auth-header-layout.spec.js",
+          "date": "2026-12-18"
+        }
+      ],
+      "since": "2026-12-18"
+    },
+    {
       "id": "applied-migrations-immutable",
       "title": "Applied database migrations are immutable and checksum-guarded",
       "category": "data",

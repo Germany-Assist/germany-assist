@@ -47,6 +47,167 @@ function contrast(a, b) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+const FLEX_TOKEN = /(^|[\s"'`])((?:inline-)?flex)(?=$|[\s"'`])/;
+
+/**
+ * Finds whitespace-only JSX expressions ({" "} / {' '}) that are the last
+ * child of an element which is a flex item (its parent is a flex container).
+ * Inside a flex container the child is blockified and its trailing whitespace
+ * collapses, so any following sibling text touches it — the auth-header
+ * overlap bug ("Already have an account?Sign in"). Returns
+ * [{ line, tag, parentClass }].
+ */
+export function findCollapsedFlexItemSpaces(src) {
+  const findings = [];
+  const stack = [];
+  const n = src.length;
+  let i = 0;
+
+  const lineOf = (pos) => src.slice(0, pos).split("\n").length;
+
+  const skipQuoted = (start, quote) => {
+    for (let j = start + 1; j < n; j += 1) {
+      const ch = src[j];
+      if (ch === "\\") j += 1;
+      else if (ch === quote) return j + 1;
+    }
+    return n;
+  };
+
+  const skipBalanced = (start) => {
+    let depth = 0;
+    let j = start;
+    while (j < n) {
+      const ch = src[j];
+      if (ch === '"' || ch === "'" || ch === "`") {
+        j = skipQuoted(j, ch);
+        continue;
+      }
+      if (ch === "{") depth += 1;
+      else if (ch === "}") {
+        depth -= 1;
+        if (depth === 0) return j + 1;
+      }
+      j += 1;
+    }
+    return n;
+  };
+
+  const readOpeningTag = (start) => {
+    // returns { end, tag, classText, selfClosing } or null when not a tag
+    const nameMatch = /^<([A-Za-z][\w.]*)/.exec(src.slice(start, start + 40));
+    const fragment = src.startsWith("<>", start);
+    if (!nameMatch && !fragment) return null;
+    const tag = fragment ? "" : nameMatch[1];
+    let quote = null;
+    let depth = 0;
+    let end = -1;
+    for (let j = start + 1; j < n; j += 1) {
+      const ch = src[j];
+      if (quote) {
+        if (ch === "\\") j += 1;
+        else if (ch === quote) quote = null;
+        continue;
+      }
+      if (ch === '"' || ch === "'" || ch === "`") {
+        quote = ch;
+        continue;
+      }
+      if (ch === "{") depth += 1;
+      else if (ch === "}") depth -= 1;
+      else if (ch === ">" && depth === 0) {
+        end = j;
+        break;
+      }
+    }
+    if (end === -1) return null;
+    const tagText = src.slice(start, end + 1);
+    const selfClosing = /\/\s*>$/.test(tagText);
+    let classText = "";
+    const staticClass =
+      /className\s*=\s*"([^"]*)"/.exec(tagText) ||
+      /className\s*=\s*'([^']*)'/.exec(tagText);
+    if (staticClass) {
+      classText = staticClass[1];
+    } else {
+      const dynamic = /className\s*=\s*\{/.exec(tagText);
+      if (dynamic) {
+        const exprStart = start + dynamic.index + dynamic[0].length - 1;
+        const exprEnd = skipBalanced(exprStart);
+        classText = src.slice(exprStart, exprEnd);
+      }
+    }
+    return { end: end + 1, tag, classText, selfClosing };
+  };
+
+  while (i < n) {
+    const ch = src[i];
+    const inChildren = stack.length > 0;
+    if (ch === "{") {
+      if (!inChildren) {
+        // JS block/object brace outside JSX children — step past it so JSX
+        // inside function bodies and returns is still scanned.
+        i += 1;
+        continue;
+      }
+      const end = skipBalanced(i);
+      const expr = src.slice(i + 1, end - 1);
+      if (/^\s*(["'])\s*\1\s*$/.test(expr)) {
+        let k = end;
+        while (k < n && /\s/.test(src[k])) k += 1;
+        const closeMatch = /^<\/([A-Za-z][\w.]*)\s*>/.exec(src.slice(k, k + 40));
+        if (closeMatch) {
+          const tag = closeMatch[1];
+          while (stack.length) {
+            const top = stack.pop();
+            if (top.tag === tag) break;
+          }
+          const parent = stack[stack.length - 1];
+          if (parent && FLEX_TOKEN.test(parent.classText || "")) {
+            findings.push({
+              line: lineOf(i),
+              tag,
+              parentClass: (parent.classText || "").replace(/\s+/g, " ").slice(0, 80),
+            });
+          }
+          i = k + closeMatch[0].length;
+          continue;
+        }
+      }
+      i = end;
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === "`") {
+      // JS string/template outside JSX children — skip so tag-like text
+      // inside strings is never parsed as markup.
+      if (!inChildren) {
+        i = skipQuoted(i, ch);
+        continue;
+      }
+    }
+    if (ch === "<") {
+      const closeMatch = /^<\/([A-Za-z][\w.]*|)\s*>/.exec(src.slice(i, i + 40));
+      if (closeMatch) {
+        const tag = closeMatch[1];
+        while (stack.length) {
+          const top = stack.pop();
+          if (top.tag === tag) break;
+        }
+        i += closeMatch[0].length;
+        continue;
+      }
+      const open = readOpeningTag(i);
+      if (open) {
+        if (!open.selfClosing) stack.push({ tag: open.tag, classText: open.classText });
+        i = open.end;
+        continue;
+      }
+    }
+    i += 1;
+  }
+  return findings;
+}
+
 export const designChecks = {
   async "light-mode-contract"(repoRoot) {
     const css = readText(repoRoot, "client/src/theme-tokens.css");
@@ -568,6 +729,67 @@ export const designChecks = {
       playbook,
       /Messages and Notifications[\s\S]{0,240}unread|unread[\s\S]{0,240}Messages and Notifications/,
       "the design playbook must keep the sidebar unread badge rule",
+    );
+  },
+
+  async "flex-item-text-spacing"(repoRoot) {
+    const headers = [
+      "client/src/features/auth/components/SignupHeader.jsx",
+      "client/src/features/auth/components/SigninHeader.jsx",
+    ];
+    const spec = "client/e2e/auth-header-layout.spec.js";
+    assertFilesExist(repoRoot, [...headers, spec], "auth header spacing surfaces");
+
+    for (const file of headers) {
+      const src = readText(repoRoot, file);
+      const linkMatch = /<Link[\s\S]{0,120}?to="\/(signin|signup)"[\s\S]{0,400}?className="([^"]*)"/.exec(src);
+      assert.ok(linkMatch, `${file}: account action link not found`);
+      assert.match(
+        linkMatch[2],
+        /(^|\s)gap-\d/,
+        `${file}: the account action link must separate its text runs with a flex gap utility`,
+      );
+      assert.doesNotMatch(
+        src,
+        /\{\s*["']\s*["']\s*\}\s*<\/(span|b)>/,
+        `${file}: a trailing whitespace expression inside the action link collapses when the span is blockified as a flex item`,
+      );
+    }
+
+    // General guard: no whitespace-only JSX expression may end a flex item
+    // anywhere in client/src — the trailing space collapses when the element
+    // is blockified, so sibling text runs touch (the auth-header overlap).
+    const files = walkSourceFiles(path.join(repoRoot, "client/src"), /\.(?:js|jsx)$/);
+    const violations = [];
+    for (const file of files) {
+      const src = fs.readFileSync(file, "utf8");
+      for (const finding of findCollapsedFlexItemSpaces(src)) {
+        violations.push(
+          `${path.relative(repoRoot, file)}:${finding.line} (</${finding.tag}> inside flex parent "${finding.parentClass}")`,
+        );
+      }
+    }
+    assert.deepEqual(
+      violations,
+      [],
+      `whitespace-only expressions inside flex items collapse; separate text runs with flex gap instead:\n${violations.join("\n")}`,
+    );
+
+    // The rendered guarantee stays wired in the browser suite.
+    const specSrc = readText(repoRoot, spec);
+    assert.match(
+      specSrc,
+      /toBeGreaterThanOrEqual\(3\)/,
+      "auth-header-layout spec must assert a real gap between the header text runs",
+    );
+    assert.match(specSrc, /"\/signup"/, "auth-header-layout spec must cover the signup routes");
+    assert.match(specSrc, /"\/signin"/, "auth-header-layout spec must cover the signin route");
+
+    const playbook = readText(repoRoot, ".agents/skills/site-design/SKILL.md");
+    assert.match(
+      playbook,
+      /flex-item-text-spacing/,
+      "the design playbook must document the flex-item-text-spacing rule",
     );
   },
 };

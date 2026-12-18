@@ -22,10 +22,14 @@ const SignupHeader = () => {
         <ThemeToggle compact />
         <Link
           to="/signin"
-          className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-md px-1.5 text-xs text-ink-600 no-underline transition-colors hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 sm:text-sm"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-1.5 text-xs text-ink-600 no-underline transition-colors hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 sm:text-sm"
         >
+          {/* The separating space must come from flex `gap`, not a trailing
+              {" "} inside the span: as a flex item the span is blockified and
+              its trailing whitespace is collapsed, which made the question
+              text and the action text touch (read as an overlap). */}
           <span className="hidden sm:inline">
-            {t("auth.signupHeader.alreadyHave")}{" "}
+            {t("auth.signupHeader.alreadyHave")}
           </span>
           <b className="inline-flex items-center gap-1 font-medium text-brand-800">
             {t("auth.signupHeader.signIn")}
