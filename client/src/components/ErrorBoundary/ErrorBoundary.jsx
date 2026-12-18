@@ -6,14 +6,12 @@ class ErrorBoundary extends React.Component {
     super(props);
     this.state = {
       hasError: false,
-      error: null,
     };
   }
 
-  static getDerivedStateFromError(error) {
+  static getDerivedStateFromError() {
     return {
       hasError: true,
-      error,
     };
   }
 
@@ -23,16 +21,11 @@ class ErrorBoundary extends React.Component {
     console.error("Component stack:", info.componentStack);
   }
 
-  resetError = () => {
-    this.setState({
-      hasError: false,
-      error: null,
-    });
-  };
-
   render() {
     if (this.state.hasError) {
-      return <FallbackUI error={this.state.error} onRetry={this.resetError} />;
+      // No reset/retry: re-rendering the crashed tree throws again. The
+      // fallback offers a way back home; a fresh page load starts clean.
+      return <FallbackUI />;
     }
 
     return this.props.children;

@@ -694,6 +694,12 @@
       "type": "maintenance",
       "hash": "5c318a1e49c5e940",
       "baseline": false
+    },
+    "simplified-error-page": {
+      "date": "2026-12-18",
+      "type": "improvement",
+      "hash": "3536d66d0b3177ec",
+      "baseline": false
     }
   },
   "adrs": {

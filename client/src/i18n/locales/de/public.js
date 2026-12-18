@@ -391,11 +391,10 @@ const messages = {
   "public.payment.closeButton": "Schließen",
 
   // Error boundary
+  "public.error.eyebrow": "Fehler",
   "public.error.title": "Etwas ist schiefgelaufen",
   "public.error.body":
-    "Dieser Teil der Seite konnte nicht geladen werden. Deine Daten sind sicher — du kannst es erneut versuchen oder zur Startseite zurückkehren.",
-  "public.error.unexpected": "Ein unerwarteter Systemfehler ist aufgetreten.",
-  "public.error.close": "Fehlermeldung schließen",
+    "Wir arbeiten daran. Kehre bitte zur Startseite zurück und versuche es gleich noch einmal — deine Daten sind sicher.",
   "public.error.home": "Zur Startseite",
 
   // Order status labels

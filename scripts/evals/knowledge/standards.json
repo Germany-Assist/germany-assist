@@ -1007,6 +1007,11 @@
           "kind": "changelog",
           "ref": "notifications-centre-role-aware-localized",
           "date": "2026-12-17"
+        },
+        {
+          "kind": "changelog",
+          "ref": "simplified-error-page",
+          "date": "2026-12-18"
         }
       ],
       "since": "2026-12-16"

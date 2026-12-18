@@ -381,11 +381,10 @@ const messages = {
   "public.payment.closeButton": "Close",
 
   // Error boundary
+  "public.error.eyebrow": "Error",
   "public.error.title": "Something went wrong",
   "public.error.body":
-    "We couldn’t load this part of the page. Your data is safe — you can try again, or go back to the home page.",
-  "public.error.unexpected": "An unexpected system error occurred.",
-  "public.error.close": "Close error message",
+    "We’re working on it. Please head back home and try again in a moment — your data is safe.",
   "public.error.home": "Go to home page",
 
   // Order status labels

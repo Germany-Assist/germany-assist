@@ -286,7 +286,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `i18n-parity`
 - **Why:** The product supports EN/DE/AR with RTL; missing translations or keys are release blockers.
-- **Evidence:** changelog:security-audit-remediation 2026-12-16, session:ses_d81e1da54ffe2eBdyTAx3V77lv 2026-12-16, changelog:notifications-centre-role-aware-localized 2026-12-17
+- **Evidence:** changelog:security-audit-remediation 2026-12-16, session:ses_d81e1da54ffe2eBdyTAx3V77lv 2026-12-16, changelog:notifications-centre-role-aware-localized 2026-12-17, changelog:simplified-error-page 2026-12-18
 
 ### documentation
 
@@ -678,6 +678,10 @@
   - Client and provider accounts that signed up without a password can verify their email and set a first password from their existing password settings. Incorrect current passwords now show a specific inline error instead…
   - Client and provider password settings recognize accounts without a password and offer first-time setup with a 6-digit email code instead of asking for a current password.
   - Setup codes expire after 10 minutes, work once, and newer codes invalidate older ones; enrolled two-factor authentication requires an authenticator or recovery code.
+- [linked] → `translations-en-de-ar-parity` **change-simplified-error-page** — Simpler error page when something breaks
+  - When the app hits an unexpected error, visitors now see a calm full-page message that says the team is working on it, with a single link back home. The old error popup showed raw technical details and a refresh button…
+  - The error screen is now a quiet full page in the site's normal style instead of a red popup over a blurred backdrop.
+  - Raw error messages and technical details are no longer shown to visitors.
 
 ### services
 

@@ -82,6 +82,39 @@
       ]
     },
     {
+      "id": "simplified-error-page",
+      "date": "2026-12-18",
+      "type": "improvement",
+      "title": "Simpler error page when something breaks",
+      "summary": "When the app hits an unexpected error, visitors now see a calm full-page message that says the team is working on it, with a single link back home. The old error popup showed raw technical details and a refresh button that did not work; both are gone.",
+      "highlights": [
+        "The error screen is now a quiet full page in the site's normal style instead of a red popup over a blurred backdrop.",
+        "Raw error messages and technical details are no longer shown to visitors.",
+        "The broken refresh button and the close button were removed; the only action is a link back to the home page.",
+        "The page tells visitors the team is working on it and that their data is safe, in English, German and Arabic."
+      ],
+      "where": [
+        { "label": "Home", "to": "/" }
+      ],
+      "actors": ["guest", "client", "service_provider", "service_provider_root", "service_provider_rep", "admin", "super_admin"],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Error page fallback",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/components/ErrorBoundary/FallbackUI.jsx"
+        },
+        {
+          "label": "Error boundary",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/components/ErrorBoundary/ErrorBoundary.jsx"
+        }
+      ]
+    },
+    {
       "id": "event-recording-lifecycle-automation",
       "date": "2026-12-18",
       "type": "feature",

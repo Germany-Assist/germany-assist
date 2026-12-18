@@ -2004,6 +2004,28 @@
       ]
     },
     {
+      "id": "change-simplified-error-page",
+      "kind": "change",
+      "category": "i18n",
+      "statement": "Simpler error page when something breaks",
+      "details": [
+        "When the app hits an unexpected error, visitors now see a calm full-page message that says the team is working on it, with a single link back home. The old error popup showed raw technical details and a refresh button…",
+        "The error screen is now a quiet full page in the site's normal style instead of a red popup over a blurred backdrop.",
+        "Raw error messages and technical details are no longer shown to visitors."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "translations-en-de-ar-parity",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "simplified-error-page",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
       "id": "change-smooth-transitions-and-accessible-routing",
       "kind": "change",
       "category": "accessibility",

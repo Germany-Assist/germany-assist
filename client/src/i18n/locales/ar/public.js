@@ -367,11 +367,10 @@ const messages = {
   "public.payment.closeButton": "إغلاق",
 
   // Error boundary
+  "public.error.eyebrow": "خطأ",
   "public.error.title": "حدث خطأ ما",
   "public.error.body":
-    "تعذّر تحميل هذا الجزء من الصفحة. بياناتك في أمان — يمكنك المحاولة مرة أخرى أو العودة إلى الصفحة الرئيسية.",
-  "public.error.unexpected": "حدث خطأ نظام غير متوقع.",
-  "public.error.close": "إغلاق رسالة الخطأ",
+    "نعمل على حل المشكلة. يرجى العودة إلى الصفحة الرئيسية والمحاولة مرة أخرى بعد قليل — بياناتك في أمان.",
   "public.error.home": "الذهاب إلى الصفحة الرئيسية",
 
   // Order status labels

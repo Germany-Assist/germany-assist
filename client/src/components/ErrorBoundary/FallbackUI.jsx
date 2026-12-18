@@ -1,95 +1,59 @@
 import React from "react";
-import { RotateCcw, AlertOctagon, X, Home } from "lucide-react";
+import { Link } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
+import BrandLogo from "../ui/BrandLogo";
 import { useT } from "../../i18n";
 
-function FallbackUI({ error, onRetry }) {
+/**
+ * Full-page error fallback for the app-wide ErrorBoundary.
+ *
+ * Deliberately minimal chrome: only the static BrandLogo header, no
+ * NavigationBar/FooterSection. This fallback renders when any part of the
+ * tree threw — including the nav or a context consumer — so nothing here may
+ * depend on the state that failed. One statement, one explanation, one way
+ * back home; no retry button (re-rendering the crashed tree just crashes
+ * again) and no raw error details shown to the user.
+ */
+function FallbackUI() {
   const t = useT();
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain p-4">
-      {/* Backdrop with heavy blur to isolate the error */}
-      <div
-        className="absolute inset-0 bg-ink-950/40"
-        aria-hidden="true"
-      />
+    <div className="min-h-screen bg-paper text-left">
+      <header className="border-b border-paper-line bg-white">
+        <div className="mx-auto flex h-16 max-w-[1240px] items-center px-4 sm:px-6">
+          <Link
+            to="/"
+            aria-label={t("common.home", "Home")}
+            className="inline-flex min-h-11 items-center rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+          >
+            <BrandLogo />
+          </Link>
+        </div>
+      </header>
 
-      {/* Modal Container */}
-      <div
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby="error-boundary-title"
-        aria-describedby="error-boundary-description"
-        className="relative z-10 max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-3xl border border-paper-line bg-white p-6 shadow-lift animate-in zoom-in-95 duration-200"
+      <main
+        id="main-content"
+        className="mx-auto flex min-h-[62vh] max-w-2xl scroll-mt-16 flex-col justify-center px-4 py-20 sm:px-6 lg:scroll-mt-20"
       >
-        {/* Decorative Close (Optional based on your logic) */}
-        <button
-          type="button"
-          onClick={onRetry}
-          aria-label={t("public.error.close", "Close error message")}
-          className="absolute top-2 right-2 w-11 h-11 flex items-center justify-center rounded-full text-ink-500 hover:text-rose-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
-        >
-          <X size={18} aria-hidden="true" />
-        </button>
-
-        <div className="flex flex-col items-center justify-center text-center py-6">
-          {/* Error Icon Circle */}
-          <div
-            className="w-20 h-20 bg-rose-50 text-rose-700 rounded-full flex items-center justify-center mb-6"
-            aria-hidden="true"
-          >
-            <AlertOctagon size={44} />
-          </div>
-
-          <h2
-            id="error-boundary-title"
-            className="text-2xl font-semibold text-ink-950 mb-3"
-          >
+        <div role="alert">
+          <p className="eyebrow">{t("public.error.eyebrow", "Error")}</p>
+          <h1 className="display-lg mt-5">
             {t("public.error.title", "Something went wrong")}
-          </h2>
-
-          <p
-            id="error-boundary-description"
-            className="text-sm text-ink-600 mb-4 leading-relaxed"
-          >
+          </h1>
+          <p className="mt-5 max-w-md text-[15px] leading-relaxed text-ink-500">
             {t(
               "public.error.body",
-              "We couldn’t load this part of the page. Your data is safe — you can try again, or go back to the home page.",
+              "We’re working on it. Please head back home and try again in a moment — your data is safe.",
             )}
           </p>
-
-          {/* Error Message Box */}
-          <div className="w-full bg-paper-subtle rounded-2xl p-4 mb-6 border border-paper-line">
-            <p className="text-xs text-rose-700 break-words">
-              {error?.message ||
-                t(
-                  "public.error.unexpected",
-                  "An unexpected system error occurred.",
-                )}
-            </p>
-          </div>
-
-          {/* Action Button */}
-          <button
-            type="button"
-            onClick={onRetry}
-            className="group flex min-h-11 items-center justify-center gap-3 bg-rose-600 text-white px-8 py-3 rounded-2xl font-semibold text-sm hover:bg-rose-700 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700"
-          >
-            <RotateCcw
-              size={16}
-              aria-hidden="true"
-              className="group-hover:rotate-180 transition-transform duration-500"
-            />
-            {t("common.retry")}
-          </button>
-
-          <a
-            href="/"
-            className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-ink-500 hover:text-ink-950 "
-          >
-            <Home size={15} aria-hidden="true" />
-            {t("public.error.home", "Go to home page")}
-          </a>
         </div>
-      </div>
+
+        <div className="mt-9">
+          <Link to="/" className="btn-primary min-h-12 px-6">
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            {t("public.error.home", "Go to home page")}
+          </Link>
+        </div>
+      </main>
     </div>
   );
 }
