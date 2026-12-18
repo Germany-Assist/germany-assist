@@ -183,6 +183,11 @@
           "kind": "adr",
           "ref": "security/0007-employer-portal-privacy-review.md",
           "date": "2026-12-18"
+        },
+        {
+          "kind": "adr",
+          "ref": "engineering/0015-event-recording-lifecycle.md",
+          "date": "2026-12-18"
         }
       ],
       "since": "2026-12-16"

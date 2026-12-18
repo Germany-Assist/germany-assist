@@ -1014,6 +1014,13 @@
       "date": "2026-12-18",
       "category": "verification",
       "baseline": false
+    },
+    "docs/adr/engineering/0015-event-recording-lifecycle.md": {
+      "sha": "6631251cfd2e1d0b",
+      "title": "ADR — Event Recording Lifecycle: Reminders, Escalations & Storage Strategy",
+      "date": "2026-12-18",
+      "category": "product",
+      "baseline": false
     }
   }
 }

@@ -3050,6 +3050,29 @@
       ]
     },
     {
+      "id": "adr-engineering-0015-event-recording-lifecycle",
+      "kind": "adr",
+      "category": "product",
+      "statement": "ADR: ADR — Event Recording Lifecycle: Reminders, Escalations & Storage Strategy",
+      "details": [
+        "Context: When an event ends and is marked completed (or transitions from active past its end time), the creator (provider or admin) may forget to add the recording URL. The current system only surfaces this passively…",
+        "status = \"completed\" (or status = \"active\" with eventDate < today — i.e., the event has ended but not been marked completed)",
+        "Consequences: Admins stay informed without manually checking filters. Requires: new email template, admin user lookup, escalation job logic, sidebar badge (client + server). Medium complexity.",
+        "Do not build file upload. The cost, privacy surface, and engineering effort are not justified for free community events. Providers already record on Zoom/Google Meet; the recording URL is a copy-paste away."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "adrs-local-and-categorized",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "engineering/0015-event-recording-lifecycle.md",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
       "id": "adr-security-0001-gdpr-compliance-gap-assessment",
       "kind": "adr",
       "category": "security",
