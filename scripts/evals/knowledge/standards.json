@@ -1135,6 +1135,11 @@
           "kind": "adr",
           "ref": "design/0014-affiliate-program-ux-implementation.md",
           "date": "2026-12-18"
+        },
+        {
+          "kind": "changelog",
+          "ref": "provider-guide-signin-resend-path",
+          "date": "2026-12-18"
         }
       ],
       "since": "2026-12-16"

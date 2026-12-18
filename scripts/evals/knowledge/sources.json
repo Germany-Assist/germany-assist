@@ -748,6 +748,12 @@
       "type": "fix",
       "hash": "5b692ea86465b5a1",
       "baseline": false
+    },
+    "provider-guide-signin-resend-path": {
+      "date": "2026-12-18",
+      "type": "fix",
+      "hash": "549701556313e755",
+      "baseline": false
     }
   },
   "adrs": {

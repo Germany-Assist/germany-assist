@@ -1432,6 +1432,28 @@
       ]
     },
     {
+      "id": "change-provider-guide-signin-resend-path",
+      "kind": "change",
+      "category": "i18n",
+      "statement": "Provider guide now points to the sign-in page for resending the verification email",
+      "details": [
+        "The provider guide's Getting started section still told providers to resend the verification email from the dashboard, but email-unverified accounts are redirected to the sign-in page before any dashboard page renders.…",
+        "Getting started → Create your account now explains that an unconfirmed email is resent from the sign-in page's verify-your-email state (enter email and password there), not from the dashboard.",
+        "Copy updated in English, German and Arabic; the 180-second resend cooldown is unchanged."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "dashboard-guides-stay-current",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "provider-guide-signin-resend-path",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
       "id": "change-provider-onboarding-setup-guide-and-simplified-signup",
       "kind": "change",
       "category": "services",

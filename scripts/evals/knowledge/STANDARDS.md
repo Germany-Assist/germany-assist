@@ -15,7 +15,7 @@
 ## Summary
 
 - Active standards: **53** (48 automated, 5 manual)
-- Captured lessons: **167** (0 awaiting triage)
+- Captured lessons: **168** (0 awaiting triage)
 - Session notes: **126**
 
 ## Active standards
@@ -328,7 +328,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `documentation-surfaces`
 - **Why:** The owner asked for every new feature to be documented in the proper guide and reported in the delivery summary.
-- **Evidence:** changelog:provider-portal-ux-hardening 2026-12-16, changelog:admin-console-end-to-end-fixes 2026-12-15, session:ses_d86920960ffeAFHMEo9XFuaS8C 2026-12-15, adr:design/0014-affiliate-program-ux-implementation.md 2026-12-18
+- **Evidence:** changelog:provider-portal-ux-hardening 2026-12-16, changelog:admin-console-end-to-end-fixes 2026-12-15, session:ses_d86920960ffeAFHMEo9XFuaS8C 2026-12-15, adr:design/0014-affiliate-program-ux-implementation.md 2026-12-18, changelog:provider-guide-signin-resend-path 2026-12-18
 
 #### `delivery-reports-docs-and-verification` — Delivery summaries report verification, guides and ADRs
 
@@ -737,6 +737,10 @@
   - Client and provider accounts that signed up without a password can verify their email and set a first password from their existing password settings. Incorrect current passwords now show a specific inline error instead…
   - Client and provider password settings recognize accounts without a password and offer first-time setup with a 6-digit email code instead of asking for a current password.
   - Setup codes expire after 10 minutes, work once, and newer codes invalidate older ones; enrolled two-factor authentication requires an authenticator or recovery code.
+- [linked] → `dashboard-guides-stay-current` **change-provider-guide-signin-resend-path** — Provider guide now points to the sign-in page for resending the verification email
+  - The provider guide's Getting started section still told providers to resend the verification email from the dashboard, but email-unverified accounts are redirected to the sign-in page before any dashboard page renders.…
+  - Getting started → Create your account now explains that an unconfirmed email is resent from the sign-in page's verify-your-email state (enter email and password there), not from the dashboard.
+  - Copy updated in English, German and Arabic; the 180-second resend cooldown is unchanged.
 - [linked] → `translations-en-de-ar-parity` **change-simplified-error-page** — Simpler error page when something breaks
   - When the app hits an unexpected error, visitors now see a calm full-page message that says the team is working on it, with a single link back home. The old error popup showed raw technical details and a refresh button…
   - The error screen is now a quiet full page in the site's normal style instead of a red popup over a blurred backdrop.
@@ -1312,7 +1316,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 112
+- Changelog entries indexed: 113
 - Local ADRs indexed: 55
-- Lessons: 167
+- Lessons: 168
 - Session notes: 126
