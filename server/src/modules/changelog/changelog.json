@@ -5,6 +5,7 @@
       "id": "affiliate-program-invite-only-referrals",
       "date": "2026-12-18",
       "type": "feature",
+      "commit": "dbe2dd1",
       "title": "Invite-only affiliate program with referral commissions and monthly payouts",
       "summary": "Admins can now invite affiliate partners who share a personal referral link and earn 1% of every completed order from clients who sign up through it. Affiliates get a minimal portal with earnings, commissions and payout settings; admins approve monthly payout batches once balances reach €50.",
       "highlights": [
@@ -64,6 +65,7 @@
       "id": "provider-type-change-verification-gate",
       "date": "2026-12-18",
       "type": "feature",
+      "commit": "dbe2dd1",
       "title": "Freelancer accounts now need admin approval to become a company or school",
       "summary": "Changing a provider account from freelancer to company or school now goes through a verification request with legal details and document uploads instead of a direct profile edit. Admins review the request, and approving applies the new account type.",
       "highlights": [
