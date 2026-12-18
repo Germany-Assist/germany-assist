@@ -1,6 +1,7 @@
 import test, { describe } from "node:test";
 import assert from "node:assert/strict";
 import { Op } from "sequelize";
+import db from "../../src/database/index.js";
 import {
   getRetentionConfig,
   RETENTION_DEFAULTS,
@@ -9,7 +10,12 @@ import {
   runRetentionSweep,
 } from "../../src/modules/retention/retention.service.js";
 import { OPERATIONAL_CATEGORIES } from "../../src/modules/retention/retention.operational.js";
-import { SENSITIVE_CATEGORIES } from "../../src/modules/retention/retention.sensitive.js";
+import {
+  SENSITIVE_CATEGORIES,
+  UNVERIFIED_ACCOUNT_GUARD_MODELS,
+  UNVERIFIED_ACCOUNT_DEPENDENT_MODELS,
+  UNVERIFIED_ACCOUNT_SHAPE_MODELS,
+} from "../../src/modules/retention/retention.sensitive.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const NOW = new Date("2026-12-17T12:00:00.000Z");
@@ -38,14 +44,20 @@ function rowMatchesWhere(row, where = {}) {
   return true;
 }
 
-function createFakeModel(rows = []) {
+function createFakeModel(rows = [], { paranoid = false } = {}) {
   const model = {
     rows: rows.map((row) => ({ ...row })),
+    paranoid,
     findAllCalls: [],
     destroyCalls: [],
     updateCalls: [],
     async findAll(options = {}) {
       model.findAllCalls.push(options);
+      // Simulate Sequelize paranoid semantics: a paranoid model hides
+      // soft-deleted rows unless the query passes paranoid: false.
+      if (model.paranoid && options.paranoid !== false) {
+        return model.rows.filter((row) => !row.deletedAt).slice();
+      }
       return model.rows.slice();
     },
     async destroy(options = {}) {
@@ -109,12 +121,22 @@ const modelNames = [
   "EmployerProfile",
   "AffiliateProfile",
   "UserTwoFactorSetting",
+  // ADR 0011 review: additional user-FK guard models
+  "Introduction",
+  "AffiliateCommission",
+  "SafetySignal",
+  "JobPost",
+  "EmployerInvite",
+  "AffiliateInvite",
+  "ProviderTypeRequest",
 ];
 
-function buildModels(overrides = {}) {
+function buildModels(overrides = {}, paranoidModelNames = []) {
   const models = {};
   for (const name of modelNames) {
-    models[name] = createFakeModel(overrides[name] || []);
+    models[name] = createFakeModel(overrides[name] || [], {
+      paranoid: paranoidModelNames.includes(name),
+    });
   }
   return models;
 }
@@ -898,5 +920,296 @@ describe("sensitive retention categories", () => {
     assert.equal(models.UserRole.rows.length, 0);
     assert.equal(models.Token.rows.length, 0);
     assert.equal(models.Notification.rows.length, 0);
+  });
+
+  test("ADR 0011 review: an introduction candidate is skipped before any dependent is deleted", async () => {
+    const models = buildModels({
+      User: [
+        // Stale unverified client who is the candidate of a contact_request
+        // introduction (legacy openToWork path, no chat involved) -> skipped.
+        { id: 1, isVerified: false, createdAt: ago(40) },
+        // Control: no protected rows -> deleted.
+        { id: 2, isVerified: false, createdAt: ago(40) },
+      ],
+      UserRole: [
+        { id: 1, userId: 1, role: "client" },
+        { id: 2, userId: 2, role: "client" },
+      ],
+      Introduction: [
+        {
+          id: "intro-1",
+          candidateUserId: 1,
+          employerProfileId: 9,
+          source: "contact_request",
+          status: "sent",
+        },
+      ],
+      // Dependents of the skipped account must survive untouched.
+      Token: [{ id: 1, userId: 1 }],
+      UserProfile: [{ id: 1, userId: 1, openToWork: true }],
+    });
+    const result = await runRetentionSweep({
+      now: NOW,
+      models,
+      config: enabledConfig(),
+      categories: ["unverified_accounts"],
+    });
+
+    assert.deepEqual(result.unverified_accounts, {
+      found: 2,
+      deleted: 1,
+      anonymized: 0,
+      skipped: 1,
+      dryRun: false,
+    });
+    assert.deepEqual(
+      models.User.rows.map((row) => row.id),
+      [1],
+    );
+    // Skipped before ANY dependent delete: token, profile and the
+    // introduction row itself are all still present.
+    assert.equal(models.Token.rows.length, 1);
+    assert.equal(models.UserProfile.rows.length, 1);
+    assert.equal(models.Introduction.rows.length, 1);
+    // The guard queried the real FK attribute with paranoid: false.
+    assert.ok(
+      models.Introduction.findAllCalls.some(
+        (call) =>
+          call?.where &&
+          "candidateUserId" in call.where &&
+          call.paranoid === false,
+      ),
+      "expected the guard to query Introduction by candidateUserId with paranoid: false",
+    );
+  });
+
+  test("ADR 0011 review: commissions, safety signals and role-restricted user FKs all skip the purge", async () => {
+    const models = buildModels({
+      User: [
+        { id: 1, isVerified: false, createdAt: ago(40) }, // commission client
+        { id: 2, isVerified: false, createdAt: ago(40) }, // safety actor
+        { id: 3, isVerified: false, createdAt: ago(40) }, // safety subject
+        { id: 4, isVerified: false, createdAt: ago(40) }, // job post creator
+        { id: 5, isVerified: false, createdAt: ago(40) }, // event creator
+        { id: 6, isVerified: false, createdAt: ago(40) }, // employer invitee
+        { id: 7, isVerified: false, createdAt: ago(40) }, // team inviter
+        { id: 8, isVerified: false, createdAt: ago(40) }, // invite admin
+        { id: 9, isVerified: false, createdAt: ago(40) }, // type reviewer
+        { id: 10, isVerified: false, createdAt: ago(40) }, // control
+      ],
+      UserRole: Array.from({ length: 10 }, (_, i) => ({
+        id: i + 1,
+        userId: i + 1,
+        role: "client",
+      })),
+      AffiliateCommission: [{ id: 1, clientUserId: 1, orderId: 5 }],
+      SafetySignal: [
+        { id: 1, actorUserId: 2, subjectUserId: null },
+        { id: 2, actorUserId: null, subjectUserId: 3 },
+      ],
+      JobPost: [{ id: 1, createdByUserId: 4 }],
+      ProviderEvent: [{ id: 1, createdByUserId: 5 }],
+      EmployerInvite: [{ id: 1, acceptedByUserId: 6 }],
+      ProviderTeamInvite: [{ id: 1, invitedByUserId: 7 }],
+      AffiliateInvite: [{ id: 1, createdByAdminId: 8 }],
+      ProviderTypeRequest: [{ id: 1, reviewedBy: 9 }],
+    });
+    const result = await runRetentionSweep({
+      now: NOW,
+      models,
+      config: enabledConfig(),
+      categories: ["unverified_accounts"],
+    });
+
+    assert.deepEqual(result.unverified_accounts, {
+      found: 10,
+      deleted: 1,
+      anonymized: 0,
+      skipped: 9,
+      dryRun: false,
+    });
+    // Only the control account is hard-deleted; every protected account and
+    // its protected row survives.
+    assert.deepEqual(
+      models.User.rows.map((row) => row.id),
+      [1, 2, 3, 4, 5, 6, 7, 8, 9],
+    );
+    assert.equal(models.AffiliateCommission.rows.length, 1);
+    assert.equal(models.SafetySignal.rows.length, 2);
+    assert.equal(models.JobPost.rows.length, 1);
+    assert.equal(models.ProviderEvent.rows.length, 1);
+    assert.equal(models.EmployerInvite.rows.length, 1);
+    assert.equal(models.ProviderTeamInvite.rows.length, 1);
+    assert.equal(models.AffiliateInvite.rows.length, 1);
+    assert.equal(models.ProviderTypeRequest.rows.length, 1);
+  });
+
+  test("ADR 0011 review: soft-deleted protected rows still skip the account (paranoid: false guards)", async () => {
+    // Order is a paranoid model in the real schema: without paranoid: false
+    // the guard query would hide the soft-deleted order and the account
+    // would be purged, orphaning the row. The fake simulates that semantics.
+    const models = buildModels(
+      {
+        User: [
+          { id: 1, isVerified: false, createdAt: ago(40) },
+          { id: 2, isVerified: false, createdAt: ago(40) }, // control
+        ],
+        UserRole: [
+          { id: 1, userId: 1, role: "client" },
+          { id: 2, userId: 2, role: "client" },
+        ],
+        Order: [{ id: 1, userId: 1, deletedAt: ago(1) }],
+      },
+      ["Order"],
+    );
+    const result = await runRetentionSweep({
+      now: NOW,
+      models,
+      config: enabledConfig(),
+      categories: ["unverified_accounts"],
+    });
+
+    assert.deepEqual(result.unverified_accounts, {
+      found: 2,
+      deleted: 1,
+      anonymized: 0,
+      skipped: 1,
+      dryRun: false,
+    });
+    assert.deepEqual(
+      models.User.rows.map((row) => row.id),
+      [1],
+    );
+    assert.ok(
+      models.Order.findAllCalls.some((call) => call?.paranoid === false),
+      "expected guard queries to pass paranoid: false",
+    );
+  });
+
+  test("ADR 0011 review: account-level legal holds skip the purge, consistent with other sensitive purges", async () => {
+    const models = buildModels({
+      User: [
+        { id: 1, isVerified: false, createdAt: ago(40), legalHold: true },
+        {
+          id: 2,
+          isVerified: false,
+          createdAt: ago(40),
+          metadata: { legalHold: true },
+        },
+        { id: 3, isVerified: false, createdAt: ago(40) }, // control
+      ],
+      UserRole: [
+        { id: 1, userId: 1, role: "client" },
+        { id: 2, userId: 2, role: "client" },
+        { id: 3, userId: 3, role: "client" },
+      ],
+      Token: [
+        { id: 1, userId: 1 },
+        { id: 2, userId: 2 },
+      ],
+    });
+    const result = await runRetentionSweep({
+      now: NOW,
+      models,
+      config: enabledConfig(),
+      categories: ["unverified_accounts"],
+    });
+
+    assert.deepEqual(result.unverified_accounts, {
+      found: 3,
+      deleted: 1,
+      anonymized: 0,
+      skipped: 2,
+      dryRun: false,
+    });
+    assert.deepEqual(
+      models.User.rows.map((row) => row.id),
+      [1, 2],
+    );
+    // Held accounts keep their dependents untouched.
+    assert.equal(models.Token.rows.length, 2);
+  });
+
+  test("ADR 0011 review: guard list completeness — every real user FK is guarded, dependent or shape-handled", () => {
+    // Enumerate user foreign keys from the REAL model definitions,
+    // independent of the purge's lists:
+    // (a) BelongsTo associations targeting User, and HasMany/HasOne
+    //     associations declared on User (FK column lives on the other model);
+    // (b) raw attributes named userId/*UserId (catches attribute-only FKs
+    //     without a declared association, e.g. SafetySignal.actorUserId).
+    // BelongsToMany junctions are covered by the attribute scan (UserAsset).
+    const dbKeyByModel = new Map();
+    for (const [key, model] of Object.entries(db)) {
+      if (model && model.rawAttributes) dbKeyByModel.set(model, key);
+    }
+    const userFkPairs = new Set();
+    for (const [key, model] of Object.entries(db)) {
+      if (!model || !model.rawAttributes) continue;
+      for (const assoc of Object.values(model.associations || {})) {
+        if (assoc.associationType === "BelongsTo" && assoc.target === db.User) {
+          const sourceKey = dbKeyByModel.get(assoc.source) || assoc.source.name;
+          userFkPairs.add(`${sourceKey}.${assoc.foreignKey}`);
+        } else if (
+          (assoc.associationType === "HasMany" ||
+            assoc.associationType === "HasOne") &&
+          assoc.source === db.User
+        ) {
+          const targetKey = dbKeyByModel.get(assoc.target) || assoc.target.name;
+          userFkPairs.add(`${targetKey}.${assoc.foreignKey}`);
+        }
+      }
+      for (const attr of Object.keys(model.rawAttributes)) {
+        if (/userid$/i.test(attr)) userFkPairs.add(`${key}.${attr}`);
+      }
+    }
+
+    const guarded = new Set(
+      UNVERIFIED_ACCOUNT_GUARD_MODELS.map(([m, fk]) => `${m}.${fk}`),
+    );
+    const dependents = new Set(UNVERIFIED_ACCOUNT_DEPENDENT_MODELS);
+    const shape = new Set(UNVERIFIED_ACCOUNT_SHAPE_MODELS);
+
+    const uncovered = [...userFkPairs].filter((pair) => {
+      const dot = pair.indexOf(".");
+      const modelName = pair.slice(0, dot);
+      const fk = pair.slice(dot + 1);
+      if (guarded.has(pair)) return false;
+      if (dependents.has(modelName) && fk === "userId") return false;
+      if (shape.has(modelName)) return false;
+      return true;
+    });
+    assert.deepEqual(
+      uncovered,
+      [],
+      `user FKs not covered by the unverified-account purge: ${uncovered.join(", ")}`,
+    );
+
+    // Reverse direction: every list entry must reference a real model and a
+    // real attribute, so a typo'd FK cannot silently weaken the guards.
+    for (const [modelName, fk] of UNVERIFIED_ACCOUNT_GUARD_MODELS) {
+      const model = db[modelName];
+      assert.ok(model, `guard model ${modelName} exists in db`);
+      assert.ok(
+        model.rawAttributes[fk],
+        `guard FK ${modelName}.${fk} is a real attribute`,
+      );
+    }
+    for (const modelName of UNVERIFIED_ACCOUNT_DEPENDENT_MODELS) {
+      const model = db[modelName];
+      assert.ok(model, `dependent model ${modelName} exists in db`);
+      assert.ok(
+        model.rawAttributes.userId,
+        `dependent model ${modelName} has a userId attribute`,
+      );
+    }
+    for (const modelName of UNVERIFIED_ACCOUNT_SHAPE_MODELS) {
+      assert.ok(db[modelName], `shape model ${modelName} exists in db`);
+    }
+
+    // The assessed, intentionally-not-queried exemptions must be real models
+    // so the documented assessment cannot rot silently.
+    for (const modelName of ["AuditLog", "Event", "StripeEvent"]) {
+      assert.ok(db[modelName], `assessed exemption ${modelName} exists in db`);
+    }
   });
 });

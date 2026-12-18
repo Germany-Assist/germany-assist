@@ -2444,6 +2444,28 @@
       ]
     },
     {
+      "id": "change-unverified-account-purge-guard-hardening",
+      "kind": "change",
+      "category": "events",
+      "statement": "Hardened the automatic cleanup of abandoned signups against data loss",
+      "details": [
+        "An independent review found gaps in the safety guards of the retention sweep that hard-deletes never-verified accounts. The sweep now also skips accounts linked to introductions, affiliate commissions, safety signals,…",
+        "Accounts with introductions, commissions, safety signals, job posts, events or invites are now skipped by the stale-signup cleanup instead of risking orphaned rows.",
+        "A new completeness test enumerates every user-linked table in the real schema and fails if any is not covered by the cleanup's guards."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "email-verification-session-gate",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "unverified-account-purge-guard-hardening",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
       "id": "change-unverified-account-purge-safety-tests",
       "kind": "change",
       "category": "quality",

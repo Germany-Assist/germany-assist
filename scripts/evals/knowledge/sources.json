@@ -760,6 +760,12 @@
       "type": "maintenance",
       "hash": "16fb8265623bbf80",
       "baseline": false
+    },
+    "unverified-account-purge-guard-hardening": {
+      "date": "2026-12-18",
+      "type": "fix",
+      "hash": "6598b0f4776c3fe4",
+      "baseline": false
     }
   },
   "adrs": {
@@ -1135,7 +1141,7 @@
       "baseline": false
     },
     "docs/adr/security/0011-unverified-account-retention.md": {
-      "sha": "a8dc18809176dc1c",
+      "sha": "39345f41cfc083e3",
       "title": "Local security record",
       "date": "2026-12-18",
       "category": "security",

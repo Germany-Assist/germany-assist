@@ -2,6 +2,35 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "unverified-account-purge-guard-hardening",
+      "date": "2026-12-18",
+      "type": "fix",
+      "title": "Hardened the automatic cleanup of abandoned signups against data loss",
+      "summary": "An independent review found gaps in the safety guards of the retention sweep that hard-deletes never-verified accounts. The sweep now also skips accounts linked to introductions, affiliate commissions, safety signals, job posts, events and invites, honours legal holds, and takes soft-deleted rows into account — and a new completeness test proves every user-linked table is covered. The sweep still deletes nothing until the legal sign-off is recorded.",
+      "highlights": [
+        "Accounts with introductions, commissions, safety signals, job posts, events or invites are now skipped by the stale-signup cleanup instead of risking orphaned rows.",
+        "A new completeness test enumerates every user-linked table in the real schema and fails if any is not covered by the cleanup's guards.",
+        "No behaviour change for users: the cleanup still only reports pending counts until owner/counsel sign-off is recorded."
+      ],
+      "where": [
+        { "label": "Changelog", "to": "/dashboard/changelog" }
+      ],
+      "actors": ["admin", "super_admin"],
+      "authors": [
+        { "name": "Germany Assist team", "url": "https://github.com/Germany-Assist" }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Sensitive retention categories",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/retention/retention.sensitive.js"
+        },
+        {
+          "label": "Retention sweep tests",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/tests/utils/retention.test.js"
+        }
+      ]
+    },
+    {
       "id": "unverified-account-purge-safety-tests",
       "date": "2026-12-18",
       "type": "maintenance",

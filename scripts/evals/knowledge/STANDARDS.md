@@ -15,7 +15,7 @@
 ## Summary
 
 - Active standards: **53** (48 automated, 5 manual)
-- Captured lessons: **169** (0 awaiting triage)
+- Captured lessons: **170** (0 awaiting triage)
 - Session notes: **126**
 
 ## Active standards
@@ -54,7 +54,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `email-verification-gate`
 - **Why:** Users who abandoned password signup could previously sign in with email + password and use the platform because verification was enforced nowhere at session issuance: signup minted a full session, login ignored isVerified, refresh kept working, and JWT-only routes (e.g. chat) were fully open. ADR 0016 closed all four paths defense-in-depth and added a retention policy for the personal data abandoned accounts hold.
-- **Evidence:** adr:engineering/0016-email-verification-signup-gate.md 2026-12-18, adr:security/0011-unverified-account-retention.md 2026-12-18, changelog:email-verification-gates-sessions 2026-12-18, test:server/tests/routes/authHardening.e2e.test.js 2026-12-18, test:server/tests/utils/retention.test.js 2026-12-18, adr:design/0021-verification-pending-signin-state.md 2026-12-18
+- **Evidence:** adr:engineering/0016-email-verification-signup-gate.md 2026-12-18, adr:security/0011-unverified-account-retention.md 2026-12-18, changelog:email-verification-gates-sessions 2026-12-18, test:server/tests/routes/authHardening.e2e.test.js 2026-12-18, test:server/tests/utils/retention.test.js 2026-12-18, adr:design/0021-verification-pending-signin-state.md 2026-12-18, changelog:unverified-account-purge-guard-hardening 2026-12-18
 
 #### `eval-knowledge-safe` — Eval knowledge never stores secrets or personal data
 
@@ -925,6 +925,10 @@
   - Events, past sessions and recordings live under one Events page for providers and clients, with a public session page, calendar invites, lifecycle emails, registrant management and truthful recording states.
   - Providers manage events and browse past sessions from one Events page; the separate Event Library sidebar entry is gone and /dashboard/event-library redirects to /dashboard/events?view=library.
   - Every public session has a shareable /events/:id page with description, host, start and end time in the event timezone, add-to-calendar .ics download, comments and published recording.
+- [linked] → `email-verification-session-gate` **change-unverified-account-purge-guard-hardening** — Hardened the automatic cleanup of abandoned signups against data loss
+  - An independent review found gaps in the safety guards of the retention sweep that hard-deletes never-verified accounts. The sweep now also skips accounts linked to introductions, affiliate commissions, safety signals,…
+  - Accounts with introductions, commissions, safety signals, job posts, events or invites are now skipped by the stale-signup cleanup instead of risking orphaned rows.
+  - A new completeness test enumerates every user-linked table in the real schema and fails if any is not covered by the cleanup's guards.
 - [linked] → `privacy-by-design-gate` **adr-engineering-0013-trust-safety-suspicious-activity-detection** — ADR: ADR-0013 (Engineering): Trust & Safety — Suspicious Activity Detection and Admin Visibility Panel
   - Admin time required to review signals — needs clear triage workflows
   - Does not auto-suspend or auto-warn — all enforcement actions remain manual admin decisions
@@ -1320,7 +1324,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 114
+- Changelog entries indexed: 115
 - Local ADRs indexed: 55
-- Lessons: 169
+- Lessons: 170
 - Session notes: 126
