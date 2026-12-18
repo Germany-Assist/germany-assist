@@ -5,6 +5,7 @@
       "id": "provider-guide-signin-resend-path",
       "date": "2026-12-18",
       "type": "fix",
+      "commit": "5bd419a",
       "title": "Provider guide now points to the sign-in page for resending the verification email",
       "summary": "The provider guide's Getting started section still told providers to resend the verification email from the dashboard, but email-unverified accounts are redirected to the sign-in page before any dashboard page renders. The guide now describes the real path: the sign-in page's verify-your-email state with its resend button.",
       "highlights": [
