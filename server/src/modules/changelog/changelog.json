@@ -5,6 +5,7 @@
       "id": "google-account-password-setup",
       "date": "2026-12-18",
       "type": "feature",
+      "commit": "47991b4",
       "title": "Accounts without a password can now set their first one",
       "summary": "Client and provider accounts that signed up without a password can verify their email and set a first password from their existing password settings. Incorrect current passwords now show a specific inline error instead of being treated as an expired session.",
       "highlights": [
