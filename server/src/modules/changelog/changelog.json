@@ -5,6 +5,7 @@
       "id": "email-verification-gates-sessions",
       "date": "2026-12-18",
       "type": "fix",
+      "commit": "412a9ea",
       "title": "Email verification is now required before any session is issued",
       "summary": "Password signups no longer receive a session before verifying their email, and sign-in, token refresh and every authenticated route now reject accounts whose email is not verified. Abandoned signups can no longer use the platform until they verify, and the sign-in page offers a resend-verification action when an unverified account tries to sign in.",
       "highlights": [
