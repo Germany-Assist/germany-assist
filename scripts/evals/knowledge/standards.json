@@ -158,6 +158,11 @@
           "kind": "adr",
           "ref": "security/0006-password-setup-privacy-review.md",
           "date": "2026-12-18"
+        },
+        {
+          "kind": "adr",
+          "ref": "security/0005-low-cost-accessible-2fa.md",
+          "date": "2026-12-18"
         }
       ],
       "since": "2026-12-16"
@@ -823,6 +828,16 @@
           "kind": "session",
           "ref": "ses_d845d9288ffeYhVyFBDwhZU8CB",
           "date": "2026-12-15"
+        },
+        {
+          "kind": "changelog",
+          "ref": "events-join-session-in-product",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "adr",
+          "ref": "design/0012-events-flow-comprehensive-review.md",
+          "date": "2026-12-18"
         }
       ],
       "since": "2026-12-16"
@@ -1019,6 +1034,11 @@
           "kind": "adr",
           "ref": "design/0005-report-problem-support-ux-review.md",
           "date": "2026-12-17"
+        },
+        {
+          "kind": "changelog",
+          "ref": "events-host-power-tools",
+          "date": "2026-12-18"
         }
       ],
       "since": "2026-12-16"

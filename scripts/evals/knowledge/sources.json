@@ -586,6 +586,18 @@
       "type": "feature",
       "hash": "a0f031b6fd894978",
       "baseline": false
+    },
+    "events-join-session-in-product": {
+      "date": "2026-12-18",
+      "type": "feature",
+      "hash": "f6a7bcc6bdcc693e",
+      "baseline": false
+    },
+    "events-host-power-tools": {
+      "date": "2026-12-18",
+      "type": "feature",
+      "hash": "421791e7863d1f95",
+      "baseline": false
     }
   },
   "adrs": {
@@ -737,7 +749,7 @@
       "baseline": false
     },
     "docs/adr/security/0001-gdpr-compliance-gap-assessment.md": {
-      "sha": "60d5ee791c4bffb3",
+      "sha": "816e1322d7716d3a",
       "title": "Local security record",
       "date": "2026-12-17",
       "category": "security",
@@ -806,15 +818,43 @@
       "category": "security",
       "baseline": false
     },
-    "docs/adr/engineering/0012-google-account-password-setup.md": {
-      "sha": "34b9a3e236bf7be4",
-      "title": "First-time password setup for Google-only accounts",
+    "docs/adr/design/0011-customer-homepage-experience.md": {
+      "sha": "d391589c321f223f",
+      "title": "0011 — Customer homepage: role-aware next steps and earlier discovery",
       "date": "2026-12-18",
-      "category": "security",
+      "category": "product",
       "baseline": false
     },
-    "docs/adr/security/0006-password-setup-privacy-review.md": {
-      "sha": "a676aee231112dba",
+    "docs/adr/design/0012-events-flow-comprehensive-review.md": {
+      "sha": "be20f7e71d30884e",
+      "title": "Events flow comprehensive review (Public · Client · Provider · Admin)",
+      "date": "2026-12-18",
+      "category": "product",
+      "baseline": false
+    },
+    "docs/adr/design/0013-first-login-onboarding-empty-states.md": {
+      "sha": "89e9f4c24c0375b4",
+      "title": "0013 — First-Login Experience: Onboarding, Empty States & Feature Discovery (Client + Provider)",
+      "date": "2026-12-18",
+      "category": "product",
+      "baseline": false
+    },
+    "docs/adr/design/0014-affiliate-program-ux-implementation.md": {
+      "sha": "d092e425ecb389fa",
+      "title": "0014 — Affiliate Program: Invite-Only Referral Commissions (UX/UI + Implementation)",
+      "date": "2026-12-18",
+      "category": "product",
+      "baseline": false
+    },
+    "docs/adr/engineering/0010-provider-type-change-gate.md": {
+      "sha": "6d302435154df185",
+      "title": "Provider type changes away from freelancer require a verified request with admin approval",
+      "date": "2026-12-18",
+      "category": "product",
+      "baseline": false
+    },
+    "docs/adr/security/0005-low-cost-accessible-2fa.md": {
+      "sha": "08d0d20591458fa0",
       "title": "Local security record",
       "date": "2026-12-18",
       "category": "security",

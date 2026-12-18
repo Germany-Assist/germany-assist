@@ -232,6 +232,85 @@ export function eventCalendarUrl(eventId) {
   return `${API_URL}/events/${eventId}/calendar.ics`;
 }
 
+/** Clipboard copy with a legacy fallback; resolves true when it worked. */
+export async function copyText(text) {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fall through to the legacy path.
+  }
+  try {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(area);
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+/** Fill rate 0-100 for capacity indicators (ADR-DESIGN-EVENTS-02 D6.3/D7). */
+export function eventFillPercent(event) {
+  const capacity = Number(event?.capacity) || 0;
+  const registered = Number(event?.registeredCount) || 0;
+  if (capacity <= 0) return 0;
+  return Math.min(100, Math.round((registered / capacity) * 100));
+}
+
+/** UTC instant -> basic ICS format (20270120T170000Z) for calendar links. */
+function calendarStamp(iso) {
+  const parsed = Date.parse(iso);
+  if (Number.isNaN(parsed)) return "";
+  const date = new Date(parsed);
+  const pad = (value) => String(value).padStart(2, "0");
+  return `${date.getUTCFullYear()}${pad(date.getUTCMonth() + 1)}${pad(
+    date.getUTCDate(),
+  )}T${pad(date.getUTCHours())}${pad(date.getUTCMinutes())}${pad(
+    date.getUTCSeconds(),
+  )}Z`;
+}
+
+/** One-tap Google Calendar template link; null when start/end are unknown. */
+export function googleCalendarUrl(event) {
+  const start = event?.eventStartAt ? calendarStamp(event.eventStartAt) : "";
+  const end = event?.eventEndAt ? calendarStamp(event.eventEndAt) : "";
+  if (!start || !end) return null;
+  const params = new URLSearchParams({
+    action: "TEMPLATE",
+    text: String(event?.title || ""),
+    dates: `${start}/${end}`,
+    details: String(event?.description || ""),
+  });
+  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+}
+
+/** One-tap Outlook.com compose link; null when start/end are unknown. */
+export function outlookCalendarUrl(event) {
+  const start = event?.eventStartAt;
+  const end = event?.eventEndAt;
+  if (!start || !end || Number.isNaN(Date.parse(start)) || Number.isNaN(Date.parse(end))) {
+    return null;
+  }
+  const params = new URLSearchParams({
+    path: "/calendar/action/compose",
+    rru: "addevent",
+    subject: String(event?.title || ""),
+    startdt: start,
+    enddt: end,
+    body: String(event?.description || ""),
+  });
+  return `https://outlook.live.com/calendar/0/deeplink/compose?${params.toString()}`;
+}
+
 export function eventCommentsDate(value) {
   return formatDateTime(value);
 }

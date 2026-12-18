@@ -163,6 +163,27 @@ export default function EventRegistrationsPanel({
         })
       : tr("confirmationPending", "Confirmation pending");
 
+  // Mail status line (ADR-DESIGN-EVENTS-02 D7.2): confirmation plus any
+  // reminder flags the API returns — never invented client-side.
+  const mailStatusText = (row) => {
+    const parts = [confirmationText(row)];
+    if (row.reminder24SentAt) {
+      parts.push(
+        tr("reminder24Sent", "Reminder 24h sent {date}", {
+          date: formatDate(row.reminder24SentAt),
+        }),
+      );
+    }
+    if (row.reminder1SentAt) {
+      parts.push(
+        tr("reminder1Sent", "Reminder 1h sent {date}", {
+          date: formatDate(row.reminder1SentAt),
+        }),
+      );
+    }
+    return parts.join(" · ");
+  };
+
   const statusLabel = (row) =>
     row.status === "cancelled"
       ? tr("statusCancelled", "Cancelled")
@@ -549,7 +570,7 @@ export default function EventRegistrationsPanel({
                             whiteSpace: "normal",
                           }}
                         >
-                          {confirmationText(row)}
+                          {mailStatusText(row)}
                         </div>
                       </td>
                       <td
@@ -666,7 +687,7 @@ export default function EventRegistrationsPanel({
                         color: "rgb(var(--ink-500))",
                       }}
                     >
-                      {confirmationText(row)}
+                      {mailStatusText(row)}
                     </div>
                     {actions && (
                       <div style={{ marginTop: "8px" }}>{actions}</div>

@@ -557,6 +557,10 @@ export async function listEvents(filters = {}, options = {}) {
       totalRegistrations,
       open,
       needsAttention,
+      upcoming,
+      recordingsPending,
+      fillRegistered,
+      fillCapacity,
       ownStats,
       platformStats,
     ] = await Promise.all([
@@ -569,6 +573,36 @@ export async function listEvents(filters = {}, options = {}) {
       db.ProviderEvent.sum("registeredCount", { where: statsWhere }),
       db.ProviderEvent.count({ where: openWhere }),
       db.ProviderEvent.count({ where: attentionWhere }),
+      // Upcoming = active events on today or later (admin summary strip,
+      // ADR-DESIGN-EVENTS-02 D7.4). All derived from existing columns.
+      db.ProviderEvent.count({
+        where: {
+          ...statsWhere,
+          status: "active",
+          eventDate: { [Op.gte]: today },
+        },
+      }),
+      db.ProviderEvent.count({
+        where: {
+          ...statsWhere,
+          status: "completed",
+          [Op.and]: [
+            {
+              [Op.or]: [
+                { recordingUrl: null },
+                { recordingUrl: "" },
+                { recordingPublishedAt: null },
+              ],
+            },
+          ],
+        },
+      }),
+      db.ProviderEvent.sum("registeredCount", {
+        where: { ...statsWhere, status: { [Op.in]: ["active", "completed"] } },
+      }),
+      db.ProviderEvent.sum("capacity", {
+        where: { ...statsWhere, status: { [Op.in]: ["active", "completed"] } },
+      }),
       hasProvider
         ? summarizeScope({ serviceProviderId: providerId })
         : Promise.resolve(null),
@@ -577,11 +611,21 @@ export async function listEvents(filters = {}, options = {}) {
         : Promise.resolve(null),
     ]);
 
+    const fillCapacityNumber = Number(fillCapacity) || 0;
     stats = {
       active,
       completed,
       open,
       needsAttention,
+      upcoming,
+      recordingsPending,
+      fillRate:
+        fillCapacityNumber > 0
+          ? Math.min(
+              100,
+              Math.round(((Number(fillRegistered) || 0) / fillCapacityNumber) * 100),
+            )
+          : 0,
       totalRegistrations: totalRegistrations || 0,
     };
     if (hasProvider) {

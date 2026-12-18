@@ -171,6 +171,24 @@ export async function adminExportRegistrations(req, res, next) {
   }
 }
 
+/* Bulk export of every registration across all events as a single CSV
+ * (ADR-DESIGN-EVENTS-02 D7.3). */
+export async function adminExportAllRegistrations(req, res, next) {
+  try {
+    await authUtil.checkRoleAndPermission(req.auth, ADMIN_ROLES);
+    const csv =
+      await eventRegistrationService.exportAllRegistrationsCsv(adminAccess());
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader(
+      "Content-Disposition",
+      'attachment; filename="event-registrations-all.csv"',
+    );
+    res.status(200).send(csv);
+  } catch (error) {
+    next(error);
+  }
+}
+
 /* ---------------------------- Provider ---------------------------- */
 
 /* Provider list shares `status`, `when`, `needsAttention`, `recorded`, `search`
@@ -328,6 +346,22 @@ export async function cancelClientRegistration(req, res, next) {
   }
 }
 
+/* Authenticated join link: any signed-in role with a confirmed registration
+ * may join while the event is active and inside the join window. The event
+ * link is never part of public responses (ADR-DESIGN-EVENTS-02 D1). */
+export async function joinEvent(req, res, next) {
+  try {
+    res.status(200).json(
+      await eventRegistrationService.getEventJoinLink(
+        hashIdUtil.hashIdDecode(req.params.id),
+        req.auth,
+      ),
+    );
+  } catch (error) {
+    next(error);
+  }
+}
+
 /* ----------------------------- Public ----------------------------- */
 
 export async function register(req, res, next) {
@@ -456,6 +490,7 @@ const eventController = {
   adminListRegistrations,
   adminUpdateRegistration,
   adminExportRegistrations,
+  adminExportAllRegistrations,
   listForProvider,
   createForProvider,
   updateForProvider,
@@ -466,6 +501,7 @@ const eventController = {
   providerExportRegistrations,
   listClientRegistrations,
   cancelClientRegistration,
+  joinEvent,
   register,
   listPublic,
   getPublic,

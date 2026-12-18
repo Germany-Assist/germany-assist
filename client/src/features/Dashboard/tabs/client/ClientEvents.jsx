@@ -22,6 +22,7 @@ import {
 import EventCard from "../../../events/EventCard";
 import EventLibraryCard from "../../../events/EventLibraryCard";
 import EventRegistrationModal from "../../../events/EventRegistrationModal";
+import JoinSessionButton from "../../../events/JoinSessionButton";
 import { useT } from "../../../../i18n/index.jsx";
 import {
   PageHeader,
@@ -120,6 +121,7 @@ function NextSessionCard({ event, onViewRegistration }) {
           </span>
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-2">
+          <JoinSessionButton event={event} confirmed />
           <Button to={`/events/${event.id}`}>
             {t("public.events.details", "Details")}
           </Button>
@@ -755,16 +757,21 @@ export default function ClientEvents() {
                           )}
                         </p>
                       )}
-                      {showConfirmedActions && (
+                      {showConfirmedActions && !isLiveSoon(event) && event.status === "active" && (
                         <p className="mt-2 text-[12px] text-ink-500">
                           {t(
-                            "client.events.joinLinkNote",
-                            "The session join link is sent to your account email. You can add the session to your calendar anytime.",
+                            "public.events.joinAvailableSoon",
+                            "Join link available 24h before start",
                           )}
                         </p>
                       )}
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
+                      <JoinSessionButton
+                        event={event}
+                        confirmed={registration.status === "confirmed"}
+                        showNote={false}
+                      />
                       {eventHasRecording(event) && (
                         <a
                           href={event.recordingUrl}

@@ -107,6 +107,10 @@ const messages = {
   "admin.events.stats.needsAttention": "Needs attention",
   "admin.events.stats.needsAttentionHint":
     "Past active or missing recording",
+  "admin.events.stats.stripUpcoming": "Upcoming: {count}",
+  "admin.events.stats.stripRegistrations": "Registrations: {count}",
+  "admin.events.stats.stripFillRate": "Average fill rate: {count}%",
+  "admin.events.stats.stripRecordingsPending": "Recordings pending: {count}",
   "admin.events.count": "Events: {count}",
   "admin.events.cardSubtitle":
     "Platform events are published by admins. Provider events are managed by their host unless you step in.",
@@ -139,6 +143,8 @@ const messages = {
   "admin.events.ownership.provider": "Provider",
   "admin.events.providerHostedNote": "Provider-hosted · {host}",
   "admin.events.addRecording": "Add recording",
+  "admin.events.exportAll": "Export all registrations",
+  "admin.events.exportedAll": "All registrations exported as CSV.",
   "admin.events.lifecycle.liveSoon": "Live soon",
   "admin.events.lifecycle.upcoming": "Upcoming",
   "admin.events.lifecycle.registrationClosed": "Registration closed",
@@ -696,6 +702,9 @@ const messages = {
   "admin.docs.events.s6Title": "Change status and keep the list moving.",
   "admin.docs.events.s6Text":
     "Mark completed closes registration on an active event so you can publish the recording afterwards. Cancel event asks for danger confirmation first, removes the session from public listings and emails confirmed registrants. Archive makes the event read-only; Reactivate returns a cancelled or archived event to active. Reminders go out 24 hours and 1 hour before the start of active events, and registration stops at 500 attendees even on older events with a higher stored cap.",
+  "admin.docs.events.s7Title": "Summary strip, fill rate and bulk export.",
+  "admin.docs.events.s7Text":
+    "A summary strip above the list shows upcoming events, current registrations, average fill rate and recordings pending, all derived from existing data. Capacity cells include a fill-rate bar. Needs-attention rows offer inline Mark completed for ended active sessions and Add recording for completed sessions without a recording. Export all registrations in the header downloads every registration across all events as one CSV with an event column.",
   "admin.docs.events.note":
     "Provider events are managed by their host unless an admin steps in. Past events stay active until someone marks them completed, so they appear under Needs attention as Ended — needs completion. The Events guide link in the Events page header opens this manual. Changes to the schedule or join link email registrants the updated details; cancelling emails them that the session was cancelled. All events are free.",
 
@@ -833,6 +842,8 @@ const messages = {
   "admin.events.registrations.restoreConfirm": "Restore {name}'s seat? The seat is reserved again and capacity updates.",
   "admin.events.registrations.restoredNotice": "Registration restored and the seat is reserved again.",
   "admin.events.registrations.confirmationSent": "Confirmation sent {date}",
+  "admin.events.registrations.reminder24Sent": "Reminder 24h sent {date}",
+  "admin.events.registrations.reminder1Sent": "Reminder 1h sent {date}",
   "admin.events.registrations.confirmationPending": "Confirmation pending",
   "admin.events.registrations.tableCaption": "Event registrations",
   "admin.events.registrations.statusFilterLabel": "Filter registrations by status",

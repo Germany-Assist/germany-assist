@@ -13,6 +13,7 @@ import {
   eventCalendarUrl,
   eventClosedReason,
   eventDateLabel,
+  eventFillPercent,
   eventHostName,
   eventIsPubliclyVisible,
   eventLifecycle,
@@ -166,6 +167,35 @@ export default function EventCard({
             </dd>
           </div>
         </dl>
+
+        {Number(event.capacity) > 0 && (
+          <div
+            className="mt-2"
+            role="progressbar"
+            aria-label={t("public.events.fillRateLabel", "Fill rate")}
+            aria-valuemin={0}
+            aria-valuemax={Number(event.capacity)}
+            aria-valuenow={Math.min(
+              Number(event.registeredCount) || 0,
+              Number(event.capacity),
+            )}
+            aria-valuetext={t(
+              "public.events.registered",
+              "{registered} / {capacity} registered",
+              {
+                registered: event.registeredCount,
+                capacity: event.capacity,
+              },
+            )}
+          >
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-ink-100">
+              <div
+                className="h-full rounded-full bg-solid"
+                style={{ width: `${eventFillPercent(event)}%` }}
+              />
+            </div>
+          </div>
+        )}
 
         <p className="mt-3 break-words text-[12px] text-ink-500">
           {t("public.events.hostedBy", "Hosted by {host}", { host: hostLink ? "" : host })}

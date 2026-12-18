@@ -2630,6 +2630,8 @@ export async function installApiMocks(page, options = {}) {
       status: "confirmed",
       createdAt: "2026-12-01T10:00:00.000Z",
       confirmationSentAt: "2026-12-01T10:01:00.000Z",
+      reminder24SentAt: "2026-12-19T09:00:00.000Z",
+      reminder1SentAt: null,
     },
     {
       id: `reg_${eventId}_2`,
@@ -2640,6 +2642,8 @@ export async function installApiMocks(page, options = {}) {
       status: "confirmed",
       createdAt: "2026-12-02T10:00:00.000Z",
       confirmationSentAt: "2026-12-02T10:01:00.000Z",
+      reminder24SentAt: null,
+      reminder1SentAt: null,
     },
   ];
   const adminOrdersData = clone(adminOrders);
@@ -3702,7 +3706,21 @@ export async function installApiMocks(page, options = {}) {
             String(item.description || "").toLowerCase().includes(search),
         );
       }
-      return routeList(route, rows);
+      // Honour page/limit so load-more flows are exercisable; without params
+      // the full list is returned exactly like before.
+      const page = Math.max(Number(url.searchParams.get("page") || 1), 1);
+      const limitParam = Number(url.searchParams.get("limit") || 0);
+      const limit = limitParam > 0 ? Math.min(limitParam, 100) : rows.length || 1;
+      const total = rows.length;
+      const totalPages = Math.max(1, Math.ceil(total / limit));
+      return json(route, {
+        data: rows.slice((page - 1) * limit, page * limit),
+        total,
+        totalPages,
+        limit,
+        page,
+        meta: { page, limit, total, totalPages },
+      });
     }
     if (path === "/events/admin" && method === "GET") {
       if (!["admin", "super_admin"].includes(role)) {
@@ -3778,6 +3796,31 @@ export async function installApiMocks(page, options = {}) {
             (sum, item) => sum + Number(item.registeredCount || 0),
             0,
           ),
+          upcoming: adminEventsData.filter(
+            (item) =>
+              item.status === "active" &&
+              item.eventDate &&
+              String(item.eventDate).slice(0, 10) >= today,
+          ).length,
+          recordingsPending: adminEventsData.filter(
+            (item) => item.status === "completed" && !item.recordingUrl,
+          ).length,
+          fillRate: (() => {
+            const scoped = adminEventsData.filter((item) =>
+              ["active", "completed"].includes(item.status),
+            );
+            const capacity = scoped.reduce(
+              (sum, item) => sum + Number(item.capacity || 0),
+              0,
+            );
+            const registered = scoped.reduce(
+              (sum, item) => sum + Number(item.registeredCount || 0),
+              0,
+            );
+            return capacity > 0
+              ? Math.min(100, Math.round((registered / capacity) * 100))
+              : 0;
+          })(),
         },
         meta: {
           page,
@@ -3963,6 +4006,32 @@ export async function installApiMocks(page, options = {}) {
       });
     }
 
+    // Bulk registration export across all events (admin only)
+    if (path === "/events/admin/registrations/export" && method === "GET") {
+      if (!["admin", "super_admin"].includes(role)) {
+        return json(route, { message: "Improper Role" }, 403);
+      }
+      const known = [event, providerOwnedEvent, pastRecordingEvent, ...adminEventsData];
+      const header =
+        '"Event","Name","Email","Profession","Status","Registered at","Confirmation sent at"';
+      const lines = [];
+      known.forEach((item) => {
+        const rows = registrationsState[item.id] || defaultRegistrations(item.id);
+        rows.forEach((row) => {
+          lines.push(
+            [item.title, row.name, row.email, row.profession, row.status, row.createdAt, row.confirmationSentAt || ""]
+              .map((value) => `"${String(value ?? "").replace(/"/g, '""')}"`)
+              .join(","),
+          );
+        });
+      });
+      return route.fulfill({
+        status: 200,
+        contentType: "text/csv; charset=utf-8",
+        body: [header, ...lines].join("\r\n"),
+      });
+    }
+
     // Event registrations (provider and admin)
     const registrationMatch = path.match(
       /^\/events\/(provider|admin)\/([^/]+)\/registrations(?:\/(export|[^/]+))?$/,
@@ -4068,6 +4137,16 @@ export async function installApiMocks(page, options = {}) {
         contentType: "text/calendar; charset=utf-8",
         body: "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nEND:VCALENDAR\r\n",
       });
+    }
+
+    // Authenticated join link. Default mock mirrors the server for a caller
+    // without a confirmed registration; specs override this route to exercise
+    // the positive join flow.
+    if (/^\/events\/[^/]+\/join$/.test(path) && method === "GET") {
+      if (role === "guest") {
+        return json(route, { message: "Unauthenticated" }, 401);
+      }
+      return json(route, { message: "Forbidden" }, 403);
     }
 
     // Public event detail

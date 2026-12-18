@@ -8,6 +8,7 @@ import {
   Calendar,
   CalendarPlus,
   CheckCircle2,
+  Download,
   ExternalLink,
   Pencil,
   RefreshCw,
@@ -19,6 +20,7 @@ import {
   createAdminEvent,
   updateAdminEvent,
   changeAdminEventStatus,
+  exportAllEventRegistrations,
 } from "../../../../api/providerPortalApi";
 import EventDetailModal from "../../../events/EventDetailModal";
 import EventFormFields from "../../../events/EventFormFields";
@@ -48,6 +50,7 @@ import {
 import { useT } from "../../../../i18n";
 import {
   PLATFORM_HOST_NAME,
+  eventFillPercent,
   eventHostName,
   eventIsPubliclyVisible,
   eventLifecycle,
@@ -226,6 +229,7 @@ export default function AdminEvents() {
   const [detailCommentCount, setDetailCommentCount] = useState(null);
   const [statusTarget, setStatusTarget] = useState(null);
   const [working, setWorking] = useState(false);
+  const [exportingAll, setExportingAll] = useState(false);
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(search.trim()), 250);
@@ -452,6 +456,32 @@ export default function AdminEvents() {
     setStatusTarget({ event, action });
   };
 
+  // Bulk export of every registration across all events (ADR-DESIGN-EVENTS-02
+  // D7.3) as a single CSV download.
+  const exportAll = async () => {
+    if (exportingAll) return;
+    setExportingAll(true);
+    try {
+      const csv = await exportAllEventRegistrations();
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = "event-registrations-all.csv";
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+      showSnack(
+        t("admin.events.exportedAll", "All registrations exported as CSV."),
+      );
+    } catch (err) {
+      showSnack(errorText(err, t), "error");
+    } finally {
+      setExportingAll(false);
+    }
+  };
+
   const toggleSegment = (segment) => {
     if (segment === "needsAttention") {
       const next = !needsAttention;
@@ -557,6 +587,14 @@ export default function AdminEvents() {
             </Link>
             <Button
               variant="secondary"
+              icon={Download}
+              loading={exportingAll}
+              onClick={exportAll}
+            >
+              {t("admin.events.exportAll", "Export all registrations")}
+            </Button>
+            <Button
+              variant="secondary"
               icon={RefreshCw}
               loading={loading}
               onClick={() => load(page)}
@@ -601,6 +639,36 @@ export default function AdminEvents() {
           tone={C.warn}
           onClick={() => toggleSegment("needsAttention")}
         />
+      </div>
+
+      {/* Compact summary strip (ADR-DESIGN-EVENTS-02 D7.4) — all values are
+          derived from existing event/registration columns, no new tracking. */}
+      <div
+        data-testid="admin-events-summary-strip"
+        className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-paper-line bg-white px-4 py-2 text-[12px] text-ink-600"
+      >
+        <span className="tabular-nums">
+          {t("admin.events.stats.stripUpcoming", "Upcoming: {count}", {
+            count: stats.upcoming ?? 0,
+          })}
+        </span>
+        <span className="tabular-nums">
+          {t("admin.events.stats.stripRegistrations", "Registrations: {count}", {
+            count: stats.totalRegistrations ?? 0,
+          })}
+        </span>
+        <span className="tabular-nums">
+          {t("admin.events.stats.stripFillRate", "Average fill rate: {count}%", {
+            count: stats.fillRate ?? 0,
+          })}
+        </span>
+        <span className="tabular-nums">
+          {t(
+            "admin.events.stats.stripRecordingsPending",
+            "Recordings pending: {count}",
+            { count: stats.recordingsPending ?? 0 },
+          )}
+        </span>
       </div>
 
       <section
@@ -754,6 +822,7 @@ export default function AdminEvents() {
             t={t}
             onView={setDetail}
             onEdit={openEdit}
+            onStatus={askStatus}
           />
         ) : (
           <EventsCardList
@@ -761,6 +830,7 @@ export default function AdminEvents() {
             t={t}
             onView={setDetail}
             onEdit={openEdit}
+            onStatus={askStatus}
           />
         )}
         <Pagination
@@ -941,6 +1011,42 @@ function capacitySummary(event) {
   return `${registered} / ${capacity} · ${percent}%`;
 }
 
+/** Thin fill-rate bar for table cells and card lists (ADR-DESIGN-EVENTS-02 D7). */
+function FillBar({ event }) {
+  const t = useT();
+  const capacity = Number(event.capacity) || 0;
+  const registered = Number(event.registeredCount) || 0;
+  if (capacity <= 0) return null;
+  const percent = eventFillPercent(event);
+  return (
+    <div
+      role="progressbar"
+      aria-label={t("public.events.fillRateLabel", "Fill rate")}
+      aria-valuemin={0}
+      aria-valuemax={capacity}
+      aria-valuenow={Math.min(registered, capacity)}
+      aria-valuetext={`${registered} / ${capacity} · ${percent}%`}
+      style={{
+        marginTop: "4px",
+        height: "6px",
+        minWidth: "80px",
+        borderRadius: "999px",
+        background: "rgb(var(--ink-100))",
+        overflow: "hidden",
+      }}
+    >
+      <div
+        style={{
+          width: `${percent}%`,
+          height: "100%",
+          background: "rgb(var(--solid))",
+          borderRadius: "999px",
+        }}
+      />
+    </div>
+  );
+}
+
 function HostCell({ event, t }) {
   const platform = isPlatformHosted(event);
   return (
@@ -967,7 +1073,7 @@ function HostCell({ event, t }) {
   );
 }
 
-function EventsTable({ events, t, onView, onEdit }) {
+function EventsTable({ events, t, onView, onEdit, onStatus }) {
   const headers = [
     t("admin.events.table.event"),
     t("admin.events.table.host"),
@@ -1065,6 +1171,7 @@ function EventsTable({ events, t, onView, onEdit }) {
                 }}
               >
                 {capacitySummary(event)}
+                <FillBar event={event} />
               </td>
               <td style={cellStyle}>
                 <Badge tone={lifecycleTone(event)}>
@@ -1085,6 +1192,24 @@ function EventsTable({ events, t, onView, onEdit }) {
                       {t("admin.common.edit")}
                     </Button>
                   )}
+                  {eventLifecycle(event)?.state === "endedNeedsCompletion" && (
+                    <Button
+                      variant="secondary"
+                      icon={CheckCircle2}
+                      onClick={() => onStatus(event, "complete")}
+                    >
+                      {t("admin.events.markCompleted")}
+                    </Button>
+                  )}
+                  {event.status === "completed" && !event.recordingUrl && (
+                    <Button
+                      variant="secondary"
+                      icon={Pencil}
+                      onClick={() => onEdit(event)}
+                    >
+                      {t("admin.events.addRecording")}
+                    </Button>
+                  )}
                 </div>
               </td>
             </tr>
@@ -1095,7 +1220,7 @@ function EventsTable({ events, t, onView, onEdit }) {
   );
 }
 
-function EventsCardList({ events, t, onView, onEdit }) {
+function EventsCardList({ events, t, onView, onEdit, onStatus }) {
   return (
     <ul
       aria-label={t("admin.events.listLabel")}
@@ -1189,6 +1314,7 @@ function EventsCardList({ events, t, onView, onEdit }) {
                 }}
               >
                 {capacitySummary(event)}
+                <FillBar event={event} />
               </dd>
             </div>
           </dl>
@@ -1203,6 +1329,24 @@ function EventsCardList({ events, t, onView, onEdit }) {
                 onClick={() => onEdit(event)}
               >
                 {t("admin.common.edit")}
+              </Button>
+            )}
+            {eventLifecycle(event)?.state === "endedNeedsCompletion" && (
+              <Button
+                variant="secondary"
+                icon={CheckCircle2}
+                onClick={() => onStatus(event, "complete")}
+              >
+                {t("admin.events.markCompleted")}
+              </Button>
+            )}
+            {event.status === "completed" && !event.recordingUrl && (
+              <Button
+                variant="secondary"
+                icon={Pencil}
+                onClick={() => onEdit(event)}
+              >
+                {t("admin.events.addRecording")}
               </Button>
             )}
           </div>

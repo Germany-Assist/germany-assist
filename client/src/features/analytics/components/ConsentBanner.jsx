@@ -65,7 +65,11 @@ export default function AnalyticsConsentBanner() {
       window.removeEventListener(PRIVACY_SETTINGS_EVENT, handleOpen);
   }, []);
 
-  const isServiceRoute = /^\/service\/[^/]+\/?$/.test(location.pathname);
+  // Routes with a sticky bottom action bar (service booking, event detail) keep
+  // the consent surfaces offset above the bar so both stay reachable.
+  const isServiceRoute =
+    /^\/service\/[^/]+\/?$/.test(location.pathname) ||
+    /^\/events\/[^/]+\/?$/.test(location.pathname);
   const isFooterlessRoute = NO_FOOTER_ROUTES.some((pattern) =>
     pattern.test(location.pathname),
   );

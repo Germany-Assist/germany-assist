@@ -112,6 +112,10 @@ const messages = {
   "admin.events.stats.needsAttention": "Handlungsbedarf",
   "admin.events.stats.needsAttentionHint":
     "Vergangene aktive oder fehlende Aufzeichnung",
+  "admin.events.stats.stripUpcoming": "Bevorstehend: {count}",
+  "admin.events.stats.stripRegistrations": "Anmeldungen: {count}",
+  "admin.events.stats.stripFillRate": "Durchschnittliche Auslastung: {count}%",
+  "admin.events.stats.stripRecordingsPending": "Aufzeichnungen ausstehend: {count}",
   "admin.events.count": "Veranstaltungen: {count}",
   "admin.events.cardSubtitle":
     "Plattform-Veranstaltungen werden von Admins veröffentlicht. Von Anbietern gehostete Veranstaltungen werden von ihrem Gastgeber verwaltet, solange du nicht eingreifst.",
@@ -144,6 +148,8 @@ const messages = {
   "admin.events.ownership.provider": "Anbieter",
   "admin.events.providerHostedNote": "Vom Anbieter gehostet · {host}",
   "admin.events.addRecording": "Aufzeichnung hinzufügen",
+  "admin.events.exportAll": "Alle Anmeldungen exportieren",
+  "admin.events.exportedAll": "Alle Anmeldungen als CSV exportiert.",
   "admin.events.lifecycle.liveSoon": "Live in Kürze",
   "admin.events.lifecycle.upcoming": "Kommend",
   "admin.events.lifecycle.registrationClosed": "Anmeldung geschlossen",
@@ -718,6 +724,9 @@ const messages = {
   "admin.docs.events.s6Title": "Ändere den Status und halte die Liste aktuell.",
   "admin.docs.events.s6Text":
     "Als abgeschlossen markieren schließt die Anmeldung auf einer aktiven Veranstaltung, damit du die Aufzeichnung danach veröffentlichen kannst. Veranstaltung absagen verlangt zuerst eine rote Bestätigung, entfernt die Session aus öffentlichen Listen und benachrichtigt bestätigte Teilnehmende per E-Mail. Archivieren macht die Veranstaltung schreibgeschützt; Reaktivieren setzt eine abgesagte oder archivierte Veranstaltung zurück auf Aktiv. Erinnerungen gehen 24 Stunden und 1 Stunde vor Beginn aktiver Veranstaltungen raus, und die Anmeldung stoppt bei 500 Teilnehmenden, auch bei älteren Veranstaltungen mit höherem gespeichertem Limit.",
+  "admin.docs.events.s7Title": "Übersichtleiste, Auslastung und Sammelexport.",
+  "admin.docs.events.s7Text":
+    "Eine Übersichtleiste über der Liste zeigt bevorstehende Veranstaltungen, aktuelle Anmeldungen, die durchschnittliche Auslastung und ausstehende Aufzeichnungen — alles aus vorhandenen Daten abgeleitet. Kapazitätszellen enthalten einen Auslastungsbalken. Zeilen mit Handlungsbedarf bieten direkt Als abgeschlossen markieren für beendete aktive Sitzungen und Aufzeichnung hinzufügen für abgeschlossene Sitzungen ohne Aufzeichnung. Alle Anmeldungen exportieren in der Kopfzeile lädt jede Anmeldung über alle Veranstaltungen als eine CSV-Datei mit Veranstaltungs-Spalte herunter.",
   "admin.docs.events.note":
     "Vom Anbieter gehostete Veranstaltungen werden von ihrem Gastgeber verwaltet, solange kein Admin eingreift. Vergangene Veranstaltungen bleiben aktiv, bis jemand sie als abgeschlossen markiert, und erscheinen deshalb unter Handlungsbedarf als Beendet — Abschluss nötig. Der Link Veranstaltungsleitfaden im Kopf der Veranstaltungsseite öffnet dieses Handbuch. Änderungen an Zeitplan oder Beitrittslink senden Teilnehmenden die aktualisierten Details per E-Mail; eine Absage informiert sie, dass die Session abgesagt wurde. Alle Veranstaltungen sind kostenlos.",
 
@@ -857,6 +866,8 @@ const messages = {
   "admin.events.registrations.restoreConfirm": "Platz von {name} wiederherstellen? Der Platz wird erneut reserviert und die Kapazität aktualisiert.",
   "admin.events.registrations.restoredNotice": "Anmeldung wiederhergestellt und der Platz ist erneut reserviert.",
   "admin.events.registrations.confirmationSent": "Bestätigung gesendet {date}",
+  "admin.events.registrations.reminder24Sent": "Erinnerung 24h gesendet {date}",
+  "admin.events.registrations.reminder1Sent": "Erinnerung 1h gesendet {date}",
   "admin.events.registrations.confirmationPending": "Bestätigung ausstehend",
   "admin.events.registrations.tableCaption": "Anmeldungen zur Veranstaltung",
   "admin.events.registrations.statusFilterLabel":

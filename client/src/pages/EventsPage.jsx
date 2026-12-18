@@ -22,12 +22,39 @@ const TABS = [
   { value: "past", labelKey: "public.events.pastSessions", fallback: "Past sessions" },
 ];
 
+const PAGE_SIZE = 12;
+
+const normalizeMeta = (raw, page) => {
+  const toNumber = (value, fallback) => {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : fallback;
+  };
+  return {
+    page: toNumber(raw?.page, page),
+    totalPages: Math.max(1, toNumber(raw?.totalPages, 1)),
+    total: toNumber(raw?.total, 0),
+  };
+};
+
+const mergeRows = (existing, incoming) => {
+  const seen = new Set(existing.map((item) => item.id));
+  return [...existing, ...incoming.filter((item) => !seen.has(item.id))];
+};
+
 export default function EventsPage() {
   const t = useT();
   const { isAuthenticated } = useAuth();
   const [tab, setTab] = useState("upcoming");
   const [upcoming, setUpcoming] = useState([]);
   const [past, setPast] = useState([]);
+  const [meta, setMeta] = useState({
+    upcoming: { page: 1, totalPages: 1, total: 0 },
+    past: { page: 1, totalPages: 1, total: 0 },
+  });
+  const [loadingMore, setLoadingMore] = useState({
+    upcoming: false,
+    past: false,
+  });
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -43,13 +70,18 @@ export default function EventsPage() {
     setLoading(true);
     setError("");
     try {
-      const params = debouncedSearch ? { search: debouncedSearch } : {};
+      const params = { page: 1, limit: PAGE_SIZE };
+      if (debouncedSearch) params.search = debouncedSearch;
       const [upcomingData, pastData] = await Promise.all([
         getPublicEvents(params),
         getPublicEvents({ ...params, past: "true" }),
       ]);
       setUpcoming(Array.isArray(upcomingData?.data) ? upcomingData.data : []);
       setPast(Array.isArray(pastData?.data) ? pastData.data : []);
+      setMeta({
+        upcoming: normalizeMeta(upcomingData?.meta, 1),
+        past: normalizeMeta(pastData?.meta, 1),
+      });
     } catch (err) {
       setUpcoming([]);
       setPast([]);
@@ -63,8 +95,44 @@ export default function EventsPage() {
     load();
   }, [load]);
 
+  const loadMore = useCallback(
+    async (which) => {
+      const current = meta[which];
+      if (loadingMore[which] || current.page >= current.totalPages) return;
+      setLoadingMore((prev) => ({ ...prev, [which]: true }));
+      try {
+        const params = { page: current.page + 1, limit: PAGE_SIZE };
+        if (debouncedSearch) params.search = debouncedSearch;
+        if (which === "past") params.past = "true";
+        const data = await getPublicEvents(params);
+        const rows = Array.isArray(data?.data) ? data.data : [];
+        if (which === "past") {
+          setPast((prev) => mergeRows(prev, rows));
+        } else {
+          setUpcoming((prev) => mergeRows(prev, rows));
+        }
+        setMeta((prev) => ({
+          ...prev,
+          [which]: normalizeMeta(data?.meta, current.page + 1),
+        }));
+      } catch (err) {
+        setError(errorText(err, t));
+      } finally {
+        setLoadingMore((prev) => ({ ...prev, [which]: false }));
+      }
+    },
+    [debouncedSearch, loadingMore, meta, t],
+  );
+
   const activeEvents = tab === "past" ? past : upcoming;
-  const activeCount = activeEvents.length;
+  const activeMeta = tab === "past" ? meta.past : meta.upcoming;
+  // Prefer the server total so counts stay truthful while paginating; fall
+  // back to the loaded rows when a response carries no meta.
+  const countFor = (which, rows) => {
+    const total = which === "past" ? meta.past.total : meta.upcoming.total;
+    return total > 0 ? total : rows.length;
+  };
+  const activeCount = countFor(tab, activeEvents);
   const signedInDashboardLabel = useMemo(() => {
     if (!isAuthenticated) return "";
     return t("public.events.myEvents", "My events");
@@ -134,10 +202,10 @@ export default function EventsPage() {
                   className="mt-2 inline-flex items-center rounded-full border border-blue-200 bg-accent-soft px-3 py-1 font-sans text-xs font-medium text-accent dark:bg-blue-50 dark:text-blue-700"
                 >
                   {tab === "past"
-                    ? t("public.events.pastCount", "{count} recorded session(s)", {
+                    ? t("public.events.pastCount", "Recorded: {count}", {
                         count: activeCount,
                       })
-                    : t("public.events.upcomingCount", "{count} upcoming session(s)", {
+                    : t("public.events.upcomingCount", "Upcoming: {count}", {
                         count: activeCount,
                       })}
                 </p>
@@ -149,7 +217,10 @@ export default function EventsPage() {
               >
                 {TABS.map((item) => {
                   const active = tab === item.value;
-                  const count = item.value === "past" ? past.length : upcoming.length;
+                  const count = countFor(
+                    item.value,
+                    item.value === "past" ? past : upcoming,
+                  );
                   return (
                     <button
                       key={item.value}
@@ -319,6 +390,20 @@ export default function EventsPage() {
                   </li>
                 ))}
               </ul>
+            )}
+            {activeMeta.page < activeMeta.totalPages && (
+              <div className="mt-6 flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => loadMore(tab)}
+                  disabled={loadingMore[tab]}
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-ink-300 bg-white px-5 text-[13px] font-medium text-ink-700 transition-colors hover:border-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:opacity-50"
+                >
+                  {loadingMore[tab]
+                    ? t("public.events.loadingMore", "Loading…")
+                    : t("public.events.loadMore", "Load more")}
+                </button>
+              </div>
             )}
           </div>
         </section>

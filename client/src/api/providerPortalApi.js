@@ -35,6 +35,11 @@ export const registerForEvent = async (id, payload = {}) => {
   const res = await api.post(`/events/${id}/register`, payload);
   return res.data;
 };
+/* Authenticated join link for confirmed registrants (ADR-DESIGN-EVENTS-02 D1) */
+export const getEventJoinLink = async (id) => {
+  const res = await api.get(`/events/${id}/join`);
+  return res.data;
+};
 
 /* Client registrations */
 export const getClientRegistrations = async () => {
@@ -99,6 +104,13 @@ export const exportEventRegistrations = async (
 ) => {
   const res = await api.get(`${registrationBase(scope, eventId)}/export`, {
     params,
+    responseType: "text",
+  });
+  return res.data;
+};
+/* Bulk export of every registration across all events (admin only) */
+export const exportAllEventRegistrations = async () => {
+  const res = await api.get("/events/admin/registrations/export", {
     responseType: "text",
   });
   return res.data;

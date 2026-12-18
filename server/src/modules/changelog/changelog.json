@@ -2,6 +2,123 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "events-join-session-in-product",
+      "date": "2026-12-18",
+      "type": "feature",
+      "title": "Confirmed registrants can join live sessions without digging through email",
+      "summary": "An authenticated join endpoint now releases the session link only to confirmed registrants while the event is active and within 24 hours of the start through the end. Clients see a Join session button on their dashboard Next session card, on registration rows and on the public event page, with a sticky mobile action bar and a clear note outside the join window.",
+      "highlights": [
+        "GET /events/:id/join verifies a confirmed registration (by account or matching email) and the join window, returning only the link; public event responses never include it.",
+        "Join session appears on the client dashboard Next session card, on confirmed registration rows and on the public event page; outside the window a muted note says the link opens 24 hours before start.",
+        "The public event page gains an anonymised registered-count row and an Add to calendar menu with .ics download, Google Calendar and Outlook.com links.",
+        "The public events catalogue now loads 12 sessions at a time with a Load more button and truthful server totals instead of fetching everything at once."
+      ],
+      "where": [
+        {
+          "label": "Events",
+          "to": "/events"
+        },
+        {
+          "label": "Event page",
+          "to": "/events/:id"
+        },
+        {
+          "label": "Dashboard events",
+          "to": "/dashboard/events"
+        }
+      ],
+      "actors": [
+        "client",
+        "guest"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Join link service",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/events/eventRegistration.service.js"
+        },
+        {
+          "label": "Event routes",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/events/event.routes.js"
+        },
+        {
+          "label": "Join session button",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/events/JoinSessionButton.jsx"
+        },
+        {
+          "label": "Event detail page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/pages/EventDetailPage.jsx"
+        },
+        {
+          "label": "Events catalogue page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/pages/EventsPage.jsx"
+        },
+        {
+          "label": "Join and catalogue browser spec",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/e2e/events-join-power.spec.js"
+        }
+      ]
+    },
+    {
+      "id": "events-host-power-tools",
+      "date": "2026-12-18",
+      "type": "feature",
+      "title": "Providers and admins get fill-rate bars, quick actions and registration mail status",
+      "summary": "Event cards and admin rows now show a fill-rate bar under seats taken, provider cards offer Copy event link and Create similar in their overflow menu, and registration rows show confirmation plus 24h/1h reminder email status. Admins get a summary strip, inline needs-attention actions and a bulk registration export.",
+      "highlights": [
+        "Provider cards and the admin events table show a thin fill-rate progress bar derived from registered seats and capacity.",
+        "The provider card overflow menu adds Copy event link for publicly visible sessions and Create similar, which opens the create form pre-filled from an existing event without copying its recording.",
+        "Registration rows surface the confirmation email status plus any 24-hour and 1-hour reminder the API recorded.",
+        "Admin events adds a summary strip (upcoming events, current registrations, average fill rate, recordings pending), inline Mark completed and Add recording actions on needs-attention rows, and Export all registrations as a single CSV across every event."
+      ],
+      "where": [
+        {
+          "label": "Dashboard events",
+          "to": "/dashboard/events"
+        }
+      ],
+      "actors": [
+        "service_provider",
+        "service_provider_root",
+        "service_provider_rep",
+        "admin",
+        "super_admin"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Provider events page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/updatedDashboard/pages/MyEvents.jsx"
+        },
+        {
+          "label": "Admin events page",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/Dashboard/tabs/admin/AdminEvents.jsx"
+        },
+        {
+          "label": "Registrations panel",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/src/features/events/EventRegistrationsPanel.jsx"
+        },
+        {
+          "label": "Event list stats",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/events/event.services.js"
+        },
+        {
+          "label": "Events API tests",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/tests/routes/eventsUnified.e2e.test.js"
+        }
+      ]
+    },
+    {
       "id": "google-account-password-setup",
       "date": "2026-12-18",
       "type": "feature",

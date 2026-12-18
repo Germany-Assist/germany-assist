@@ -3,7 +3,6 @@ import { Link, useParams } from "react-router-dom";
 import {
   ArrowLeft,
   Calendar,
-  CalendarPlus,
   CheckCircle2,
   Clock,
   ExternalLink,
@@ -17,10 +16,12 @@ import FooterSection from "../components/ui/FooterSection";
 import EventRegistrationModal from "../features/events/EventRegistrationModal";
 import EventComments from "../features/events/EventComments";
 import ShareEventButton from "../features/events/ShareEventButton";
-import { getPublicEvent } from "../api/providerPortalApi";
+import JoinSessionButton from "../features/events/JoinSessionButton";
+import AddToCalendarMenu from "../features/events/AddToCalendarMenu";
+import { getClientRegistrations, getPublicEvent } from "../api/providerPortalApi";
+import { useAuth } from "../contexts/AuthContext";
 import { errorText, formatDateOnly } from "../features/updatedDashboard/ui";
 import {
-  eventCalendarUrl,
   eventClosedReason,
   eventDateLabel,
   eventHasRecording,
@@ -33,18 +34,40 @@ import { useT } from "../i18n";
 export default function EventDetailPage() {
   const t = useT();
   const { id } = useParams();
+  const { isAuthenticated } = useAuth();
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [notFound, setNotFound] = useState(false);
   const [registerOpen, setRegisterOpen] = useState(false);
+  const [myRegistration, setMyRegistration] = useState(null);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
     setNotFound(false);
     try {
-      setEvent(await getPublicEvent(id));
+      const data = await getPublicEvent(id);
+      setEvent(data);
+      setMyRegistration(null);
+      if (isAuthenticated) {
+        try {
+          const registrations = await getClientRegistrations();
+          const rows = Array.isArray(registrations?.data)
+            ? registrations.data
+            : [];
+          const match = rows.find(
+            (row) =>
+              String(row?.event?.id) === String(data?.id) &&
+              row?.status === "confirmed",
+          );
+          setMyRegistration(match || null);
+        } catch {
+          // Roles without a client registrations list (provider/admin) are
+          // treated as not registered on this public page.
+          setMyRegistration(null);
+        }
+      }
     } catch (err) {
       setEvent(null);
       if (err?.response?.status === 404) setNotFound(true);
@@ -52,7 +75,7 @@ export default function EventDetailPage() {
     } finally {
       setLoading(false);
     }
-  }, [id, t]);
+  }, [id, isAuthenticated, t]);
 
   useEffect(() => {
     load();
@@ -73,9 +96,10 @@ export default function EventDetailPage() {
   const spotsLeft = Number(event?.spotsLeft);
   const capacity = Number(event?.capacity) || 0;
   const registered = Number(event?.registeredCount) || 0;
+  const confirmed = Boolean(myRegistration);
 
   return (
-    <div className="min-h-screen bg-paper text-left selection:bg-solid-strong selection:text-white">
+    <div className="min-h-screen bg-paper pb-24 text-left selection:bg-solid-strong selection:text-white md:pb-0">
       <NavigationBar />
       <main id="main-content" className="scroll-mt-16 lg:scroll-mt-20">
         {loading ? (
@@ -334,6 +358,36 @@ export default function EventDetailPage() {
                     </div>
                   </dl>
 
+                  {registered > 0 && (
+                    <div className="mt-4 flex items-center gap-2 border-t border-paper-line pt-4">
+                      <span
+                        className="flex -space-x-2 rtl:space-x-reverse"
+                        aria-hidden="true"
+                      >
+                        {Array.from({ length: Math.min(registered, 5) }).map(
+                          (_, index) => (
+                            <span
+                              key={index}
+                              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-paper-line bg-paper-subtle text-ink-500"
+                            >
+                              <Users
+                                className="h-3.5 w-3.5"
+                                aria-hidden="true"
+                              />
+                            </span>
+                          ),
+                        )}
+                      </span>
+                      <span className="text-[12px] font-medium text-ink-600">
+                        {t(
+                          "public.events.registeredSocialProof",
+                          "{count} registered",
+                          { count: registered },
+                        )}
+                      </span>
+                    </div>
+                  )}
+
                   <div className="mt-5 space-y-2">
                     {recordingAvailable ? (
                       <a
@@ -345,6 +399,18 @@ export default function EventDetailPage() {
                         {t("public.events.watchRecording", "Watch recording")}
                         <ExternalLink className="h-4 w-4" aria-hidden="true" />
                       </a>
+                    ) : confirmed ? (
+                      <div className="space-y-2">
+                        <p className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 text-sm font-semibold text-emerald-800">
+                          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                          {t("public.events.registeredState", "Registered")}
+                        </p>
+                        <JoinSessionButton
+                          event={event}
+                          confirmed
+                          fullWidth
+                        />
+                      </div>
                     ) : (
                       <button
                         type="button"
@@ -357,14 +423,7 @@ export default function EventDetailPage() {
                           : t("public.events.registerFree", "Register free")}
                       </button>
                     )}
-                    <a
-                      href={eventCalendarUrl(event.id)}
-                      download
-                      className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-ink-300 bg-white px-4 text-[13px] font-medium text-ink-700 transition-colors hover:border-brand-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
-                    >
-                      <CalendarPlus className="h-4 w-4" aria-hidden="true" />
-                      {t("public.events.addToCalendar", "Add to calendar")}
-                    </a>
+                    <AddToCalendarMenu event={event} className="w-full" />
                   </div>
                   {closedReason && !recordingAvailable && (
                     <p className="mt-3 text-[12px] leading-relaxed text-ink-500">
@@ -389,6 +448,56 @@ export default function EventDetailPage() {
                   )}
                 </div>
               </aside>
+            </div>
+
+            {/* Sticky mobile action bar (ADR-DESIGN-EVENTS-02 D6.2): the single
+                primary action stays reachable without scrolling on phones. */}
+            <div className="fixed inset-x-0 bottom-0 z-40 border-t border-paper-line bg-white px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 md:hidden">
+              <div className="mx-auto flex max-w-[1240px] items-center gap-3">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[13px] font-semibold text-ink-950">
+                    {event.title}
+                  </p>
+                  <p className="truncate text-[12px] text-ink-500">
+                    {eventDateLabel(event)} · {eventTimeLabel(event)}
+                  </p>
+                </div>
+                {recordingAvailable ? (
+                  <a
+                    href={event.recordingUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-solid px-4 text-[13px] font-semibold text-on-solid hover:bg-solid-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900"
+                  >
+                    {t("public.events.watchRecording", "Watch recording")}
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </a>
+                ) : confirmed ? (
+                  liveSoon ? (
+                    <JoinSessionButton
+                      event={event}
+                      confirmed
+                      showNote={false}
+                    />
+                  ) : (
+                    <span className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 text-[13px] font-semibold text-emerald-800">
+                      <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                      {t("public.events.registeredState", "Registered")}
+                    </span>
+                  )
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setRegisterOpen(true)}
+                    disabled={Boolean(closedReason)}
+                    className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-solid px-4 text-[13px] font-semibold text-on-solid transition-colors hover:bg-solid-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-900 disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {closedReason
+                      ? closedLabel
+                      : t("public.events.registerFree", "Register free")}
+                  </button>
+                )}
+              </div>
             </div>
           </>
         ) : null}

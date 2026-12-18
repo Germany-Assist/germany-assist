@@ -243,7 +243,10 @@ test("event ownership hides invalid edit actions and allows status/field updates
   await expect(page.getByText("Provider Career Clinic")).toBeVisible();
   await expect(page.getByRole("button", { name: /^edit$/i })).toHaveCount(1);
   await expect(page.getByRole("button", { name: /^cancel event$/i })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /^more actions:/i })).toHaveCount(1);
+  // Every publicly visible card now offers the overflow menu (Copy event link
+  // was added in ADR-DESIGN-EVENTS-02 D7.1); only the owned card also shows
+  // Create similar and Cancel event inside it.
+  await expect(page.getByRole("button", { name: /^more actions:/i })).toHaveCount(3);
 
   await page.getByRole("button", { name: /^edit$/i }).click();
   const editDialog = page.getByRole("dialog");
@@ -266,7 +269,10 @@ test("event ownership hides invalid edit actions and allows status/field updates
     thumbnail: null,
   });
 
-  await page.getByRole("button", { name: /^more actions:/i }).click();
+  await page
+    .locator(".ga-card", { hasText: "Provider Career Clinic" })
+    .getByRole("button", { name: /^more actions:/i })
+    .click();
   const cancelItem = page.getByRole("menuitem", { name: /^cancel event$/i });
   await expect(cancelItem).toBeVisible();
   await cancelItem.click();

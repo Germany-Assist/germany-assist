@@ -465,6 +465,50 @@
       ]
     },
     {
+      "id": "change-events-host-power-tools",
+      "kind": "change",
+      "category": "events",
+      "statement": "Providers and admins get fill-rate bars, quick actions and registration mail status",
+      "details": [
+        "Event cards and admin rows now show a fill-rate bar under seats taken, provider cards offer Copy event link and Create similar in their overflow menu, and registration rows show confirmation plus 24h/1h reminder email…",
+        "Provider cards and the admin events table show a thin fill-rate progress bar derived from registered seats and capacity.",
+        "The provider card overflow menu adds Copy event link for publicly visible sessions and Create similar, which opens the create form pre-filled from an existing event without copying its recording."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "product-claims-match-backend",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "events-host-power-tools",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
+      "id": "change-events-join-session-in-product",
+      "kind": "change",
+      "category": "events",
+      "statement": "Confirmed registrants can join live sessions without digging through email",
+      "details": [
+        "An authenticated join endpoint now releases the session link only to confirmed registrants while the event is active and within 24 hours of the start through the end. Clients see a Join session button on their…",
+        "GET /events/:id/join verifies a confirmed registration (by account or matching email) and the join window, returning only the link; public event responses never include it.",
+        "Join session appears on the client dashboard Next session card, on confirmed registration rows and on the public event page; outside the window a muted note says the link opens 24 hours before start."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "events-safety-limits",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "events-join-session-in-product",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
       "id": "change-events-registration-test-locator",
       "kind": "change",
       "category": "events",
@@ -2166,6 +2210,98 @@
       ]
     },
     {
+      "id": "adr-design-0011-customer-homepage-experience",
+      "kind": "adr",
+      "category": "product",
+      "statement": "ADR: 0011 — Customer homepage: role-aware next steps and earlier discovery",
+      "details": [
+        "Do not put every requested block at the top. Engagement should come from helping each visitor complete the next relevant task, not from maximizing the number of personal panels above the fold.",
+        "If accepted, this ADR amends the current client-home rule that excludes all dashboard-style panels: it permits one compact, state-dependent next-step region, not the old SignedInHome layout. It also replaces the guest…",
+        "Header with existing notification bell One stable page H1 Next step (only when actionable; one primary item, at most two quiet links) Your current services Your events (next confirmed registration, when present)…",
+        "Use the constant signed-in client page H1 “Your home” in every state; Next step, Your current services, Your events and Discover are H2s. This intentionally replaces today’s client H1 “Your current services”, so the H1…"
+      ],
+      "status": "dismissed",
+      "gated": true,
+      "standard": null,
+      "reason": "ADR status is Proposed with owner review required before implementation; an unattended session cannot obtain owner review and no product code changed.",
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "design/0011-customer-homepage-experience.md",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
+      "id": "adr-design-0012-events-flow-comprehensive-review",
+      "kind": "adr",
+      "category": "product",
+      "statement": "ADR: Events flow comprehensive review (Public · Client · Provider · Admin)",
+      "details": [
+        "Context: The join link (eventLink) is only sent via confirmation email. There is no dashboard or event-page \"Join session\" button. A confirmed registrant who loses the email or wants to join from the dashboard has no…",
+        "Returns { url: eventLink } or redirects. Never include eventLink in public responses.",
+        "Context: Events are hosted by \"Germany Assist\" or a provider name string. There is no host profile card, no follow mechanism, no way for clients to discover \"more events from this host.\" Luma and Eventbrite both centre…",
+        "Platform host: Germany Assist events show the platform brand card (logo, \"Germany Assist team\", link to about page) — no follow button (platform is followed by default for all users)."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "events-safety-limits",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "design/0012-events-flow-comprehensive-review.md",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
+      "id": "adr-design-0013-first-login-onboarding-empty-states",
+      "kind": "adr",
+      "category": "product",
+      "statement": "ADR: 0013 — First-Login Experience: Onboarding, Empty States & Feature Discovery (Client + Provider)",
+      "details": [
+        "Unify first-login around a single principle: every surface must answer \"what do I do next?\" within 5 seconds of landing.",
+        "Context. Clients land on /dashboard after sign-in with zero context. A new client sees empty panels, zero counts, and no guidance. There is no mechanism to detect \"this is their first login\" or to show a one-time…",
+        "Add a firstLoginAt timestamp to the client profile (server-side, set on first authenticated session). If server change is not feasible for v1, use localStorage: ga:client-welcomed:v1:<userId>.",
+        "If onboarding complete but no orders: \"Your path to Germany starts here.\" → CTA: \"Explore your relocation path\" → /paths + secondary \"Browse services\" → /services"
+      ],
+      "status": "dismissed",
+      "gated": true,
+      "standard": null,
+      "reason": "ADR status is Proposed with owner review required before implementation; still pending in the ADR queue, no code changed in this delivery.",
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "design/0013-first-login-onboarding-empty-states.md",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
+      "id": "adr-design-0014-affiliate-program-ux-implementation",
+      "kind": "adr",
+      "category": "product",
+      "statement": "ADR: 0014 — Affiliate Program: Invite-Only Referral Commissions (UX/UI + Implementation)",
+      "details": [
+        "Add a new affiliate role to the platform with the smallest possible surface: an invite-only signup, a referral link, a read-mostly dashboard, IBAN payout settings, and a monthly admin-approved payout batch.",
+        "VALID_ACCOUNT_ROLES change affects every authenticated endpoint — must be tested against all existing role guards.",
+        "Context. No attribution system exists (the old client-invite flow was retired). The owner chose referral-link attribution.",
+        "Referral URL: [link]<referralCode> — a new public route (/r/:code) registered in routesConfig.js with no role requirement."
+      ],
+      "status": "dismissed",
+      "gated": true,
+      "standard": null,
+      "reason": "ADR status is Proposed with owner review required before implementation; authored by another session, no code changed in this delivery.",
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "design/0014-affiliate-program-ux-implementation.md",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
       "id": "adr-design-design-adr-guest-homepage",
       "kind": "adr",
       "category": "accessibility",
@@ -2429,6 +2565,29 @@
       ]
     },
     {
+      "id": "adr-engineering-0010-provider-type-change-gate",
+      "kind": "adr",
+      "category": "product",
+      "statement": "ADR: Provider type changes away from freelancer require a verified request with admin approval",
+      "details": [
+        "PUT /api/serviceProvider refuses any type change from freelancer to company or school with 403 TYPE_CHANGE_REQUIRES_REVIEW and a public message directing the provider to the request flow. The check lives in…",
+        "Only freelancer providers can submit; only the organisation root submits (representatives may read the status).",
+        "legalName and legalAddress are always required; registrationNumber and vatId are required when the requested type is company.",
+        "At least one supporting document is required (PDF/JPG/PNG, 5 MB cap, magic byte + extension + MIME validated by the standard upload pipeline)."
+      ],
+      "status": "dismissed",
+      "gated": true,
+      "standard": null,
+      "reason": "ADR watcher records this session as failed; the related provider-type work stays uncommitted in another session's checkout and is not part of this delivery.",
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "engineering/0010-provider-type-change-gate.md",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
       "id": "adr-engineering-0011-stripe-multi-currency-payouts-staging",
       "kind": "adr",
       "category": "payments",
@@ -2447,29 +2606,6 @@
         {
           "kind": "local-adr",
           "ref": "engineering/0011-stripe-multi-currency-payouts-staging.md",
-          "date": "2026-12-18"
-        }
-      ]
-    },
-    {
-      "id": "adr-engineering-0012-google-account-password-setup",
-      "kind": "adr",
-      "category": "security",
-      "statement": "ADR: First-time password setup for Google-only accounts",
-      "details": [
-        "GET /api/auth/profile returns a derived boolean hasPassword. It distinguishes Google-only accounts from Google-linked accounts that already have a password. The response never contains password, googleId, a hash, or a…",
-        "PUT /api/auth/changePassword remains current-password-only for accounts that already have a password.",
-        "TOTP is required when the relevant provider or per-user 2FA setting is enabled. Recovery-code consumption and setup-code consumption occur in the same locked transaction. Deactivated accounts remain blocked by the…",
-        "The error middleware preserves an AppError's optional stable code alongside the public message. Only INVALID_CURRENT_PASSWORD bypasses the Axios refresh/retry path. Other 401 responses, including genuine session…"
-      ],
-      "status": "linked",
-      "gated": true,
-      "standard": "password-setup-reauth",
-      "reason": null,
-      "sources": [
-        {
-          "kind": "local-adr",
-          "ref": "engineering/0012-google-account-password-setup.md",
           "date": "2026-12-18"
         }
       ]
@@ -2555,7 +2691,7 @@
       ]
     },
     {
-      "id": "adr-security-0006-password-setup-privacy-review",
+      "id": "adr-security-0005-low-cost-accessible-2fa",
       "kind": "adr",
       "category": "security",
       "statement": "Security records stay local and untracked",
@@ -2569,7 +2705,7 @@
       "sources": [
         {
           "kind": "local-adr",
-          "ref": "security/0006-password-setup-privacy-review.md",
+          "ref": "security/0005-low-cost-accessible-2fa.md",
           "date": "2026-12-18"
         }
       ]

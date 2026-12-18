@@ -109,6 +109,10 @@ const messages = {
   "admin.events.stats.needsAttention": "يحتاج انتباهًا",
   "admin.events.stats.needsAttentionHint":
     "فعالية نشطة ماضية أو تسجيل مفقود",
+  "admin.events.stats.stripUpcoming": "القادمة: {count}",
+  "admin.events.stats.stripRegistrations": "التسجيلات: {count}",
+  "admin.events.stats.stripFillRate": "متوسط نسبة الامتلاء: {count}%",
+  "admin.events.stats.stripRecordingsPending": "التسجيلات المعلّقة: {count}",
   "admin.events.count": "الفعاليات: {count}",
   "admin.events.cardSubtitle":
     "تُنشر فعاليات المنصة من قبل المشرفين. تُدار فعاليات المزوّدين من قبل مضيفها ما لم تتدخل.",
@@ -141,6 +145,8 @@ const messages = {
   "admin.events.ownership.provider": "مزوّد",
   "admin.events.providerHostedNote": "مستضافة من مزوّد · {host}",
   "admin.events.addRecording": "إضافة تسجيل",
+  "admin.events.exportAll": "تصدير جميع التسجيلات",
+  "admin.events.exportedAll": "تم تصدير جميع التسجيلات بصيغة CSV.",
   "admin.events.lifecycle.liveSoon": "تبدأ قريبًا",
   "admin.events.lifecycle.upcoming": "قادمة",
   "admin.events.lifecycle.registrationClosed": "التسجيل مغلق",
@@ -705,6 +711,9 @@ const messages = {
   "admin.docs.events.s6Title": "غيّر الحالة وأبقِ القائمة محدّثة.",
   "admin.docs.events.s6Text":
     "وضع كمكتملة يغلق التسجيل في الفعالية النشطة حتى تتمكن من نشر التسجيل بعد ذلك. إلغاء الفعالية يطلب تأكيدًا بخطر أولًا ويزيل الجلسة من القوائم العامة ويرسل بريدًا للمسجّلين المؤكدين. الأرشفة تجعل الفعالية للقراءة فقط؛ وإعادة التنشيط تعيد فعالية ملغاة أو مؤرشفة إلى النشاط. تُرسل التذكيرات قبل 24 ساعة وقبل ساعة من بدء الفعاليات النشطة، ويتوقف التسجيل عند 500 مسجّل حتى في الفعاليات الأقدم ذات السعة المخزّنة الأعلى.",
+  "admin.docs.events.s7Title": "شريط الملخص ونسبة الامتلاء والتصدير الجماعي.",
+  "admin.docs.events.s7Text":
+    "يعرض شريط ملخص فوق القائمة الفعاليات القادمة والتسجيلات الحالية ومتوسط نسبة الامتلاء والتسجيلات المعلّقة، وكلها مشتقة من البيانات الموجودة. تتضمن خلايا السعة شريط نسبة امتلاء. توفر الصفوف التي تحتاج إلى انتباه إجراءات مباشرة وضع كمكتملة للجلسات النشطة المنتهية وإضافة تسجيل للجلسات المكتملة دون تسجيل. ينزّل تصدير جميع التسجيلات في الترويسة كل تسجيل عبر جميع الفعاليات كملف CSV واحد بعمود للفعالية.",
   "admin.docs.events.note":
     "تُدار فعاليات المزوّدين من قبل مضيفها ما لم يتدخل مشرف. تبقى الفعاليات الماضية نشطة حتى يضعها أحد كمكتملة، لذا تظهر تحت يحتاج انتباهًا كمنتهية — تحتاج إكمالًا. يفتح رابط دليل الفعاليات في رأس صفحة الفعاليات هذا الدليل. تغيير الجدول أو رابط الانضمام يرسل التفاصيل المحدثة للمسجّلين؛ والإلغاء يرسل لهم إشعارًا بأن الجلسة أُلغيت. جميع الفعاليات مجانية.",
 
@@ -842,6 +851,8 @@ const messages = {
   "admin.events.registrations.restoreConfirm": "استعادة مقعد {name}؟ يُحجز المقعد مجددًا وتُحدَّث السعة.",
   "admin.events.registrations.restoredNotice": "أُعيد التسجيل وحُجز المقعد مجددًا.",
   "admin.events.registrations.confirmationSent": "أُرسل التأكيد {date}",
+  "admin.events.registrations.reminder24Sent": "أُرسل تذكير قبل 24 ساعة {date}",
+  "admin.events.registrations.reminder1Sent": "أُرسل تذكير قبل ساعة {date}",
   "admin.events.registrations.confirmationPending": "التأكيد معلّق",
   "admin.events.registrations.tableCaption": "تسجيلات الفعالية",
   "admin.events.registrations.statusFilterLabel": "تصفية التسجيلات بالحالة",

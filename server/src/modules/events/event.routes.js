@@ -33,6 +33,14 @@ eventRouter.get(
   validateExpress,
   eventController.getCalendar,
 );
+/* Authenticated join link for confirmed registrants (never public) */
+eventRouter.get(
+  "/:id/join",
+  jwtUtils.authenticateJwt,
+  idHashedParamValidator,
+  validateExpress,
+  eventController.joinEvent,
+);
 
 /* Admin and provider event cover upload */
 eventRouter.post(
@@ -62,6 +70,12 @@ eventRouter.get(
   listEventsQueryValidator,
   validateExpress,
   eventController.adminList,
+);
+/* Bulk registration export across all events (admin only) */
+eventRouter.get(
+  "/admin/registrations/export",
+  jwtUtils.authenticateJwt,
+  eventController.adminExportAllRegistrations,
 );
 eventRouter.post(
   "/admin",

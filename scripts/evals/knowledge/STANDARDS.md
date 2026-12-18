@@ -15,7 +15,7 @@
 ## Summary
 
 - Active standards: **44** (40 automated, 4 manual)
-- Captured lessons: **118** (0 awaiting triage)
+- Captured lessons: **124** (0 awaiting triage)
 - Session notes: **123**
 
 ## Active standards
@@ -194,7 +194,7 @@
 - **Severity:** error
 - **Enforced by:** manual review — Compare new copy against backend behavior and PRODUCT.md; reject any claim the code does not enforce and remove actions the role cannot perform.
 - **Why:** Truthfulness is binding across PRODUCT.md, the design ADRs and repeated owner corrections; automated checks only cover the guest/provider copy surfaces, so reviewers must apply this broader rule to every change.
-- **Evidence:** changelog:guest-homepage-hardening 2026-12-16, adr:design/design-adr-guest-homepage.md 2026-12-16, changelog:support-reports-all-actors-ticket-loop 2026-12-17, adr:design/0005-report-problem-support-ux-review.md 2026-12-17
+- **Evidence:** changelog:guest-homepage-hardening 2026-12-16, adr:design/design-adr-guest-homepage.md 2026-12-16, changelog:support-reports-all-actors-ticket-loop 2026-12-17, adr:design/0005-report-problem-support-ux-review.md 2026-12-17, changelog:events-host-power-tools 2026-12-18
 
 #### `service-profile-guards` — The public service profile stays role-honest, truthful and accessible with browser guards
 
@@ -272,7 +272,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `adr-local-untracked`
 - **Why:** The owner requested separate local ADR folders and explicitly said ADRs should not be on GitHub or tracked in Git.
-- **Evidence:** changelog:adrs-untracked-local-only 2026-12-16, changelog:local-adr-categories-and-routing 2026-12-16, commit:44097a6, commit:6085743, session:ses_d81e1da54ffe2eBdyTAx3V77lv 2026-12-16, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, adr:security/0002-account-deletion-privacy-review.md 2026-12-17, adr:security/0004-stripe-multi-currency-presentment-privacy-review.md 2026-12-18, adr:security/0006-password-setup-privacy-review.md 2026-12-18
+- **Evidence:** changelog:adrs-untracked-local-only 2026-12-16, changelog:local-adr-categories-and-routing 2026-12-16, commit:44097a6, commit:6085743, session:ses_d81e1da54ffe2eBdyTAx3V77lv 2026-12-16, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, adr:security/0002-account-deletion-privacy-review.md 2026-12-17, adr:security/0004-stripe-multi-currency-presentment-privacy-review.md 2026-12-18, adr:security/0006-password-setup-privacy-review.md 2026-12-18, adr:security/0005-low-cost-accessible-2fa.md 2026-12-18
 
 #### `dashboard-guides-stay-current` — Admin and provider guides are product surfaces that stay current
 
@@ -308,7 +308,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `event-limits`
 - **Why:** The owner asked for a 500-attendee cap and same-day schedule after the events hardening; the latest user instruction overrides the older 1,000-seat sentence in PRODUCT.md.
-- **Evidence:** changelog:event-same-day-schedule-and-500-attendee-limit 2026-12-15, changelog:events-unified-hub-and-lifecycle 2026-12-15, session:ses_d845d9288ffeYhVyFBDwhZU8CB 2026-12-15
+- **Evidence:** changelog:event-same-day-schedule-and-500-attendee-limit 2026-12-15, changelog:events-unified-hub-and-lifecycle 2026-12-15, session:ses_d845d9288ffeYhVyFBDwhZU8CB 2026-12-15, changelog:events-join-session-in-product 2026-12-18, adr:design/0012-events-flow-comprehensive-review.md 2026-12-18
 
 ### payments
 
@@ -507,11 +507,6 @@
 - [linked] → `signup-journey-truthful-and-accessible` **adr-engineering-0008-google-signup-role-selection** — ADR: Engineering ADR — Google sign-up requires an explicit role
   - For an unknown email it returns no session, cookie or user row: only a 15-minute signed google_signup ticket plus the public Google profile.
   - The three signup endpoints accept a Google ticket instead of a password, create the explicitly chosen role, set googleId, isVerified: true and password: null, skip the verification email and return a real session.…
-- [linked] → `password-setup-reauth` **adr-engineering-0012-google-account-password-setup** — ADR: First-time password setup for Google-only accounts
-  - GET /api/auth/profile returns a derived boolean hasPassword. It distinguishes Google-only accounts from Google-linked accounts that already have a password. The response never contains password, googleId, a hash, or a…
-  - PUT /api/auth/changePassword remains current-password-only for accounts that already have a password.
-  - TOTP is required when the relevant provider or per-user 2FA setting is enabled. Recovery-code consumption and setup-code consumption occur in the same locked transaction. Deactivated accounts remain blocked by the…
-  - The error middleware preserves an AppError's optional stable code alongside the public message. Only INVALID_CURRENT_PASSWORD bypasses the Axios refresh/retry path. Other 401 responses, including genuine session…
 - [linked] → `adrs-local-and-categorized` **adr-security-0001-gdpr-compliance-gap-assessment** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
 - [linked] → `adrs-local-and-categorized` **adr-security-0002-account-deletion-privacy-review** — Security records stay local and untracked
@@ -520,7 +515,7 @@
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
 - [linked] → `adrs-local-and-categorized` **adr-security-0004-stripe-multi-currency-presentment-privacy-review** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
-- [linked] → `adrs-local-and-categorized` **adr-security-0006-password-setup-privacy-review** — Security records stay local and untracked
+- [linked] → `adrs-local-and-categorized` **adr-security-0005-low-cost-accessible-2fa** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
 - [captured] **adr-security-security-audit-action-plan** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
@@ -754,6 +749,14 @@
   - Event schedules now reject end times that are not after the start time, so sessions cannot cross midnight. Capacity is capped at 500 and registration is blocked once 500 attendees have joined.
   - Start and end times must belong to the same day: end times equal to or earlier than the start time are rejected on create and edit in the form and API.
   - The capacity field now accepts 1 to 500 participants, with clear validation in the admin and provider event forms.
+- [linked] → `product-claims-match-backend` **change-events-host-power-tools** — Providers and admins get fill-rate bars, quick actions and registration mail status
+  - Event cards and admin rows now show a fill-rate bar under seats taken, provider cards offer Copy event link and Create similar in their overflow menu, and registration rows show confirmation plus 24h/1h reminder email…
+  - Provider cards and the admin events table show a thin fill-rate progress bar derived from registered seats and capacity.
+  - The provider card overflow menu adds Copy event link for publicly visible sessions and Create similar, which opens the create form pre-filled from an existing event without copying its recording.
+- [linked] → `events-safety-limits` **change-events-join-session-in-product** — Confirmed registrants can join live sessions without digging through email
+  - An authenticated join endpoint now releases the session link only to confirmed registrants while the event is active and within 24 hours of the start through the end. Clients see a Join session button on their…
+  - GET /events/:id/join verifies a confirmed registration (by account or matching email) and the join window, returning only the link; public event responses never include it.
+  - Join session appears on the client dashboard Next session card, on confirmed registration rows and on the public event page; outside the window a muted note says the link opens 24 hours before start.
 - [captured] **change-events-registration-test-locator** — Events dashboard browser test is stable across layouts
   - The client events browser test now checks the registration list card directly, so the dashboard events check no longer collides with the Next session card on desktop.
   - Scoped the My registrations assertion in the client events browser test to the registration card so both desktop and mobile runs pass.
@@ -910,6 +913,26 @@
   - provider-team-access-boundaries — reps keep access to their provider feed and notification settings, but role scope and shared team state must be stated honestly; do not expose owner-only payout/security controls here.
   - provider-portal-accessibility-guards, multilingual-theme-accessibility-review, light-mode-surface-and-type-contract — type floor (meta ≥12px, badges ≥11px), 44px targets (height and icon/compact width), one <h1>,…
   - dashboard-guides-stay-current — update the provider guide Notifications section and add an admin guide Notifications section in the same change; describe only behaviour the code enforces.
+- [dismissed] **adr-design-0011-customer-homepage-experience** — ADR: 0011 — Customer homepage: role-aware next steps and earlier discovery — ADR status is Proposed with owner review required before implementation; an unattended session cannot obtain owner review and no product code changed.
+  - Do not put every requested block at the top. Engagement should come from helping each visitor complete the next relevant task, not from maximizing the number of personal panels above the fold.
+  - If accepted, this ADR amends the current client-home rule that excludes all dashboard-style panels: it permits one compact, state-dependent next-step region, not the old SignedInHome layout. It also replaces the guest…
+  - Header with existing notification bell One stable page H1 Next step (only when actionable; one primary item, at most two quiet links) Your current services Your events (next confirmed registration, when present)…
+  - Use the constant signed-in client page H1 “Your home” in every state; Next step, Your current services, Your events and Discover are H2s. This intentionally replaces today’s client H1 “Your current services”, so the H1…
+- [linked] → `events-safety-limits` **adr-design-0012-events-flow-comprehensive-review** — ADR: Events flow comprehensive review (Public · Client · Provider · Admin)
+  - Context: The join link (eventLink) is only sent via confirmation email. There is no dashboard or event-page "Join session" button. A confirmed registrant who loses the email or wants to join from the dashboard has no…
+  - Returns { url: eventLink } or redirects. Never include eventLink in public responses.
+  - Context: Events are hosted by "Germany Assist" or a provider name string. There is no host profile card, no follow mechanism, no way for clients to discover "more events from this host." Luma and Eventbrite both centre…
+  - Platform host: Germany Assist events show the platform brand card (logo, "Germany Assist team", link to about page) — no follow button (platform is followed by default for all users).
+- [dismissed] **adr-design-0013-first-login-onboarding-empty-states** — ADR: 0013 — First-Login Experience: Onboarding, Empty States & Feature Discovery (Client + Provider) — ADR status is Proposed with owner review required before implementation; still pending in the ADR queue, no code changed in this delivery.
+  - Unify first-login around a single principle: every surface must answer "what do I do next?" within 5 seconds of landing.
+  - Context. Clients land on /dashboard after sign-in with zero context. A new client sees empty panels, zero counts, and no guidance. There is no mechanism to detect "this is their first login" or to show a one-time…
+  - Add a firstLoginAt timestamp to the client profile (server-side, set on first authenticated session). If server change is not feasible for v1, use localStorage: ga:client-welcomed:v1:<userId>.
+  - If onboarding complete but no orders: "Your path to Germany starts here." → CTA: "Explore your relocation path" → /paths + secondary "Browse services" → /services
+- [dismissed] **adr-design-0014-affiliate-program-ux-implementation** — ADR: 0014 — Affiliate Program: Invite-Only Referral Commissions (UX/UI + Implementation) — ADR status is Proposed with owner review required before implementation; authored by another session, no code changed in this delivery.
+  - Add a new affiliate role to the platform with the smallest possible surface: an invite-only signup, a referral link, a read-mostly dashboard, IBAN payout settings, and a monthly admin-approved payout batch.
+  - VALID_ACCOUNT_ROLES change affects every authenticated endpoint — must be tested against all existing role guards.
+  - Context. No attribution system exists (the old client-invite flow was retired). The owner chose referral-link attribution.
+  - Referral URL: [link]<referralCode> — a new public route (/r/:code) registered in routesConfig.js with no role requirement.
 - [dismissed] **adr-design-design-adr-service-profile** — ADR: Public Service Profile UX/UI Review (Guest · Client · Provider) — Cross-reference note only: ADR-DESIGN-LIGHT-01 amends shared tokens/type; service profile findings and guards are unchanged.
   - payment-protection-copy-truthful and product-claims-match-backend — no escrow/Treuhand/الضمان custody claims; no invented counts/reviews/actions the role cannot perform; public copy says payment is protected until…
   - platform-changelog-required, evals-run-before-deploy, eval-knowledge-evolves — changelog entry + eval evolution/triage before push.
@@ -919,6 +942,11 @@
   - Self-service deletion is available to client and service_provider_rep accounts, and to service_provider_root accounts only after the organisation has no remaining team members, no active published services and no open…
   - admin and super_admin accounts cannot use the self-service flow. They are privileged console accounts; removing them stays a manual super_admin/ops procedure with audit logging so nobody can lock the console out.
   - Deletion requests are scoped to the authenticated account only. There is no endpoint to request deletion on behalf of another user.
+- [dismissed] **adr-engineering-0010-provider-type-change-gate** — ADR: Provider type changes away from freelancer require a verified request with admin approval — ADR watcher records this session as failed; the related provider-type work stays uncommitted in another session's checkout and is not part of this delivery.
+  - PUT /api/serviceProvider refuses any type change from freelancer to company or school with 403 TYPE_CHANGE_REQUIRES_REVIEW and a public message directing the provider to the request flow. The check lives in…
+  - Only freelancer providers can submit; only the organisation root submits (representatives may read the status).
+  - legalName and legalAddress are always required; registrationNumber and vatId are required when the requested type is company.
+  - At least one supporting document is required (PDF/JPG/PNG, 5 MB cap, magic byte + extension + MIME validated by the standard upload pipeline).
 
 ## Session notes
 
@@ -1048,7 +1076,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 85
-- Local ADRs indexed: 33
-- Lessons: 118
+- Changelog entries indexed: 87
+- Local ADRs indexed: 37
+- Lessons: 124
 - Session notes: 123

@@ -13,6 +13,8 @@ import {
   Archive,
   Ban,
   CheckCircle2,
+  Copy,
+  Link2,
   MoreHorizontal,
   Search,
 } from "lucide-react";
@@ -47,6 +49,7 @@ import {
 } from "../ui";
 import { FilterBar } from "../providerControls";
 import {
+  copyText,
   eventClosedReason,
   eventDateLabel,
   eventHostName,
@@ -547,21 +550,63 @@ export default function MyEvents() {
   const canCancelEvent = (event) =>
     Boolean(event?.canManage && event.status === "active");
 
-  const cancelMenuItems = (event) => {
-    if (!canCancelEvent(event)) return [];
-    return [
-      {
+  const copyEventLink = async (event) => {
+    const url = `${window.location.origin}/events/${event.id}`;
+    const copied = await copyText(url);
+    if (copied) {
+      showSnack(t("provider.events.linkCopied", "Event link copied"));
+    } else {
+      showSnack(
+        t("provider.events.linkCopyFailed", "Could not copy the link"),
+        "error",
+      );
+    }
+  };
+
+  // "Create similar" (ADR-DESIGN-EVENTS-02 D7.1): open the create form
+  // pre-filled from an existing event. A new session cannot inherit a
+  // recording, so that field is cleared.
+  const duplicateEvent = (event) => {
+    const form = eventToForm(event);
+    form.recordingUrl = "";
+    setEventForm(form);
+    setEventErrors({});
+    setEventFormError("");
+    setCreateOpen(true);
+  };
+
+  const cardMenuItems = (event) => {
+    const items = [];
+    if (eventIsPubliclyVisible(event)) {
+      items.push({
+        key: "copy-link",
+        label: t("provider.events.copyLink", "Copy event link"),
+        icon: Link2,
+        onClick: () => copyEventLink(event),
+      });
+    }
+    if (event.canManage) {
+      items.push({
+        key: "duplicate",
+        label: t("provider.events.duplicate", "Create similar"),
+        icon: Copy,
+        onClick: () => duplicateEvent(event),
+      });
+    }
+    if (canCancelEvent(event)) {
+      items.push({
         key: "cancel",
         label: t("provider.events.cancelEvent", "Cancel event"),
         icon: Ban,
         tone: "danger",
         onClick: () => setStatusTarget({ event, action: "cancel" }),
-      },
-    ];
+      });
+    }
+    return items;
   };
 
-  const renderCancelMenu = (event, menuKey) => {
-    const items = cancelMenuItems(event);
+  const renderCardMenu = (event, menuKey) => {
+    const items = cardMenuItems(event);
     if (!items.length) return null;
     const moreLabel = t("provider.events.moreActions", "More actions");
     return (
@@ -1400,6 +1445,32 @@ export default function MyEvents() {
                             </span>
                           </span>
                         </div>
+                        {capacity > 0 && (
+                          <div
+                            role="progressbar"
+                            aria-label={t("public.events.fillRateLabel", "Fill rate")}
+                            aria-valuemin={0}
+                            aria-valuemax={capacity}
+                            aria-valuenow={Math.min(registered, capacity)}
+                            aria-valuetext={`${registered}/${capacity} · ${fillPercent}%`}
+                            style={{
+                              marginTop: "6px",
+                              height: "6px",
+                              borderRadius: "999px",
+                              background: "rgb(var(--ink-100))",
+                              overflow: "hidden",
+                            }}
+                          >
+                            <div
+                              style={{
+                                width: `${fillPercent}%`,
+                                height: "100%",
+                                background: fillColor,
+                                borderRadius: "999px",
+                              }}
+                            />
+                          </div>
+                        )}
                         <div
                           style={{
                             marginTop: "4px",
@@ -1552,7 +1623,7 @@ export default function MyEvents() {
                                 )}
                             </Button>
                           )}
-                          {renderCancelMenu(event, `card:${event.id}`)}
+                          {renderCardMenu(event, `card:${event.id}`)}
                         </div>
                       </div>
                     </Card>
