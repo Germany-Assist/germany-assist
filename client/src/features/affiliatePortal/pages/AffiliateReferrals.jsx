@@ -199,8 +199,10 @@ export default function AffiliateReferrals() {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((row) => (
-                  <tr key={row.id}>
+                {rows.map((row, index) => (
+                  // No client identifier is returned by the API (ADR 0018
+                  // §4.1) — the row position is the only stable key.
+                  <tr key={index}>
                     <td style={{ padding: "10px 16px", borderBottom: `1px solid ${C.border}`, color: C.muted, whiteSpace: "nowrap" }}>
                       {relativeTime(row.signedUpAt, t)}
                     </td>

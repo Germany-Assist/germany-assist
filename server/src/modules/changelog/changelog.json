@@ -2,6 +2,53 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "affiliate-referrals-conversion-and-privacy-hardening",
+      "date": "2026-12-18",
+      "type": "fix",
+      "title": "Affiliate referrals reporting hardened: honest conversion rate and stricter anonymity",
+      "summary": "Follow-up to the affiliate visibility release. The Referrals page conversion rate now counts referred clients who placed at least one completed order (previously it divided completed orders by signups and could overstate conversion above 100%), and the referrals API no longer returns any internal client identifier — only aggregate counts and the signup date, keeping the table fully anonymous.",
+      "highlights": [
+        "Conversion rate on /dashboard/referrals now means \"share of signups who placed at least one completed order\" and can no longer exceed 100% when a client orders repeatedly.",
+        "The referrals API response contains no client user id, name or email — aggregate counts and signup date only, enforced by an automated eval check.",
+        "New end-to-end coverage: referrals endpoint privacy and aggregates, completed-orders count incl. clawbacks, exactly one anonymous signup notification per referred signup, and Open Graph tags across six social crawler user agents.",
+        "The notification producer/template contract now recognises the new referral_signup handler, keeping the handler registry and its template-key expectations in sync.",
+        "New browser specs for the Referrals page (populated and empty states) and the overview Orders-completed card."
+      ],
+      "where": [
+        { "label": "Referrals", "to": "/dashboard/referrals" },
+        { "label": "Overview", "to": "/dashboard" }
+      ],
+      "actors": ["affiliate"],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Affiliate services",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/modules/affiliates/affiliates.services.js"
+        },
+        {
+          "label": "Affiliate program e2e tests",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/tests/routes/affiliateProgram.e2e.test.js"
+        },
+        {
+          "label": "Affiliate browser specs",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/e2e/affiliate-program.spec.js"
+        },
+        {
+          "label": "Notification contract tests",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/tests/routes/notificationsContract.e2e.test.js"
+        },
+        {
+          "label": "Affiliate money-path eval check",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/scripts/evals/checks/affiliateProgram.mjs"
+        }
+      ]
+    },
+    {
       "id": "trust-safety-migration-seed-fix",
       "date": "2026-12-18",
       "type": "maintenance",

@@ -188,6 +188,16 @@
           "kind": "adr",
           "ref": "engineering/0015-event-recording-lifecycle.md",
           "date": "2026-12-18"
+        },
+        {
+          "kind": "adr",
+          "ref": "security/0006-affiliate-program-privacy-review.md",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "adr",
+          "ref": "security/0010-trust-safety-privacy-review.md",
+          "date": "2026-12-18"
         }
       ],
       "since": "2026-12-16"
@@ -1115,6 +1125,11 @@
           "kind": "adr",
           "ref": "design/design-adr-provider-portal.md",
           "date": "2026-12-16"
+        },
+        {
+          "kind": "adr",
+          "ref": "design/0019-error-fallback-page.md",
+          "date": "2026-12-18"
         }
       ],
       "since": "2026-12-16"
@@ -1487,6 +1502,11 @@
           "kind": "changelog",
           "ref": "trust-safety-suspicious-activity-detection",
           "date": "2026-12-18"
+        },
+        {
+          "kind": "adr",
+          "ref": "engineering/0013-trust-safety-suspicious-activity-detection.md",
+          "date": "2026-12-18"
         }
       ],
       "since": "2026-12-17"
@@ -1703,8 +1723,8 @@
       "category": "payments",
       "severity": "error",
       "status": "active",
-      "statement": "Affiliate commissions are created only inside the escrow release transaction with an idempotent per-order guard (unique order_id), only for active affiliates, with gross and rate snapshots and an affiliate_commission ledger entry; refunds claw them back inside the refund transaction; the ledger kind enums, the EUR 50 payout threshold and the monthly payout cron stay wired; the portal serializer exposes service title and amounts only (never client PII) and masks IBANs; affiliate signup validates password policy, email, names and invite code before hashing.",
-      "rationale": "ADR-0014 moves real money (1% of gross order value, monthly payouts). The eval keeps the transaction hooks, idempotency guard, ledger kinds, threshold, cron, PII-free serializer and signup validation from silently regressing; behavioral coverage lives in server/tests/routes/affiliateProgram.e2e.test.js. Added by the ADR-0014 independent review (finding 7).",
+      "statement": "Affiliate commissions are created only inside the escrow release transaction with an idempotent per-order guard (unique order_id), only for active affiliates, with gross and rate snapshots and an affiliate_commission ledger entry; refunds claw them back inside the refund transaction; the ledger kind enums, the EUR 50 payout threshold and the monthly payout cron stay wired; the portal serializers expose service title, aggregate counts and signup dates only (never client PII or client user ids) and mask IBANs; affiliate signup validates password policy, email, names and invite code before hashing; a referred client signup queues exactly one PII-free affiliate.referral_signup notification carrying only the affiliateProfileId; and /r/:code serves crawler-readable Open Graph tags with the branded default image while invalid codes fall through to the SPA.",
+      "rationale": "ADR-0014 moves real money (1% of gross order value, monthly payouts). The eval keeps the transaction hooks, idempotency guard, ledger kinds, threshold, cron, PII-free serializers and signup validation from silently regressing; behavioral coverage lives in server/tests/routes/affiliateProgram.e2e.test.js. Added by the ADR-0014 independent review (finding 7). Extended by ADR-0018: the referrals endpoint serializer, the referral_signup notification wiring and the /r/:code OG tags are part of the same affiliate trust boundary.",
       "enforcement": {
         "type": "automated",
         "check": "affiliate-money-path"
@@ -1728,6 +1748,16 @@
         {
           "kind": "changelog",
           "ref": "affiliate-visibility-and-sharing",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "changelog",
+          "ref": "affiliate-referrals-conversion-and-privacy-hardening",
+          "date": "2026-12-18"
+        },
+        {
+          "kind": "adr",
+          "ref": "design/0018-affiliate-visibility-and-sharing.md",
           "date": "2026-12-18"
         }
       ],

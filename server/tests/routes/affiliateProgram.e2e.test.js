@@ -1,5 +1,7 @@
 import { describe, it, beforeEach, afterEach, after } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import request from "supertest";
 import sinon from "sinon";
 
@@ -18,6 +20,8 @@ import refundService from "../../src/services/refund.service.js";
 import affiliatesServices from "../../src/modules/affiliates/affiliates.services.js";
 import { anonymizeAccount } from "../../src/modules/accountDeletion/accountDeletion.anonymize.js";
 import affiliateWelcomeTemplate from "../../src/services/email/templates/affiliateWelcomeTemplate.js";
+import { NOTIFICATION_EVENTS } from "../../src/configs/constants.js";
+import { SIGNUP_LEGAL_VERSIONS } from "../../src/modules/auth/signupLegal.js";
 
 const PASSWORD = "Affiliate@2026";
 
@@ -852,5 +856,201 @@ describe("E2E: affiliate program (ADR 0014)", () => {
     assert.match(html, /€50/);
     assert.match(html, /roll over automatically/);
     assert.match(html, /SEPA-zone IBAN/);
+  });
+
+  it("serves the referrals page with honest aggregates and zero client PII (ADR 0018 D1)", async () => {
+    const provider = await createProvider();
+    const affiliate = await createAffiliate();
+    const active = await createClient({
+      email: "active-referral@e2e.test",
+      referredByAffiliateId: affiliate.profile.id,
+    });
+    await createClient({
+      email: "quiet-referral@e2e.test",
+      referredByAffiliateId: affiliate.profile.id,
+    });
+    await createClient({ email: "not-referred@e2e.test" });
+
+    // The active referral placed two completed orders (two commissions).
+    const { order: orderA } = await seedOrder({ provider, client: active, amount: 10000 });
+    const { order: orderB } = await seedOrder({ provider, client: active, amount: 20000 });
+    await escrowService.releaseOrderToPayout({ orderId: orderA.id, notify: false });
+    await escrowService.releaseOrderToPayout({ orderId: orderB.id, notify: false });
+
+    const res = await request(app)
+      .get("/api/affiliates/portal/referrals")
+      .set("Authorization", `Bearer ${affiliate.token}`);
+    assert.equal(res.status, 200, JSON.stringify(res.body));
+
+    const { summary, meta, data } = res.body;
+    assert.equal(summary.totalSignups, 2);
+    assert.equal(summary.totalOrders, 2);
+    assert.equal(summary.totalCompletedOrders, 2);
+    // ADR 0018 D1: conversion counts referred clients with ≥1 completed
+    // order over signups — one client with two orders still counts once
+    // (1 of 2 signups = 50%, never an order-volume 100%).
+    assert.equal(summary.conversionRate, 50);
+    assert.equal(meta.total, 2);
+    assert.equal(data.length, 2);
+
+    const activeRow = data.find((row) => row.orderCount === 2);
+    assert.ok(activeRow, "row with two orders exists");
+    assert.equal(activeRow.completedOrderCount, 2);
+    assert.equal(activeRow.commissionCents, 300, "1% of €100 + 1% of €200");
+    assert.equal(activeRow.status, "active");
+    const quietRow = data.find((row) => row.orderCount === 0);
+    assert.ok(quietRow, "row without orders exists");
+    assert.equal(quietRow.completedOrderCount, 0);
+    assert.equal(quietRow.status, "signed_up");
+
+    // Privacy (ADR 0018 §4.1): no identifying field of any referred client —
+    // no user id, name or email anywhere in the affiliate-facing payload.
+    for (const row of data) {
+      assert.equal("id" in row, false, "no client user id exposed");
+      assert.equal(row.email, undefined);
+      assert.equal(row.firstName, undefined);
+      assert.equal(row.lastName, undefined);
+    }
+    const serialized = JSON.stringify(res.body);
+    assert.equal(serialized.includes("active-referral@e2e.test"), false);
+    assert.equal(serialized.includes("quiet-referral@e2e.test"), false);
+    assert.equal(serialized.includes("Clara"), false, "no client first names");
+
+    // Pagination stays honest.
+    const paged = await request(app)
+      .get("/api/affiliates/portal/referrals?limit=1&page=2")
+      .set("Authorization", `Bearer ${affiliate.token}`);
+    assert.equal(paged.status, 200);
+    assert.equal(paged.body.data.length, 1);
+    assert.equal(paged.body.meta.totalPages, 2);
+    assert.equal(paged.body.meta.page, 2);
+
+    // Role guard: clients and guests cannot read the referrals page.
+    const forbidden = await request(app)
+      .get("/api/affiliates/portal/referrals")
+      .set("Authorization", `Bearer ${active.token}`);
+    assert.equal(forbidden.status, 403);
+    const anonymous = await request(app).get("/api/affiliates/portal/referrals");
+    assert.equal(anonymous.status, 401);
+  });
+
+  it("counts completed orders on the overview, excluding clawed-back ones (ADR 0018 D2)", async () => {
+    const provider = await createProvider();
+    const affiliate = await createAffiliate();
+    const client = await createClient({
+      email: "volume@e2e.test",
+      referredByAffiliateId: affiliate.profile.id,
+    });
+    const { order: first } = await seedOrder({ provider, client, amount: 10000 });
+    const { order: second } = await seedOrder({ provider, client, amount: 10000 });
+    await escrowService.releaseOrderToPayout({ orderId: first.id, notify: false });
+    await escrowService.releaseOrderToPayout({ orderId: second.id, notify: false });
+
+    const readStats = async () => {
+      const res = await request(app)
+        .get("/api/affiliates/portal/overview")
+        .set("Authorization", `Bearer ${affiliate.token}`);
+      assert.equal(res.status, 200);
+      return res.body.stats;
+    };
+
+    const before = await readStats();
+    assert.equal(before.completedOrderCount, 2, "one count per commission row");
+    assert.equal(before.referralCount, 1, "distinct from the signup count");
+
+    // A refunded order is clawed back and no longer counts as completed volume.
+    await refundService.refundOrderToClient({
+      order: second,
+      reason: "Dispute resolved in client's favor",
+      actorType: "admin",
+      actorId: 1,
+    });
+    const afterRefund = await readStats();
+    assert.equal(afterRefund.completedOrderCount, 1);
+  });
+
+  it("fires exactly one PII-free referral_signup notification per attributed signup (ADR 0018 D3)", async () => {
+    const affiliate = await createAffiliate({ email: "notify-owner@e2e.test" });
+
+    const signup = (email, { withCookie = true } = {}) => {
+      let req = request(app)
+        .post("/api/user/")
+        .field("firstName", "Nora")
+        .field("lastName", "Newclient")
+        .field("email", email)
+        .field("phone", "+4915112345678")
+        .field("nationality", "Egypt")
+        .field("countryOfResidence", "Germany")
+        .field("password", PASSWORD)
+        .field("termsAccepted", "true")
+        .field("ageConfirmed", "true")
+        .field("termsVersion", SIGNUP_LEGAL_VERSIONS.termsVersion)
+        .field("privacyVersion", SIGNUP_LEGAL_VERSIONS.privacyVersion);
+      if (withCookie) req = req.set("Cookie", [`ga_ref=${affiliate.profile.id}`]);
+      return req;
+    };
+    const signupEvents = () =>
+      notificationStub
+        .getCalls()
+        .filter((call) => call.args[0] === NOTIFICATION_EVENTS.AFFILIATE.REFERRAL_SIGNUP);
+
+    const attributed = await signup("nora@e2e.test");
+    assert.equal(attributed.status, 201, JSON.stringify(attributed.body));
+
+    assert.equal(signupEvents().length, 1, "exactly one referral_signup event");
+    assert.deepEqual(
+      signupEvents()[0].args[1],
+      { affiliateProfileId: affiliate.profile.id },
+      "the queue payload carries no client PII",
+    );
+    const created = await db.User.findOne({ where: { email: "nora@e2e.test" } });
+    assert.equal(created.referredByAffiliateId, affiliate.profile.id);
+
+    // A signup without the referral cookie fires no referral_signup event.
+    const plain = await signup("plain-signup@e2e.test", { withCookie: false });
+    assert.equal(plain.status, 201, JSON.stringify(plain.body));
+    assert.equal(signupEvents().length, 1, "no event without attribution");
+  });
+
+  it("serves Open Graph tags for referral links to social crawlers (ADR 0018 D4)", async (t) => {
+    // The OG middleware injects tags into the built SPA shell; without a
+    // client build there is nothing to inject into.
+    if (!fs.existsSync(path.join(process.cwd(), "public", "index.html"))) {
+      t.skip("client build (server/public/index.html) is not present");
+      return;
+    }
+    const affiliate = await createAffiliate();
+    const code = affiliate.profile.referralCode;
+
+    const crawlers = [
+      "WhatsApp/2.23.24.78",
+      "Twitterbot/1.0",
+      "LinkedInBot/1.0",
+      "Slackbot-LinkExpanding 1.0",
+      "facebookexternalhit/1.1",
+      "Discordbot/2.0",
+    ];
+    for (const ua of crawlers) {
+      const res = await request(app).get(`/r/${code}`).set("User-Agent", ua);
+      assert.equal(res.status, 200, ua);
+      assert.match(res.headers["content-type"], /text\/html/, ua);
+      assert.match(res.text, /property="og:title" content="Join Germany Assist/, ua);
+      assert.match(res.text, /property="og:description" content="Verified specialists/, ua);
+      assert.match(res.text, new RegExp(`property="og:url" content="[^"]*/r/${code}"`), ua);
+      assert.match(res.text, /property="og:image" content="[^"]*\/og\/referral-default\.png"/, ua);
+      assert.match(res.text, /property="og:image:width" content="1200"/, ua);
+      assert.match(res.text, /property="og:image:height" content="630"/, ua);
+      assert.match(res.text, /name="twitter:card" content="summary_large_image"/, ua);
+      assert.match(res.text, /<title>Join Germany Assist/, ua);
+    }
+
+    // Invalid codes fall through to the SPA with no OG tags and no leak of
+    // affiliate existence or the requested code (ADR 0018 §4.4).
+    const invalid = await request(app)
+      .get("/r/not-a-real-code")
+      .set("User-Agent", "WhatsApp/2");
+    assert.equal(invalid.status, 200);
+    assert.equal(invalid.text.includes('property="og:title"'), false);
+    assert.equal(invalid.text.includes("not-a-real-code"), false);
   });
 });

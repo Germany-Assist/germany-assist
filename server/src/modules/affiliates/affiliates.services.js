@@ -514,8 +514,10 @@ export async function listPortalReferrals(userId, { page = 1, limit = 20 } = {})
           },
         }),
       ]);
+      // ADR 0018 §4.1: only aggregate counts and the signup date are
+      // exposed — never the referred client's user id or any other
+      // identifying field.
       return {
-        id: user.id,
         signedUpAt: user.createdAt,
         orderCount,
         completedOrderCount,
@@ -527,28 +529,45 @@ export async function listPortalReferrals(userId, { page = 1, limit = 20 } = {})
   );
 
   // Summary strip: total signups, total orders, conversion rate.
-  const [totalSignups, totalOrders, totalCompletedOrders] = await Promise.all([
-    db.User.count({ where: { referredByAffiliateId: profile.id } }),
-    db.Order.count({
-      include: [
-        {
-          model: db.User,
-          attributes: [],
-          where: { referredByAffiliateId: profile.id },
-        },
-      ],
-    }),
-    db.Order.count({
-      where: { status: "completed" },
-      include: [
-        {
-          model: db.User,
-          attributes: [],
-          where: { referredByAffiliateId: profile.id },
-        },
-      ],
-    }),
-  ]);
+  // ADR 0018 D1: conversion = referred clients with ≥1 completed order
+  // over total signups (a client with several orders still counts once).
+  const [totalSignups, totalOrders, totalCompletedOrders, convertedClients] =
+    await Promise.all([
+      db.User.count({ where: { referredByAffiliateId: profile.id } }),
+      db.Order.count({
+        include: [
+          {
+            model: db.User,
+            attributes: [],
+            where: { referredByAffiliateId: profile.id },
+          },
+        ],
+      }),
+      db.Order.count({
+        where: { status: "completed" },
+        include: [
+          {
+            model: db.User,
+            attributes: [],
+            where: { referredByAffiliateId: profile.id },
+          },
+        ],
+      }),
+      db.Order.count({
+        where: { status: "completed" },
+        include: [
+          {
+            model: db.User,
+            attributes: [],
+            where: { referredByAffiliateId: profile.id },
+          },
+        ],
+        // With an include, Sequelize prefixes `col` with the model name and
+        // skips field→column mapping, so the underscored column name is used.
+        distinct: true,
+        col: "user_id",
+      }),
+    ]);
 
   return {
     data,
@@ -558,7 +577,7 @@ export async function listPortalReferrals(userId, { page = 1, limit = 20 } = {})
       totalCompletedOrders,
       conversionRate:
         totalSignups > 0
-          ? Math.round((totalCompletedOrders / totalSignups) * 100)
+          ? Math.round((convertedClients / totalSignups) * 100)
           : 0,
     },
     meta: {

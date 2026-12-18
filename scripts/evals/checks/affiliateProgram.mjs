@@ -5,12 +5,15 @@ import {
 } from "../lib/checkUtils.mjs";
 
 /**
- * Contract check for the affiliate money path (ADR 0014 D3/D5/D7).
- * Fast, deterministic and DB-free: verifies that commissions are created
- * inside the escrow release transaction with an idempotent per-order guard,
- * clawed back inside the refund transaction, that the ledger kinds, payout
- * threshold and monthly cron stay wired, that the portal serializer stays
- * PII-free, and that affiliate signup validates input before hashing.
+ * Contract check for the affiliate money path (ADR 0014 D3/D5/D7, extended
+ * by ADR 0018 D1-D4). Fast, deterministic and DB-free: verifies that
+ * commissions are created inside the escrow release transaction with an
+ * idempotent per-order guard, clawed back inside the refund transaction,
+ * that the ledger kinds, payout threshold and monthly cron stay wired, that
+ * the portal serializers stay PII-free (commissions and referrals), that
+ * affiliate signup validates input before hashing, that a referred signup
+ * queues exactly one PII-free referral_signup notification, and that /r/:code
+ * serves Open Graph tags with the branded default image.
  * Behavioral coverage lives in server/tests/routes/affiliateProgram.e2e.test.js.
  */
 export const affiliateProgramChecks = {
@@ -160,6 +163,87 @@ export const affiliateProgramChecks = {
       authValidators,
       /affiliateSignupValidators/,
       "the affiliate signup validator chain must exist",
+    );
+
+    // 8. ADR 0018 D1: the referrals endpoint exists and its serializer never
+    // selects or returns client PII or identifiers.
+    const routes = readText(
+      repoRoot,
+      "server/src/modules/affiliates/affiliates.routes.js",
+    );
+    assert.match(
+      routes,
+      /"\/portal\/referrals"[\s\S]{0,120}?authenticateJwt/,
+      "the referrals endpoint must sit behind JWT authentication",
+    );
+    const referralsStart = services.indexOf("export async function listPortalReferrals");
+    assert.notEqual(referralsStart, -1, "listPortalReferrals must exist");
+    const referralsEnd = services.indexOf("\nexport ", referralsStart + 1);
+    const referralsSource = services.slice(
+      referralsStart,
+      referralsEnd === -1 ? undefined : referralsEnd,
+    );
+    assert.doesNotMatch(
+      referralsSource,
+      /email|firstName|lastName/,
+      "the referrals serializer must never touch client PII fields",
+    );
+    assert.doesNotMatch(
+      referralsSource,
+      /id:\s*user\.id/,
+      "the referrals serializer must not expose the referred client's user id",
+    );
+    assert.match(
+      referralsSource,
+      /attributes:\s*\[[^\]]*"createdAt"[^\]]*\]/,
+      "the referrals query must select only non-PII columns",
+    );
+
+    // 9. ADR 0018 D3: exactly one PII-free referral_signup notification per
+    // attributed signup, wired constant -> handler -> signup hook.
+    const constants = readText(repoRoot, "server/src/configs/constants.js");
+    assert.match(
+      constants,
+      /REFERRAL_SIGNUP:\s*"affiliate\.referral_signup"/,
+      "the affiliate.referral_signup event constant must exist",
+    );
+    const handlersIndex = readText(
+      repoRoot,
+      "server/src/jobs/processors/notification.handlers/index.js",
+    );
+    assert.match(
+      handlersIndex,
+      /affiliate\.referral_signup\.js/,
+      "the referral_signup handler must be registered",
+    );
+    const userServices = readText(
+      repoRoot,
+      "server/src/modules/user/user.services.js",
+    );
+    assert.match(
+      userServices,
+      /NOTIFICATION_EVENTS\.AFFILIATE\.REFERRAL_SIGNUP,[\s\S]{0,120}?\{\s*affiliateProfileId:\s*referredByAffiliateId,?\s*\}/,
+      "the signup hook must queue referral_signup with only the affiliateProfileId (no client PII)",
+    );
+
+    // 10. ADR 0018 D4: /r/:code serves crawler-readable Open Graph tags with
+    // the branded default image; invalid codes fall through to the SPA.
+    const appSource = readText(repoRoot, "server/src/app.js");
+    assert.match(
+      appSource,
+      /app\.get\("\/r\/:code",\s*referralSharePreview\)/,
+      "the /r/:code share-preview route must be mounted",
+    );
+    assert.match(appSource, /property="og:title/, "OG title tag must be rendered");
+    assert.match(
+      appSource,
+      /name="twitter:card" content="summary_large_image/,
+      "the twitter summary_large_image card must be rendered",
+    );
+    assert.match(
+      appSource,
+      /\/og\/referral-default\.png/,
+      "the branded default OG image must be referenced",
     );
   },
 };

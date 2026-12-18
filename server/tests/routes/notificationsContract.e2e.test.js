@@ -1006,6 +1006,8 @@ describe("producer/template source contract", () => {
     "affiliate/affiliate.payout_failed.js": ["affiliate.payout_failed"],
     "affiliate/affiliate.payout_hold.js": ["affiliate.payout_hold"],
     "affiliate/affiliate.monthly_summary.js": ["affiliate.monthly_summary"],
+    // ADR 0018 D3: referred-client signup notification.
+    "affiliate/affiliate.referral_signup.js": ["affiliate.referral_signup"],
   };
 
   const listHandlerFiles = (dir, base = dir) =>

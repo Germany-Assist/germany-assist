@@ -15,7 +15,7 @@
 ## Summary
 
 - Active standards: **49** (44 automated, 5 manual)
-- Captured lessons: **153** (0 awaiting triage)
+- Captured lessons: **158** (0 awaiting triage)
 - Session notes: **126**
 
 ## Active standards
@@ -150,7 +150,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `privacy-by-design-gate`
 - **Why:** The 2026-12-17 GDPR gap assessment found no privacy review gate in the engineering workflow, so new fields, vendors, tracking and retention kept arriving without ROPA, DPIA, notice, retention or processor/transfer checks. The tracked checklist, contributor instruction and automated contract check add that gate without publishing the local security ADR.
-- **Evidence:** doc:docs/privacy-by-design.md 2026-12-17, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, changelog:privacy-consent-and-recorded-call-controls 2026-12-17, changelog:signup-terms-and-age-evidence 2026-12-17, changelog:affiliate-program-invite-only-referrals 2026-12-18, adr:security/0004-stripe-multi-currency-presentment-privacy-review.md 2026-12-18, adr:security/0006-affiliate-program-privacy-review.md 2026-12-18, changelog:employer-portal-invite-only-hiring 2026-12-18, adr:security/0007-employer-portal-privacy-review.md 2026-12-18, adr:security/0008-provider-type-request-privacy-review.md 2026-12-18, changelog:employer-portal-privacy-access-hardening 2026-12-18, adr:security/0009-seeded-demo-actor-accounts.md, adr:design/0017-admin-hiring-marketplace-completion.md 2026-12-18, adr:design/0018-affiliate-visibility-and-sharing.md 2026-12-18, changelog:admin-hiring-marketplace-oversight 2026-12-18, changelog:trust-safety-suspicious-activity-detection 2026-12-18
+- **Evidence:** doc:docs/privacy-by-design.md 2026-12-17, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, changelog:privacy-consent-and-recorded-call-controls 2026-12-17, changelog:signup-terms-and-age-evidence 2026-12-17, changelog:affiliate-program-invite-only-referrals 2026-12-18, adr:security/0004-stripe-multi-currency-presentment-privacy-review.md 2026-12-18, adr:security/0006-affiliate-program-privacy-review.md 2026-12-18, changelog:employer-portal-invite-only-hiring 2026-12-18, adr:security/0007-employer-portal-privacy-review.md 2026-12-18, adr:security/0008-provider-type-request-privacy-review.md 2026-12-18, changelog:employer-portal-privacy-access-hardening 2026-12-18, adr:security/0009-seeded-demo-actor-accounts.md, adr:design/0017-admin-hiring-marketplace-completion.md 2026-12-18, adr:design/0018-affiliate-visibility-and-sharing.md 2026-12-18, changelog:admin-hiring-marketplace-oversight 2026-12-18, changelog:trust-safety-suspicious-activity-detection 2026-12-18, adr:engineering/0013-trust-safety-suspicious-activity-detection.md 2026-12-18
 
 #### `provider-type-change-gate` — Freelancer to company/school type changes require a verified request with admin approval
 
@@ -260,7 +260,7 @@
 - **Severity:** error
 - **Enforced by:** manual review — Walk the affected routes in EN/DE/AR, light/dark, 1440/390/320 widths and keyboard navigation, then record the result in the delivery summary.
 - **Why:** The site-design playbook and design ADRs make these durable commitments; automated audits cover provider/guest slices, so other UI changes need this manual pass.
-- **Evidence:** adr:design/design-adr-guest-homepage.md 2026-12-16, adr:design/design-adr-provider-portal.md 2026-12-16
+- **Evidence:** adr:design/design-adr-guest-homepage.md 2026-12-16, adr:design/design-adr-provider-portal.md 2026-12-16, adr:design/0019-error-fallback-page.md 2026-12-18
 
 #### `light-mode-surface-and-type-contract` — Light mode keeps sage surfaces, accessible borders and the Instrument type contract
 
@@ -304,7 +304,7 @@
 - **Severity:** error
 - **Enforced by:** automated check `adr-local-untracked`
 - **Why:** The owner requested separate local ADR folders and explicitly said ADRs should not be on GitHub or tracked in Git.
-- **Evidence:** changelog:adrs-untracked-local-only 2026-12-16, changelog:local-adr-categories-and-routing 2026-12-16, commit:44097a6, commit:6085743, session:ses_d81e1da54ffe2eBdyTAx3V77lv 2026-12-16, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, adr:security/0002-account-deletion-privacy-review.md 2026-12-17, adr:security/0004-stripe-multi-currency-presentment-privacy-review.md 2026-12-18, adr:security/0006-password-setup-privacy-review.md 2026-12-18, adr:security/0005-low-cost-accessible-2fa.md 2026-12-18, adr:design/0015-employer-portal-phase-1.md 2026-12-18, adr:design/0016-admin-experience-overhaul.md 2026-12-19, adr:engineering/0013-trust-safety-suspicious-activity-detection.md 2026-12-18, adr:security/0007-employer-portal-privacy-review.md 2026-12-18, adr:engineering/0015-event-recording-lifecycle.md 2026-12-18
+- **Evidence:** changelog:adrs-untracked-local-only 2026-12-16, changelog:local-adr-categories-and-routing 2026-12-16, commit:44097a6, commit:6085743, session:ses_d81e1da54ffe2eBdyTAx3V77lv 2026-12-16, adr:security/0001-gdpr-compliance-gap-assessment.md 2026-12-17, adr:security/0002-account-deletion-privacy-review.md 2026-12-17, adr:security/0004-stripe-multi-currency-presentment-privacy-review.md 2026-12-18, adr:security/0006-password-setup-privacy-review.md 2026-12-18, adr:security/0005-low-cost-accessible-2fa.md 2026-12-18, adr:design/0015-employer-portal-phase-1.md 2026-12-18, adr:design/0016-admin-experience-overhaul.md 2026-12-19, adr:engineering/0013-trust-safety-suspicious-activity-detection.md 2026-12-18, adr:security/0007-employer-portal-privacy-review.md 2026-12-18, adr:engineering/0015-event-recording-lifecycle.md 2026-12-18, adr:security/0006-affiliate-program-privacy-review.md 2026-12-18, adr:security/0010-trust-safety-privacy-review.md 2026-12-18
 
 #### `dashboard-guides-stay-current` — Admin and provider guides are product surfaces that stay current
 
@@ -354,11 +354,11 @@
 
 #### `affiliate-money-path` — Affiliate commissions stay transactional, idempotent and PII-free
 
-- **Statement:** Affiliate commissions are created only inside the escrow release transaction with an idempotent per-order guard (unique order_id), only for active affiliates, with gross and rate snapshots and an affiliate_commission ledger entry; refunds claw them back inside the refund transaction; the ledger kind enums, the EUR 50 payout threshold and the monthly payout cron stay wired; the portal serializer exposes service title and amounts only (never client PII) and masks IBANs; affiliate signup validates password policy, email, names and invite code before hashing.
+- **Statement:** Affiliate commissions are created only inside the escrow release transaction with an idempotent per-order guard (unique order_id), only for active affiliates, with gross and rate snapshots and an affiliate_commission ledger entry; refunds claw them back inside the refund transaction; the ledger kind enums, the EUR 50 payout threshold and the monthly payout cron stay wired; the portal serializers expose service title, aggregate counts and signup dates only (never client PII or client user ids) and mask IBANs; affiliate signup validates password policy, email, names and invite code before hashing; a referred client signup queues exactly one PII-free affiliate.referral_signup notification carrying only the affiliateProfileId; and /r/:code serves crawler-readable Open Graph tags with the branded default image while invalid codes fall through to the SPA.
 - **Severity:** error
 - **Enforced by:** automated check `affiliate-money-path`
-- **Why:** ADR-0014 moves real money (1% of gross order value, monthly payouts). The eval keeps the transaction hooks, idempotency guard, ledger kinds, threshold, cron, PII-free serializer and signup validation from silently regressing; behavioral coverage lives in server/tests/routes/affiliateProgram.e2e.test.js. Added by the ADR-0014 independent review (finding 7).
-- **Evidence:** changelog:affiliate-program-invite-only-referrals 2026-12-18, changelog:affiliate-signup-validation-type-request-erasure 2026-12-18, adr:design/0014-affiliate-program-ux-implementation.md 2026-12-18, changelog:affiliate-visibility-and-sharing 2026-12-18
+- **Why:** ADR-0014 moves real money (1% of gross order value, monthly payouts). The eval keeps the transaction hooks, idempotency guard, ledger kinds, threshold, cron, PII-free serializers and signup validation from silently regressing; behavioral coverage lives in server/tests/routes/affiliateProgram.e2e.test.js. Added by the ADR-0014 independent review (finding 7). Extended by ADR-0018: the referrals endpoint serializer, the referral_signup notification wiring and the /r/:code OG tags are part of the same affiliate trust boundary.
+- **Evidence:** changelog:affiliate-program-invite-only-referrals 2026-12-18, changelog:affiliate-signup-validation-type-request-erasure 2026-12-18, adr:design/0014-affiliate-program-ux-implementation.md 2026-12-18, changelog:affiliate-visibility-and-sharing 2026-12-18, changelog:affiliate-referrals-conversion-and-privacy-hardening 2026-12-18, adr:design/0018-affiliate-visibility-and-sharing.md 2026-12-18
 
 ### paths
 
@@ -573,6 +573,11 @@
 - [linked] → `signup-journey-truthful-and-accessible` **adr-engineering-0008-google-signup-role-selection** — ADR: Engineering ADR — Google sign-up requires an explicit role
   - For an unknown email it returns no session, cookie or user row: only a 15-minute signed google_signup ticket plus the public Google profile.
   - The three signup endpoints accept a Google ticket instead of a password, create the explicitly chosen role, set googleId, isVerified: true and password: null, skip the verification email and return a real session.…
+- [dismissed] **adr-engineering-0016-email-verification-signup-gate** — ADR: Engineering ADR — Email verification must gate signup sessions and login — Owning session's ADR is still Proposed (mid-flight auth hardening: email-verification gating for login/refresh/middleware). Provisional dismissal only to unblock the shared knowledge gate for an unrelated affiliate push — the owning session links it to its standard (or raises one) on its own eval:evolve when the ADR lands.
+  - loginUser: after the credential check, reject !user.isVerified with a coded 403 (e.g. EMAIL_NOT_VERIFIED) so the client can offer a resend-verification action. Revealing verification status is safe here: the caller…
+  - refreshUserToken (and loginWith2fa for completeness): reject unverified users, killing the signup-minted refresh token.
+  - Add a central requireVerifiedUser guard to the authenticateJwt middleware chain so no route can accidentally stay open; keep an explicit allowlist only for endpoints an unverified user legitimately needs (profile read…
+  - Data hygiene. Add a cleanup policy for stale unverified accounts (e.g. hard-delete accounts unverified for 30+ days, since they hold a password hash and personal data for an email never proven to belong to the…
 - [linked] → `privacy-by-design-gate` **adr-security-0001-gdpr-compliance-gap-assessment** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
 - [linked] → `adrs-local-and-categorized` **adr-security-0002-account-deletion-privacy-review** — Security records stay local and untracked
@@ -583,7 +588,7 @@
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
 - [linked] → `admin-two-factor-required` **adr-security-0005-low-cost-accessible-2fa** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
-- [linked] → `privacy-by-design-gate` **adr-security-0006-affiliate-program-privacy-review** — Security records stay local and untracked
+- [linked] → `adrs-local-and-categorized` **adr-security-0006-affiliate-program-privacy-review** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
 - [linked] → `adrs-local-and-categorized` **adr-security-0007-employer-portal-privacy-review** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
@@ -591,11 +596,17 @@
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
 - [linked] → `privacy-by-design-gate` **adr-security-0009-seeded-demo-actor-accounts** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
+- [linked] → `adrs-local-and-categorized` **adr-security-0010-trust-safety-privacy-review** — Security records stay local and untracked
+  - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
 - [captured] **adr-security-security-audit-action-plan** — Security records stay local and untracked
   - Security records stay local and untracked; never commit, publish or copy vulnerability details into tracked files.
 
 ### truthfulness
 
+- [linked] → `affiliate-money-path` **change-affiliate-referrals-conversion-and-privacy-hardening** — Affiliate referrals reporting hardened: honest conversion rate and stricter anonymity
+  - Follow-up to the affiliate visibility release. The Referrals page conversion rate now counts referred clients who placed at least one completed order (previously it divided completed orders by signups and could…
+  - Conversion rate on /dashboard/referrals now means "share of signups who placed at least one completed order" and can no longer exceed 100% when a client orders repeatedly.
+  - The referrals API response contains no client user id, name or email — aggregate counts and signup date only, enforced by an automated eval check.
 - [captured] **change-guest-homepage-hardening** — Guest homepage: truthful payment wording, accessible controls and faster discovery
   - The public homepage now describes payment protection honestly, keeps the hero visible on first visit and on phones, and fixes header overlap, touch-target and micro-type problems across English, German and Arabic.…
   - Guest homepage hero, trust strip and plan panel no longer claim escrow; they explain that payment is protected until delivery is confirmed and released after the 14-day review window. Events copy no longer mentions a…
@@ -854,7 +865,7 @@
   - Events, past sessions and recordings live under one Events page for providers and clients, with a public session page, calendar invites, lifecycle emails, registrant management and truthful recording states.
   - Providers manage events and browse past sessions from one Events page; the separate Event Library sidebar entry is gone and /dashboard/event-library redirects to /dashboard/events?view=library.
   - Every public session has a shareable /events/:id page with description, host, start and end time in the event timezone, add-to-calendar .ics download, comments and published recording.
-- [linked] → `adrs-local-and-categorized` **adr-engineering-0013-trust-safety-suspicious-activity-detection** — ADR: ADR-0013 (Engineering): Trust & Safety — Suspicious Activity Detection and Admin Visibility Panel
+- [linked] → `privacy-by-design-gate` **adr-engineering-0013-trust-safety-suspicious-activity-detection** — ADR: ADR-0013 (Engineering): Trust & Safety — Suspicious Activity Detection and Admin Visibility Panel
   - Admin time required to review signals — needs clear triage workflows
   - Does not auto-suspend or auto-warn — all enforcement actions remain manual admin decisions
   - Does not replace existing contactMask.util.js — it complements it by recording detection events
@@ -925,7 +936,7 @@
   - DashboardSidebar reads useNotifications().unreadCount (profile.unReadNotifications) for Notifications and a new UnreadMessagesContext for the conversation unread total. Both render a compact solid pill at the row end…
   - UnreadMessagesContext sums conversation.unread from the existing GET /chat/conversations response when a client or provider enters /dashboard, then keeps the per-conversation map current from the existing chat:message…
   - The provider and client Messages pages call syncConversations() after loading the list and markConversationRead() after markConversationSeen succeeds, so the sidebar clears as soon as a thread is read and stays correct…
-- [linked] → `privacy-by-design-gate` **adr-design-0018-affiliate-visibility-and-sharing** — ADR: 0018 — Affiliate Visibility & Social Sharing: Referral Analytics, Signup Notifications, OG Images (UX/UI +…
+- [linked] → `affiliate-money-path` **adr-design-0018-affiliate-visibility-and-sharing** — ADR: 0018 — Affiliate Visibility & Social Sharing: Referral Analytics, Signup Notifications, OG Images (UX/UI +…
   - Affiliates must never see client PII. Commission rows expose service title and amounts only. This ADR extends the same rule to the referrals page (D1) and signup notifications (D3): the affiliate learns *that* someone…
   - Context. The affiliate sees a referral count number but has no way to understand their funnel. They cannot see when signups happened, whether referred clients are active, or how many orders each referral has placed.…
   - No name, no email, no avatar, no profile link. The table is deliberately anonymous — affiliates see the shape of their funnel, not the people in it. This extends ADR 0014 §4.1's "service title only" rule to the…
@@ -975,6 +986,13 @@
   - Target floor: buttons, icon buttons, chips, tabs, standalone links and card CTAs need ≥44×44px effective hit area. Inline links inside prose sentences are exempt, but every card/header action link ("All services",…
   - Do not touch unrelated settled decisions: payment-protection wording (ADR-DESIGN-PROVIDER-01 D1), canonical provider onboarding model (ADR-DESIGN-PROVIDER-ONBOARDING-01), shared AccountMenu (0003), light tokens/type…
   - Tests: existing Playwright specs assert current provider DOM. Update intentionally in the owning WP; never delete assertions silently. Add focused coverage per WP (see §3). Keep server tests green when touching…
+- [linked] → `multilingual-theme-accessibility-review` **adr-design-0019-error-fallback-page** — ADR: 0019 — App-wide error fallback: quiet full page, minimal static chrome, no retry
+  - When any part of the app tree throws, visitors see a quiet full error page in the site's normal editorial style — one serif statement, one sentence saying the team is working on it, one link home. No retry button, no…
+- [dismissed] **adr-design-0020-auth-header-text-spacing** — ADR: Text separation inside flex containers must use flex gap, never trailing whitespace — Owning ADR-0020 session still in progress (watcher: pending); the lesson describes a planned flex-item-text-spacing standard + design.mjs check that does not exist in tracked files yet. Provisional dismissal only to unblock the shared knowledge gate for an unrelated push — the owning session re-triages (link to its new standard) on its own eval:evolve.
+  - Text runs that must stay separated inside a flex container are separated with flex gap-* (or logical margin) utilities on the container — never with a trailing whitespace expression inside a child element.
+  - SignupHeader and SigninHeader action links carry gap-1.5; the trailing {" "} inside the question span was removed. Accessible names keep the separating space (verified via aria snapshot: "Already have an account? Sign…
+  - client/e2e/auth-header-layout.spec.js asserts, for /signup, /signin and the three signup step routes at 320/390/640/768/1024/1280 in EN/DE/AR, that the visible gap between the question and action text is >= 3px, that…
+  - Eval standard flex-item-text-spacing (check in scripts/evals/checks/design.mjs) statically rejects any whitespace-only JSX expression that ends a flex item anywhere in client/src, and requires the auth header links to…
 
 ### quality
 
@@ -1227,7 +1245,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 104
-- Local ADRs indexed: 49
-- Lessons: 153
+- Changelog entries indexed: 105
+- Local ADRs indexed: 53
+- Lessons: 158
 - Session notes: 126

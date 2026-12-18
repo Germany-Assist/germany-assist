@@ -1,5 +1,9 @@
 const now = new Date("2026-11-30T10:00:00.000Z").toISOString();
 
+// ISO timestamp `days` before the real current time — used by fixtures whose
+// UI renders relative times ("2 days ago") so specs stay boundary-safe.
+const isoDaysAgo = (days) => new Date(Date.now() - days * 86400000).toISOString();
+
 const utcDateDaysAgo = (days) => {
   const date = new Date();
   date.setUTCDate(date.getUTCDate() - days);
@@ -206,6 +210,7 @@ export const affiliateOverview = {
     payableCents: 1200,
     paidCents: 3400,
     referralCount: 3,
+    completedOrderCount: 2,
     payoutMinimumCents: 5000,
     pendingBalanceCents: 1200,
   },
@@ -245,6 +250,47 @@ export const affiliateCommissionRows = [
     paidAt: now,
   },
 ];
+
+// Referrals page fixture (ADR 0018 D1). Rows deliberately carry no client
+// identifier — the API never returns one (privacy by design).
+export const affiliateReferrals = {
+  data: [
+    {
+      signedUpAt: isoDaysAgo(2),
+      orderCount: 2,
+      completedOrderCount: 2,
+      commissionCents: 300,
+      status: "active",
+    },
+    {
+      // 40 days ago renders in the "months ago" branch of the relative-time
+      // formatter (weeks branch ends at 34 days) — safely off the boundary.
+      signedUpAt: isoDaysAgo(40),
+      orderCount: 0,
+      completedOrderCount: 0,
+      commissionCents: 0,
+      status: "signed_up",
+    },
+  ],
+  summary: {
+    totalSignups: 2,
+    totalOrders: 2,
+    totalCompletedOrders: 2,
+    conversionRate: 50,
+  },
+  meta: { page: 1, totalPages: 1, total: 2 },
+};
+
+export const affiliateReferralsEmpty = {
+  data: [],
+  summary: {
+    totalSignups: 0,
+    totalOrders: 0,
+    totalCompletedOrders: 0,
+    conversionRate: 0,
+  },
+  meta: { page: 1, totalPages: 1, total: 0 },
+};
 
 export const affiliatePayouts = {
   payoutMethod: null,
@@ -6430,6 +6476,13 @@ export async function installApiMocks(page, options = {}) {
         data: affiliateCommissionRows,
         meta: { page: 1, totalPages: 1, total: affiliateCommissionRows.length },
       });
+    }
+    if (path === "/affiliates/portal/referrals" && method === "GET") {
+      // ADR 0018 D1: populated by default, honest empty state on request.
+      const fixture = options.affiliateReferralsEmpty
+        ? affiliateReferralsEmpty
+        : affiliateReferrals;
+      return json(route, clone(fixture));
     }
     if (path === "/affiliates/portal/payouts" && method === "GET") {
       return json(route, affiliatePayouts);

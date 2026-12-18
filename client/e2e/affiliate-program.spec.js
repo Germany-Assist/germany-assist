@@ -88,6 +88,41 @@ test.describe("affiliate portal", () => {
     await expectNoHorizontalScroll(page);
   });
 
+  test("overview shows the orders-completed stat card (ADR 0018 D2)", async ({ page }) => {
+    await page.goto("/dashboard");
+    await expect(page.getByText("Orders completed").first()).toBeVisible();
+    await expect(
+      page.getByText(/completed orders from your referrals/i).first(),
+    ).toBeVisible();
+    // The mock overview reports 2 completed orders next to 3 signups —
+    // the two counts stay distinct.
+    const card = page.locator(".ga-card", { hasText: "Orders completed" }).first();
+    await expect(card.getByText("2", { exact: true })).toBeVisible();
+    await expectNoHorizontalScroll(page);
+  });
+
+  test("referrals page shows the funnel summary and anonymous table (ADR 0018 D1)", async ({ page }) => {
+    await page.goto("/dashboard/referrals");
+    await expect(
+      page.getByRole("heading", { name: /your referrals/i }),
+    ).toBeVisible();
+    // Summary strip.
+    await expect(page.getByText("Total signups")).toBeVisible();
+    await expect(page.getByText("Orders placed")).toBeVisible();
+    await expect(page.getByText("Conversion rate")).toBeVisible();
+    await expect(page.getByText("50%")).toBeVisible();
+    // Anonymous activity table: relative signup times, aggregate counts,
+    // derived status — never names or emails.
+    await expect(page.getByText(/days ago/i).first()).toBeVisible();
+    await expect(page.getByText(/months ago/i).first()).toBeVisible();
+    await expect(page.locator("tbody").getByText("Active")).toBeVisible();
+    await expect(page.locator("tbody").getByText("Signed up")).toBeVisible();
+    await expect(page.getByText(/anonymous by design/i)).toBeVisible();
+    await expect(page.getByText("Carla Client")).toHaveCount(0);
+    await expect(page.getByText(/client@example\.com/)).toHaveCount(0);
+    await expectNoHorizontalScroll(page);
+  });
+
   test("commissions page lists rows without client PII", async ({ page }) => {
     await page.goto("/dashboard/commissions");
     await expect(
@@ -123,6 +158,19 @@ test.describe("affiliate portal", () => {
     ).toBeVisible();
     await expect(page.getByText(/how attribution works/i)).toBeVisible();
     await expect(page.getByText(/payout threshold and rollover/i)).toBeVisible();
+    await expectNoHorizontalScroll(page);
+  });
+});
+
+test.describe("affiliate referrals empty state (ADR 0018 D1)", () => {
+  test("shows an honest empty state with a copy action", async ({ page }) => {
+    await installApiMocks(page, { role: "affiliate", affiliateReferralsEmpty: true });
+    await page.goto("/dashboard/referrals");
+    await expect(
+      page.getByRole("heading", { name: /your referrals/i }),
+    ).toBeVisible();
+    await expect(page.getByText(/no referrals yet/i)).toBeVisible();
+    await expect(page.getByRole("button", { name: /copy link/i })).toBeVisible();
     await expectNoHorizontalScroll(page);
   });
 });

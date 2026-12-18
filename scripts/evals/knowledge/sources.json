@@ -700,6 +700,12 @@
       "type": "improvement",
       "hash": "3536d66d0b3177ec",
       "baseline": false
+    },
+    "affiliate-referrals-conversion-and-privacy-hardening": {
+      "date": "2026-12-18",
+      "type": "fix",
+      "hash": "14147ebf75f7322b",
+      "baseline": false
     }
   },
   "adrs": {
@@ -970,7 +976,7 @@
       "baseline": false
     },
     "docs/adr/security/0006-affiliate-program-privacy-review.md": {
-      "sha": "1d72a905be76a703",
+      "sha": "547ff2d5bf563bfc",
       "title": "Local security record",
       "date": "2026-12-18",
       "category": "security",
@@ -1019,14 +1025,14 @@
       "baseline": false
     },
     "docs/adr/engineering/0013-trust-safety-suspicious-activity-detection.md": {
-      "sha": "b37771b2d9000d74",
+      "sha": "9a98f0b2259b9127",
       "title": "ADR-0013 (Engineering): Trust & Safety — Suspicious Activity Detection and Admin Visibility Panel",
       "date": "2026-12-18",
       "category": "events",
       "baseline": false
     },
     "docs/adr/design/0018-affiliate-visibility-and-sharing.md": {
-      "sha": "ec865ef381bf30dc",
+      "sha": "82807ce50cae5fdf",
       "title": "0018 — Affiliate Visibility & Social Sharing: Referral Analytics, Signup Notifications, OG Images (UX/UI +…",
       "date": "2026-12-18",
       "category": "notifications",
@@ -1044,6 +1050,34 @@
       "title": "ADR — Event Recording Lifecycle: Reminders, Escalations & Storage Strategy",
       "date": "2026-12-18",
       "category": "product",
+      "baseline": false
+    },
+    "docs/adr/design/0019-error-fallback-page.md": {
+      "sha": "988d7435e2751a10",
+      "title": "0019 — App-wide error fallback: quiet full page, minimal static chrome, no retry",
+      "date": "2026-12-18",
+      "category": "design",
+      "baseline": false
+    },
+    "docs/adr/design/0020-auth-header-text-spacing.md": {
+      "sha": "09b75a220f6aa168",
+      "title": "Text separation inside flex containers must use flex gap, never trailing whitespace",
+      "date": "2026-12-18",
+      "category": "design",
+      "baseline": false
+    },
+    "docs/adr/security/0010-trust-safety-privacy-review.md": {
+      "sha": "149e455da8286cc5",
+      "title": "Local security record",
+      "date": "2026-12-18",
+      "category": "security",
+      "baseline": false
+    },
+    "docs/adr/engineering/0016-email-verification-signup-gate.md": {
+      "sha": "d09f89c2a24c26c5",
+      "title": "Engineering ADR — Email verification must gate signup sessions and login",
+      "date": "2026-12-18",
+      "category": "security",
       "baseline": false
     }
   }
