@@ -5,6 +5,7 @@
       "id": "migration-sequencing-guardrails",
       "date": "2026-12-18",
       "type": "maintenance",
+      "commit": "7219c56",
       "title": "Migration history is now protected against renumbering",
       "summary": "The deploy tooling now checks that every database migration keeps its permanent id matched to its filename, and the deployment runbook explains that migrations can safely land out of numeric order when they are idempotent — so already-applied migrations are never renumbered.",
       "highlights": [
