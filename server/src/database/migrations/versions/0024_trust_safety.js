@@ -102,16 +102,21 @@ export default {
     // constants in safety.constants.js are only a fallback when a row is
     // missing. ON CONFLICT keeps the migration idempotent and never overwrites
     // admin-tuned values on re-run.
+    //
+    // created_at/updated_at are inserted explicitly: on fresh databases the
+    // 0001 baseline creates these tables via sequelize.sync() from the models,
+    // where timestamp columns carry no database-side default (Sequelize sets
+    // them app-side), so relying on DEFAULT NOW() would violate not-null.
     await sequelize.query(
       `INSERT INTO safety_alert_rules
-         (rule_key, label, enabled, threshold_value, window_hours, channels, admin_roles)
+         (rule_key, label, enabled, threshold_value, window_hours, channels, admin_roles, created_at, updated_at)
        VALUES
-         ('cancellation_rate', 'Provider cancellation rate (% of orders)', TRUE, 30, 720, '["in_app"]', '["admin","super_admin"]'),
-         ('post_chat_cancellation_window', 'Post-chat cancellation window (hours)', TRUE, 24, 24, '["in_app"]', '["admin","super_admin"]'),
-         ('review_burst', 'Review burst (reviews per provider in window)', TRUE, 5, 24, '["in_app"]', '["admin","super_admin"]'),
-         ('signup_to_purchase_velocity', 'Signup-to-purchase velocity (hours)', TRUE, 1, 1, '["in_app"]', '["admin","super_admin"]'),
-         ('signup_to_review_velocity', 'Signup-to-review velocity (hours)', TRUE, 24, 24, '["in_app"]', '["admin","super_admin"]'),
-         ('chargeback_threshold', 'Chargebacks per provider in window', TRUE, 3, 168, '["in_app","email"]', '["admin","super_admin"]')
+         ('cancellation_rate', 'Provider cancellation rate (% of orders)', TRUE, 30, 720, '["in_app"]', '["admin","super_admin"]', NOW(), NOW()),
+         ('post_chat_cancellation_window', 'Post-chat cancellation window (hours)', TRUE, 24, 24, '["in_app"]', '["admin","super_admin"]', NOW(), NOW()),
+         ('review_burst', 'Review burst (reviews per provider in window)', TRUE, 5, 24, '["in_app"]', '["admin","super_admin"]', NOW(), NOW()),
+         ('signup_to_purchase_velocity', 'Signup-to-purchase velocity (hours)', TRUE, 1, 1, '["in_app"]', '["admin","super_admin"]', NOW(), NOW()),
+         ('signup_to_review_velocity', 'Signup-to-review velocity (hours)', TRUE, 24, 24, '["in_app"]', '["admin","super_admin"]', NOW(), NOW()),
+         ('chargeback_threshold', 'Chargebacks per provider in window', TRUE, 3, 168, '["in_app","email"]', '["admin","super_admin"]', NOW(), NOW())
        ON CONFLICT (rule_key) DO NOTHING`,
     );
   },
