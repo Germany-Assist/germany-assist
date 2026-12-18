@@ -2180,6 +2180,28 @@
       ]
     },
     {
+      "id": "change-worktree-isolation-rule",
+      "kind": "change",
+      "category": "deployment",
+      "statement": "Agent workflow: isolated worktrees required for parallel work",
+      "details": [
+        "Repository instructions now require agents to work in isolated git worktrees, preventing one session's uncommitted changes from leaking into another session's commits. No user-facing changes.",
+        "AGENTS.md gains a 'Worktree isolation for parallel agent work' section requiring isolated git worktrees for non-trivial tasks.",
+        "Delivery policy updated: agents no longer flag or report on other agents' working-tree changes unless explicitly asked."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "worktree-isolation-rule",
+          "date": "2026-12-18"
+        }
+      ]
+    },
+    {
       "id": "adr-design-0001-light-mode-surface-palette-and-typography",
       "kind": "adr",
       "category": "design",

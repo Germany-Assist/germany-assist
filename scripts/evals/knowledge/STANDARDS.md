@@ -15,7 +15,7 @@
 ## Summary
 
 - Active standards: **49** (44 automated, 5 manual)
-- Captured lessons: **147** (0 awaiting triage)
+- Captured lessons: **148** (0 awaiting triage)
 - Session notes: **126**
 
 ## Active standards
@@ -502,6 +502,10 @@
   - The platforms now use tracked database migrations after a pre-deploy backup, rate-limit sensitive login and upload actions, enforce a stricter content security policy, and let admins protect their accounts with an…
   - Database changes now run through versioned, idempotent migrations recorded in schema_migrations after the production backup; application boot no longer alters the schema.
   - Login, 2FA, password reset, signup and upload routes have Redis-backed limits with clear 429/Retry-After responses, and nginx adds an edge limit on /api/auth/.
+- [captured] **change-worktree-isolation-rule** — Agent workflow: isolated worktrees required for parallel work
+  - Repository instructions now require agents to work in isolated git worktrees, preventing one session's uncommitted changes from leaking into another session's commits. No user-facing changes.
+  - AGENTS.md gains a 'Worktree isolation for parallel agent work' section requiring isolated git worktrees for non-trivial tasks.
+  - Delivery policy updated: agents no longer flag or report on other agents' working-tree changes unless explicitly asked.
 - [captured] **adr-engineering-0001-staging-production-separation** — ADR: Separate staging from production and harden the deployment
   - Maintain two fully isolated runtime environments on the same AWS account and Hetzner host initially, with separate domains, code directories, Docker Compose projects, networks, ports, Postgres databases, Redis…
   - Move to a separate Hetzner host for staging once the remaining credentials and tasks below are completed. Do not share secrets, buckets, databases or swap files between staging and production. All future schema changes…
@@ -1202,7 +1206,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 99
+- Changelog entries indexed: 100
 - Local ADRs indexed: 48
-- Lessons: 147
+- Lessons: 148
 - Session notes: 126

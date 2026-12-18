@@ -670,6 +670,12 @@
       "type": "feature",
       "hash": "7e2eea4b63330a9f",
       "baseline": false
+    },
+    "worktree-isolation-rule": {
+      "date": "2026-12-18",
+      "type": "maintenance",
+      "hash": "81c6f1a2d82e3ba7",
+      "baseline": false
     }
   },
   "adrs": {
