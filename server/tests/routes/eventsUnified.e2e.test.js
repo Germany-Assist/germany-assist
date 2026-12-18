@@ -790,6 +790,341 @@ describe("E2E: registration responses, registrants and CSV", () => {
   });
 });
 
+describe("E2E: authenticated join link, mail status and bulk export", () => {
+  const dayOf = (date) => date.toISOString().slice(0, 10);
+  const timeOf = (date) => date.toISOString().slice(11, 16);
+
+  // Start/end for a session that is inside the join window right now, kept
+  // inside one UTC calendar day so the stored date + time range stays valid
+  // at any hour the suite runs.
+  function liveWindowTimes() {
+    const now = Date.now();
+    let start = new Date(now + 2 * 60 * 60 * 1000);
+    let end = new Date(start.getTime() + 60 * 60 * 1000);
+    if (dayOf(end) !== dayOf(start)) {
+      start = new Date(now - 2 * 60 * 60 * 1000);
+      end = new Date(now + 60 * 60 * 1000);
+    }
+    if (dayOf(end) !== dayOf(start)) {
+      end = new Date(`${dayOf(new Date(now))}T23:59:00.000Z`);
+      start = new Date(end.getTime() - 2 * 60 * 60 * 1000);
+    }
+    return { start, end };
+  }
+
+  async function createStoredEvent(overrides = {}) {
+    const { start, end } = liveWindowTimes();
+    return db.ProviderEvent.create({
+      title: "Join window session",
+      description: EVENT_DESCRIPTION,
+      eventDate: dayOf(start),
+      startTime: timeOf(start),
+      endTime: timeOf(end),
+      timezone: "UTC",
+      registrationDeadline: dayOf(start),
+      eventLink: "https://meet.example.com/join-room",
+      capacity: 20,
+      status: "active",
+      ...overrides,
+    });
+  }
+
+  async function createStoredRegistration(event, values = {}) {
+    return db.EventRegistration.create({
+      eventId: event.id,
+      name: "Carla Client",
+      email: "carla@example.com",
+      profession: "Student",
+      status: "confirmed",
+      ...values,
+    });
+  }
+
+  it("requires authentication and returns 403 without a confirmed registration", async () => {
+    const event = await createStoredEvent();
+    const hashedId = hashIdUtil.hashIdEncode(event.id);
+
+    const anonymous = await request(app).get(`/api/events/${hashedId}/join`);
+    assert.equal(anonymous.status, 401);
+
+    const client = await createClient({ email: "joiner@example.com" });
+    const stranger = await request(app)
+      .get(`/api/events/${hashedId}/join`)
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(stranger.status, 403);
+
+    // A registration that belongs to someone else does not unlock the link.
+    await createStoredRegistration(event, {
+      email: "someone-else@example.com",
+    });
+    const otherRegistration = await request(app)
+      .get(`/api/events/${hashedId}/join`)
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(otherRegistration.status, 403);
+  });
+
+  it("returns 403 for cancelled registrations and outside the join window", async () => {
+    const client = await createClient({ email: "window@example.com" });
+
+    const liveEvent = await createStoredEvent();
+    await createStoredRegistration(liveEvent, {
+      email: "window@example.com",
+      status: "cancelled",
+    });
+    const cancelled = await request(app)
+      .get(`/api/events/${hashIdUtil.hashIdEncode(liveEvent.id)}/join`)
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(cancelled.status, 403);
+
+    // Confirmed registration, but the session starts in 48h (outside window).
+    const futureStart = new Date(Date.now() + 48 * 60 * 60 * 1000);
+    const futureEvent = await createStoredEvent({
+      eventDate: dayOf(futureStart),
+      startTime: timeOf(futureStart),
+      endTime: timeOf(new Date(futureStart.getTime() + 60 * 60 * 1000)),
+      registrationDeadline: dayOf(futureStart),
+    });
+    await createStoredRegistration(futureEvent, {
+      email: "window@example.com",
+    });
+    const tooEarly = await request(app)
+      .get(`/api/events/${hashIdUtil.hashIdEncode(futureEvent.id)}/join`)
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(tooEarly.status, 403);
+
+    // Confirmed registration, but the session already ended.
+    const pastEnd = new Date(Date.now() - 2 * 60 * 60 * 1000);
+    const pastStart = new Date(pastEnd.getTime() - 60 * 60 * 1000);
+    const pastEvent = await createStoredEvent({
+      eventDate: dayOf(pastStart),
+      startTime: timeOf(pastStart),
+      endTime: timeOf(pastEnd),
+      registrationDeadline: dayOf(pastStart),
+    });
+    await createStoredRegistration(pastEvent, {
+      email: "window@example.com",
+    });
+    const tooLate = await request(app)
+      .get(`/api/events/${hashIdUtil.hashIdEncode(pastEvent.id)}/join`)
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(tooLate.status, 403);
+  });
+
+  it("returns 403 when the event is not active even with a confirmed registration", async () => {
+    const client = await createClient({ email: "cancelled-event@example.com" });
+    const event = await createStoredEvent();
+    await createStoredRegistration(event, {
+      email: "cancelled-event@example.com",
+    });
+    await event.update({ status: "cancelled" });
+    const res = await request(app)
+      .get(`/api/events/${hashIdUtil.hashIdEncode(event.id)}/join`)
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(res.status, 403);
+  });
+
+  it("returns only the join URL for a confirmed registrant inside the window", async () => {
+    const client = await createClient({ email: "live-joiner@example.com" });
+    const event = await createStoredEvent();
+    const hashedId = hashIdUtil.hashIdEncode(event.id);
+
+    // Full flow: authenticated registration through the public endpoint.
+    const registered = await request(app)
+      .post(`/api/events/${hashedId}/register`)
+      .set("Authorization", `Bearer ${client.token}`)
+      .send({});
+    assert.equal(registered.status, 201, JSON.stringify(registered.body));
+
+    const joined = await request(app)
+      .get(`/api/events/${hashedId}/join`)
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(joined.status, 200, JSON.stringify(joined.body));
+    assert.deepEqual(joined.body, { url: "https://meet.example.com/join-room" });
+  });
+
+  it("matches registrations by case-insensitive email and allows any authenticated role", async () => {
+    const client = await createClient({ email: "MixedCase@Example.com" });
+    const event = await createStoredEvent();
+    await createStoredRegistration(event, { email: "mixedcase@example.COM" });
+    const joined = await request(app)
+      .get(`/api/events/${hashIdUtil.hashIdEncode(event.id)}/join`)
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(joined.status, 200, JSON.stringify(joined.body));
+    assert.equal(joined.body.url, "https://meet.example.com/join-room");
+
+    // No role gate beyond holding a confirmed seat: an admin with a confirmed
+    // registration can join as well.
+    const admin = await createAdmin({ email: "admin-joiner@example.com" });
+    const adminEvent = await createStoredEvent();
+    await createStoredRegistration(adminEvent, {
+      email: "admin-joiner@example.com",
+      userId: admin.user.id,
+    });
+    const adminJoined = await request(app)
+      .get(`/api/events/${hashIdUtil.hashIdEncode(adminEvent.id)}/join`)
+      .set("Authorization", `Bearer ${admin.token}`);
+    assert.equal(adminJoined.status, 200, JSON.stringify(adminJoined.body));
+    assert.equal(adminJoined.body.url, "https://meet.example.com/join-room");
+  });
+
+  it("never exposes the event link in public or client responses", async () => {
+    const client = await createClient({ email: "privacy@example.com" });
+    const event = await createStoredEvent();
+    const hashedId = hashIdUtil.hashIdEncode(event.id);
+    await createStoredRegistration(event, {
+      email: "privacy@example.com",
+      userId: client.user.id,
+    });
+
+    const list = await request(app).get("/api/events");
+    assert.equal(list.status, 200);
+    assert.ok(Array.isArray(list.body.data));
+    for (const item of list.body.data) {
+      assert.equal(
+        Object.prototype.hasOwnProperty.call(item, "eventLink"),
+        false,
+      );
+    }
+
+    const detail = await request(app).get(`/api/events/${hashedId}`);
+    assert.equal(detail.status, 200);
+    assert.equal(
+      Object.prototype.hasOwnProperty.call(detail.body, "eventLink"),
+      false,
+    );
+
+    const mine = await request(app)
+      .get("/api/events/client/registrations")
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(mine.status, 200);
+    for (const registration of mine.body.data) {
+      assert.equal(
+        Object.prototype.hasOwnProperty.call(registration.event || {}, "eventLink"),
+        false,
+      );
+    }
+
+    // The authenticated join endpoint is the only place the link appears.
+    const joined = await request(app)
+      .get(`/api/events/${hashedId}/join`)
+      .set("Authorization", `Bearer ${client.token}`);
+    assert.equal(joined.status, 200);
+    assert.equal(joined.body.url, "https://meet.example.com/join-room");
+  });
+
+  it("surfaces confirmation and reminder mail status in registration rows", async () => {
+    const provider = await createProvider({ email: "mail-status@e2e.test" });
+    const event = await createProviderEvent(provider, {
+      title: "Mail status session",
+    });
+    await request(app)
+      .post(`/api/events/${event.id}/register`)
+      .send({
+        name: "Carla Client",
+        profession: "Student",
+        email: "mail@example.com",
+      })
+      .expect(201);
+    const stored = await db.EventRegistration.findOne({
+      where: { email: "mail@example.com" },
+    });
+    await stored.update({
+      confirmationSentAt: new Date("2026-12-01T10:00:00.000Z"),
+      reminder24SentAt: new Date("2026-12-19T10:00:00.000Z"),
+      reminder1SentAt: null,
+    });
+
+    const res = await request(app)
+      .get(`/api/events/provider/${event.id}/registrations`)
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(res.status, 200, JSON.stringify(res.body));
+    const row = res.body.data.find((item) => item.email === "mail@example.com");
+    assert.ok(row);
+    assert.equal(row.confirmationSentAt, "2026-12-01T10:00:00.000Z");
+    assert.equal(row.reminder24SentAt, "2026-12-19T10:00:00.000Z");
+    assert.equal(row.reminder1SentAt, null);
+  });
+
+  it("exports every registration across events as one CSV for admins only", async () => {
+    const admin = await createAdmin();
+    const provider = await createProvider({ email: "bulk-export@e2e.test" });
+    const firstEvent = await createAdminEvent(admin, {
+      title: "Bulk export alpha",
+    });
+    const secondEvent = await createProviderEvent(provider, {
+      title: "Bulk export beta",
+    });
+    await request(app)
+      .post(`/api/events/${firstEvent.id}/register`)
+      .send({
+        name: "Alpha Attendee",
+        profession: "Student",
+        email: "alpha@example.com",
+      })
+      .expect(201);
+    await request(app)
+      .post(`/api/events/${secondEvent.id}/register`)
+      .send({
+        name: "Beta Attendee",
+        profession: "Engineer",
+        email: "beta@example.com",
+      })
+      .expect(201);
+
+    const anonymous = await request(app).get(
+      "/api/events/admin/registrations/export",
+    );
+    assert.equal(anonymous.status, 401);
+
+    const forbidden = await request(app)
+      .get("/api/events/admin/registrations/export")
+      .set("Authorization", `Bearer ${provider.token}`);
+    assert.equal(forbidden.status, 403);
+
+    const res = await request(app)
+      .get("/api/events/admin/registrations/export")
+      .set("Authorization", `Bearer ${admin.token}`);
+    assert.equal(res.status, 200);
+    assert.match(res.headers["content-type"], /text\/csv/);
+    const csv = res.text;
+    assert.match(
+      csv,
+      /^"Event","Name","Email","Profession","Status","Registered at","Confirmation sent at"/,
+    );
+    assert.match(csv, /"Bulk export alpha"/);
+    assert.match(csv, /"Bulk export beta"/);
+    assert.match(csv, /"alpha@example\.com"/);
+    assert.match(csv, /"beta@example\.com"/);
+  });
+
+  it("includes upcoming, recordings-pending and fill-rate stats for the admin summary", async () => {
+    const admin = await createAdmin();
+    const liveEvent = await createStoredEvent({
+      title: "Stats live session",
+      capacity: 10,
+    });
+    await liveEvent.update({ registeredCount: 5 });
+    const completedEvent = await createStoredEvent({
+      title: "Stats completed session",
+      status: "completed",
+      capacity: 10,
+    });
+    await completedEvent.update({ registeredCount: 5 });
+
+    const res = await request(app)
+      .get("/api/events/admin")
+      .set("Authorization", `Bearer ${admin.token}`);
+    assert.equal(res.status, 200, JSON.stringify(res.body));
+    const stats = res.body.stats;
+    assert.ok(stats);
+    // The test database starts without events, so these are exact.
+    assert.equal(stats.upcoming, 1);
+    assert.equal(stats.recordingsPending, 1);
+    // 10 registered seats over 20 capacity across active + completed events.
+    assert.equal(stats.fillRate, 50);
+  });
+});
+
 describe("E2E: lifecycle email payloads and reminders", () => {
   it("builds truthful lifecycle templates and only targets confirmed registrants", async () => {
     const sent = [];
