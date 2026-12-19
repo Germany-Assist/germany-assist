@@ -729,6 +729,28 @@
       ]
     },
     {
+      "id": "change-event-recording-https-review-follow-up",
+      "kind": "change",
+      "category": "events",
+      "statement": "Internal hardening follow-up for HTTPS recording links",
+      "details": [
+        "Review follow-up with no user-visible change: tracked internal notes no longer reference local decision-record file paths, and the automated events check now behaviorally proves that non-HTTPS recording URLs are…",
+        "The events eval check now runs the real server validator against mock requests, so a future regression that accepts http:// recording links fails the gate automatically.",
+        "Internal handoff documentation was amended to stop linking to gitignored local decision-record paths."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "event-recording-https-review-follow-up",
+          "date": "2026-12-19"
+        }
+      ]
+    },
+    {
       "id": "change-event-recording-lifecycle-automation",
       "kind": "change",
       "category": "events",

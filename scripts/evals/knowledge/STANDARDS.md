@@ -15,7 +15,7 @@
 ## Summary
 
 - Active standards: **54** (49 automated, 5 manual)
-- Captured lessons: **176** (0 awaiting triage)
+- Captured lessons: **177** (0 awaiting triage)
 - Session notes: **126**
 
 ## Active standards
@@ -921,6 +921,10 @@
 
 ### events
 
+- [captured] **change-event-recording-https-review-follow-up** — Internal hardening follow-up for HTTPS recording links
+  - Review follow-up with no user-visible change: tracked internal notes no longer reference local decision-record file paths, and the automated events check now behaviorally proves that non-HTTPS recording URLs are…
+  - The events eval check now runs the real server validator against mock requests, so a future regression that accepts http:// recording links fails the gate automatically.
+  - Internal handoff documentation was amended to stop linking to gitignored local decision-record paths.
 - [dismissed] **change-event-recording-lifecycle-automation** — Automatic reminders and escalations for missing event recordings — Feature addition (automated recording reminders/escalations + provider detection). No new durable engineering standard needed — follows existing patterns for cron jobs, email templates, and event lifecycle management already covered by existing standards.
   - Events marked as recorded now trigger automatic email reminders to the creator when the recording URL is missing after the event ends, and escalate to admins if the recording stays missing. Recording links also show…
   - Creators receive a reminder email 24 hours and 72 hours after a recorded event ends if no recording link has been added yet.
@@ -1355,7 +1359,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 120
+- Changelog entries indexed: 121
 - Local ADRs indexed: 56
-- Lessons: 176
+- Lessons: 177
 - Session notes: 126

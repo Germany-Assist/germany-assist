@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { createRequire } from "node:module";
 import {
   assertFilesExist,
   fileExists,
@@ -202,7 +203,7 @@ export const productChecks = {
     assert.match(quickAdd, /isHttpsRecordingUrl/);
     assert.doesNotMatch(
       quickAdd,
-      /https\?:/,
+      /http:\/\//,
       "RecordingQuickAdd must not accept plain http:// recording URLs",
     );
 
@@ -211,6 +212,49 @@ export const productChecks = {
       "client/src/features/events/eventFormUtils.js",
     );
     assert.match(formUtils, /isHttpsRecordingUrl\(recordingUrl\)/);
+
+    // Behavioral proof at the enforcement point: run the real update
+    // validator chains against mock requests. express-validator is a server
+    // dependency installed before the evals run in CI; the client helper
+    // cannot be imported here (Vite-only imports), so the server chains are
+    // the executable assertion that http:// and malformed values are rejected
+    // while https:// is accepted.
+    const serverRequire = createRequire(
+      path.join(repoRoot, "server/package.json"),
+    );
+    const { validationResult } = serverRequire("express-validator");
+    const validatorModule = await importRepoModule(
+      repoRoot,
+      "server/src/modules/events/event.validator.js",
+    );
+    const recordingErrorPaths = async (recordingUrl) => {
+      const req = { body: { recordingUrl } };
+      for (const chain of validatorModule.updateEventValidator) {
+        await chain.run(req);
+      }
+      return validationResult(req)
+        .array()
+        .map((error) => error.path);
+    };
+    for (const rejected of [
+      "http://example.com/rec",
+      "not-a-url",
+      "ftp://example.com/rec",
+      "example.com/rec",
+    ]) {
+      const paths = await recordingErrorPaths(rejected);
+      assert.ok(
+        paths.includes("recordingUrl"),
+        `update validator must reject recordingUrl "${rejected}", got ${JSON.stringify(paths)}`,
+      );
+    }
+    const acceptedPaths = await recordingErrorPaths(
+      "https://example.com/rec",
+    );
+    assert.ok(
+      !acceptedPaths.includes("recordingUrl"),
+      `update validator must accept an https recordingUrl, got ${JSON.stringify(acceptedPaths)}`,
+    );
 
     // Truthful copy: recording error messages and the provider guide must
     // never claim plain http:// recording links are accepted. ("https://"

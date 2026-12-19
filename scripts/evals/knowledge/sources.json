@@ -796,6 +796,12 @@
       "type": "fix",
       "hash": "af7c62a32c44a5bc",
       "baseline": false
+    },
+    "event-recording-https-review-follow-up": {
+      "date": "2026-12-19",
+      "type": "maintenance",
+      "hash": "7fb3f5f685154660",
+      "baseline": false
     }
   },
   "adrs": {

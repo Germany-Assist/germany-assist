@@ -2,6 +2,45 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "event-recording-https-review-follow-up",
+      "date": "2026-12-19",
+      "type": "maintenance",
+      "title": "Internal hardening follow-up for HTTPS recording links",
+      "summary": "Review follow-up with no user-visible change: tracked internal notes no longer reference local decision-record file paths, and the automated events check now behaviorally proves that non-HTTPS recording URLs are rejected while HTTPS links are accepted.",
+      "highlights": [
+        "The events eval check now runs the real server validator against mock requests, so a future regression that accepts http:// recording links fails the gate automatically.",
+        "Internal handoff documentation was amended to stop linking to gitignored local decision-record paths."
+      ],
+      "where": [
+        {
+          "label": "My Events",
+          "to": "/dashboard/events"
+        }
+      ],
+      "actors": [
+        "admin",
+        "super_admin",
+        "service_provider_root",
+        "service_provider_rep"
+      ],
+      "authors": [
+        {
+          "name": "Germany Assist team",
+          "url": "https://github.com/Germany-Assist"
+        }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Events eval check",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/scripts/evals/checks/product.mjs"
+        },
+        {
+          "label": "Session handoff note",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/docs/handoff/2026-12-19-event-recording-https-only.md"
+        }
+      ]
+    },
+    {
       "id": "event-recording-https-only-urls",
       "date": "2026-12-19",
       "type": "fix",
