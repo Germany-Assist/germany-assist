@@ -2,6 +2,52 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "agent-session-codebase-map",
+      "date": "2026-12-19",
+      "type": "maintenance",
+      "title": "Engineering sessions now start from a curated codebase map instead of re-scanning the repository",
+      "summary": "Added a tracked codebase map covering every server module and client feature, a push-gated freshness check that keeps it current, a leaner session-start reading order in AGENTS.md, nested client/server instruction files, and per-session handoff notes. No user-facing behaviour changed; this reduces the time and tokens each engineering session spends re-discovering the codebase.",
+      "highlights": [
+        "New docs/codebase-map.md indexes all 37 server modules and 21 client features with responsibilities, key files, tests and routes.",
+        "A new eval check (codebase-map-fresh) blocks pushes when a module or feature is added, removed or renamed without updating the map.",
+        "AGENTS.md now prescribes a session-start order — map, newest handoff note, task-relevant standards sections — instead of reading the full standards digest every session.",
+        "Session handoff notes live in docs/handoff/ so the next session resumes from written state; client/AGENTS.md and server/AGENTS.md hold local conventions."
+      ],
+      "where": [
+        { "label": "Changelog", "to": "/dashboard/changelog" }
+      ],
+      "actors": ["admin", "super_admin"],
+      "authors": [
+        { "name": "Germany Assist team", "url": "https://github.com/Germany-Assist" }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Codebase map",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/docs/codebase-map.md"
+        },
+        {
+          "label": "Codebase map freshness check",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/scripts/evals/checks/codebaseMap.mjs"
+        },
+        {
+          "label": "Repo instructions with session-start order",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/AGENTS.md"
+        },
+        {
+          "label": "Session handoff convention",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/docs/handoff/README.md"
+        },
+        {
+          "label": "Client instructions",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/client/AGENTS.md"
+        },
+        {
+          "label": "Server instructions",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/AGENTS.md"
+        }
+      ]
+    },
+    {
       "id": "events-page-schema-drift-repair",
       "date": "2026-12-19",
       "type": "fix",

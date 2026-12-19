@@ -289,6 +289,28 @@
       ]
     },
     {
+      "id": "change-agent-session-codebase-map",
+      "kind": "change",
+      "category": "quality",
+      "statement": "Engineering sessions now start from a curated codebase map instead of re-scanning the repository",
+      "details": [
+        "Added a tracked codebase map covering every server module and client feature, a push-gated freshness check that keeps it current, a leaner session-start reading order in AGENTS.md, nested client/server instruction…",
+        "New docs/codebase-map.md indexes all 37 server modules and 21 client features with responsibilities, key files, tests and routes.",
+        "A new eval check (codebase-map-fresh) blocks pushes when a module or feature is added, removed or renamed without updating the map."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "agent-session-codebase-map",
+          "date": "2026-12-19"
+        }
+      ]
+    },
+    {
       "id": "change-auth-header-text-spacing-fix",
       "kind": "change",
       "category": "i18n",
@@ -3507,6 +3529,27 @@
           "kind": "local-adr",
           "ref": "engineering/0016-email-verification-signup-gate.md",
           "date": "2026-12-18"
+        }
+      ]
+    },
+    {
+      "id": "adr-engineering-0017-agent-context-efficiency-codebase-map",
+      "kind": "adr",
+      "category": "deployment",
+      "statement": "ADR: Agent context efficiency — map-first codebase navigation and session handoffs",
+      "details": [
+        "Nested AGENTS.md in client/ and server/ holding local conventions (test commands, patterns, module layout) so the root file stays thin and agents working in one half of the repo don't load the other half's rules.",
+        "Weakening or skipping mandated reads of security/deployment standards to save tokens (violates the eval rules; only *targeted* reading changes)."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "codebase-map-fresh",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "local-adr",
+          "ref": "engineering/0017-agent-context-efficiency-codebase-map.md",
+          "date": "2026-12-19"
         }
       ]
     },

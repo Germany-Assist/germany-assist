@@ -772,6 +772,12 @@
       "type": "fix",
       "hash": "98385bbc065d05aa",
       "baseline": false
+    },
+    "agent-session-codebase-map": {
+      "date": "2026-12-19",
+      "type": "maintenance",
+      "hash": "6524fdbf196afde7",
+      "baseline": false
     }
   },
   "adrs": {
@@ -972,7 +978,7 @@
       "baseline": false
     },
     "docs/adr/engineering/0009-applied-migrations-immutable.md": {
-      "sha": "7574b09561e0263c",
+      "sha": "27c9f17c5f90b499",
       "title": "0009 — Applied migrations are immutable and checksum-guarded",
       "date": "2026-12-17",
       "category": "deployment",
@@ -1158,6 +1164,13 @@
       "title": "Verification-pending sign-in state and post-verify handoff (ADR 0016)",
       "date": "2026-12-18",
       "category": "security",
+      "baseline": false
+    },
+    "docs/adr/engineering/0017-agent-context-efficiency-codebase-map.md": {
+      "sha": "caafe171e0e5b99b",
+      "title": "Agent context efficiency — map-first codebase navigation and session handoffs",
+      "date": "2026-12-19",
+      "category": "deployment",
       "baseline": false
     }
   }

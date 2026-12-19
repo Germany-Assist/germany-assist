@@ -1,5 +1,27 @@
 # Repository instructions
 
+## Session start — read in this order
+
+1. **`docs/codebase-map.md`** — the curated map of every server module and
+   client feature (responsibility, key files, tests, routes). Open only the
+   files your task needs; do not sweep the repository.
+2. **The newest note in `docs/handoff/`** — written state from the previous
+   session (goal, done, next step, files touched, blockers).
+3. **`scripts/evals/knowledge/STANDARDS.md`** — read only the sections for
+   your task area (grep the category headings, e.g. `### security`); read it
+   fully only when changing cross-cutting rules. Then run `npm run eval`
+   before coding.
+4. **Local ADRs under `docs/adr/`** — only when changing settled architecture,
+   feature flows, design rules or security posture (see the ADR section below).
+5. **Nested instructions** — `client/AGENTS.md` when working in `client/`,
+   `server/AGENTS.md` when working in `server/`; load other skills on demand.
+
+Before ending a session, write a one-page handoff note in `docs/handoff/`
+(copy `docs/handoff/TEMPLATE.md`): goal, done + verified, next step, key
+decisions, files explored/touched, blockers, how to verify. Never include
+secrets or personal data. Delete the note in the same commit that finishes
+its next step.
+
 ## Frontend work — load `frontend-design` first
 
 For any frontend change — a new page or component, a restyle, layout,
@@ -101,8 +123,10 @@ security/privacy blockers remain.
 The living standards and eval suite is part of the repository:
 
 - `scripts/evals/knowledge/STANDARDS.md` — generated digest of every active
-  standard, captured lesson and redacted session note. Read it (and the
-  relevant local ADR folder) before starting a feature or fix.
+  standard, captured lesson and redacted session note. Read the sections
+  relevant to your task (see "Session start" above; full read only when
+  changing cross-cutting rules) and the relevant local ADR folder before
+  starting a feature or fix.
 - `scripts/evals/knowledge/standards.json` — active standards mapped to
   automated checks in `scripts/evals/checks/` or manual review guidance.
 - `.agents/skills/evals/SKILL.md` — the operating workflow. Load it whenever

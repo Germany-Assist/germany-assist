@@ -13,7 +13,9 @@ ingested into redacted lessons and session notes by the eval builder.
 
 ## Before coding
 
-1. Read `scripts/evals/knowledge/STANDARDS.md` and the relevant local ADR
+1. Read the task-relevant sections of `scripts/evals/knowledge/STANDARDS.md`
+   (grep the category headings; full read only when changing cross-cutting
+   rules — see root `AGENTS.md` → "Session start") and the relevant local ADR
    folder (`docs/adr/engineering`, `docs/adr/design`, `docs/adr/security`).
 2. Run `npm run eval` from the repo root. If it fails, fix the knowledge/gate
    state before adding new work (or state the exact blocker in your delivery).

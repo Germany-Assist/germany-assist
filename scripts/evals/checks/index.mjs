@@ -10,6 +10,7 @@ import { paymentsChecks } from "./payments.mjs";
 import { providerTypeRequestChecks } from "./providerTypeRequests.mjs";
 import { affiliateProgramChecks } from "./affiliateProgram.mjs";
 import { mediaChecks } from "./media.mjs";
+import { codebaseMapChecks } from "./codebaseMap.mjs";
 
 export const checks = {
   ...releaseChecks,
@@ -24,6 +25,7 @@ export const checks = {
   ...providerTypeRequestChecks,
   ...affiliateProgramChecks,
   ...mediaChecks,
+  ...codebaseMapChecks,
 };
 
 export const checkIds = Object.keys(checks);

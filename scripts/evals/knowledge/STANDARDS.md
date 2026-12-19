@@ -14,8 +14,8 @@
 
 ## Summary
 
-- Active standards: **53** (48 automated, 5 manual)
-- Captured lessons: **171** (0 awaiting triage)
+- Active standards: **54** (49 automated, 5 manual)
+- Captured lessons: **173** (0 awaiting triage)
 - Session notes: **126**
 
 ## Active standards
@@ -338,6 +338,14 @@
 - **Why:** AGENTS.md requires truthful delivery reporting so operators and future sessions know what shipped and what remains blocked.
 - **Evidence:** doc:AGENTS.md
 
+#### `codebase-map-fresh` — The codebase map covers every server module and client feature
+
+- **Statement:** docs/codebase-map.md names every directory under server/src/modules/ and client/src/features/ as a backticked full path with responsibility, key files and tests, and every backticked module/feature path in the map exists on disk. The automated check codebase-map-fresh fails the push gate when a module or feature is added, removed or renamed without updating the map in the same commit.
+- **Severity:** error
+- **Enforced by:** automated check `codebase-map-fresh`
+- **Why:** Agents previously re-swept the whole repository at the start of every session because no map existed. A curated, CI-enforced map cuts repeated exploration tokens and time, and keeps the onboarding index truthful as the codebase evolves.
+- **Evidence:** adr:engineering/0017-agent-context-efficiency-codebase-map.md 2026-12-19, changelog:agent-session-codebase-map 2026-12-19, doc:docs/codebase-map.md 2026-12-19
+
 ### services
 
 #### `service-creation-validation-contract` — Service creation validates the active listing type cleanly
@@ -563,6 +571,9 @@
   - Runtime guard. migrate.js stores a SHA-256 checksum of each migration file in schema_migrations.checksum when it applies it. On every apply run it verifies recorded checksums against the files on disk and aborts before…
 - [linked] → `migration-id-filename-binding` **adr-engineering-0012-migration-sequencing-out-of-order** — ADR: ADR-0012 (Engineering): Migration IDs are immutable once applied; numeric order is not a deploy guarantee
   - Keep 0018_provider_type_requests at its current ID. Do not renumber.
+- [linked] → `codebase-map-fresh` **adr-engineering-0017-agent-context-efficiency-codebase-map** — ADR: Agent context efficiency — map-first codebase navigation and session handoffs
+  - Nested AGENTS.md in client/ and server/ holding local conventions (test commands, patterns, module layout) so the root file stays thin and agents working in one half of the repo don't load the other half's rules.
+  - Weakening or skipping mandated reads of security/deployment standards to save tokens (violates the eval rules; only *targeted* reading changes).
 
 ### security
 
@@ -1075,6 +1086,10 @@
 
 ### quality
 
+- [captured] **change-agent-session-codebase-map** — Engineering sessions now start from a curated codebase map instead of re-scanning the repository
+  - Added a tracked codebase map covering every server module and client feature, a push-gated freshness check that keeps it current, a leaner session-start reading order in AGENTS.md, nested client/server instruction…
+  - New docs/codebase-map.md indexes all 37 server modules and 21 client features with responsibilities, key files, tests and routes.
+  - A new eval check (codebase-map-fresh) blocks pushes when a module or feature is added, removed or renamed without updating the map.
 - [linked] → `reset-password-link-flow` **change-password-reset-link-works** — Password reset email links now open the reset page and complete the reset
   - Clicking the reset button in a password reset email now opens the forgot-password page, verifies the link once and lets the user choose a new password instead of landing on a nonexistent route.
   - Password reset emails now link to /forgot-password with the reset token, and the page exchanges that token once before opening the new-password step.
@@ -1328,7 +1343,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 116
-- Local ADRs indexed: 55
-- Lessons: 171
+- Changelog entries indexed: 117
+- Local ADRs indexed: 56
+- Lessons: 173
 - Session notes: 126

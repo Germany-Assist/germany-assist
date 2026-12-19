@@ -2063,6 +2063,37 @@
         }
       ],
       "since": "2026-12-18"
+    },
+    {
+      "id": "codebase-map-fresh",
+      "title": "The codebase map covers every server module and client feature",
+      "category": "documentation",
+      "severity": "error",
+      "status": "active",
+      "since": "2026-12-19",
+      "statement": "docs/codebase-map.md names every directory under server/src/modules/ and client/src/features/ as a backticked full path with responsibility, key files and tests, and every backticked module/feature path in the map exists on disk. The automated check codebase-map-fresh fails the push gate when a module or feature is added, removed or renamed without updating the map in the same commit.",
+      "rationale": "Agents previously re-swept the whole repository at the start of every session because no map existed. A curated, CI-enforced map cuts repeated exploration tokens and time, and keeps the onboarding index truthful as the codebase evolves.",
+      "enforcement": {
+        "type": "automated",
+        "check": "codebase-map-fresh"
+      },
+      "evidence": [
+        {
+          "kind": "adr",
+          "ref": "engineering/0017-agent-context-efficiency-codebase-map.md",
+          "date": "2026-12-19"
+        },
+        {
+          "kind": "changelog",
+          "ref": "agent-session-codebase-map",
+          "date": "2026-12-19"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/codebase-map.md",
+          "date": "2026-12-19"
+        }
+      ]
     }
   ]
 }
