@@ -5,6 +5,7 @@
       "id": "sentry-privacy-notice-enablement",
       "date": "2026-12-19",
       "type": "maintenance",
+      "commit": "00b2a85",
       "title": "Privacy notice now explains Sentry error monitoring",
       "summary": "Updated the English, German and Arabic privacy notice to name Sentry, its US region, scrubbing controls and plan-based event and backup retention for the approved staging and production error-monitoring rollout.",
       "highlights": [
