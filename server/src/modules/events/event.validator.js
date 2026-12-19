@@ -82,6 +82,35 @@ const urlValidator = (field, message, { optional = false } = {}) => {
     .withMessage(message);
 };
 
+// ADR-ENG-EVENTS-RECORDING-01 D3: recording links are external HTTPS URLs
+// only. A generic isURL() also accepts http://, ftp:// and bare domains, so
+// the recording URL gets its own strict check: the value must parse as a URL,
+// use the https: scheme and carry a fully-qualified hostname.
+const isHttpsUrl = (value) => {
+  try {
+    const url = new URL(String(value));
+    return (
+      url.protocol === "https:" &&
+      Boolean(url.hostname) &&
+      url.hostname.includes(".")
+    );
+  } catch {
+    return false;
+  }
+};
+
+const httpsUrlValidator = (field, message, { optional = false } = {}) => {
+  const chain = optional ? optionalField(field) : body(field);
+  return (optional ? chain.optional({ nullable: true }) : chain)
+    .custom(
+      (value) => value === undefined || value === null || isHttpsUrl(value),
+    )
+    .withMessage(message);
+};
+
+const RECORDING_URL_MESSAGE =
+  "Recording link must be a valid HTTPS URL starting with https://";
+
 const textValidator = (
   field,
   { optional = false, typeMessage, max, maxMessage } = {},
@@ -152,7 +181,7 @@ export const createEventValidator = [
     optional: true,
   }),
   isRecordedValidator(),
-  urlValidator("recordingUrl", "Recording link must be a valid URL", {
+  httpsUrlValidator("recordingUrl", RECORDING_URL_MESSAGE, {
     optional: true,
   }),
 ];
@@ -197,7 +226,7 @@ export const updateEventValidator = [
     optional: true,
   }),
   isRecordedValidator(),
-  urlValidator("recordingUrl", "Recording link must be a valid URL", {
+  httpsUrlValidator("recordingUrl", RECORDING_URL_MESSAGE, {
     optional: true,
   }),
 ];

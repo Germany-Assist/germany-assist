@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Copy, Check, Link2 } from "lucide-react";
 import {
   detectRecordingProvider,
+  isHttpsRecordingUrl,
   recordingProviderLabel,
   copyText,
 } from "../events/eventUtils";
@@ -54,11 +55,11 @@ export function RecordingQuickAdd({
 
   const handleSave = async () => {
     const trimmed = url.trim();
-    if (trimmed && !/^https?:\/\/.+/i.test(trimmed)) {
+    if (trimmed && !isHttpsRecordingUrl(trimmed)) {
       setError(
         t(
           "provider.events.recordingUrlInvalid",
-          "Enter a valid URL starting with http:// or https://",
+          "Enter a valid HTTPS URL starting with https://",
         ),
       );
       return;

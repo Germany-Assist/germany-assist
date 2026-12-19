@@ -1,6 +1,7 @@
 import {
   addMinutesTime,
   defaultEndTime,
+  isHttpsRecordingUrl,
   parseDateOnly,
   todayDateString,
 } from "./eventUtils";
@@ -156,11 +157,13 @@ export function validateEventForm(
     );
   }
 
+  // ADR-ENG-EVENTS-RECORDING-01 D3: recording links are HTTPS-only, unlike
+  // the join link and thumbnail which still allow plain http://.
   const recordingUrl = String(form?.recordingUrl || "").trim();
-  if (recordingUrl && !isHttpUrl(recordingUrl)) {
+  if (recordingUrl && !isHttpsRecordingUrl(recordingUrl)) {
     errors.recordingUrl = msg(
       "recording",
-      "Recording link must be a valid http:// or https:// URL.",
+      "Recording link must be a valid https:// URL.",
     );
   }
 

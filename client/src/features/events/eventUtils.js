@@ -97,6 +97,28 @@ export function eventHasRecording(event) {
   return Boolean(event?.recordingUrl);
 }
 
+/**
+ * ADR-ENG-EVENTS-RECORDING-01 D3: recording links are external HTTPS URLs
+ * only. Mirrors the server-side rule in event.validator.js — the value must
+ * parse as a URL, use the https: scheme and carry a fully-qualified hostname,
+ * so http://, other schemes, schemeless values and malformed input are all
+ * rejected before the request is sent.
+ */
+export function isHttpsRecordingUrl(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return false;
+  try {
+    const url = new URL(raw);
+    return (
+      url.protocol === "https:" &&
+      Boolean(url.hostname) &&
+      url.hostname.includes(".")
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function eventClosedReason(event) {
   if (!event) return null;
   if (event.registrationClosedReason) return event.registrationClosedReason;

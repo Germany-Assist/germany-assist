@@ -131,6 +131,14 @@ async function createStoredEvent(overrides = {}) {
   });
 }
 
+const fieldErrors = (res) => {
+  const errors = res.body?.message?.errors;
+  return Array.isArray(errors) ? errors : [];
+};
+
+const errorFor = (res, path) =>
+  fieldErrors(res).find((error) => error.path === path);
+
 beforeEach(async () => {
   await initDatabase(false);
 });
@@ -598,5 +606,107 @@ describe("E2E: recording published in-app notification (D4.5)", () => {
         .length,
       0,
     );
+  });
+});
+
+describe("E2E: recording URL validation is HTTPS-strict (ADR-ENG-EVENTS-RECORDING-01 D3)", () => {
+  const validPayload = (overrides = {}) => ({
+    title: "HTTPS recording validation session",
+    description: DESCRIPTION,
+    eventDate: "2027-01-20",
+    startTime: "18:00",
+    endTime: "19:00",
+    registrationDeadline: "2027-01-18",
+    eventLink: "https://meet.example.com/https-recording-validation",
+    capacity: 20,
+    timezone: "Europe/Berlin",
+    ...overrides,
+  });
+
+  it("accepts an https recording URL on create and on update", async () => {
+    const { token } = await createProvider({
+      email: "https-accept-provider@e2e.test",
+    });
+
+    const created = await request(app)
+      .post("/api/events/provider")
+      .set("Authorization", `Bearer ${token}`)
+      .send(
+        validPayload({ recordingUrl: "https://zoom.us/rec/share/abc123" }),
+      );
+    assert.equal(created.status, 201, JSON.stringify(created.body));
+    assert.equal(created.body.recordingUrl, "https://zoom.us/rec/share/abc123");
+
+    const updated = await request(app)
+      .put(`/api/events/provider/${created.body.id}`)
+      .set("Authorization", `Bearer ${token}`)
+      .send({ recordingUrl: "https://drive.google.com/file/d/xyz/view" });
+    assert.equal(updated.status, 200, JSON.stringify(updated.body));
+    assert.equal(
+      updated.body.recordingUrl,
+      "https://drive.google.com/file/d/xyz/view",
+    );
+  });
+
+  it("rejects an http recording URL on create and on update with a clear HTTPS message", async () => {
+    const { token } = await createProvider({
+      email: "http-reject-provider@e2e.test",
+    });
+
+    const created = await request(app)
+      .post("/api/events/provider")
+      .set("Authorization", `Bearer ${token}`)
+      .send(
+        validPayload({ recordingUrl: "http://zoom.us/rec/share/abc123" }),
+      );
+    assert.equal(created.status, 422);
+    const createError = errorFor(created, "recordingUrl");
+    assert.ok(createError, "expected a recordingUrl field error on create");
+    assert.match(createError.msg, /https/i);
+
+    const valid = await request(app)
+      .post("/api/events/provider")
+      .set("Authorization", `Bearer ${token}`)
+      .send(validPayload({ title: "HTTP update rejection session" }));
+    assert.equal(valid.status, 201, JSON.stringify(valid.body));
+
+    const updated = await request(app)
+      .put(`/api/events/provider/${valid.body.id}`)
+      .set("Authorization", `Bearer ${token}`)
+      .send({ recordingUrl: "http://example.com/recordings/insecure" });
+    assert.equal(updated.status, 422);
+    const updateError = errorFor(updated, "recordingUrl");
+    assert.ok(updateError, "expected a recordingUrl field error on update");
+    assert.match(updateError.msg, /https/i);
+  });
+
+  it("rejects malformed URLs, schemeless values and non-https schemes", async () => {
+    const { token } = await createProvider({
+      email: "malformed-reject-provider@e2e.test",
+    });
+    const valid = await request(app)
+      .post("/api/events/provider")
+      .set("Authorization", `Bearer ${token}`)
+      .send(validPayload({ title: "Malformed recording session" }));
+    assert.equal(valid.status, 201, JSON.stringify(valid.body));
+
+    for (const recordingUrl of [
+      "not-a-url",
+      "ftp://example.com/recordings/ftp",
+      "example.com/recordings/no-scheme",
+      "https://",
+    ]) {
+      const res = await request(app)
+        .put(`/api/events/provider/${valid.body.id}`)
+        .set("Authorization", `Bearer ${token}`)
+        .send({ recordingUrl });
+      assert.equal(res.status, 422, `expected 422 for ${recordingUrl}`);
+      const error = errorFor(res, "recordingUrl");
+      assert.ok(
+        error,
+        `expected a recordingUrl field error for ${recordingUrl}`,
+      );
+      assert.match(error.msg, /https/i);
+    }
   });
 });

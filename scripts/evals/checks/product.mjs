@@ -173,6 +173,86 @@ export const productChecks = {
       "client/src/features/events/EventFormFields.jsx",
     );
     assert.match(form, /max=\{500\}/);
+
+    // ADR-ENG-EVENTS-RECORDING-01 D3: recording URLs are HTTPS-only. The
+    // server validator must not fall back to the generic isURL() for
+    // recordingUrl on either create or update, and the client must mirror
+    // the same rule in the quick add and the shared event form.
+    assert.match(validator, /url\.protocol === "https:"/);
+    assert.doesNotMatch(validator, /urlValidator\(\s*"recordingUrl"/);
+    const strictRecordingUses =
+      validator.match(/httpsUrlValidator\(\s*"recordingUrl"/g) || [];
+    assert.equal(
+      strictRecordingUses.length,
+      2,
+      "create and update validators must both enforce HTTPS recording URLs",
+    );
+
+    const eventUtils = readText(
+      repoRoot,
+      "client/src/features/events/eventUtils.js",
+    );
+    assert.match(eventUtils, /isHttpsRecordingUrl/);
+    assert.match(eventUtils, /url\.protocol === "https:"/);
+
+    const quickAdd = readText(
+      repoRoot,
+      "client/src/features/events/RecordingQuickAdd.jsx",
+    );
+    assert.match(quickAdd, /isHttpsRecordingUrl/);
+    assert.doesNotMatch(
+      quickAdd,
+      /https\?:/,
+      "RecordingQuickAdd must not accept plain http:// recording URLs",
+    );
+
+    const formUtils = readText(
+      repoRoot,
+      "client/src/features/events/eventFormUtils.js",
+    );
+    assert.match(formUtils, /isHttpsRecordingUrl\(recordingUrl\)/);
+
+    // Truthful copy: recording error messages and the provider guide must
+    // never claim plain http:// recording links are accepted. ("https://"
+    // does not contain the literal "http://".)
+    for (const language of ["en", "de", "ar"]) {
+      const providerModule = await importRepoModule(
+        repoRoot,
+        `client/src/i18n/locales/${language}/provider.js`,
+      );
+      const provider = providerModule.default || providerModule;
+      for (const key of [
+        "provider.events.recordingUrlInvalid",
+        "provider.events.validation.recording",
+        "provider.docs.events.s7Text",
+      ]) {
+        const value = provider[key];
+        assert.ok(
+          typeof value === "string" && value.length > 0,
+          `${language} is missing ${key}`,
+        );
+        assert.doesNotMatch(
+          value,
+          /http:\/\//,
+          `${language}/${key} still claims http:// recording links are accepted`,
+        );
+      }
+      const adminModule = await importRepoModule(
+        repoRoot,
+        `client/src/i18n/locales/${language}/admin.js`,
+      );
+      const admin = adminModule.default || adminModule;
+      const adminRecording = admin["admin.events.validation.recording"];
+      assert.ok(
+        typeof adminRecording === "string" && adminRecording.length > 0,
+        `${language} is missing admin.events.validation.recording`,
+      );
+      assert.doesNotMatch(
+        adminRecording,
+        /http:\/\//,
+        `${language}/admin.events.validation.recording still claims http:// recording links are accepted`,
+      );
+    }
   },
 
   async "service-profile-guards"(repoRoot) {

@@ -707,6 +707,28 @@
       ]
     },
     {
+      "id": "change-event-recording-https-only-urls",
+      "kind": "change",
+      "category": "i18n",
+      "statement": "Recording links now require HTTPS",
+      "details": [
+        "Event recording URLs are validated as HTTPS-only on the server and in the provider and admin event forms, so insecure http:// links are rejected with a clear error before anything is saved. The provider and admin event…",
+        "The server rejects recording URLs that are not well-formed https:// links — [link] other schemes, schemeless or malformed values — with a clear field error on both create and update.",
+        "The Add recording quick action, the event detail Recording section and the event edit form validate the link in the browser first and show a truthful https:// error in English, German and Arabic."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "events-safety-limits",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "event-recording-https-only-urls",
+          "date": "2026-12-19"
+        }
+      ]
+    },
+    {
       "id": "change-event-recording-lifecycle-automation",
       "kind": "change",
       "category": "events",

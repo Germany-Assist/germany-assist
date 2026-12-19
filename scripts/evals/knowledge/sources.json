@@ -790,6 +790,12 @@
       "type": "maintenance",
       "hash": "f12d45e8383125e9",
       "baseline": false
+    },
+    "event-recording-https-only-urls": {
+      "date": "2026-12-19",
+      "type": "fix",
+      "hash": "af7c62a32c44a5bc",
+      "baseline": false
     }
   },
   "adrs": {

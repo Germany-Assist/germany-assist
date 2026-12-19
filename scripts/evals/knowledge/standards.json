@@ -940,12 +940,12 @@
     },
     {
       "id": "events-safety-limits",
-      "title": "Events stay within one day, cap at 500 attendees and protect join links",
+      "title": "Events stay within one day, cap at 500 attendees, protect join links and require HTTPS recording links",
       "category": "events",
       "severity": "error",
       "status": "active",
-      "statement": "Event capacity is hard-capped at 500 in constants, validation and UI; start and end times must stay on one day; events are always recorded; public serializers hide the join link unless explicitly included for owner/registrant contexts and hide unpublished recordings.",
-      "rationale": "The owner asked for a 500-attendee cap and same-day schedule after the events hardening; the latest user instruction overrides the older 1,000-seat sentence in PRODUCT.md.",
+      "statement": "Event capacity is hard-capped at 500 in constants, validation and UI; start and end times must stay on one day; events are always recorded; public serializers hide the join link unless explicitly included for owner/registrant contexts and hide unpublished recordings; recording URLs are accepted only as well-formed https:// links, enforced by the server validator on create and update and mirrored in client-side form validation with truthful EN/DE/AR error copy and guide text.",
+      "rationale": "The owner asked for a 500-attendee cap and same-day schedule after the events hardening; the latest user instruction overrides the older 1,000-seat sentence in PRODUCT.md. ADR-ENG-EVENTS-RECORDING-01 D3 decided external recording links must be well-formed HTTPS URLs, and the 2026-12-19 fix closed the gap where the generic isURL() validator accepted http:// recording links.",
       "enforcement": {
         "type": "automated",
         "check": "event-limits"
@@ -980,6 +980,11 @@
           "kind": "changelog",
           "ref": "event-recording-lifecycle-ui-and-notifications",
           "date": "2026-12-18"
+        },
+        {
+          "kind": "changelog",
+          "ref": "event-recording-https-only-urls",
+          "date": "2026-12-19"
         }
       ],
       "since": "2026-12-16"

@@ -96,7 +96,7 @@ const messages = {
   "admin.events.validation.thumbnail":
     "Lade ein JPG-, PNG- oder WebP-Bild hoch (max. 5 MB).",
   "admin.events.validation.recording":
-    "Der Aufnahmelink muss eine gültige http://- oder https://-URL sein.",
+    "Der Aufnahmelink muss eine gültige https://-URL sein.",
   "admin.events.updated": "Veranstaltung aktualisiert.",
   "admin.events.published": "Veranstaltung veröffentlicht.",
   "admin.events.markedCancelled": "Veranstaltung als storniert markiert.",
@@ -714,7 +714,7 @@ const messages = {
     "Aktive Veranstaltungen zeigt, wie viele Veranstaltungen gerade offen für Anmeldungen sind, nicht jede Veranstaltung mit aktivem Status. Bestätigte Plätze summiert die aktuellen Anmeldungen über alle Veranstaltungen. Handlungsbedarf zählt aktive Veranstaltungen mit vergangenem Datum oder vergangener Frist sowie abgeschlossene Veranstaltungen ohne Aufzeichnungs-URL; ein Klick auf die Kachel wendet denselben Filter an. Kommende Listen sind nach dem nächsten Termin sortiert, vergangene oder archivierte Listen nach dem neuesten zuerst.",
   "admin.docs.events.s3Title": "Lege die Session an.",
   "admin.docs.events.s3Text":
-    "Wähle Veranstaltung erstellen. Vor dem Absenden prüft das Formular den Titel (3–80 Zeichen), die Beschreibung (100–2000 Zeichen), ein Datum ab heute, Start- und Endzeit am selben Tag mit Endzeit nach Startzeit, eine Anmeldefrist am oder vor dem Veranstaltungstag, eine Teilnehmerzahl von 1 bis 500, einen gültigen http://- oder https://-Veranstaltungslink sowie ein optionales Bild. Alle Veranstaltungen sind kostenlos und es gibt keine Preisgestaltung. Das Feld Aufnahme-URL erscheint nur beim Bearbeiten, weil eine Aufzeichnung erst nach der Session ergänzt wird.",
+    "Wähle Veranstaltung erstellen. Vor dem Absenden prüft das Formular den Titel (3–80 Zeichen), die Beschreibung (100–2000 Zeichen), ein Datum ab heute, Start- und Endzeit am selben Tag mit Endzeit nach Startzeit, eine Anmeldefrist am oder vor dem Veranstaltungstag, eine Teilnehmerzahl von 1 bis 500, einen gültigen http://- oder https://-Veranstaltungslink sowie ein optionales Bild. Alle Veranstaltungen sind kostenlos und es gibt keine Preisgestaltung. Das Feld Aufnahme-URL erscheint nur beim Bearbeiten, weil eine Aufzeichnung erst nach der Session ergänzt wird; die Aufnahme-URL muss eine gültige https://-URL sein.",
   "admin.docs.events.s4Title": "Arbeite mit dem Detailbereich.",
   "admin.docs.events.s4Text":
     "Öffne Ansehen für die Tabs Übersicht, Anmeldungen und Kommentare. Die Badges im Kopf folgen dem Lebenszyklus (Kommend, Live in Kürze, Beendet — Abschluss nötig, Aufzeichnung verfügbar, Aufzeichnung ausstehend, Abgesagt oder Archiviert), der Zugehörigkeit Plattform oder Anbieter und dem Aufzeichnungsstatus. Die Übersicht zeigt Gastgeber, Frist, Platzfüllung, Beitrittslink und Hinweise. Bearbeite eine vom Anbieter gehostete Veranstaltung nur, wenn du eingreifen musst; der Bearbeiten-Dialog nennt sie Vom Anbieter gehostet · {host}. Abgesagte und archivierte Veranstaltungen haben keine Aktion Bearbeiten. Die Übersicht zeigt außerdem einen Füllbalken mit Prozentangabe.",

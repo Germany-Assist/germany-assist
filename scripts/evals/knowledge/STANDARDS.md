@@ -15,7 +15,7 @@
 ## Summary
 
 - Active standards: **54** (49 automated, 5 manual)
-- Captured lessons: **175** (0 awaiting triage)
+- Captured lessons: **176** (0 awaiting triage)
 - Session notes: **126**
 
 ## Active standards
@@ -358,13 +358,13 @@
 
 ### events
 
-#### `events-safety-limits` — Events stay within one day, cap at 500 attendees and protect join links
+#### `events-safety-limits` — Events stay within one day, cap at 500 attendees, protect join links and require HTTPS recording links
 
-- **Statement:** Event capacity is hard-capped at 500 in constants, validation and UI; start and end times must stay on one day; events are always recorded; public serializers hide the join link unless explicitly included for owner/registrant contexts and hide unpublished recordings.
+- **Statement:** Event capacity is hard-capped at 500 in constants, validation and UI; start and end times must stay on one day; events are always recorded; public serializers hide the join link unless explicitly included for owner/registrant contexts and hide unpublished recordings; recording URLs are accepted only as well-formed https:// links, enforced by the server validator on create and update and mirrored in client-side form validation with truthful EN/DE/AR error copy and guide text.
 - **Severity:** error
 - **Enforced by:** automated check `event-limits`
-- **Why:** The owner asked for a 500-attendee cap and same-day schedule after the events hardening; the latest user instruction overrides the older 1,000-seat sentence in PRODUCT.md.
-- **Evidence:** changelog:event-same-day-schedule-and-500-attendee-limit 2026-12-15, changelog:events-unified-hub-and-lifecycle 2026-12-15, session:ses_d845d9288ffeYhVyFBDwhZU8CB 2026-12-15, changelog:events-join-session-in-product 2026-12-18, adr:design/0012-events-flow-comprehensive-review.md 2026-12-18, changelog:event-recording-lifecycle-ui-and-notifications 2026-12-18
+- **Why:** The owner asked for a 500-attendee cap and same-day schedule after the events hardening; the latest user instruction overrides the older 1,000-seat sentence in PRODUCT.md. ADR-ENG-EVENTS-RECORDING-01 D3 decided external recording links must be well-formed HTTPS URLs, and the 2026-12-19 fix closed the gap where the generic isURL() validator accepted http:// recording links.
+- **Evidence:** changelog:event-same-day-schedule-and-500-attendee-limit 2026-12-15, changelog:events-unified-hub-and-lifecycle 2026-12-15, session:ses_d845d9288ffeYhVyFBDwhZU8CB 2026-12-15, changelog:events-join-session-in-product 2026-12-18, adr:design/0012-events-flow-comprehensive-review.md 2026-12-18, changelog:event-recording-lifecycle-ui-and-notifications 2026-12-18, changelog:event-recording-https-only-urls 2026-12-19
 
 ### payments
 
@@ -752,6 +752,10 @@
   - On the sign-up and sign-in pages the header link text (for example "Already have an account? Sign in") could render with the question and the action touching each other, reading as an overlap, in English, German and…
   - The "Already have an account? Sign in" link on /signup and the "New here? Create account" link on /signin keep a visible space between the question and the action in EN, DE and AR at every width.
   - The fix applies to every sign-up step page (/signup/client, /signup/freelancer, /signup/company) because they share the same header.
+- [linked] → `events-safety-limits` **change-event-recording-https-only-urls** — Recording links now require HTTPS
+  - Event recording URLs are validated as HTTPS-only on the server and in the provider and admin event forms, so insecure http:// links are rejected with a clear error before anything is saved. The provider and admin event…
+  - The server rejects recording URLs that are not well-formed https:// links — [link] other schemes, schemeless or malformed values — with a clear field error on both create and update.
+  - The Add recording quick action, the event detail Recording section and the event edit form validate the link in the browser first and show a truthful https:// error in English, German and Arabic.
 - [linked] → `password-setup-reauth` **change-google-account-password-setup** — Accounts without a password can now set their first one
   - Client and provider accounts that signed up without a password can verify their email and set a first password from their existing password settings. Incorrect current passwords now show a specific inline error instead…
   - Client and provider password settings recognize accounts without a password and offer first-time setup with a 6-digit email code instead of asking for a current password.
@@ -1351,7 +1355,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 119
+- Changelog entries indexed: 120
 - Local ADRs indexed: 56
-- Lessons: 175
+- Lessons: 176
 - Session notes: 126

@@ -97,6 +97,73 @@ test("provider publishes a recording from the card quick action", async ({
   expect(putPayload.recordingUrl).toBe("https://zoom.us/rec/share/abc123");
 });
 
+test("provider quick add rejects a non-HTTPS recording URL without saving", async ({
+  page,
+}) => {
+  await installApiMocks(page, { role: "provider" });
+  const missing = makeMissingRecordingEvent();
+  await page.route("**/api/events/provider/mine**", async (route) => {
+    if (route.request().method() !== "GET") return route.fallback();
+    return json(route, listResponse([missing]));
+  });
+  let putPayload = null;
+  await page.route("**/api/events/provider/*", async (route) => {
+    if (route.request().method() !== "PUT") return route.fallback();
+    putPayload = route.request().postDataJSON();
+    return json(route, { ...missing });
+  });
+
+  await page.goto("/dashboard/events");
+  await page.getByRole("button", { name: /add recording/i }).first().click();
+
+  const urlInput = page.getByLabel(/recording url/i);
+  await urlInput.fill("http://zoom.us/rec/share/abc123");
+  await page.getByRole("button", { name: /publish recording/i }).click();
+
+  // HTTPS-only recording links (D3): the inline error names the https://
+  // requirement and no update request leaves the browser.
+  const alert = page.getByRole("alert").filter({ hasText: /https:\/\//i });
+  await expect(alert.first()).toBeVisible();
+  expect(putPayload).toBeNull();
+
+  // Malformed input is rejected the same way.
+  await urlInput.fill("not-a-url");
+  await page.getByRole("button", { name: /publish recording/i }).click();
+  await expect(alert.first()).toBeVisible();
+  expect(putPayload).toBeNull();
+});
+
+test("provider edit form rejects a non-HTTPS recording URL inline", async ({
+  page,
+}) => {
+  await installApiMocks(page, { role: "provider" });
+  const missing = makeMissingRecordingEvent();
+  await page.route("**/api/events/provider/mine**", async (route) => {
+    if (route.request().method() !== "GET") return route.fallback();
+    return json(route, listResponse([missing]));
+  });
+  let putPayload = null;
+  await page.route("**/api/events/provider/*", async (route) => {
+    if (route.request().method() !== "PUT") return route.fallback();
+    putPayload = route.request().postDataJSON();
+    return json(route, { ...missing });
+  });
+
+  await page.goto("/dashboard/events");
+  await page.getByRole("button", { name: /^edit$/i }).first().click();
+
+  const dialog = page.getByRole("dialog");
+  await dialog
+    .getByLabel(/recording url/i)
+    .fill("http://zoom.us/rec/share/abc123");
+  await dialog.getByRole("button", { name: /save changes/i }).click();
+
+  // The shared form validation (validateEventForm) blocks the save and shows
+  // the field error next to the Recording URL input.
+  await expect(dialog.getByText(/valid https:\/\/ url/i)).toBeVisible();
+  expect(putPayload).toBeNull();
+});
+
 test("provider detail sheet shows the dedicated Recording section", async ({
   page,
 }) => {

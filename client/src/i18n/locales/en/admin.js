@@ -92,7 +92,7 @@ const messages = {
   "admin.events.validation.thumbnail":
     "Upload a JPG, PNG or WebP image (max 5 MB).",
   "admin.events.validation.recording":
-    "Recording link must be a valid http:// or https:// URL.",
+    "Recording link must be a valid https:// URL.",
   "admin.events.updated": "Event updated.",
   "admin.events.published": "Event published.",
   "admin.events.markedCancelled": "Event marked cancelled.",
@@ -692,7 +692,7 @@ const messages = {
     "Active events shows how many events are open for registration right now, not every event whose status is active. Confirmed seats adds up the current registrations across all events. Needs attention counts active events whose date or deadline has passed plus completed events without a recording URL; selecting the tile applies the same filter. Upcoming lists sort soonest first and past or archived lists sort newest first.",
   "admin.docs.events.s3Title": "Create the session.",
   "admin.docs.events.s3Text":
-    "Select Create event. Before submitting, the form checks the title (3–80 characters), description (100–2000 characters), a date from today, same-day start and end times with the end after the start, a registration deadline on or before the event date, capacity from 1 to 500, a valid http:// or https:// event link and an optional image. Every event is free and pricing is not configured. The Recording URL field appears only when editing, because a recording is added after the session.",
+    "Select Create event. Before submitting, the form checks the title (3–80 characters), description (100–2000 characters), a date from today, same-day start and end times with the end after the start, a registration deadline on or before the event date, capacity from 1 to 500, a valid http:// or https:// event link and an optional image. Every event is free and pricing is not configured. The Recording URL field appears only when editing, because a recording is added after the session, and it must be a valid https:// URL.",
   "admin.docs.events.s4Title": "Work through the detail sheet.",
   "admin.docs.events.s4Text":
     "Open View to see the Overview, Registrations and Comments tabs. The header badges come from the event lifecycle (Upcoming, Live soon, Ended — needs completion, Recording available, Recording pending, Cancelled or Archived), its Platform or Provider ownership and its recording state. Overview shows the host, deadline, seat fill bar with its percentage, join link and notes. Edit a provider-hosted event only when you need to step in; the edit dialog names it Provider-hosted · {host}. Cancelled and archived events have no Edit action.",
