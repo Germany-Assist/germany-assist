@@ -5,6 +5,7 @@
       "id": "agent-session-codebase-map",
       "date": "2026-12-19",
       "type": "maintenance",
+      "commit": "16f3a57",
       "title": "Engineering sessions now start from a curated codebase map instead of re-scanning the repository",
       "summary": "Added a tracked codebase map covering every server module and client feature, a push-gated freshness check that keeps it current, a leaner session-start reading order in AGENTS.md, nested client/server instruction files, and per-session handoff notes. No user-facing behaviour changed; this reduces the time and tokens each engineering session spends re-discovering the codebase.",
       "highlights": [
