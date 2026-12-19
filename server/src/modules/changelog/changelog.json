@@ -5,6 +5,7 @@
       "id": "events-page-schema-drift-repair",
       "date": "2026-12-19",
       "type": "fix",
+      "commit": "e8ff590",
       "title": "Events page loads reliably for guests and signed-in users",
       "summary": "The public events page and the automatic recording-reminder jobs load and run again after restoring three missing database columns, and the schema helpers behind already-applied migrations are now checksum-sealed so this drift fails the build instead of breaking pages.",
       "highlights": [
