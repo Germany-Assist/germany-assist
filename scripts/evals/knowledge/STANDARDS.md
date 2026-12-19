@@ -15,7 +15,7 @@
 ## Summary
 
 - Active standards: **54** (49 automated, 5 manual)
-- Captured lessons: **174** (0 awaiting triage)
+- Captured lessons: **175** (0 awaiting triage)
 - Session notes: **126**
 
 ## Active standards
@@ -522,6 +522,10 @@
   - The deterministic dev-account seed now creates test accounts for the invite-only affiliate and employer actors, with referral attribution, commissions, job posts, opted-in candidates and introductions — so every portal…
   - Three demo affiliate accounts are seeded: two active ones with working referral links and pending commissions on referred clients' completed orders, and one suspended one for testing admin status actions.
   - Two demo employer companies plus one team representative are seeded, with active and draft job posts, candidates opted in to search, and introductions in sent and accepted states.
+- [captured] **change-sentry-privacy-notice-enablement** — Privacy notice now explains Sentry error monitoring
+  - Updated the English, German and Arabic privacy notice to name Sentry, its US region, scrubbing controls and plan-based event and backup retention for the approved staging and production error-monitoring rollout.
+  - The privacy notice now identifies Sentry as the error-monitoring processor and explains the existing request-data, credential and IP-address scrubbing.
+  - Documented plan-based event retention of up to 90 days and backup deletion within 14 days after the applicable event-retention period.
 - [linked] → `applied-migrations-immutable` **change-service-catalogue-schema-repair** — Service listings load reliably for guests and signed-in users
   - Homepage service discovery and the public catalogue load again after restoring a missing database column, and deployed migrations now fail fast if an already-applied file changes.
   - Fixed the missing service-provider column that made the homepage service section show a connection error for guests and every signed-in role.
@@ -1347,7 +1351,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 118
+- Changelog entries indexed: 119
 - Local ADRs indexed: 56
-- Lessons: 174
+- Lessons: 175
 - Session notes: 126

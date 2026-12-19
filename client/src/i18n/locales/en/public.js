@@ -537,11 +537,13 @@ const messages = {
   "public.legal.privacy.recipients.item2":
     "hosting and infrastructure providers: [Hosting provider, location];",
   "public.legal.privacy.recipients.item3":
-    "email delivery, analytics, error monitoring and customer support processors: [Processor names and purposes];",
+    "email delivery, analytics and customer support processors: [Processor names and purposes];",
   "public.legal.privacy.recipients.item4":
     "payment and escrow providers: [Payment provider, location];",
   "public.legal.privacy.recipients.item5":
     "professional advisers, auditors, courts and authorities where required by law.",
+  "public.legal.privacy.recipients.item6":
+    "error monitoring: Sentry (United States), used to diagnose and fix technical errors; request data, credentials and IP addresses are scrubbed before events are sent;",
   "public.legal.privacy.recipients.p1":
     "Processors act on our documented instructions under Art. 28 GDPR and are bound by confidentiality and security obligations. We do not sell personal data.",
   "public.legal.privacy.transfers.title": "5. International transfers",
@@ -560,6 +562,8 @@ const messages = {
     "messages and support records: [X months] after the last activity, unless needed for an open dispute;",
   "public.legal.privacy.retention.item5":
     "server logs: generally [X days], unless needed to investigate a security incident.",
+  "public.legal.privacy.retention.item6":
+    "error-monitoring events: up to 90 days depending on the Sentry plan, and earlier when no longer needed; backup copies are deleted within 14 days after the applicable event-retention period;",
   "public.legal.privacy.retention.p1":
     "When data is no longer needed it is deleted or irreversibly anonymised.",
   "public.legal.privacy.rights.title": "7. Your rights",

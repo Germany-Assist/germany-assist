@@ -784,6 +784,12 @@
       "type": "maintenance",
       "hash": "eca7b6a887d3abbe",
       "baseline": false
+    },
+    "sentry-privacy-notice-enablement": {
+      "date": "2026-12-19",
+      "type": "maintenance",
+      "hash": "f12d45e8383125e9",
+      "baseline": false
     }
   },
   "adrs": {

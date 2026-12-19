@@ -1982,6 +1982,28 @@
       ]
     },
     {
+      "id": "change-sentry-privacy-notice-enablement",
+      "kind": "change",
+      "category": "deployment",
+      "statement": "Privacy notice now explains Sentry error monitoring",
+      "details": [
+        "Updated the English, German and Arabic privacy notice to name Sentry, its US region, scrubbing controls and plan-based event and backup retention for the approved staging and production error-monitoring rollout.",
+        "The privacy notice now identifies Sentry as the error-monitoring processor and explains the existing request-data, credential and IP-address scrubbing.",
+        "Documented plan-based event retention of up to 90 days and backup deletion within 14 days after the applicable event-retention period."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "sentry-privacy-notice-enablement",
+          "date": "2026-12-19"
+        }
+      ]
+    },
+    {
       "id": "change-service-approval-quality-gate",
       "kind": "change",
       "category": "services",

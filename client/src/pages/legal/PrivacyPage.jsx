@@ -397,7 +397,7 @@ export default function PrivacyPage() {
                 {withPlaceholders(
                   t(
                     "public.legal.privacy.recipients.item3",
-                    "email delivery, analytics, error monitoring and customer support processors: [Processor names and purposes];",
+                    "email delivery, analytics and customer support processors: [Processor names and purposes];",
                   ),
                 )}
               </li>
@@ -413,6 +413,12 @@ export default function PrivacyPage() {
                 {t(
                   "public.legal.privacy.recipients.item5",
                   "professional advisers, auditors, courts and authorities where required by law.",
+                )}
+              </li>
+              <li>
+                {t(
+                  "public.legal.privacy.recipients.item6",
+                  "error monitoring: Sentry (United States), used to diagnose and fix technical errors; request data, credentials and IP addresses are scrubbed before events are sent;",
                 )}
               </li>
             </ul>
@@ -492,6 +498,12 @@ export default function PrivacyPage() {
                     "public.legal.privacy.retention.item5",
                     "server logs: generally [X days], unless needed to investigate a security incident.",
                   ),
+                )}
+              </li>
+              <li>
+                {t(
+                  "public.legal.privacy.retention.item6",
+                  "error-monitoring events: up to 90 days depending on the Sentry plan, and earlier when no longer needed; backup copies are deleted within 14 days after the applicable event-retention period;",
                 )}
               </li>
             </ul>

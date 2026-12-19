@@ -519,11 +519,13 @@ const messages = {
   "public.legal.privacy.recipients.item2":
     "مزوّدو الاستضافة والبنية التحتية: [Hosting provider, location]؛",
   "public.legal.privacy.recipients.item3":
-    "معالجو إرسال البريد الإلكتروني والتحليلات ومراقبة الأخطاء ودعم العملاء: [Processor names and purposes]؛",
+    "معالجو إرسال البريد الإلكتروني والتحليلات ودعم العملاء: [Processor names and purposes]؛",
   "public.legal.privacy.recipients.item4":
     "مزوّدو الدفع والضمان: [Payment provider, location]؛",
   "public.legal.privacy.recipients.item5":
     "المستشارون المهنيون والمدققون والمحاكم والسلطات حيثما يقتضي القانون.",
+  "public.legal.privacy.recipients.item6":
+    "مراقبة الأخطاء: Sentry (الولايات المتحدة) لتشخيص الأخطاء التقنية وإصلاحها؛ وتُحذف بيانات الطلبات وبيانات الاعتماد وعناوين IP قبل إرسال الأحداث؛",
   "public.legal.privacy.recipients.p1":
     "يعمل المعالجون وفق تعليماتنا الموثقة بموجب المادة 28 من GDPR ويلتزمون بواجبات السرية والأمن. ولا نبيع البيانات الشخصية.",
   "public.legal.privacy.transfers.title": "5. النقل الدولي",
@@ -542,6 +544,8 @@ const messages = {
     "الرسائل وسجلات الدعم: [X months] بعد آخر نشاط، ما لم تكن مطلوبة لنزاع مفتوح؛",
   "public.legal.privacy.retention.item5":
     "سجلات الخادم: عادةً [X days]، ما لم تكن مطلوبة للتحقيق في حادث أمني.",
+  "public.legal.privacy.retention.item6":
+    "أحداث مراقبة الأخطاء: لمدة تصل إلى 90 يومًا حسب خطة Sentry، وتُحذف قبل ذلك عندما لا تعود مطلوبة؛ وتُحذف النسخ الاحتياطية خلال 14 يومًا من نهاية مدة الاحتفاظ المطبقة على الأحداث؛",
   "public.legal.privacy.retention.p1":
     "عندما لا تعود البيانات مطلوبة، تُحذف أو تُجهَّل بشكل لا رجعة فيه.",
   "public.legal.privacy.rights.title": "7. حقوقك",

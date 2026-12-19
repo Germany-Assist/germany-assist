@@ -548,11 +548,13 @@ const messages = {
   "public.legal.privacy.recipients.item2":
     "Hosting- und Infrastrukturanbieter: [Hosting provider, location];",
   "public.legal.privacy.recipients.item3":
-    "Auftragsverarbeiter für E-Mail-Versand, Analysen, Fehlerüberwachung und Kundensupport: [Processor names and purposes];",
+    "Auftragsverarbeiter für E-Mail-Versand, Analysen und Kundensupport: [Processor names and purposes];",
   "public.legal.privacy.recipients.item4":
     "Zahlungs- und Treuhandanbieter: [Payment provider, location];",
   "public.legal.privacy.recipients.item5":
     "professionelle Berater, Wirtschaftsprüfer, Gerichte und Behörden, soweit gesetzlich erforderlich.",
+  "public.legal.privacy.recipients.item6":
+    "Fehlerüberwachung: Sentry (USA) zur Diagnose und Behebung technischer Fehler; Anfragedaten, Zugangsdaten und IP-Adressen werden vor dem Senden der Ereignisse entfernt;",
   "public.legal.privacy.recipients.p1":
     "Auftragsverarbeiter handeln nach unseren dokumentierten Weisungen gemäß Art. 28 DSGVO und sind an Vertraulichkeits- und Sicherheitspflichten gebunden. Wir verkaufen keine personenbezogenen Daten.",
   "public.legal.privacy.transfers.title": "5. Internationale Übermittlungen",
@@ -571,6 +573,8 @@ const messages = {
     "Nachrichten und Supportunterlagen: [X months] nach der letzten Aktivität, sofern sie nicht für einen offenen Streitfall benötigt werden;",
   "public.legal.privacy.retention.item5":
     "Serverprotokolle: in der Regel [X days], sofern sie nicht zur Untersuchung eines Sicherheitsvorfalls benötigt werden.",
+  "public.legal.privacy.retention.item6":
+    "Ereignisse zur Fehlerüberwachung: je nach Sentry-Tarif bis zu 90 Tage und früher, wenn sie nicht mehr benötigt werden; Sicherungskopien werden innerhalb von 14 Tagen nach Ablauf der jeweiligen Aufbewahrungsfrist für Ereignisse gelöscht;",
   "public.legal.privacy.retention.p1":
     "Wenn Daten nicht mehr benötigt werden, werden sie gelöscht oder unwiderruflich anonymisiert.",
   "public.legal.privacy.rights.title": "7. Ihre Rechte",
