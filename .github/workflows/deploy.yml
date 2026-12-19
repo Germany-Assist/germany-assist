@@ -97,6 +97,8 @@ jobs:
             -f docker-compose.ci.yml \
             up --build -d --wait app
           curl -fsS --retry 10 --retry-delay 3 http://127.0.0.1:3003/ready
+          curl -fsS --retry 10 --retry-delay 3 http://127.0.0.1:3003/api/events
+          curl -fsS --retry 10 --retry-delay 3 http://127.0.0.1:3003/api/service
           docker compose -p germany-assist-ci \
             -f docker-compose.staging.yml \
             -f docker-compose.ci.yml \

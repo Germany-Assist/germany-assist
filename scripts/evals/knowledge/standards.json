@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-19",
   "standards": [
     {
       "id": "deploy-staging-first",
@@ -1785,12 +1785,12 @@
     },
     {
       "id": "applied-migrations-immutable",
-      "title": "Applied database migrations are immutable and checksum-guarded",
+      "title": "Applied database migrations and their schema helpers are immutable and checksum-guarded",
       "category": "data",
       "severity": "error",
       "status": "active",
-      "statement": "Already-applied migration files in server/src/database/migrations/versions never change: their SHA-256 hashes are sealed in versions.checksums.json (verified by npm run eval:standards; new files are sealed with npm run db:seal-migrations) and recorded in schema_migrations by migrate.js, which refuses to run when a recorded checksum differs or an applied file is missing. Schema additions and repairs ship as new numbered idempotent migrations; 0017_service_provider_anonymization_flag restores service_providers.is_anonymized on databases that applied the earlier 0015 contents.",
-      "rationale": "Migration 0015 was edited after staging had applied it, so the runner skipped it and the missing is_anonymized column crashed every public service listing with a 500. Sealing hashes before merge and verifying recorded checksums at migrate time make silent schema drift fail fast instead of breaking user surfaces.",
+      "statement": "Already-applied migration files in server/src/database/migrations/versions never change, and neither do the schema helpers they import (the *Migrations.js files and specMigrations.js directly inside server/src/database/migrations/, discovered from the versioned files' imports): their SHA-256 hashes are sealed in versions.checksums.json under migrations and helpers (verified by npm run eval:standards; new files are sealed with npm run db:seal-migrations, which refuses to reseal modified or removed files) and recorded by migrate.js — migration checksums in schema_migrations, helper checksums in schema_migration_helpers — refusing to run when a recorded checksum differs, a sealed file is missing, or a discovered helper is unsealed. Editing a helper after its importing migration was applied only changes what fresh databases receive, so schema additions and repairs always ship as new numbered idempotent migrations; 0017_service_provider_anonymization_flag restores service_providers.is_anonymized on databases that applied the earlier 0015 contents, and 0025_event_recording_lifecycle restores the provider_events recording reminder columns on databases that applied 0008 before the helper edit.",
+      "rationale": "Migration 0015 was edited after staging had applied it, so the runner skipped it and the missing is_anonymized column crashed every public service listing with a 500; sealing closed that hole for the versioned files. The same drift then recurred through the unsealed helpers: b2eed0a added the recording reminder columns to the ProviderEvent model and to specMigrations.js, which only executes inside the already-applied 0008_spec_schema, so staging never received the columns and every ProviderEvent query (the public /events page, the reminders cron) failed with a missing-column 500 while fresh databases and CI stayed green. Sealing the helpers in the same manifest, ledger-recording their checksums at migrate time, and adding a model-to-schema parity test make this whole drift class fail fast instead of breaking user surfaces.",
       "enforcement": {
         "type": "automated",
         "check": "migration-immutability"
@@ -1820,6 +1820,26 @@
           "kind": "adr",
           "ref": "engineering/0012-migration-sequencing-out-of-order.md",
           "date": "2026-12-18"
+        },
+        {
+          "kind": "changelog",
+          "ref": "events-page-schema-drift-repair",
+          "date": "2026-12-19"
+        },
+        {
+          "kind": "test",
+          "ref": "server/tests/migrations/schemaParity.test.js",
+          "date": "2026-12-19"
+        },
+        {
+          "kind": "doc",
+          "ref": "docs/deployment.md",
+          "date": "2026-12-19"
+        },
+        {
+          "kind": "adr",
+          "ref": "engineering/0009-applied-migrations-immutable.md",
+          "date": "2026-12-19"
         }
       ],
       "since": "2026-12-17"

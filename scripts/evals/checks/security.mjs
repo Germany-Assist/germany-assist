@@ -383,6 +383,46 @@ export const securityChecks = {
       );
     }
 
+    // Schema helpers imported by versioned migrations (for example
+    // specMigrations.js) are sealed exactly like the versioned files: once the
+    // importing migration has been applied on an environment, editing a helper
+    // only changes what fresh databases receive and drift appears silently.
+    const { listMigrationHelperFiles } = await importRepoModule(
+      repoRoot,
+      "server/src/database/migrations/versionChecksums.js",
+    );
+    const migrationsDir = path.join(
+      repoRoot,
+      "server/src/database/migrations",
+    );
+    const helperFiles = listMigrationHelperFiles(migrationsDir);
+    assert.ok(
+      helperFiles.length >= 9,
+      "expected at least 9 migration helpers imported by versioned migrations",
+    );
+    assert.ok(
+      manifest.helpers &&
+        typeof manifest.helpers === "object" &&
+        !Array.isArray(manifest.helpers),
+      "checksum manifest needs a helpers map (run npm run db:seal-migrations)",
+    );
+    assert.deepEqual(
+      Object.keys(manifest.helpers).sort(),
+      helperFiles,
+      "migration helpers and versions.checksums.json helpers must list the same files (run npm run db:seal-migrations for new helpers)",
+    );
+    for (const file of helperFiles) {
+      const expected = crypto
+        .createHash("sha256")
+        .update(fs.readFileSync(path.join(migrationsDir, file)))
+        .digest("hex");
+      assert.equal(
+        manifest.helpers[file],
+        expected,
+        `${file} changed after sealing; helpers of applied migrations are immutable and fixes need a new numbered migration`,
+      );
+    }
+
     const repair = readText(repoRoot, repairRel);
     assert.match(repair, /ALTER TABLE IF EXISTS service_providers/);
     assert.match(repair, /ADD COLUMN IF NOT EXISTS is_anonymized/);
@@ -396,6 +436,10 @@ export const securityChecks = {
       /checksum VARCHAR\(64\)/,
       /ADD COLUMN IF NOT EXISTS checksum/,
       /assertAppliedMigrationsUnchanged/,
+      /assertSealedHelpersUnchanged/,
+      /assertRecordedHelpersUnchanged/,
+      /schema_migration_helpers/,
+      /listMigrationHelperFiles/,
       /checksum mismatch/i,
       /INSERT INTO \$\{MIGRATIONS_TABLE\} \(id, name, applied_at, checksum\)/,
     ]) {
@@ -409,6 +453,9 @@ export const securityChecks = {
     const seal = readText(repoRoot, "scripts/db/seal-migrations.mjs");
     assert.match(seal, /Refusing to reseal modified migration/);
     assert.match(seal, /Refusing to drop sealed migration/);
+    assert.match(seal, /Refusing to reseal modified migration helper/);
+    assert.match(seal, /Refusing to drop sealed migration helper/);
+    assert.match(seal, /listMigrationHelperFiles/);
 
     const pkg = JSON.parse(readText(repoRoot, "package.json"));
     assert.equal(
@@ -448,7 +495,18 @@ export const securityChecks = {
       );
 
       const fixtureFile = path.join(fixtureVersions, "0001_fixture.js");
-      const fixtureSource = 'export default { id: "0001_fixture" };\n';
+      const fixtureHelper = path.join(
+        fixtureRoot,
+        "server/src/database/migrations/helperFixture.js",
+      );
+      const fixtureHelperSource = "// helper v1\n";
+      fs.writeFileSync(fixtureHelper, fixtureHelperSource, "utf8");
+      const fixtureHelperHash = crypto
+        .createHash("sha256")
+        .update(fixtureHelperSource)
+        .digest("hex");
+      const fixtureSource =
+        'import "../helperFixture.js";\nexport default { id: "0001_fixture" };\n';
       fs.writeFileSync(fixtureFile, fixtureSource, "utf8");
       const fixtureHash = crypto
         .createHash("sha256")
@@ -460,6 +518,7 @@ export const securityChecks = {
           {
             schemaVersion: 1,
             migrations: { "0001_fixture.js": fixtureHash },
+            helpers: { "helperFixture.js": fixtureHelperHash },
           },
           null,
           2,
@@ -502,6 +561,49 @@ export const securityChecks = {
       assert.equal(fs.readFileSync(fixtureManifest, "utf8"), sealedManifest);
       fs.writeFileSync(fixtureFile, fixtureSource, "utf8");
 
+      fs.appendFileSync(fixtureHelper, "// edited\n");
+      const modifiedHelper = runSeal();
+      assert.notEqual(
+        modifiedHelper.status,
+        0,
+        "seal script must reject modified migration helpers",
+      );
+      assert.match(
+        modifiedHelper.stderr,
+        /Refusing to reseal modified migration helper/,
+      );
+      assert.equal(fs.readFileSync(fixtureManifest, "utf8"), sealedManifest);
+      fs.writeFileSync(fixtureHelper, fixtureHelperSource, "utf8");
+
+      fs.rmSync(fixtureHelper);
+      const removedHelper = runSeal();
+      assert.notEqual(
+        removedHelper.status,
+        0,
+        "seal script must reject migration helpers missing from disk",
+      );
+      assert.match(removedHelper.stderr, /missing migration helper/);
+      assert.equal(fs.readFileSync(fixtureManifest, "utf8"), sealedManifest);
+      fs.writeFileSync(fixtureHelper, fixtureHelperSource, "utf8");
+
+      fs.writeFileSync(
+        fixtureFile,
+        'export default { id: "0001_fixture" };\n',
+        "utf8",
+      );
+      const unimportedHelper = runSeal();
+      assert.notEqual(
+        unimportedHelper.status,
+        0,
+        "seal script must reject sealed helpers that are no longer imported",
+      );
+      assert.match(
+        unimportedHelper.stderr,
+        /Refusing to drop sealed migration helper/,
+      );
+      assert.equal(fs.readFileSync(fixtureManifest, "utf8"), sealedManifest);
+      fs.writeFileSync(fixtureFile, fixtureSource, "utf8");
+
       const addedSource = 'export default { id: "0002_fixture" };\n';
       fs.writeFileSync(
         path.join(fixtureVersions, "0002_fixture.js"),
@@ -527,6 +629,11 @@ export const securityChecks = {
       assert.equal(
         updatedManifest.migrations["0002_fixture.js"],
         crypto.createHash("sha256").update(addedSource).digest("hex"),
+      );
+      assert.equal(
+        updatedManifest.helpers["helperFixture.js"],
+        fixtureHelperHash,
+        "sealing a new migration must keep the sealed helpers intact",
       );
 
       fs.rmSync(fixtureManifest);

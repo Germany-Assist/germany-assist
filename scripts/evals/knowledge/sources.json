@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-19",
   "baseline": {
     "initializedAt": "2026-12-16",
     "changelogIds": [
@@ -765,6 +765,12 @@
       "date": "2026-12-18",
       "type": "fix",
       "hash": "6598b0f4776c3fe4",
+      "baseline": false
+    },
+    "events-page-schema-drift-repair": {
+      "date": "2026-12-19",
+      "type": "fix",
+      "hash": "98385bbc065d05aa",
       "baseline": false
     }
   },

@@ -15,7 +15,7 @@
 ## Summary
 
 - Active standards: **53** (48 automated, 5 manual)
-- Captured lessons: **170** (0 awaiting triage)
+- Captured lessons: **171** (0 awaiting triage)
 - Session notes: **126**
 
 ## Active standards
@@ -194,13 +194,13 @@
 - **Why:** Running alter on every production boot risked silent schema changes and data loss; the audit replaced it with reviewed migrations.
 - **Evidence:** changelog:versioned-migrations-security-hardening-and-staging-ops 2026-12-16, commit:e889204, adr:engineering/0001-staging-production-separation.md 2026-12-16, changelog:trust-safety-migration-seed-fix 2026-12-18
 
-#### `applied-migrations-immutable` — Applied database migrations are immutable and checksum-guarded
+#### `applied-migrations-immutable` — Applied database migrations and their schema helpers are immutable and checksum-guarded
 
-- **Statement:** Already-applied migration files in server/src/database/migrations/versions never change: their SHA-256 hashes are sealed in versions.checksums.json (verified by npm run eval:standards; new files are sealed with npm run db:seal-migrations) and recorded in schema_migrations by migrate.js, which refuses to run when a recorded checksum differs or an applied file is missing. Schema additions and repairs ship as new numbered idempotent migrations; 0017_service_provider_anonymization_flag restores service_providers.is_anonymized on databases that applied the earlier 0015 contents.
+- **Statement:** Already-applied migration files in server/src/database/migrations/versions never change, and neither do the schema helpers they import (the *Migrations.js files and specMigrations.js directly inside server/src/database/migrations/, discovered from the versioned files' imports): their SHA-256 hashes are sealed in versions.checksums.json under migrations and helpers (verified by npm run eval:standards; new files are sealed with npm run db:seal-migrations, which refuses to reseal modified or removed files) and recorded by migrate.js — migration checksums in schema_migrations, helper checksums in schema_migration_helpers — refusing to run when a recorded checksum differs, a sealed file is missing, or a discovered helper is unsealed. Editing a helper after its importing migration was applied only changes what fresh databases receive, so schema additions and repairs always ship as new numbered idempotent migrations; 0017_service_provider_anonymization_flag restores service_providers.is_anonymized on databases that applied the earlier 0015 contents, and 0025_event_recording_lifecycle restores the provider_events recording reminder columns on databases that applied 0008 before the helper edit.
 - **Severity:** error
 - **Enforced by:** automated check `migration-immutability`
-- **Why:** Migration 0015 was edited after staging had applied it, so the runner skipped it and the missing is_anonymized column crashed every public service listing with a 500. Sealing hashes before merge and verifying recorded checksums at migrate time make silent schema drift fail fast instead of breaking user surfaces.
-- **Evidence:** changelog:service-catalogue-schema-repair 2026-12-17, adr:engineering/0009-applied-migrations-immutable.md 2026-12-17, doc:docs/deployment.md 2026-12-17, test:server/tests/migrations/runner.test.js 2026-12-17, adr:engineering/0012-migration-sequencing-out-of-order.md 2026-12-18
+- **Why:** Migration 0015 was edited after staging had applied it, so the runner skipped it and the missing is_anonymized column crashed every public service listing with a 500; sealing closed that hole for the versioned files. The same drift then recurred through the unsealed helpers: b2eed0a added the recording reminder columns to the ProviderEvent model and to specMigrations.js, which only executes inside the already-applied 0008_spec_schema, so staging never received the columns and every ProviderEvent query (the public /events page, the reminders cron) failed with a missing-column 500 while fresh databases and CI stayed green. Sealing the helpers in the same manifest, ledger-recording their checksums at migrate time, and adding a model-to-schema parity test make this whole drift class fail fast instead of breaking user surfaces.
+- **Evidence:** changelog:service-catalogue-schema-repair 2026-12-17, adr:engineering/0009-applied-migrations-immutable.md 2026-12-17, doc:docs/deployment.md 2026-12-17, test:server/tests/migrations/runner.test.js 2026-12-17, adr:engineering/0012-migration-sequencing-out-of-order.md 2026-12-18, changelog:events-page-schema-drift-repair 2026-12-19, test:server/tests/migrations/schemaParity.test.js 2026-12-19, doc:docs/deployment.md 2026-12-19, adr:engineering/0009-applied-migrations-immutable.md 2026-12-19
 
 #### `migration-id-filename-binding` — Migration ids are immutable identifiers bound to their filenames
 
@@ -494,6 +494,10 @@
   - The Clients workflow no longer implies that invite emails are sent automatically. Providers create personal links, copy them from a result dialog, and see which recipients were new.
   - The action and modal now say Create invite links and Create links, with copy that states no email is sent automatically.
   - After creating links, a dialog shows each recipient's personal link with a Copy button and marks whether the link is new or already existed.
+- [linked] → `applied-migrations-immutable` **change-events-page-schema-drift-repair** — Events page loads reliably for guests and signed-in users
+  - The public events page and the automatic recording-reminder jobs load and run again after restoring three missing database columns, and the schema helpers behind already-applied migrations are now checksum-sealed so…
+  - Fixed the missing event recording columns that made the public /events page show a connection error for every visitor.
+  - Added a new forward migration that safely restores the columns on existing staging and production databases without touching current data.
 - [captured] **change-local-adr-categories-and-routing** — ADRs are routed into local engineering, design and security folders
   - Local architecture decision records now have one folder per discipline under docs/adr, and repository instructions tell agents and developers when to read and update each folder without committing ADR files.
   - Created local folders docs/adr/engineering/, docs/adr/design/ and docs/adr/security/ and moved the existing engineering, design/UX and security audit records into them.
@@ -1324,7 +1328,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 115
+- Changelog entries indexed: 116
 - Local ADRs indexed: 55
-- Lessons: 170
+- Lessons: 171
 - Session notes: 126

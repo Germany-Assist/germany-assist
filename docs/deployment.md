@@ -291,6 +291,22 @@ missing or malformed manifest. `npm run eval:standards`, CI `verify` and the
 `.githooks/pre-push` hook run the same check and fail when a sealed file changes
 or the manifest is stale. Never edit an already-applied migration—ship schema
 additions or repairs as a new numbered migration.
+
+The same immutability covers the schema helpers that versioned migrations
+import: the `*Migrations.js` files and `specMigrations.js` directly inside
+`server/src/database/migrations/` (discovered from the versioned files'
+imports). Once the importing migration has been applied on an environment,
+editing a helper only changes what *fresh* databases receive — already-migrated
+environments never re-run it. That gap is how the public `/events` page broke
+on staging on 2026-12-19: `recording_reminder_sent_at` and its companion
+columns existed only in an edited `specMigrations.js`, so every
+`ProviderEvent` query failed with a missing-column 500 until
+`0025_event_recording_lifecycle` shipped the columns as a real migration.
+Helpers are sealed in the same manifest under `helpers`, verified by
+`npm run eval:standards`, and the runner additionally records their checksums
+in `schema_migration_helpers` and refuses to run when a recorded helper
+changed or disappeared. Add schema changes as new numbered migrations, never
+as helper edits.
 Migrations must be idempotent (`IF NOT EXISTS`, guarded updates) so a retry
 after a partial failure is safe. For a fresh empty database,
 `0001_baseline_schema` creates the model schema with `sequelize.sync()`

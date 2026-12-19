@@ -24,6 +24,18 @@
     "0021_affiliate_program.js": "c1c1efcb87fc3150f61732a9104e09266426cb9717ee83cedd78e8846446391d",
     "0022_employer_portal.js": "a2438a340523532edb40a566125cac5ecdf4dade514dc85721d52b6ccbbd7ca1",
     "0023_admin_hiring_marketplace.js": "34d3e9b42ab130f6e9819fdf19465a9d5718c700bed577796c86f5c289f0b5f3",
-    "0024_trust_safety.js": "3b0df897f41c696dc1ffacbd9c92f12efe725f85c4b35fcf19487e765ccf5289"
+    "0024_trust_safety.js": "3b0df897f41c696dc1ffacbd9c92f12efe725f85c4b35fcf19487e765ccf5289",
+    "0025_event_recording_lifecycle.js": "6b283b770ffe836053931da169930d08e0cba4b30a65beb3a72de1955735e6b1"
+  },
+  "helpers": {
+    "chatServiceMigrations.js": "a62c0a95770594fb68a0129756c168091f41ff67efb76986e1bc5dc59fa01102",
+    "notificationTypeMigrations.js": "beadcb229d62ed833ac5c6b8194fc9f51823f685f40736252afa9d373dc16ab2",
+    "paymentFinanceMigrations.js": "3095122b7d45a57b7bd45202b8471952221244e511278b0758beae5d399a2889",
+    "profileImageMigrations.js": "000a987b2aef4fd7f9c5e9546ff0489b317345157362ac00c5fc846b23b2aba6",
+    "providerEventMigrations.js": "69b43c1ba3e6d89baf28bea7b8c364fb60138896869c8f9b8934484611a1e56f",
+    "providerSettingMigrations.js": "18aeeea96110b069a7e1316f62bfde6646a5ebfaf38bdc8db117669a1fe9abeb",
+    "specMigrations.js": "541f16a856d48acf5f76d452c15c3e3b3ec20334a413b94dc49a08b482da080d",
+    "timelineMediaMigrations.js": "b83ce5b7089bd8637278e7727fae1146c443230ede6f4e15175c5cc0f772afb3",
+    "timelineSessionsMigrations.js": "fcc5fc3ccfa39cd7c176b224bd6de1050991916af953cb6b85a472ceb62fe6f9"
   }
 }

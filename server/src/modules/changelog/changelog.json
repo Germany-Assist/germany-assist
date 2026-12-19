@@ -2,6 +2,57 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "events-page-schema-drift-repair",
+      "date": "2026-12-19",
+      "type": "fix",
+      "title": "Events page loads reliably for guests and signed-in users",
+      "summary": "The public events page and the automatic recording-reminder jobs load and run again after restoring three missing database columns, and the schema helpers behind already-applied migrations are now checksum-sealed so this drift fails the build instead of breaking pages.",
+      "highlights": [
+        "Fixed the missing event recording columns that made the public /events page show a connection error for every visitor.",
+        "Added a new forward migration that safely restores the columns on existing staging and production databases without touching current data.",
+        "Sealed the schema helpers that versioned migrations import with SHA-256 checksums checked by CI and recorded by the migration runner, so editing a helper of an already-applied migration is blocked instead of silently leaving existing databases out of sync.",
+        "Added a parity test that proves every model field exists as a real database column after migrations, plus a repair test that re-applies the events fix on a drifted database."
+      ],
+      "where": [
+        { "label": "Events", "to": "/events" },
+        { "label": "Changelog", "to": "/dashboard/changelog" }
+      ],
+      "actors": ["guest", "client", "service_provider_root", "service_provider_rep", "admin", "super_admin"],
+      "authors": [
+        { "name": "Germany Assist team", "url": "https://github.com/Germany-Assist" }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Event recording lifecycle repair migration",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/database/migrations/versions/0025_event_recording_lifecycle.js"
+        },
+        {
+          "label": "Versioned migration runner with helper checksum guards",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/database/migrations/migrate.js"
+        },
+        {
+          "label": "Sealed migration and helper checksum manifest",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/database/migrations/versions.checksums.json"
+        },
+        {
+          "label": "Schema parity regression test",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/tests/migrations/schemaParity.test.js"
+        },
+        {
+          "label": "Migration immutability eval check",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/scripts/evals/checks/security.mjs"
+        },
+        {
+          "label": "Migration seal command",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/scripts/db/seal-migrations.mjs"
+        },
+        {
+          "label": "Deployment runbook migration rules",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/docs/deployment.md"
+        }
+      ]
+    },
+    {
       "id": "unverified-account-purge-guard-hardening",
       "date": "2026-12-18",
       "type": "fix",

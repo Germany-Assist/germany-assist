@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-19",
   "lessons": [
     {
       "id": "change-account-deletion-grace-period",
@@ -813,6 +813,28 @@
           "kind": "changelog",
           "ref": "events-join-session-in-product",
           "date": "2026-12-18"
+        }
+      ]
+    },
+    {
+      "id": "change-events-page-schema-drift-repair",
+      "kind": "change",
+      "category": "deployment",
+      "statement": "Events page loads reliably for guests and signed-in users",
+      "details": [
+        "The public events page and the automatic recording-reminder jobs load and run again after restoring three missing database columns, and the schema helpers behind already-applied migrations are now checksum-sealed so…",
+        "Fixed the missing event recording columns that made the public /events page show a connection error for every visitor.",
+        "Added a new forward migration that safely restores the columns on existing staging and production databases without touching current data."
+      ],
+      "status": "linked",
+      "gated": true,
+      "standard": "applied-migrations-immutable",
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "events-page-schema-drift-repair",
+          "date": "2026-12-19"
         }
       ]
     },

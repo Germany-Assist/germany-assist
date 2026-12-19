@@ -2,7 +2,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { sequelize } from "../../configs/database.js";
-import { migrationChecksum } from "./versionChecksums.js";
+import {
+  CHECKSUM_MANIFEST_FILENAME,
+  listMigrationHelperFiles,
+  migrationChecksum,
+  readChecksumManifest,
+} from "./versionChecksums.js";
 
 /**
  * Versioned, idempotent database migration runner.
@@ -24,6 +29,7 @@ const __dirname = path.dirname(__filename);
 export const VERSIONS_DIR = path.join(__dirname, "versions");
 
 const MIGRATIONS_TABLE = "schema_migrations";
+const HELPERS_TABLE = "schema_migration_helpers";
 
 export function parseArgs(argv) {
   const args = { dryRun: false, status: false, help: false };
@@ -162,6 +168,116 @@ export function assertAppliedMigrationsUnchanged(migrations, appliedRows) {
   }
 }
 
+/**
+ * Checksums of the schema helpers that versioned migrations import, keyed by
+ * filename. Helpers live directly in the migrations directory (see
+ * listMigrationHelperFiles); once the importing migration has been applied on
+ * an environment, editing a helper only changes what fresh databases receive,
+ * so helpers are guarded exactly like the versioned files.
+ */
+export function helperChecksums(migrationsDir) {
+  const files = listMigrationHelperFiles(migrationsDir);
+  const missing = files.filter(
+    (file) => !fs.existsSync(path.join(migrationsDir, file)),
+  );
+  if (missing.length > 0) {
+    throw new Error(
+      `Migration helper(s) imported by versioned migrations are missing from disk: ${missing.join(", ")}. Restore the sealed files; applied migration helpers are immutable.`,
+    );
+  }
+  return new Map(
+    files.map((file) => [
+      file,
+      migrationChecksum(path.join(migrationsDir, file)),
+    ]),
+  );
+}
+
+/**
+ * Pre-apply guard: every discovered helper must be sealed in
+ * versions.checksums.json and every sealed helper must still match its
+ * sealed hash. Fails fast before anything is applied.
+ */
+export function assertSealedHelpersUnchanged(migrationsDir, currentHelpers = helperChecksums(migrationsDir)) {
+  const manifestPath = path.join(migrationsDir, CHECKSUM_MANIFEST_FILENAME);
+  if (!fs.existsSync(manifestPath)) {
+    throw new Error(
+      `Migration checksum manifest missing: ${manifestPath}. Restore it from version control; applied migrations and their helpers are immutable.`,
+    );
+  }
+  const sealed = readChecksumManifest(manifestPath).helpers ?? {};
+  for (const file of currentHelpers.keys()) {
+    if (!Object.hasOwn(sealed, file)) {
+      throw new Error(
+        `Migration helper ${file} is not sealed in ${CHECKSUM_MANIFEST_FILENAME}. Run npm run db:seal-migrations to seal new helpers; sealed helpers must not change.`,
+      );
+    }
+  }
+  for (const [file, checksum] of Object.entries(sealed)) {
+    if (!currentHelpers.has(file)) {
+      throw new Error(
+        `Sealed migration helper ${file} is missing from disk; applied migration helpers are immutable.`,
+      );
+    }
+    if (currentHelpers.get(file) !== checksum) {
+      throw new Error(
+        `Migration helper ${file} was modified after sealing (checksum mismatch). Applied migration helpers are immutable; add a new numbered migration instead.`,
+      );
+    }
+  }
+}
+
+/**
+ * Runtime guard against the database ledger: helpers recorded in
+ * schema_migration_helpers must still be present and unchanged. The ledger is
+ * written once per environment, so editing a helper together with the
+ * manifest cannot silently re-baseline an already-migrated database.
+ */
+export function assertRecordedHelpersUnchanged(currentHelpers, recordedRows) {
+  for (const [file, recorded] of recordedRows) {
+    if (!currentHelpers.has(file)) {
+      throw new Error(
+        `Recorded migration helper ${file} is missing from disk; applied migration helpers must stay in place.`,
+      );
+    }
+    if (recorded && recorded !== currentHelpers.get(file)) {
+      throw new Error(
+        `Applied migration helper ${file} was modified after it ran (checksum mismatch). Applied migration helpers are immutable; add a new numbered migration instead.`,
+      );
+    }
+  }
+}
+
+async function helperLedgerExists() {
+  const [rows] = await sequelize.query(
+    `SELECT EXISTS (
+       SELECT 1
+         FROM information_schema.tables
+        WHERE table_schema = 'public'
+          AND table_name = '${HELPERS_TABLE}'
+     ) AS "exists"`,
+  );
+  return Boolean(rows?.[0]?.exists);
+}
+
+async function ensureHelperLedger() {
+  await sequelize.query(
+    `CREATE TABLE IF NOT EXISTS ${HELPERS_TABLE} (
+       file VARCHAR(255) PRIMARY KEY,
+       checksum VARCHAR(64),
+       applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+     )`,
+  );
+}
+
+async function readHelperLedger() {
+  if (!(await helperLedgerExists())) return new Map();
+  const [rows] = await sequelize.query(
+    `SELECT file, checksum FROM ${HELPERS_TABLE} ORDER BY file ASC`,
+  );
+  return new Map(rows.map((row) => [String(row.file), row.checksum]));
+}
+
 function formatAppliedAt(value) {
   if (!value) return "-";
   if (value instanceof Date) return value.toISOString();
@@ -179,8 +295,33 @@ export async function runMigrations({
   const appliedRows = await readAppliedMigrations();
   assertAppliedMigrationsUnchanged(migrations, appliedRows);
 
+  const migrationsDir = path.dirname(versionsDir);
+  const currentHelpers = helperChecksums(migrationsDir);
+  assertSealedHelpersUnchanged(migrationsDir, currentHelpers);
+  const recordedHelpers = await readHelperLedger();
+  assertRecordedHelpersUnchanged(currentHelpers, recordedHelpers);
+
   if (writesAllowed) {
     await ensureMigrationsTable();
+    await ensureHelperLedger();
+    for (const [file, checksum] of currentHelpers) {
+      const recorded = recordedHelpers.get(file);
+      if (recorded === undefined) {
+        await sequelize.query(
+          `INSERT INTO ${HELPERS_TABLE} (file, checksum)
+           VALUES ($1, $2)
+           ON CONFLICT (file) DO NOTHING`,
+          { bind: [file, checksum] },
+        );
+      } else if (!recorded) {
+        await sequelize.query(
+          `UPDATE ${HELPERS_TABLE}
+              SET checksum = $1
+            WHERE file = $2 AND checksum IS NULL`,
+          { bind: [checksum, file] },
+        );
+      }
+    }
     for (const migration of migrations) {
       const applied = appliedRows.get(migration.id);
       if (applied && !applied.checksum) {
