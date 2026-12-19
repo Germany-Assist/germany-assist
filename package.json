@@ -21,7 +21,9 @@
     "eval": "npm run eval:changelog && npm run eval:services && npm run eval:standards",
     "dbInit": "node --env-file=server/dev.env  server/src/database/migrateAndSeed.js",
     "db:seal-migrations": "node scripts/db/seal-migrations.mjs",
-    "start": "npm run start --prefix server"
+    "start": "npm run start --prefix server",
+    "sentry:check": "node --env-file=server/dev.env scripts/ops/sentry-api-check.mjs",
+    "sentry:test": "node --test server/tests/utils/sentryApi.test.js"
   },
   "keywords": [],
   "author": "",

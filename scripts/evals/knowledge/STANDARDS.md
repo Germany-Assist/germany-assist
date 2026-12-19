@@ -15,7 +15,7 @@
 ## Summary
 
 - Active standards: **54** (49 automated, 5 manual)
-- Captured lessons: **173** (0 awaiting triage)
+- Captured lessons: **174** (0 awaiting triage)
 - Session notes: **126**
 
 ## Active standards
@@ -1094,6 +1094,10 @@
   - Clicking the reset button in a password reset email now opens the forgot-password page, verifies the link once and lets the user choose a new password instead of landing on a nonexistent route.
   - Password reset emails now link to /forgot-password with the reset token, and the page exchanges that token once before opening the new-password step.
   - Expired, invalid or already-used reset links explain the problem and leave the normal email and code request step available; pasting the full email link into the code field also works.
+- [captured] **change-sentry-api-connection-check** — Operations can verify Sentry API access without exposing credentials
+  - Added a read-only Sentry API client and a repeatable connection check for future error-remediation work. The live check verified the configured organization while keeping API credentials out of logs, errors, and…
+  - Added read-only Sentry REST methods for organization, project, issue, event, and release lookups.
+  - Added a connection check that verifies organization access without printing credentials or organization payloads.
 - [captured] **change-unverified-account-purge-safety-tests** — Extra safety tests for the automatic cleanup of abandoned signups
   - The retention sweep that hard-deletes never-verified client accounts 30 days after creation gained regression tests proving it skips accounts without exactly one client role and that an immediate re-run deletes…
   - New tests prove the stale-signup cleanup skips accounts with no role or several roles (fail-closed) and is idempotent when run twice.
@@ -1343,7 +1347,7 @@
 
 ## Knowledge sources
 
-- Changelog entries indexed: 117
+- Changelog entries indexed: 118
 - Local ADRs indexed: 56
-- Lessons: 173
+- Lessons: 174
 - Session notes: 126

@@ -2,6 +2,39 @@
   "schemaVersion": 1,
   "entries": [
     {
+      "id": "sentry-api-connection-check",
+      "date": "2026-12-19",
+      "type": "maintenance",
+      "title": "Operations can verify Sentry API access without exposing credentials",
+      "summary": "Added a read-only Sentry API client and a repeatable connection check for future error-remediation work. The live check verified the configured organization while keeping API credentials out of logs, errors, and serialized output; no dashboard behaviour changed.",
+      "highlights": [
+        "Added read-only Sentry REST methods for organization, project, issue, event, and release lookups.",
+        "Added a connection check that verifies organization access without printing credentials or organization payloads.",
+        "Added regression tests for credential redaction, request validation, timeouts, and failure handling."
+      ],
+      "where": [
+        { "label": "Changelog", "to": "/dashboard/changelog" }
+      ],
+      "actors": ["admin", "super_admin"],
+      "authors": [
+        { "name": "Germany Assist team", "url": "https://github.com/Germany-Assist" }
+      ],
+      "sourceLinks": [
+        {
+          "label": "Sentry API client",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/src/utils/sentryApi.util.js"
+        },
+        {
+          "label": "Sentry connection check",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/scripts/ops/sentry-api-check.mjs"
+        },
+        {
+          "label": "Sentry API regression tests",
+          "href": "https://github.com/Germany-Assist/germany-assist/blob/main/server/tests/utils/sentryApi.test.js"
+        }
+      ]
+    },
+    {
       "id": "agent-session-codebase-map",
       "date": "2026-12-19",
       "type": "maintenance",

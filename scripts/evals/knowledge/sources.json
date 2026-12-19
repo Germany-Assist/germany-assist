@@ -778,6 +778,12 @@
       "type": "maintenance",
       "hash": "6524fdbf196afde7",
       "baseline": false
+    },
+    "sentry-api-connection-check": {
+      "date": "2026-12-19",
+      "type": "maintenance",
+      "hash": "eca7b6a887d3abbe",
+      "baseline": false
     }
   },
   "adrs": {

@@ -89,7 +89,7 @@ Test paths are relative to `server/`.
 | `server/src/routes/` | Mounts all module routers under `/api` | index.routes.js |
 | `server/src/services/` | Shared services: stripe, escrow, ledger, invoice, refund, badge, email | stripe.service.js, escrow.service.js, ledger.service.js |
 | `server/src/sockets/` | Socket.IO: auth middleware, chat/notification realtime, voice calls | index.js, events.js, voiceCall.js |
-| `server/src/utils/` | Helpers: loggers, hashId, money, media URL/token, TOTP, sanitizers | loggers.js, hashId.util.js, money.util.js |
+| `server/src/utils/` | Helpers: loggers, hashId, money, media URL/token, TOTP, sanitizers, Sentry SDK/API | loggers.js, hashId.util.js, money.util.js, sentry.util.js, sentryApi.util.js |
 | `server/src/validators/` | Shared express-validator chains (password, hashed-id params) | general.validators.js |
 
 ## Client features — `client/src/features/`

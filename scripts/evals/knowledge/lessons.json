@@ -1960,6 +1960,28 @@
       ]
     },
     {
+      "id": "change-sentry-api-connection-check",
+      "kind": "change",
+      "category": "quality",
+      "statement": "Operations can verify Sentry API access without exposing credentials",
+      "details": [
+        "Added a read-only Sentry API client and a repeatable connection check for future error-remediation work. The live check verified the configured organization while keeping API credentials out of logs, errors, and…",
+        "Added read-only Sentry REST methods for organization, project, issue, event, and release lookups.",
+        "Added a connection check that verifies organization access without printing credentials or organization payloads."
+      ],
+      "status": "captured",
+      "gated": false,
+      "standard": null,
+      "reason": null,
+      "sources": [
+        {
+          "kind": "changelog",
+          "ref": "sentry-api-connection-check",
+          "date": "2026-12-19"
+        }
+      ]
+    },
+    {
       "id": "change-service-approval-quality-gate",
       "kind": "change",
       "category": "services",
