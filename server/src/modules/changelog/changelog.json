@@ -5,6 +5,7 @@
       "id": "sentry-api-connection-check",
       "date": "2026-12-19",
       "type": "maintenance",
+      "commit": "e91df5f",
       "title": "Operations can verify Sentry API access without exposing credentials",
       "summary": "Added a read-only Sentry API client and a repeatable connection check for future error-remediation work. The live check verified the configured organization while keeping API credentials out of logs, errors, and serialized output; no dashboard behaviour changed.",
       "highlights": [
